@@ -1,6 +1,8 @@
 # Etherpiraten-Senderverzeichnis – Produktions- und Release-Prüfbericht
 
-Stand: 29. November 2026
+Stand: 29. November 2026 (Ausgangszustand)
+
+> **Nachtrag (29.11.2026, 17:38 UTC):** Freigabe erteilt, Migration und Deployment ausgeführt. Produktionsmarker steht auf `3b0153f89753…`, Ledger bei 19, `db verify --strict` grün. Die Abschnitte 2–6 beschreiben den Zustand *vor* dem Release; Ablauf und Einschränkungen stehen im Abschnitt „Nachtrag: Release am 29.11.2026“ am Ende des Dokuments.
 Gegenstand: abschließende Datenbank- und Release-Prüfung des Etherpiraten-Senderverzeichnisses
 Produktionsprojekt: `webradio` (Vercel), Produktions-URL `https://webradio-weld.vercel.app`
 Datenbank: Prisma Postgres, PostgreSQL 17.2
@@ -294,3 +296,39 @@ Alle genannten Dateien liegen in einem git-ignorierten Verzeichnis und sind nich
 - Deployment: **nicht durchgeführt**.
 - Commits/Push/Merge: **nicht durchgeführt**.
 - Nächster Schritt: ausdrückliche Freigabe für Migration und Veröffentlichung; vor dem Launch B1 in Vercel bestätigen und B2 mit einer echten Testmail abschließen.
+
+---
+
+## Nachtrag: Release am 29.11.2026
+
+Die zuvor offenen Blocker sind wie folgt abgeschlossen:
+
+| Blocker | Status |
+| --- | --- |
+| B1 Auth-Origin | **bestätigt.** `/api/auth/providers` meldet `signinUrl`/`callbackUrl` auf `https://webradio-weld.vercel.app`; CSRF-Endpunkt 200; Anmeldung mit ungültigen Daten 401 `CredentialsSignin` ohne Session. Ein *erfolgreicher* Login wurde mangels Zugangsdaten nicht getestet. |
+| B2 SMTP | **offen.** Keine `EMAIL_*`-Variablen in Produktion, `EMAIL_DELIVERY_ENABLED` nicht gesetzt; Zustellung bleibt pausiert. Keine Testmail. |
+| B3 Abhängigkeiten | **erledigt.** `npm audit --omit=dev`: 0 Schwachstellen; `nodemailer ^10.6.1` mit Override; Lockfile unverändert konsistent. |
+| B4 Security-Header | **erledigt und live bestätigt.** CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` auf HTML- und API-Antworten; HSTS `max-age=63072000; includeSubDomains; preload`. |
+
+### Durchführung
+
+| Schritt | Ergebnis |
+| --- | --- |
+| Migration `20261129T1306_etherpiraten_station_directory` | angewendet, 42 additive Operationen |
+| Marker | `763e3b57bc99…` → `3b0153f89753…` |
+| Ledger | 18 → 19 Einträge |
+| `db verify --strict` | „Database marker and schema match contract“ |
+| Backup vor Migration | `.acceptance/backups/webradio-production-20261129.dump.enc`, entschlüsselt SHA-256 `a27dbf0f…` (deckungsgleich mit dem dokumentierten Wert) |
+| Deployment | `webradio-qybvwpcmp-ramonoltmann-3017s-projects.vercel.app`, Alias `https://webradio-weld.vercel.app` |
+| Preflight | 26/26 Checks, Exit 0 |
+| Datenintegrität | keine Tabelle verloren; 8 neue Tabellen leer; keine `CustomLink`-Duplikate; nur `RateLimitBucket` durch eigene Requests von 64 auf 65 |
+
+### Verbleibende Einschränkungen
+
+- Keine SMTP-Zugangsdaten, kein echter Mailversand.
+- Kein erfolgreicher Login getestet (keine Produktions-Zugangsdaten).
+- Unbekannter Sender-Slug: HTTP 200 mit 404-Oberfläche und `noindex` (Soft-404).
+- Integrationssuite lokal nicht ausführbar (kein PostgreSQL auf `127.0.0.1:5432`).
+- Der Release-Branch ist nicht gepusht; produziert wurde per Vercel-CLI aus dem lokalen Commit `9f60a66`.
+
+**Gesamtstatus:** RELEASE TEILWEISE ERFOLGREICH – Deployment, Migration, Header und öffentliche Abnahme sind grün; Mailversand und ein echter Login bleiben unverifiziert.

@@ -262,3 +262,22 @@ Ausführung in `src/lib/translation/schedule-execution.ts`.
 Zeichen, keine Fehler, ~37 s) — die neue Übersetzungen warten wie vorgesehen auf
 Freigabe im Adminbereich. `CRON_SECRET` fehlt weiterhin in Produktion; der
 externe Trigger bleibt daher bis zum Setzen des Werts bei 503.
+
+---
+
+## Etherpiraten-Senderverzeichnis (29.11.2026)
+
+| Feld | Wert |
+| --- | --- |
+| Branch / Commit | `release/etherpiraten-station-directory`, `9f60a66` (Basis `a084135`) |
+| Deployment | `webradio-qybvwpcmp-ramonoltmann-3017s-projects.vercel.app` → Alias `https://webradio-weld.vercel.app` |
+| Migration | `20261129T1306_etherpiraten_station_directory`, Marker `763e3b57…` → `3b0153f8…`, Ledger 19 |
+| Backup | `.acceptance/backups/webradio-production-20261129.dump.enc`, entschlüsselt SHA-256 `a27dbf0f…` |
+| Tests | Typecheck 0, 987 Unit-Tests grün, Lint 0 Fehler, Build 0, `npm audit --omit=dev` 0 |
+| Preflight | 26/26 Checks gegen die Produktions-URL |
+| Live-Abnahme | `/de`, `/nl`, Verzeichnis, Einreichung 200; anonyme Admin-APIs 401; Admin-Seite 307 zum Login; `/api/ready` 200 mit `no-store` |
+| Offen | SMTP ohne Zugangsdaten, kein echter Login getestet, Soft-404 bei unbekannten Sender-Slugs, Integrationssuite lokal nicht ausführbar |
+
+**Rollback:** Alias auf das vorherige Deployment `webradio-51jer1y96-ramonoltmann-3017s-projects.vercel.app` zurücksetzen. Die Migration ist rein additiv und hat keine Rückwärtsmigration; ein Datenbank-Rollback entspricht einem Restore des oben genannten Backups (Plattform-Extension `prisma_postgres` nur über Prisma Postgres wiederherstellbar).
+
+Detailbericht: `docs/ETHERPIRATEN_STATION_DIRECTORY_REPORT.md` §12 und `docs/ETHERPIRATEN_PRODUCTION_READINESS_REPORT.md` (Nachtrag).

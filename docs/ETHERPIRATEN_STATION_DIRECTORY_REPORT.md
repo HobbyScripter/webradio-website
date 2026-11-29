@@ -298,4 +298,63 @@ Es wurden **keine** Commits, kein Push, kein Merge und kein Deployment durchgef�
 5. Optional: explizite Origin-Prüfung für mutierende APIs, geplanter Stream-Erreichbarkeitscheck, E2E-Tests für die Browser-Flows.
 6. Erst danach Produktionsmigration und Release-Prüfung.
 
-**Status:** Entwicklungsarbeiten abgeschlossen. Die abschließende Datenbank- und Release-Prüfung wartet auf ausdrückliche Freigabe.
+**Status:** Entwickelt, deployt und migriert am 29.11.2026. Ablauf, Prüfergebnisse und Einschränkungen stehen in §12.
+
+---
+
+## 12. Release am 29.11.2026
+
+| Feld | Wert |
+| --- | --- |
+| Release-Zeitpunkt | 2026-11-29, 17:38 UTC |
+| Branch | `release/etherpiraten-station-directory` (5 Commits ab `e25fe97`, nicht gepusht) |
+| Release-Commits | `a084135` (Funktionsumfang), `ea4013d`, `7645f91`, `053f9c4`, `9f60a66` (404-Verhalten der Detailroute) |
+| Deployment (final) | `webradio-qybvwpcmp-ramonoltmann-3017s-projects.vercel.app` |
+| Produktions-URL | `https://webradio-weld.vercel.app` (Alias nach Deployment bestätigt) |
+| Migration | `20261129T1306_etherpiraten_station_directory`, 42 additive Operationen |
+| Marker | `763e3b57…` → `3b0153f8…`, `db verify --strict` grün |
+| Migration-Ledger | 18 → 19 Einträge |
+| Backup | `.acceptance/backups/webradio-production-20261129.dump.enc` (AES-256-CBC/PBKDF2), entschlüsselt SHA-256 `a27dbf0f…` wie dokumentiert |
+
+### 12.1 Prüfungen vor dem Deployment
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `npm run type-check` | Exit 0 |
+| `npm test` | 87 Suites, 987 Tests grün |
+| `npm run lint` | 0 Fehler, 12 bekannte `no-img-element`-Warnungen |
+| `npm run build` | Exit 0 |
+| `npm audit --omit=dev` | 0 Schwachstellen |
+| Integrationssuite (`npm run test:integration`) | **nicht ausführbar** – kein lokaler PostgreSQL auf `127.0.0.1:5432`, Docker-Daemon gestoppt |
+
+### 12.2 Deployment und Preflight
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `vercel deploy --prod` | Ready, Alias `webradio-weld.vercel.app` gesetzt |
+| `npm run preflight:release -- https://webradio-weld.vercel.app` | 26/26 Checks, Exit 0 (vor und nach der Migration) |
+| Security-Header (HTML + API) | CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` vorhanden; HSTS `max-age=63072000; includeSubDomains; preload` |
+| `/api/ready` | 200, `checks.database: ok`, `Cache-Control: no-store` |
+
+### 12.3 Live-Abnahme
+
+| Route / Prüfung | Ergebnis |
+| --- | --- |
+| `/de`, `/nl` | 200 |
+| `/de/radio-stations`, `/nl/radio-stations` | 200, Überschrift je Sprache |
+| `/de/radio-stations/submit` | 200 |
+| `/api/radio-stations`, `?locale=nl` | 200, `stations: []` (noch keine veröffentlichten Sender) |
+| `/api/radio-stations/my`, `/api/admin/radio-stations`, `/api/admin/data-sources` (anonym) | 401 |
+| `/de/admin/radio-stations` (anonym) | 307 → `/de/auth/login?callbackUrl=%2Fde%2Fadmin%2Fradio-stations` |
+| `POST /api/radio-stations` mit ungültiger Nutzlast | 400 (keine Daten geschrieben) |
+| `/api/health` | 200 |
+| Auth-Mechanik | CSRF-Token 200; Anmeldung mit ungültigen Daten 401 `CredentialsSignin`, keine Session |
+| Datenintegrität nach Migration | keine Tabelle verloren, 8 neue Verzeichnis-Tabellen leer, `CustomLink`/`CustomLinkLabel` ohne Duplikate, nur `RateLimitBucket` 64 → 65 durch eigene Requests |
+
+### 12.4 Bekannte Einschränkungen
+
+- **SMTP weiterhin ohne Zugangsdaten.** In Produktion existieren keine `EMAIL_*`-Variablen; `EMAIL_DELIVERY_ENABLED` ist nicht gesetzt, Zustellung bleibt pausiert. Ein echter Testversand wurde nicht durchgeführt.
+- **Kein echter Login getestet.** Für einen erfolgreichen Anmelde- und Rollentest fehlen Produktions-Zugangsdaten; geprüft ist nur die Fehler- und Schutzseite.
+- **Unbekannter Sender-Slug antwortet mit HTTP 200** und rendert die 404-Oberfläche mit `noindex` (Soft-404). `/de/plugins/…` und `/de/news/…` liefern dagegen echte 404; die Ursache ist die vorgerenderte Shell der Route (Partial Prerender), die vor dem Slug-Lookup ausgeliefert wird. Kein Datenleck, aber SEO-seitig nicht ideal.
+- **Integrationssuite nicht gelaufen** (siehe 12.1).
+- **Kein Push/Merge.** Der Release-Branch liegt nur lokal vor; Produktion wurde per Vercel-CLI aus dem Arbeitsbaum deployt. Ein späterer Git-Deploy müsste den Branch zuerst nach `master` bringen.
