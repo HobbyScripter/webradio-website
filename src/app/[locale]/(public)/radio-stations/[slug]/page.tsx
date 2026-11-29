@@ -21,20 +21,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locale = parseLocale(rawLocale) ?? DEFAULT_LOCALE;
   const { t } = createServerI18n(locale);
 
-  try {
-    const station = await RadioStationService.getStationBySlug(slug);
-    if (!station) {
-      return { title: t('radioStation.title'), robots: { index: false, follow: false } };
-    }
-    return pageMetadata({
-      locale,
-      path: `/radio-stations/${station.slug}`,
-      title: station.name,
-      description: station.description ?? t('radioStation.subtitle'),
-    });
-  } catch {
-    return { title: t('radioStation.title'), robots: { index: false, follow: false } };
+  // `notFound()` must run during metadata generation: once the page has
+  // started streaming the status is already 200 and only a soft 404 is left.
+  const station = await RadioStationService.getStationBySlug(slug).catch(() => null);
+  if (!station) {
+    notFound();
   }
+  return pageMetadata({
+    locale,
+    path: `/radio-stations/${station.slug}`,
+    title: station.name,
+    description: station.description ?? t('radioStation.subtitle'),
+  });
 }
 
 export default async function RadioStationDetailPage({ params }: PageProps) {
