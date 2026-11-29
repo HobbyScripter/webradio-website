@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
 import Link from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { RadioStationService } from '@/lib/radio-stations/service';
@@ -8,7 +7,9 @@ import { parseLocale, DEFAULT_LOCALE } from '@/i18n/config';
 import { pageMetadata } from '@/lib/seo';
 
 // Detail pages must be able to answer with a real 404 status, so this route
-// opts out of instant-navigation streaming and blocks on the slug lookup.
+// opts out of instant-navigation streaming and blocks on the slug lookup. It
+// deliberately does not call `connection()`: that would flush the shell before
+// the lookup runs, turning a missing station into a 200 soft 404.
 export const instant = false;
 
 type PageProps = {
@@ -37,7 +38,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function RadioStationDetailPage({ params }: PageProps) {
-  await connection();
   const { locale: rawLocale, slug } = await params;
   const locale = parseLocale(rawLocale) ?? DEFAULT_LOCALE;
   const { t } = createServerI18n(locale);
