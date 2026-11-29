@@ -19,6 +19,9 @@ type PageProps = {
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  // Without this the route is served as a prerendered shell with a fixed 200
+  // status; the lookup (and its 404) would then only arrive after the flush.
+  await connection();
   const { locale: rawLocale, slug } = await params;
   const locale = parseLocale(rawLocale) ?? DEFAULT_LOCALE;
   const { t } = createServerI18n(locale);
