@@ -24,6 +24,7 @@ import {
   LayersIcon,
   GlobeIcon,
   SettingsIcon,
+  DatabaseIcon,
 } from '@/components/ui/icons';
 
 type LayoutProps = {
@@ -81,6 +82,16 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
       icon: <UserIcon className="h-5 w-5" />,
     },
     { label: t('admin.navNews'), href: '/admin/news', icon: <NewsIcon className="h-5 w-5" /> },
+    {
+      label: t('admin.navRadioStations'),
+      href: '/admin/radio-stations',
+      icon: <RadioIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('admin.navDataSources'),
+      href: '/admin/data-sources',
+      icon: <DatabaseIcon className="h-5 w-5" />,
+    },
     { label: t('admin.navLegal'), href: '/admin/legal', icon: <BookIcon className="h-5 w-5" /> },
     { label: t('admin.navAnalytics'), href: '/admin/analytics', icon: <RadioIcon className="h-5 w-5" /> },
     { label: t('admin.navAdvertising'), href: '/admin/advertising', icon: <LayersIcon className="h-5 w-5" /> },

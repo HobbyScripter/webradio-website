@@ -77,7 +77,14 @@ export function isAccountAccessible(
   return !isSuspensionActive(status, suspendedUntil, now);
 }
 
-export type AccountNavIcon = 'user' | 'settings' | 'shield' | 'code' | 'server' | 'logout';
+export type AccountNavIcon =
+  | 'user'
+  | 'settings'
+  | 'shield'
+  | 'code'
+  | 'server'
+  | 'logout'
+  | 'radio';
 
 export type AccountNavItem = {
   key: string;
@@ -98,6 +105,13 @@ export const ACCOUNT_NAV_ITEMS: readonly AccountNavItem[] = [
     labelKey: 'account.navOverview',
     href: '/account',
     icon: 'user',
+    requiredRole: 'USER',
+  },
+  {
+    key: 'radio-stations',
+    labelKey: 'account.navRadioStations',
+    href: '/account/radio-stations',
+    icon: 'radio',
     requiredRole: 'USER',
   },
   {

@@ -16,6 +16,7 @@ import {
   CodeIcon,
   ServerIcon,
   ChevronRightIcon,
+  RadioIcon,
 } from '@/components/ui/icons';
 import { PRODUCT_REPOSITORY_URL } from '@/lib/site';
 import { getAccountNavItems, ROLE_LABEL_KEYS, type AccountNavIcon } from '@/lib/roles';
@@ -93,6 +94,8 @@ export default function MobileMenu({
         return <CodeIcon className="h-4 w-4" />;
       case 'server':
         return <ServerIcon className="h-4 w-4" />;
+      case 'radio':
+        return <RadioIcon className="h-4 w-4" />;
       default:
         return <UserIcon className="h-4 w-4" />;
     }

@@ -33,7 +33,9 @@
     "releases": "Releases",
     "docs": "Documentation",
     "news": "News",
-    "home": "Home"
+    "home": "Home",
+    "radioStations": "Station directory",
+    "submitStation": "Submit a station"
   },
   "header": {
     "developer": "Developers",
@@ -142,7 +144,8 @@
     "securityDesc": "Change your password and manage sessions",
     "developerArea": "Developer area",
     "developerAreaDesc": "Manage plugins and themes",
-    "loading": "Loading account data …"
+    "loading": "Loading account data …",
+    "navRadioStations": "My stations"
   },
   "auth": {
     "accountTitle": "Account",
@@ -340,7 +343,9 @@
         "INVALID_ICON": "That icon is not available."
       },
       "iconLabel": "Icon"
-    }
+    },
+    "navRadioStations": "Station directory",
+    "navDataSources": "Data sources"
   },
   "errors": {
     "title": "An error occurred",
@@ -506,6 +511,102 @@
     },
     "warning": {
       "macos": "macOS is not available yet. A .deb package is not included in every release; only the files actually attached to each release are authoritative."
+    }
+  },
+  "radioStation": {
+    "title": "Etherpiraten station directory",
+    "subtitle": "Discover free, community-driven radio stations from Germany, the Netherlands and beyond.",
+    "searchPlaceholder": "Search stations …",
+    "allCountries": "All countries",
+    "allLanguages": "All languages",
+    "allGenres": "All genres",
+    "empty": "No stations found.",
+    "details": "View details",
+    "backToDirectory": "Back to the directory",
+    "country": "Country",
+    "language": "Language",
+    "genre": "Genre",
+    "website": "Website",
+    "email": "E-mail",
+    "social": "Social media",
+    "stream": "Stream",
+    "verifiedPartner": "Verified partner",
+    "operatorSubmitted": "Submitted by the operator",
+    "submit": {
+      "title": "Submit a station",
+      "intro": "Submit a station with or without an account. Every submission is reviewed by hand.",
+      "name": "Station name",
+      "description": "Description",
+      "contactEmail": "Contact e-mail",
+      "contactEmailHint": "Only used for moderation questions. Never published.",
+      "operator": "I operate this station myself",
+      "action": "Submit station",
+      "success": "Your station was submitted. We will review the details and get back to you by e-mail.",
+      "error": "The submission failed. Please check your details."
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "PENDING_REVIEW": "Under review",
+      "NEEDS_INFORMATION": "Question open",
+      "CHANGES_REQUESTED": "Changes requested",
+      "APPROVED": "Approved",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "SUSPENDED": "Suspended",
+      "WITHDRAWN": "Withdrawn",
+      "ARCHIVED": "Archived"
+    },
+    "account": {
+      "title": "My stations",
+      "intro": "Manage your submissions and read moderation questions.",
+      "empty": "You have not submitted any stations yet.",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Do you really want to withdraw this station? It disappears from the public directory.",
+      "withdrawSuccess": "The station was withdrawn.",
+      "noMessages": "No messages.",
+      "error": "The action failed."
+    },
+    "admin": {
+      "title": "Station management",
+      "intro": "Review submissions, request information, suspend stations and lift suspensions.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "lift": "Lift suspension",
+      "question": "Question from moderation",
+      "reason": "Public reason",
+      "internalNote": "Internal note (not public)",
+      "history": "History",
+      "noHistory": "No decisions yet.",
+      "empty": "No stations in this view.",
+      "submissionCount": "Submissions: {count}",
+      "sourcesIntro": "Manage the sources station information comes from and document their terms of use.",
+      "partnersTitle": "Partner management",
+      "sourcesTitle": "Source management",
+      "sourceCreate": "Add source",
+      "sourceEdit": "Edit source",
+      "sourceEmpty": "No sources recorded yet.",
+      "sourceName": "Source name",
+      "sourceWebsite": "Source website",
+      "sourceType": "Source type",
+      "sourceTerms": "Terms of use",
+      "sourceImport": "Import allowed"
+    },
+    "emails": {
+      "submissionSubject": "Your station “{station}” was submitted",
+      "submissionBody": "thank you for your submission. We are reviewing “{station}” by hand and will contact you once a decision has been made.",
+      "statusSubject": "New status for “{station}”: {status}",
+      "statusBody": "the status of your station “{station}” has changed: {status}.",
+      "questionSubject": "Question about “{station}”",
+      "questionBody": "the moderation team has a question about “{station}”: {message}",
+      "rejectionSubject": "“{station}” was not approved",
+      "rejectionBody": "your station “{station}” was not approved. Reason: {reason}",
+      "suspensionSubject": "“{station}” was suspended",
+      "suspensionBody": "your station “{station}” was suspended. Reason: {reason}",
+      "liftSubject": "The suspension of “{station}” was lifted",
+      "liftBody": "the suspension of your station “{station}” was lifted. The station is visible in the directory again.",
+      "untilLabel": "Suspended until: {date}"
     }
   }
 }

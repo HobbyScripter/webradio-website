@@ -33,7 +33,9 @@
     "releases": "Wydania",
     "docs": "Dokumentacja",
     "news": "Aktualności",
-    "home": "Strona główna"
+    "home": "Strona główna",
+    "radioStations": "Katalog stacji",
+    "submitStation": "Zgłoś stację"
   },
   "header": {
     "developer": "Deweloperzy",
@@ -142,7 +144,8 @@
     "securityDesc": "Zmień hasło i zarządzaj sesjami",
     "developerArea": "Strefa dewelopera",
     "developerAreaDesc": "Zarządzaj wtyczkami i motywami",
-    "loading": "Ładowanie danych konta …"
+    "loading": "Ładowanie danych konta …",
+    "navRadioStations": "Moje stacje"
   },
   "auth": {
     "accountTitle": "Konto",
@@ -340,7 +343,9 @@
         "INVALID_ICON": "Ta ikona nie jest dostępna."
       },
       "iconLabel": "Ikona"
-    }
+    },
+    "navRadioStations": "Katalog stacji",
+    "navDataSources": "Źródła danych"
   },
   "errors": {
     "title": "Wystąpił błąd",
@@ -506,6 +511,102 @@
     },
     "warning": {
       "macos": "macOS nie jest jeszcze dostępny. Pakiet .deb nie jest dołączany do każdego wydania; liczą się wyłącznie pliki faktycznie dołączone do danego wydania."
+    }
+  },
+  "radioStation": {
+    "title": "Katalog stacji Etherpiraten",
+    "subtitle": "Odkrywaj wolne, społecznościowe stacje radiowe z Niemiec, Holandii i nie tylko.",
+    "searchPlaceholder": "Szukaj stacji …",
+    "allCountries": "Wszystkie kraje",
+    "allLanguages": "Wszystkie języki",
+    "allGenres": "Wszystkie gatunki",
+    "empty": "Nie znaleziono stacji.",
+    "details": "Zobacz szczegóły",
+    "backToDirectory": "Wróć do katalogu",
+    "country": "Kraj",
+    "language": "Język",
+    "genre": "Gatunek",
+    "website": "Strona internetowa",
+    "email": "E-mail",
+    "social": "Media społecznościowe",
+    "stream": "Strumień",
+    "verifiedPartner": "Zweryfikowany partner",
+    "operatorSubmitted": "Zgłoszona przez operatora",
+    "submit": {
+      "title": "Zgłoś stację",
+      "intro": "Zgłoś stację z kontem lub bez. Każde zgłoszenie sprawdzamy ręcznie.",
+      "name": "Nazwa stacji",
+      "description": "Opis",
+      "contactEmail": "Kontaktowy adres e-mail",
+      "contactEmailHint": "Używany tylko do pytań moderacji. Nigdy nie jest publikowany.",
+      "operator": "Sam prowadzę tę stację",
+      "action": "Zgłoś stację",
+      "success": "Twoja stacja została zgłoszona. Sprawdzimy dane i odpowiemy e-mailem.",
+      "error": "Zgłoszenie nie powiodło się. Sprawdź swoje dane."
+    },
+    "status": {
+      "DRAFT": "Szkic",
+      "SUBMITTED": "Zgłoszona",
+      "PENDING_REVIEW": "W trakcie sprawdzania",
+      "NEEDS_INFORMATION": "Otwarte pytanie",
+      "CHANGES_REQUESTED": "Wymagane zmiany",
+      "APPROVED": "Zatwierdzona",
+      "PUBLISHED": "Opublikowana",
+      "REJECTED": "Odrzucona",
+      "SUSPENDED": "Zawieszona",
+      "WITHDRAWN": "Wycofana",
+      "ARCHIVED": "Zarchiwizowana"
+    },
+    "account": {
+      "title": "Moje stacje",
+      "intro": "Zarządzaj zgłoszeniami i czytaj pytania moderacji.",
+      "empty": "Nie zgłosiłeś jeszcze żadnej stacji.",
+      "withdraw": "Wycofaj",
+      "withdrawConfirm": "Czy na pewno chcesz wycofać tę stację? Zniknie z publicznego katalogu.",
+      "withdrawSuccess": "Stacja została wycofana.",
+      "noMessages": "Brak wiadomości.",
+      "error": "Operacja nie powiodła się."
+    },
+    "admin": {
+      "title": "Zarządzanie stacjami",
+      "intro": "Sprawdzaj zgłoszenia, proś o informacje, zawieszaj stacje i uchylaj zawieszenia.",
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć",
+      "suspend": "Zawieś",
+      "lift": "Uchyl zawieszenie",
+      "question": "Pytanie od moderacji",
+      "reason": "Publiczny powód",
+      "internalNote": "Notatka wewnętrzna (niepubliczna)",
+      "history": "Historia",
+      "noHistory": "Brak decyzji.",
+      "empty": "Brak stacji w tym widoku.",
+      "submissionCount": "Zgłoszenia: {count}",
+      "sourcesIntro": "Zarządzaj źródłami informacji o stacjach i dokumentuj ich warunki użytkowania.",
+      "partnersTitle": "Zarządzanie partnerami",
+      "sourcesTitle": "Zarządzanie źródłami",
+      "sourceCreate": "Dodaj źródło",
+      "sourceEdit": "Edytuj źródło",
+      "sourceEmpty": "Nie zapisano jeszcze źródeł.",
+      "sourceName": "Nazwa źródła",
+      "sourceWebsite": "Strona źródła",
+      "sourceType": "Typ źródła",
+      "sourceTerms": "Warunki użytkowania",
+      "sourceImport": "Import dozwolony"
+    },
+    "emails": {
+      "submissionSubject": "Twoja stacja „{station}” została zgłoszona",
+      "submissionBody": "dziękujemy za zgłoszenie. Sprawdzamy „{station}” ręcznie i skontaktujemy się po podjęciu decyzji.",
+      "statusSubject": "Nowy status stacji „{station}”: {status}",
+      "statusBody": "status Twojej stacji „{station}” zmienił się: {status}.",
+      "questionSubject": "Pytanie dotyczące „{station}”",
+      "questionBody": "moderacja ma pytanie dotyczące „{station}”: {message}",
+      "rejectionSubject": "„{station}” nie została zatwierdzona",
+      "rejectionBody": "Twoja stacja „{station}” nie została zatwierdzona. Powód: {reason}",
+      "suspensionSubject": "„{station}” została zawieszona",
+      "suspensionBody": "Twoja stacja „{station}” została zawieszona. Powód: {reason}",
+      "liftSubject": "Zawieszenie stacji „{station}” zostało uchylone",
+      "liftBody": "zawieszenie Twojej stacji „{station}” zostało uchylone. Stacja jest ponownie widoczna w katalogu.",
+      "untilLabel": "Zawieszona do: {date}"
     }
   }
 }

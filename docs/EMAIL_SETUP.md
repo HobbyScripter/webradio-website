@@ -72,7 +72,12 @@ enumerate accounts.
 | --- | --- | --- |
 | `RESEND_API_KEY` | server only | Resend API key (`re_…`). Never `NEXT_PUBLIC_`. |
 | `EMAIL_FROM` | server only | Sender, e.g. `WebRadio <noreply@example.com>`. Domain must be verified at the provider. |
-| `NEXTAUTH_URL` | server only | Public origin used to build links, e.g. `https://webradio-website.vercel.app`. |
+| `NEXTAUTH_URL` | server only | Public origin used to build links, e.g. `https://webradio-weld.vercel.app`. Must be the origin that actually serves the deployment. |
+| `EMAIL_DELIVERY_ENABLED` | server only | Must be exactly `"true"` to send. Unset or any other value pauses delivery. |
+| `EMAIL_SERVER_HOST` | server only | SMTP host, e.g. `smtp.example.com`. |
+| `EMAIL_SERVER_PORT` | server only | `587` (STARTTLS, default) or `465` (implicit TLS). |
+| `EMAIL_SERVER_USER` | server only | SMTP username, if the server requires authentication. |
+| `EMAIL_SERVER_PASSWORD` | server only | SMTP password or app-specific password. Never `NEXT_PUBLIC_`. |
 
 Set them in Vercel under **Settings → Environment Variables for both
 Preview and Production**, then redeploy so the running functions receive them.
@@ -97,6 +102,66 @@ never uses the request `Host` header and refuses plain HTTP outside loopback.
 None of this has been executed from this workspace. No account, key or DNS
 record exists yet, so **production delivery is not verified** until step 4
 succeeds.
+
+## Setting up SMTP
+
+SMTP is the provider-neutral fallback when no `RESEND_API_KEY` is set. The
+application requires TLS: port `587` uses STARTTLS, port `465` uses implicit
+TLS. A server without TLS is rejected by the transport configuration.
+
+1. Create a dedicated sending mailbox or SMTP credential at the provider
+   (transactional mail service, or the hosting mailbox). Do not use a personal
+   mailbox password; use an app-specific password where available.
+2. Publish SPF, DKIM and DMARC records for the sending domain. `EMAIL_FROM`
+   should be on that domain — a `*.vercel.app` address cannot be authenticated
+   for mail.
+3. Set the following variables in Vercel (Preview first, then Production) and
+   redeploy:
+
+   ```
+   EMAIL_DELIVERY_ENABLED="true"
+   EMAIL_SERVER_HOST="smtp.example.com"
+   EMAIL_SERVER_PORT="587"
+   EMAIL_SERVER_USER="webradio@example.com"
+   EMAIL_SERVER_PASSWORD="<app-specific password>"
+   EMAIL_FROM="WebRadio <noreply@example.com>"
+   NEXTAUTH_URL="https://webradio-weld.vercel.app"
+   ```
+
+4. Verify in a Preview deployment, never with a production user:
+   - trigger a password reset for a mailbox you control;
+   - confirm the message arrives and the link opens the **active** origin;
+   - check the function log for `[email] SMTP delivery failed` only when the
+     credentials are deliberately wrong.
+5. Only after the Preview test succeeds, set the same variables for Production
+   and redeploy.
+
+`EMAIL_DELIVERY_ENABLED` is the operator switch and is independent of the
+provider: setting SMTP credentials alone leaves delivery paused. Both the
+switch and a complete provider configuration are required.
+
+> The current production environment has neither SMTP variables nor
+> `EMAIL_DELIVERY_ENABLED`. Transactional mail is therefore paused, not merely
+> failing. That is a release blocker until a real test message has been
+> delivered.
+
+## Confirming the auth origin
+
+`NEXTAUTH_URL` drives the `__Secure-` cookie prefix and every link in
+verification and reset mail. A stale value sends users to a domain that does
+not serve the deployment.
+
+Check the live deployment before configuring mail:
+
+```bash
+curl -s https://webradio-weld.vercel.app/api/auth/providers
+```
+
+The returned `signinUrl` and `callbackUrl` must name the same origin that
+serves the site. On 29 November 2026 the live endpoints returned
+`https://webradio-weld.vercel.app`, while the local `.env.vercel.production`
+copy still named the retired `webradio-website.vercel.app`. The Vercel variable
+must be set to the active origin; do not rely on a copied env file.
 
 ## Local development and tests
 

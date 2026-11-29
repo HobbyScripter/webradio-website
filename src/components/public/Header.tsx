@@ -26,6 +26,7 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { labelKey: 'nav.plugins', href: '/plugins' },
+  { labelKey: 'nav.radioStations', href: '/radio-stations' },
   { labelKey: 'nav.themes', href: '/themes' },
   { labelKey: 'nav.releases', href: '/releases' },
   { labelKey: 'nav.docs', href: '/docs' },

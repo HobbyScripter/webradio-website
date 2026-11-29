@@ -28,6 +28,8 @@
   "nav": {
     "main": "Hauptnavigation",
     "mobileMain": "Mobile Hauptnavigation",
+    "radioStations": "Senderverzeichnis",
+    "submitStation": "Sender einreichen",
     "plugins": "Plugins",
     "themes": "Themes",
     "releases": "Releases",
@@ -142,7 +144,8 @@
     "securityDesc": "Passwort ändern und Sitzungen verwalten",
     "developerArea": "Developer-Bereich",
     "developerAreaDesc": "Plugins und Themes verwalten",
-    "loading": "Kontodaten werden geladen …"
+    "loading": "Kontodaten werden geladen …",
+    "navRadioStations": "Meine Sender"
   },
   "auth": {
     "accountTitle": "Konto",
@@ -340,7 +343,9 @@
         "INVALID_ICON": "Dieses Icon ist nicht verfügbar."
       },
       "iconLabel": "Icon"
-    }
+    },
+    "navRadioStations": "Senderverzeichnis",
+    "navDataSources": "Datenquellen"
   },
   "errors": {
     "title": "Ein Fehler ist aufgetreten",
@@ -506,6 +511,102 @@
     },
     "warning": {
       "macos": "macOS ist derzeit nicht verfügbar. Ein .deb-Paket ist nicht in jedem Release enthalten; maßgeblich sind ausschließlich die tatsächlich angehängten Dateien des jeweiligen Releases."
+    }
+  },
+  "radioStation": {
+    "title": "Etherpiraten-Senderverzeichnis",
+    "subtitle": "Entdecke freie, community-getriebene Radiosender aus Deutschland, den Niederlanden und darüber hinaus.",
+    "searchPlaceholder": "Sender suchen …",
+    "allCountries": "Alle Länder",
+    "allLanguages": "Alle Sprachen",
+    "allGenres": "Alle Musikrichtungen",
+    "empty": "Keine Sender gefunden.",
+    "details": "Details ansehen",
+    "backToDirectory": "Zurück zum Verzeichnis",
+    "country": "Land",
+    "language": "Sprache",
+    "genre": "Musikrichtung",
+    "website": "Website",
+    "email": "E-Mail",
+    "social": "Social Media",
+    "stream": "Stream",
+    "verifiedPartner": "Verifizierter Partner",
+    "operatorSubmitted": "Vom Betreiber eingereicht",
+    "submit": {
+      "title": "Sender einreichen",
+      "intro": "Reiche einen Sender ein – mit oder ohne Benutzerkonto. Wir prüfen jede Einreichung von Hand.",
+      "name": "Sendername",
+      "description": "Beschreibung",
+      "contactEmail": "Kontakt-E-Mail",
+      "contactEmailHint": "Nur für Rückfragen der Moderation. Wird nicht veröffentlicht.",
+      "operator": "Ich betreibe diesen Sender selbst",
+      "action": "Sender einreichen",
+      "success": "Dein Sender wurde erfolgreich eingereicht. Wir prüfen die Angaben und melden uns per E-Mail.",
+      "error": "Die Einreichung ist fehlgeschlagen. Bitte prüfe deine Angaben."
+    },
+    "status": {
+      "DRAFT": "Entwurf",
+      "SUBMITTED": "Eingereicht",
+      "PENDING_REVIEW": "In Prüfung",
+      "NEEDS_INFORMATION": "Rückfrage offen",
+      "CHANGES_REQUESTED": "Änderungen erforderlich",
+      "APPROVED": "Freigegeben",
+      "PUBLISHED": "Veröffentlicht",
+      "REJECTED": "Abgelehnt",
+      "SUSPENDED": "Gesperrt",
+      "WITHDRAWN": "Zurückgezogen",
+      "ARCHIVED": "Archiviert"
+    },
+    "account": {
+      "title": "Meine Sender",
+      "intro": "Verwalte deine Einreichungen und lies Rückfragen der Moderation.",
+      "empty": "Du hast noch keine Sender eingereicht.",
+      "withdraw": "Zurückziehen",
+      "withdrawConfirm": "Möchtest du diesen Sender wirklich zurückziehen? Er verschwindet aus dem öffentlichen Verzeichnis.",
+      "withdrawSuccess": "Der Sender wurde zurückgezogen.",
+      "noMessages": "Keine Nachrichten.",
+      "error": "Die Aktion ist fehlgeschlagen."
+    },
+    "admin": {
+      "title": "Sender-Verwaltung",
+      "intro": "Prüfe Einreichungen, frage Informationen nach, sperre Sender und hebe Sperren wieder auf.",
+      "approve": "Freigeben",
+      "reject": "Ablehnen",
+      "suspend": "Sperren",
+      "lift": "Sperre aufheben",
+      "question": "Rückfrage der Moderation",
+      "reason": "Öffentlicher Grund",
+      "internalNote": "Interne Notiz (nicht öffentlich)",
+      "history": "Verlauf",
+      "noHistory": "Noch keine Entscheidungen.",
+      "empty": "Keine Sender in dieser Ansicht.",
+      "submissionCount": "Einreichungen: {count}",
+      "sourcesIntro": "Verwalte Quellen, aus denen Senderinformationen stammen, und dokumentiere deren Nutzungsbedingungen.",
+      "partnersTitle": "Partnerverwaltung",
+      "sourcesTitle": "Quellenverwaltung",
+      "sourceCreate": "Quelle anlegen",
+      "sourceEdit": "Quelle bearbeiten",
+      "sourceEmpty": "Noch keine Quellen erfasst.",
+      "sourceName": "Name der Quelle",
+      "sourceWebsite": "Website der Quelle",
+      "sourceType": "Quellentyp",
+      "sourceTerms": "Nutzungsbedingungen",
+      "sourceImport": "Import erlaubt"
+    },
+    "emails": {
+      "submissionSubject": "Dein Sender „{station}“ wurde eingereicht",
+      "submissionBody": "vielen Dank für deine Einreichung. Wir prüfen „{station}“ von Hand und melden uns, sobald es eine Entscheidung gibt.",
+      "statusSubject": "Neuer Status für „{station}“: {status}",
+      "statusBody": "der Status deines Senders „{station}“ hat sich geändert: {status}.",
+      "questionSubject": "Rückfrage zu „{station}“",
+      "questionBody": "die Moderation hat eine Rückfrage zu „{station}“: {message}",
+      "rejectionSubject": "„{station}“ wurde nicht freigegeben",
+      "rejectionBody": "dein Sender „{station}“ wurde nicht freigegeben. Grund: {reason}",
+      "suspensionSubject": "„{station}“ wurde gesperrt",
+      "suspensionBody": "dein Sender „{station}“ wurde gesperrt. Grund: {reason}",
+      "liftSubject": "Die Sperre für „{station}“ wurde aufgehoben",
+      "liftBody": "die Sperre für deinen Sender „{station}“ wurde aufgehoben. Der Sender ist wieder im Verzeichnis sichtbar.",
+      "untilLabel": "Sperre bis: {date}"
     }
   }
 }

@@ -1,0 +1,2058 @@
+[
+  {
+    "id": "table.DataSource",
+    "label": "Create table \"DataSource\"",
+    "summary": "Creates table \"DataSource\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DataSource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DataSource\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DataSource\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DataSource\"",
+        "sql": "CREATE TABLE \"public\".\"DataSource\" (\n  \"canImport\" bool DEFAULT false NOT NULL,\n  \"contactEmail\" text,\n  \"country\" text,\n  \"createdAt\" timestamptz NOT NULL,\n  \"errorLog\" text,\n  \"id\" text NOT NULL,\n  \"lastImportAt\" timestamptz,\n  \"lastImportStatus\" text,\n  \"name\" text NOT NULL,\n  \"sourceType\" text NOT NULL,\n  \"termsOfUse\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"websiteUrl\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DataSource\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DataSource\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStation",
+    "label": "Create table \"RadioStation\"",
+    "summary": "Creates table \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStation\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStation\" (\n  \"country\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"description\" text,\n  \"genre\" text,\n  \"id\" text NOT NULL,\n  \"isVerifiedPartner\" bool DEFAULT false NOT NULL,\n  \"language\" text,\n  \"lastStreamCheck\" timestamptz,\n  \"logoUrl\" text,\n  \"name\" text NOT NULL,\n  \"partnerStatus\" text DEFAULT 'NONE' NOT NULL,\n  \"publicEmail\" text,\n  \"publishedAt\" timestamptz,\n  \"slug\" text NOT NULL,\n  \"socialMedia\" text,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"streamFormat\" text,\n  \"streamIsReachable\" bool,\n  \"streamUrl\" text,\n  \"submittedAsSelf\" bool DEFAULT false NOT NULL,\n  \"submittedBy\" text,\n  \"suspendedAt\" timestamptz,\n  \"suspendedUntil\" timestamptz,\n  \"type\" text DEFAULT 'UNKNOWN' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"websiteUrl\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"RadioStation_status_check_3b1a7f78\" CHECK (\"status\" IN ('DRAFT', 'SUBMITTED', 'PENDING_REVIEW', 'NEEDS_INFORMATION', 'CHANGES_REQUESTED', 'APPROVED', 'PUBLISHED', 'REJECTED', 'SUSPENDED', 'WITHDRAWN', 'ARCHIVED')),\n  CONSTRAINT \"RadioStation_type_check_b37870ae\" CHECK (\"type\" IN ('PIRATE', 'COMMUNITY', 'INTERNET', 'UNKNOWN'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStationMessage",
+    "label": "Create table \"RadioStationMessage\"",
+    "summary": "Creates table \"RadioStationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStationMessage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationMessage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStationMessage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStationMessage\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStationMessage\" (\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"message\" text NOT NULL,\n  \"sender\" text NOT NULL,\n  \"submissionId\" text NOT NULL,\n  \"userId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStationMessage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationMessage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStationMessage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStationModeration",
+    "label": "Create table \"RadioStationModeration\"",
+    "summary": "Creates table \"RadioStationModeration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStationModeration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStationModeration\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStationModeration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStationModeration\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStationModeration\" (\n  \"action\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"internalNote\" text,\n  \"performedBy\" text NOT NULL,\n  \"reason\" text NOT NULL,\n  \"stationId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStationModeration\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStationModeration\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStationPartnerHistory",
+    "label": "Create table \"RadioStationPartnerHistory\"",
+    "summary": "Creates table \"RadioStationPartnerHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStationPartnerHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStationPartnerHistory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationPartnerHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStationPartnerHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStationPartnerHistory\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStationPartnerHistory\" (\n  \"action\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"details\" text,\n  \"id\" text NOT NULL,\n  \"performedBy\" text,\n  \"stationId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStationPartnerHistory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationPartnerHistory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStationPartnerHistory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStationStream",
+    "label": "Create table \"RadioStationStream\"",
+    "summary": "Creates table \"RadioStationStream\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStationStream"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStationStream\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationStream\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStationStream\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStationStream\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStationStream\" (\n  \"createdAt\" timestamptz NOT NULL,\n  \"format\" text,\n  \"id\" text NOT NULL,\n  \"isPrimary\" bool DEFAULT false NOT NULL,\n  \"isReachable\" bool,\n  \"lastChecked\" timestamptz,\n  \"responseTime\" int4,\n  \"stationId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStationStream\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationStream\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStationStream\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStationSubmission",
+    "label": "Create table \"RadioStationSubmission\"",
+    "summary": "Creates table \"RadioStationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStationSubmission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStationSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStationSubmission\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStationSubmission\" (\n  \"contactEmail\" text,\n  \"contactName\" text,\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"locale\" text,\n  \"moderationNote\" text,\n  \"rejectionReason\" text,\n  \"stationId\" text NOT NULL,\n  \"status\" text DEFAULT 'SUBMITTED' NOT NULL,\n  \"submittedAsSelf\" bool DEFAULT false NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"RadioStationSubmission_status_check_3b1a7f78\" CHECK (\"status\" IN ('DRAFT', 'SUBMITTED', 'PENDING_REVIEW', 'NEEDS_INFORMATION', 'CHANGES_REQUESTED', 'APPROVED', 'PUBLISHED', 'REJECTED', 'SUSPENDED', 'WITHDRAWN', 'ARCHIVED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStationSubmission\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStationSubmission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RadioStationSuspension",
+    "label": "Create table \"RadioStationSuspension\"",
+    "summary": "Creates table \"RadioStationSuspension\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RadioStationSuspension"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RadioStationSuspension\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RadioStationSuspension\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RadioStationSuspension\"",
+        "sql": "CREATE TABLE \"public\".\"RadioStationSuspension\" (\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"internalNote\" text,\n  \"liftedAt\" timestamptz,\n  \"liftedBy\" text,\n  \"reason\" text NOT NULL,\n  \"stationId\" text NOT NULL,\n  \"suspendedAt\" timestamptz NOT NULL,\n  \"suspendedUntil\" timestamptz,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RadioStationSuspension\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RadioStationSuspension\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.RadioStation.RadioStation_slug_key",
+    "label": "Add unique constraint on \"RadioStation\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RadioStation_slug_key",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RadioStation_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStation_slug_key",
+          "public",
+          "\"public\".\"RadioStation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"RadioStation_slug_key\" on \"RadioStation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RadioStation_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStation\" ADD CONSTRAINT \"RadioStation_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"RadioStation_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "RadioStation_slug_key",
+          "public",
+          "\"public\".\"RadioStation\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DataSource.DataSource_canImport_idx_a799601c",
+    "label": "Create index \"DataSource_canImport_idx_a799601c\" on \"DataSource\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DataSource_canImport_idx_a799601c",
+        "table": "DataSource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DataSource_canImport_idx_a799601c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource_canImport_idx_a799601c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DataSource_canImport_idx_a799601c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DataSource_canImport_idx_a799601c\"",
+        "sql": "CREATE INDEX \"DataSource_canImport_idx_a799601c\" ON \"public\".\"DataSource\" (\"canImport\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DataSource_canImport_idx_a799601c\" exists on \"DataSource\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource_canImport_idx_a799601c\"",
+          "i",
+          "I",
+          "\"public\".\"DataSource\"",
+          "btree",
+          "[\"canImport\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DataSource.DataSource_country_idx_c3994778",
+    "label": "Create index \"DataSource_country_idx_c3994778\" on \"DataSource\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DataSource_country_idx_c3994778",
+        "table": "DataSource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DataSource_country_idx_c3994778\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource_country_idx_c3994778\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DataSource_country_idx_c3994778\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DataSource_country_idx_c3994778\"",
+        "sql": "CREATE INDEX \"DataSource_country_idx_c3994778\" ON \"public\".\"DataSource\" (\"country\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DataSource_country_idx_c3994778\" exists on \"DataSource\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource_country_idx_c3994778\"",
+          "i",
+          "I",
+          "\"public\".\"DataSource\"",
+          "btree",
+          "[\"country\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DataSource.DataSource_lastImportAt_idx_92434c12",
+    "label": "Create index \"DataSource_lastImportAt_idx_92434c12\" on \"DataSource\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DataSource_lastImportAt_idx_92434c12",
+        "table": "DataSource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DataSource_lastImportAt_idx_92434c12\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource_lastImportAt_idx_92434c12\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DataSource_lastImportAt_idx_92434c12\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DataSource_lastImportAt_idx_92434c12\"",
+        "sql": "CREATE INDEX \"DataSource_lastImportAt_idx_92434c12\" ON \"public\".\"DataSource\" (\"lastImportAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DataSource_lastImportAt_idx_92434c12\" exists on \"DataSource\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DataSource_lastImportAt_idx_92434c12\"",
+          "i",
+          "I",
+          "\"public\".\"DataSource\"",
+          "btree",
+          "[\"lastImportAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_country_idx_c3994778",
+    "label": "Create index \"RadioStation_country_idx_c3994778\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_country_idx_c3994778",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_country_idx_c3994778\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_country_idx_c3994778\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_country_idx_c3994778\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_country_idx_c3994778\"",
+        "sql": "CREATE INDEX \"RadioStation_country_idx_c3994778\" ON \"public\".\"RadioStation\" (\"country\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_country_idx_c3994778\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_country_idx_c3994778\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"country\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_isVerifiedPartner_idx_2fb9b08d",
+    "label": "Create index \"RadioStation_isVerifiedPartner_idx_2fb9b08d\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_isVerifiedPartner_idx_2fb9b08d",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_isVerifiedPartner_idx_2fb9b08d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_isVerifiedPartner_idx_2fb9b08d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_isVerifiedPartner_idx_2fb9b08d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_isVerifiedPartner_idx_2fb9b08d\"",
+        "sql": "CREATE INDEX \"RadioStation_isVerifiedPartner_idx_2fb9b08d\" ON \"public\".\"RadioStation\" (\"isVerifiedPartner\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_isVerifiedPartner_idx_2fb9b08d\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_isVerifiedPartner_idx_2fb9b08d\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"isVerifiedPartner\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_language_idx_28a6f524",
+    "label": "Create index \"RadioStation_language_idx_28a6f524\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_language_idx_28a6f524",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_language_idx_28a6f524\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_language_idx_28a6f524\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_language_idx_28a6f524\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_language_idx_28a6f524\"",
+        "sql": "CREATE INDEX \"RadioStation_language_idx_28a6f524\" ON \"public\".\"RadioStation\" (\"language\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_language_idx_28a6f524\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_language_idx_28a6f524\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"language\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_partnerStatus_idx_88b2dabd",
+    "label": "Create index \"RadioStation_partnerStatus_idx_88b2dabd\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_partnerStatus_idx_88b2dabd",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_partnerStatus_idx_88b2dabd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_partnerStatus_idx_88b2dabd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_partnerStatus_idx_88b2dabd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_partnerStatus_idx_88b2dabd\"",
+        "sql": "CREATE INDEX \"RadioStation_partnerStatus_idx_88b2dabd\" ON \"public\".\"RadioStation\" (\"partnerStatus\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_partnerStatus_idx_88b2dabd\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_partnerStatus_idx_88b2dabd\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"partnerStatus\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_status_idx_e98638ab",
+    "label": "Create index \"RadioStation_status_idx_e98638ab\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_status_idx_e98638ab",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"RadioStation_status_idx_e98638ab\" ON \"public\".\"RadioStation\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_status_idx_e98638ab\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_submittedBy_idx_7a456627",
+    "label": "Create index \"RadioStation_submittedBy_idx_7a456627\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_submittedBy_idx_7a456627",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_submittedBy_idx_7a456627\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_submittedBy_idx_7a456627\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_submittedBy_idx_7a456627\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_submittedBy_idx_7a456627\"",
+        "sql": "CREATE INDEX \"RadioStation_submittedBy_idx_7a456627\" ON \"public\".\"RadioStation\" (\"submittedBy\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_submittedBy_idx_7a456627\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_submittedBy_idx_7a456627\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"submittedBy\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStation.RadioStation_type_idx_b6b604ea",
+    "label": "Create index \"RadioStation_type_idx_b6b604ea\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStation_type_idx_b6b604ea",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStation_type_idx_b6b604ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_type_idx_b6b604ea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStation_type_idx_b6b604ea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStation_type_idx_b6b604ea\"",
+        "sql": "CREATE INDEX \"RadioStation_type_idx_b6b604ea\" ON \"public\".\"RadioStation\" (\"type\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStation_type_idx_b6b604ea\" exists on \"RadioStation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStation_type_idx_b6b604ea\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStation\"",
+          "btree",
+          "[\"type\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationMessage.RadioStationMessage_createdAt_idx_9575dbd7",
+    "label": "Create index \"RadioStationMessage_createdAt_idx_9575dbd7\" on \"RadioStationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationMessage_createdAt_idx_9575dbd7",
+        "table": "RadioStationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationMessage_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationMessage_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationMessage_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationMessage_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"RadioStationMessage_createdAt_idx_9575dbd7\" ON \"public\".\"RadioStationMessage\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationMessage_createdAt_idx_9575dbd7\" exists on \"RadioStationMessage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationMessage_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationMessage\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationMessage.RadioStationMessage_submissionId_idx_89cd3f4e",
+    "label": "Create index \"RadioStationMessage_submissionId_idx_89cd3f4e\" on \"RadioStationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationMessage_submissionId_idx_89cd3f4e",
+        "table": "RadioStationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationMessage_submissionId_idx_89cd3f4e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationMessage_submissionId_idx_89cd3f4e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationMessage_submissionId_idx_89cd3f4e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationMessage_submissionId_idx_89cd3f4e\"",
+        "sql": "CREATE INDEX \"RadioStationMessage_submissionId_idx_89cd3f4e\" ON \"public\".\"RadioStationMessage\" (\"submissionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationMessage_submissionId_idx_89cd3f4e\" exists on \"RadioStationMessage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationMessage_submissionId_idx_89cd3f4e\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationMessage\"",
+          "btree",
+          "[\"submissionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationModeration.RadioStationModeration_createdAt_idx_9575dbd7",
+    "label": "Create index \"RadioStationModeration_createdAt_idx_9575dbd7\" on \"RadioStationModeration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationModeration_createdAt_idx_9575dbd7",
+        "table": "RadioStationModeration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationModeration_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationModeration_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationModeration_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"RadioStationModeration_createdAt_idx_9575dbd7\" ON \"public\".\"RadioStationModeration\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationModeration_createdAt_idx_9575dbd7\" exists on \"RadioStationModeration\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationModeration\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationModeration.RadioStationModeration_performedBy_idx_bcb36e41",
+    "label": "Create index \"RadioStationModeration_performedBy_idx_bcb36e41\" on \"RadioStationModeration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationModeration_performedBy_idx_bcb36e41",
+        "table": "RadioStationModeration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationModeration_performedBy_idx_bcb36e41\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration_performedBy_idx_bcb36e41\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationModeration_performedBy_idx_bcb36e41\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationModeration_performedBy_idx_bcb36e41\"",
+        "sql": "CREATE INDEX \"RadioStationModeration_performedBy_idx_bcb36e41\" ON \"public\".\"RadioStationModeration\" (\"performedBy\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationModeration_performedBy_idx_bcb36e41\" exists on \"RadioStationModeration\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration_performedBy_idx_bcb36e41\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationModeration\"",
+          "btree",
+          "[\"performedBy\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationModeration.RadioStationModeration_stationId_idx_0626a60c",
+    "label": "Create index \"RadioStationModeration_stationId_idx_0626a60c\" on \"RadioStationModeration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationModeration_stationId_idx_0626a60c",
+        "table": "RadioStationModeration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationModeration_stationId_idx_0626a60c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration_stationId_idx_0626a60c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationModeration_stationId_idx_0626a60c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationModeration_stationId_idx_0626a60c\"",
+        "sql": "CREATE INDEX \"RadioStationModeration_stationId_idx_0626a60c\" ON \"public\".\"RadioStationModeration\" (\"stationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationModeration_stationId_idx_0626a60c\" exists on \"RadioStationModeration\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationModeration_stationId_idx_0626a60c\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationModeration\"",
+          "btree",
+          "[\"stationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationPartnerHistory.RadioStationPartnerHistory_createdAt_idx_9575dbd7",
+    "label": "Create index \"RadioStationPartnerHistory_createdAt_idx_9575dbd7\" on \"RadioStationPartnerHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationPartnerHistory_createdAt_idx_9575dbd7",
+        "table": "RadioStationPartnerHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationPartnerHistory_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationPartnerHistory_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationPartnerHistory_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationPartnerHistory_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"RadioStationPartnerHistory_createdAt_idx_9575dbd7\" ON \"public\".\"RadioStationPartnerHistory\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationPartnerHistory_createdAt_idx_9575dbd7\" exists on \"RadioStationPartnerHistory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationPartnerHistory_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationPartnerHistory\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationPartnerHistory.RadioStationPartnerHistory_stationId_idx_0626a60c",
+    "label": "Create index \"RadioStationPartnerHistory_stationId_idx_0626a60c\" on \"RadioStationPartnerHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationPartnerHistory_stationId_idx_0626a60c",
+        "table": "RadioStationPartnerHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationPartnerHistory_stationId_idx_0626a60c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationPartnerHistory_stationId_idx_0626a60c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationPartnerHistory_stationId_idx_0626a60c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationPartnerHistory_stationId_idx_0626a60c\"",
+        "sql": "CREATE INDEX \"RadioStationPartnerHistory_stationId_idx_0626a60c\" ON \"public\".\"RadioStationPartnerHistory\" (\"stationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationPartnerHistory_stationId_idx_0626a60c\" exists on \"RadioStationPartnerHistory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationPartnerHistory_stationId_idx_0626a60c\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationPartnerHistory\"",
+          "btree",
+          "[\"stationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationStream.RadioStationStream_isPrimary_idx_2ed7accb",
+    "label": "Create index \"RadioStationStream_isPrimary_idx_2ed7accb\" on \"RadioStationStream\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationStream_isPrimary_idx_2ed7accb",
+        "table": "RadioStationStream"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationStream_isPrimary_idx_2ed7accb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationStream_isPrimary_idx_2ed7accb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationStream_isPrimary_idx_2ed7accb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationStream_isPrimary_idx_2ed7accb\"",
+        "sql": "CREATE INDEX \"RadioStationStream_isPrimary_idx_2ed7accb\" ON \"public\".\"RadioStationStream\" (\"isPrimary\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationStream_isPrimary_idx_2ed7accb\" exists on \"RadioStationStream\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationStream_isPrimary_idx_2ed7accb\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationStream\"",
+          "btree",
+          "[\"isPrimary\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationStream.RadioStationStream_stationId_idx_0626a60c",
+    "label": "Create index \"RadioStationStream_stationId_idx_0626a60c\" on \"RadioStationStream\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationStream_stationId_idx_0626a60c",
+        "table": "RadioStationStream"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationStream_stationId_idx_0626a60c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationStream_stationId_idx_0626a60c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationStream_stationId_idx_0626a60c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationStream_stationId_idx_0626a60c\"",
+        "sql": "CREATE INDEX \"RadioStationStream_stationId_idx_0626a60c\" ON \"public\".\"RadioStationStream\" (\"stationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationStream_stationId_idx_0626a60c\" exists on \"RadioStationStream\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationStream_stationId_idx_0626a60c\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationStream\"",
+          "btree",
+          "[\"stationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationSubmission.RadioStationSubmission_stationId_idx_0626a60c",
+    "label": "Create index \"RadioStationSubmission_stationId_idx_0626a60c\" on \"RadioStationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationSubmission_stationId_idx_0626a60c",
+        "table": "RadioStationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationSubmission_stationId_idx_0626a60c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission_stationId_idx_0626a60c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationSubmission_stationId_idx_0626a60c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationSubmission_stationId_idx_0626a60c\"",
+        "sql": "CREATE INDEX \"RadioStationSubmission_stationId_idx_0626a60c\" ON \"public\".\"RadioStationSubmission\" (\"stationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationSubmission_stationId_idx_0626a60c\" exists on \"RadioStationSubmission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission_stationId_idx_0626a60c\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationSubmission\"",
+          "btree",
+          "[\"stationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationSubmission.RadioStationSubmission_status_idx_e98638ab",
+    "label": "Create index \"RadioStationSubmission_status_idx_e98638ab\" on \"RadioStationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationSubmission_status_idx_e98638ab",
+        "table": "RadioStationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationSubmission_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationSubmission_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationSubmission_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"RadioStationSubmission_status_idx_e98638ab\" ON \"public\".\"RadioStationSubmission\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationSubmission_status_idx_e98638ab\" exists on \"RadioStationSubmission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationSubmission\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationSubmission.RadioStationSubmission_userId_idx_a489d58a",
+    "label": "Create index \"RadioStationSubmission_userId_idx_a489d58a\" on \"RadioStationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationSubmission_userId_idx_a489d58a",
+        "table": "RadioStationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationSubmission_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationSubmission_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationSubmission_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"RadioStationSubmission_userId_idx_a489d58a\" ON \"public\".\"RadioStationSubmission\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationSubmission_userId_idx_a489d58a\" exists on \"RadioStationSubmission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSubmission_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationSubmission\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationSuspension.RadioStationSuspension_stationId_idx_0626a60c",
+    "label": "Create index \"RadioStationSuspension_stationId_idx_0626a60c\" on \"RadioStationSuspension\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationSuspension_stationId_idx_0626a60c",
+        "table": "RadioStationSuspension"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationSuspension_stationId_idx_0626a60c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension_stationId_idx_0626a60c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationSuspension_stationId_idx_0626a60c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationSuspension_stationId_idx_0626a60c\"",
+        "sql": "CREATE INDEX \"RadioStationSuspension_stationId_idx_0626a60c\" ON \"public\".\"RadioStationSuspension\" (\"stationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationSuspension_stationId_idx_0626a60c\" exists on \"RadioStationSuspension\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension_stationId_idx_0626a60c\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationSuspension\"",
+          "btree",
+          "[\"stationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationSuspension.RadioStationSuspension_suspendedAt_idx_fcfce25f",
+    "label": "Create index \"RadioStationSuspension_suspendedAt_idx_fcfce25f\" on \"RadioStationSuspension\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationSuspension_suspendedAt_idx_fcfce25f",
+        "table": "RadioStationSuspension"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationSuspension_suspendedAt_idx_fcfce25f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension_suspendedAt_idx_fcfce25f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationSuspension_suspendedAt_idx_fcfce25f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationSuspension_suspendedAt_idx_fcfce25f\"",
+        "sql": "CREATE INDEX \"RadioStationSuspension_suspendedAt_idx_fcfce25f\" ON \"public\".\"RadioStationSuspension\" (\"suspendedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationSuspension_suspendedAt_idx_fcfce25f\" exists on \"RadioStationSuspension\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension_suspendedAt_idx_fcfce25f\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationSuspension\"",
+          "btree",
+          "[\"suspendedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RadioStationSuspension.RadioStationSuspension_suspendedUntil_idx_2873e401",
+    "label": "Create index \"RadioStationSuspension_suspendedUntil_idx_2873e401\" on \"RadioStationSuspension\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RadioStationSuspension_suspendedUntil_idx_2873e401",
+        "table": "RadioStationSuspension"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RadioStationSuspension_suspendedUntil_idx_2873e401\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension_suspendedUntil_idx_2873e401\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RadioStationSuspension_suspendedUntil_idx_2873e401\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RadioStationSuspension_suspendedUntil_idx_2873e401\"",
+        "sql": "CREATE INDEX \"RadioStationSuspension_suspendedUntil_idx_2873e401\" ON \"public\".\"RadioStationSuspension\" (\"suspendedUntil\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RadioStationSuspension_suspendedUntil_idx_2873e401\" exists on \"RadioStationSuspension\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RadioStationSuspension_suspendedUntil_idx_2873e401\"",
+          "i",
+          "I",
+          "\"public\".\"RadioStationSuspension\"",
+          "btree",
+          "[\"suspendedUntil\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStation.RadioStation_submittedBy_fkey",
+    "label": "Add foreign key \"RadioStation_submittedBy_fkey\" on \"RadioStation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStation_submittedBy_fkey",
+        "table": "RadioStation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStation_submittedBy_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStation_submittedBy_fkey",
+          "public",
+          "\"public\".\"RadioStation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStation_submittedBy_fkey\" on \"RadioStation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStation_submittedBy_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStation\"\nADD CONSTRAINT \"RadioStation_submittedBy_fkey\"\nFOREIGN KEY (\"submittedBy\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStation_submittedBy_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStation_submittedBy_fkey",
+          "public",
+          "\"public\".\"RadioStation\"",
+          "f",
+          "[\"submittedBy\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationMessage.RadioStationMessage_submissionId_fkey",
+    "label": "Add foreign key \"RadioStationMessage_submissionId_fkey\" on \"RadioStationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationMessage_submissionId_fkey",
+        "table": "RadioStationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationMessage_submissionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationMessage_submissionId_fkey",
+          "public",
+          "\"public\".\"RadioStationMessage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationMessage_submissionId_fkey\" on \"RadioStationMessage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationMessage_submissionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationMessage\"\nADD CONSTRAINT \"RadioStationMessage_submissionId_fkey\"\nFOREIGN KEY (\"submissionId\")\nREFERENCES \"public\".\"RadioStationSubmission\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationMessage_submissionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationMessage_submissionId_fkey",
+          "public",
+          "\"public\".\"RadioStationMessage\"",
+          "f",
+          "[\"submissionId\"]",
+          "\"public\".\"RadioStationSubmission\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationModeration.RadioStationModeration_stationId_fkey",
+    "label": "Add foreign key \"RadioStationModeration_stationId_fkey\" on \"RadioStationModeration\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationModeration_stationId_fkey",
+        "table": "RadioStationModeration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationModeration_stationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationModeration_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationModeration\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationModeration_stationId_fkey\" on \"RadioStationModeration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationModeration_stationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationModeration\"\nADD CONSTRAINT \"RadioStationModeration_stationId_fkey\"\nFOREIGN KEY (\"stationId\")\nREFERENCES \"public\".\"RadioStation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationModeration_stationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationModeration_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationModeration\"",
+          "f",
+          "[\"stationId\"]",
+          "\"public\".\"RadioStation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationPartnerHistory.RadioStationPartnerHistory_stationId_fkey",
+    "label": "Add foreign key \"RadioStationPartnerHistory_stationId_fkey\" on \"RadioStationPartnerHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationPartnerHistory_stationId_fkey",
+        "table": "RadioStationPartnerHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationPartnerHistory_stationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationPartnerHistory_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationPartnerHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationPartnerHistory_stationId_fkey\" on \"RadioStationPartnerHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationPartnerHistory_stationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationPartnerHistory\"\nADD CONSTRAINT \"RadioStationPartnerHistory_stationId_fkey\"\nFOREIGN KEY (\"stationId\")\nREFERENCES \"public\".\"RadioStation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationPartnerHistory_stationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationPartnerHistory_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationPartnerHistory\"",
+          "f",
+          "[\"stationId\"]",
+          "\"public\".\"RadioStation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationStream.RadioStationStream_stationId_fkey",
+    "label": "Add foreign key \"RadioStationStream_stationId_fkey\" on \"RadioStationStream\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationStream_stationId_fkey",
+        "table": "RadioStationStream"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationStream_stationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationStream_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationStream\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationStream_stationId_fkey\" on \"RadioStationStream\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationStream_stationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationStream\"\nADD CONSTRAINT \"RadioStationStream_stationId_fkey\"\nFOREIGN KEY (\"stationId\")\nREFERENCES \"public\".\"RadioStation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationStream_stationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationStream_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationStream\"",
+          "f",
+          "[\"stationId\"]",
+          "\"public\".\"RadioStation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationSubmission.RadioStationSubmission_stationId_fkey",
+    "label": "Add foreign key \"RadioStationSubmission_stationId_fkey\" on \"RadioStationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationSubmission_stationId_fkey",
+        "table": "RadioStationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationSubmission_stationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationSubmission_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationSubmission_stationId_fkey\" on \"RadioStationSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationSubmission_stationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationSubmission\"\nADD CONSTRAINT \"RadioStationSubmission_stationId_fkey\"\nFOREIGN KEY (\"stationId\")\nREFERENCES \"public\".\"RadioStation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationSubmission_stationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationSubmission_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationSubmission\"",
+          "f",
+          "[\"stationId\"]",
+          "\"public\".\"RadioStation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationSubmission.RadioStationSubmission_userId_fkey",
+    "label": "Add foreign key \"RadioStationSubmission_userId_fkey\" on \"RadioStationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationSubmission_userId_fkey",
+        "table": "RadioStationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationSubmission_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationSubmission_userId_fkey",
+          "public",
+          "\"public\".\"RadioStationSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationSubmission_userId_fkey\" on \"RadioStationSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationSubmission_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationSubmission\"\nADD CONSTRAINT \"RadioStationSubmission_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationSubmission_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationSubmission_userId_fkey",
+          "public",
+          "\"public\".\"RadioStationSubmission\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RadioStationSuspension.RadioStationSuspension_stationId_fkey",
+    "label": "Add foreign key \"RadioStationSuspension_stationId_fkey\" on \"RadioStationSuspension\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RadioStationSuspension_stationId_fkey",
+        "table": "RadioStationSuspension"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RadioStationSuspension_stationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RadioStationSuspension_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationSuspension\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RadioStationSuspension_stationId_fkey\" on \"RadioStationSuspension\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RadioStationSuspension_stationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RadioStationSuspension\"\nADD CONSTRAINT \"RadioStationSuspension_stationId_fkey\"\nFOREIGN KEY (\"stationId\")\nREFERENCES \"public\".\"RadioStation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RadioStationSuspension_stationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RadioStationSuspension_stationId_fkey",
+          "public",
+          "\"public\".\"RadioStationSuspension\"",
+          "f",
+          "[\"stationId\"]",
+          "\"public\".\"RadioStation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

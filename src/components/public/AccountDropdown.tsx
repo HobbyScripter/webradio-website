@@ -11,6 +11,7 @@ import {
   ShieldIcon,
   CodeIcon,
   ServerIcon,
+  RadioIcon,
 } from '@/components/ui/icons';
 import { getAccountNavItems, ROLE_LABEL_KEYS, type AccountNavIcon } from '@/lib/roles';
 import type { Role } from '@/lib/validations';
@@ -45,6 +46,8 @@ function NavIcon({ name }: { name: AccountNavIcon }) {
       return <CodeIcon className="h-4 w-4" />;
     case 'server':
       return <ServerIcon className="h-4 w-4" />;
+    case 'radio':
+      return <RadioIcon className="h-4 w-4" />;
     case 'logout':
       return <LogoutIcon className="h-4 w-4" />;
     case 'user':

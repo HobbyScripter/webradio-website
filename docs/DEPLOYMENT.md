@@ -403,10 +403,15 @@ npm run db:verify
 - Ein Datenbankausfall wird im Proxy **nicht** zu einem 404 (sonst würde ein
   temporärer Fehler als „nicht vorhanden“ gecacht); die Seite zeigt ihren
   Fehlerzustand.
-- **Offener Header-Befund:** API-Antworten setzen `X-Content-Type-Options:
-  nosniff`, und der direkte 404 setzt zusätzlich CSP/Referrer-Policy. Für die
-  übrigen HTML-Seiten ist derzeit **keine** globale CSP, HSTS,
-  `X-Frame-Options`- oder `Permissions-Policy`-Konfiguration vorhanden. Das
-  ist vor einem öffentlichen Launch zu ergänzen und mit Next.js-Inline-Skripten
-  bzw. HTTPS zu testen; ohne Deployment wurde bewusst keine ungeprüfte
-  CSP aktiviert.
+- **Security-Header:** `next.config.ts` setzt für alle Pfade eine CSP,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, eine
+  `Referrer-Policy` und eine `Permissions-Policy`. Die CSP erlaubt die von
+  Next.js benötigten Inline-Skripte; `'unsafe-eval'` gilt nur im
+  Development-Build. HSTS wird weiterhin von der Plattform (Vercel/Caddy)
+  gesetzt. Die Header wurden im lokalen Produktions-Build auf Redirect-, API-
+  und statischen Antworten geprüft; nach dem Deployment sind sie auf einer
+  echten Seite erneut zu verifizieren. Das erledigt read-only
+  `npm run preflight:release -- https://<deployment>`: Es prüft die Header auf
+  Dokument- und API-Antwort, die von `/api/auth/providers` gemeldete
+  Auth-Origin (optional `--expect-origin https://<origin>`) sowie Liveness
+  (`/api/health`) und Readiness inklusive Datenbank (`/api/ready`).

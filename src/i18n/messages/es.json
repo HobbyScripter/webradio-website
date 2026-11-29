@@ -33,7 +33,9 @@
     "releases": "Versiones",
     "docs": "Documentación",
     "news": "Noticias",
-    "home": "Inicio"
+    "home": "Inicio",
+    "radioStations": "Directorio de emisoras",
+    "submitStation": "Enviar una emisora"
   },
   "header": {
     "developer": "Desarrolladores",
@@ -142,7 +144,8 @@
     "securityDesc": "Cambiar la contraseña y gestionar sesiones",
     "developerArea": "Área de desarrolladores",
     "developerAreaDesc": "Gestionar complementos y temas",
-    "loading": "Cargando los datos de la cuenta …"
+    "loading": "Cargando los datos de la cuenta …",
+    "navRadioStations": "Mis emisoras"
   },
   "auth": {
     "accountTitle": "Cuenta",
@@ -340,7 +343,9 @@
         "INVALID_ICON": "Ese icono no está disponible."
       },
       "iconLabel": "Icono"
-    }
+    },
+    "navRadioStations": "Directorio de emisoras",
+    "navDataSources": "Fuentes de datos"
   },
   "errors": {
     "title": "Se produjo un error",
@@ -506,6 +511,102 @@
     },
     "warning": {
       "macos": "macOS aún no está disponible. No todas las versiones incluyen un paquete .deb; solo cuentan los archivos realmente adjuntos a cada versión."
+    }
+  },
+  "radioStation": {
+    "title": "Directorio de emisoras Etherpiraten",
+    "subtitle": "Descubre emisoras libres y comunitarias de Alemania, los Países Bajos y más allá.",
+    "searchPlaceholder": "Buscar emisoras …",
+    "allCountries": "Todos los países",
+    "allLanguages": "Todos los idiomas",
+    "allGenres": "Todos los géneros",
+    "empty": "No se encontraron emisoras.",
+    "details": "Ver detalles",
+    "backToDirectory": "Volver al directorio",
+    "country": "País",
+    "language": "Idioma",
+    "genre": "Género",
+    "website": "Sitio web",
+    "email": "Correo electrónico",
+    "social": "Redes sociales",
+    "stream": "Stream",
+    "verifiedPartner": "Socio verificado",
+    "operatorSubmitted": "Enviada por el operador",
+    "submit": {
+      "title": "Enviar una emisora",
+      "intro": "Envía una emisora con o sin cuenta. Revisamos cada envío manualmente.",
+      "name": "Nombre de la emisora",
+      "description": "Descripción",
+      "contactEmail": "Correo de contacto",
+      "contactEmailHint": "Solo para preguntas de moderación. Nunca se publica.",
+      "operator": "Yo mismo opero esta emisora",
+      "action": "Enviar emisora",
+      "success": "Tu emisora ha sido enviada. Revisaremos los datos y te responderemos por correo.",
+      "error": "El envío falló. Comprueba tus datos."
+    },
+    "status": {
+      "DRAFT": "Borrador",
+      "SUBMITTED": "Enviada",
+      "PENDING_REVIEW": "En revisión",
+      "NEEDS_INFORMATION": "Pregunta pendiente",
+      "CHANGES_REQUESTED": "Cambios solicitados",
+      "APPROVED": "Aprobada",
+      "PUBLISHED": "Publicada",
+      "REJECTED": "Rechazada",
+      "SUSPENDED": "Suspendida",
+      "WITHDRAWN": "Retirada",
+      "ARCHIVED": "Archivada"
+    },
+    "account": {
+      "title": "Mis emisoras",
+      "intro": "Gestiona tus envíos y lee las preguntas de la moderación.",
+      "empty": "Todavía no has enviado ninguna emisora.",
+      "withdraw": "Retirar",
+      "withdrawConfirm": "¿Seguro que quieres retirar esta emisora? Desaparecerá del directorio público.",
+      "withdrawSuccess": "La emisora fue retirada.",
+      "noMessages": "No hay mensajes.",
+      "error": "La acción falló."
+    },
+    "admin": {
+      "title": "Gestión de emisoras",
+      "intro": "Revisa envíos, solicita información, suspende emisoras y levanta suspensiones.",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "suspend": "Suspender",
+      "lift": "Levantar suspensión",
+      "question": "Consulta de la moderación",
+      "reason": "Motivo público",
+      "internalNote": "Nota interna (no pública)",
+      "history": "Historial",
+      "noHistory": "Aún no hay decisiones.",
+      "empty": "No hay emisoras en esta vista.",
+      "submissionCount": "Envíos: {count}",
+      "sourcesIntro": "Gestiona las fuentes de información de las emisoras y documenta sus condiciones de uso.",
+      "partnersTitle": "Gestión de socios",
+      "sourcesTitle": "Gestión de fuentes",
+      "sourceCreate": "Añadir fuente",
+      "sourceEdit": "Editar fuente",
+      "sourceEmpty": "Aún no hay fuentes registradas.",
+      "sourceName": "Nombre de la fuente",
+      "sourceWebsite": "Sitio web de la fuente",
+      "sourceType": "Tipo de fuente",
+      "sourceTerms": "Condiciones de uso",
+      "sourceImport": "Importación permitida"
+    },
+    "emails": {
+      "submissionSubject": "Tu emisora «{station}» ha sido enviada",
+      "submissionBody": "gracias por tu envío. Estamos revisando «{station}» manualmente y te contactaremos cuando haya una decisión.",
+      "statusSubject": "Nuevo estado para «{station}»: {status}",
+      "statusBody": "el estado de tu emisora «{station}» ha cambiado: {status}.",
+      "questionSubject": "Pregunta sobre «{station}»",
+      "questionBody": "la moderación tiene una pregunta sobre «{station}»: {message}",
+      "rejectionSubject": "«{station}» no fue aprobada",
+      "rejectionBody": "tu emisora «{station}» no fue aprobada. Motivo: {reason}",
+      "suspensionSubject": "«{station}» fue suspendida",
+      "suspensionBody": "tu emisora «{station}» fue suspendida. Motivo: {reason}",
+      "liftSubject": "Se ha levantado la suspensión de «{station}»",
+      "liftBody": "se ha levantado la suspensión de tu emisora «{station}». La emisora vuelve a ser visible en el directorio.",
+      "untilLabel": "Suspendida hasta: {date}"
     }
   }
 }

@@ -1364,3 +1364,198 @@ model CustomLinkLabel {
   @@index([locale])
 }
 
+// ---------------------------------------------------------------------------
+// Etherpiraten Sender Directory
+// ---------------------------------------------------------------------------
+
+enum RadioStationStatus {
+  DRAFT
+  SUBMITTED
+  PENDING_REVIEW
+  NEEDS_INFORMATION
+  CHANGES_REQUESTED
+  APPROVED
+  PUBLISHED
+  REJECTED
+  SUSPENDED
+  WITHDRAWN
+  ARCHIVED
+}
+
+enum RadioStationType {
+  PIRATE
+  COMMUNITY
+  INTERNET
+  UNKNOWN
+}
+
+model RadioStation {
+  id                String                @id @onCreate(uuid(7))
+  name              String
+  slug              String                @unique
+  description       String?
+  country           String                // DE, NL, etc.
+  language          String?               // de, nl, en, etc.
+  genre             String?
+  streamUrl         String?
+  streamFormat      String?
+  websiteUrl        String?
+  publicEmail       String?
+  socialMedia       String?
+  logoUrl           String?
+  status            RadioStationStatus    @default(DRAFT)
+  type              RadioStationType      @default(UNKNOWN)
+  isVerifiedPartner Boolean               @default(false)
+  partnerStatus     String                @default("NONE")
+  submittedBy       String?
+  submittedAsSelf   Boolean               @default(false)
+  publishedAt       DateTime?
+  suspendedAt       DateTime?
+  suspendedUntil    DateTime?
+  lastStreamCheck   DateTime?
+  streamIsReachable Boolean?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  submittedByUser   User?                 @relation("StationSubmitter", fields: [submittedBy], references: [id], onDelete: SetNull)
+  streams           RadioStationStream[]
+  submissions       RadioStationSubmission[]
+  moderations       RadioStationModeration[]
+  suspensions       RadioStationSuspension[]
+  partnerHistory    RadioStationPartnerHistory[]
+
+  @@index([status])
+  @@index([country])
+  @@index([language])
+  @@index([type])
+  @@index([partnerStatus])
+  @@index([isVerifiedPartner])
+  @@index([slug])
+}
+
+model RadioStationStream {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  url               String
+  format            String?
+  isPrimary         Boolean               @default(false)
+  lastChecked       DateTime?
+  isReachable       Boolean?
+  responseTime      Int?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([isPrimary])
+}
+
+model RadioStationSubmission {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  userId            String?
+  // Contact address for a submission made without an account. Never rendered
+  // publicly; used only for moderation notifications.
+  contactEmail      String?
+  contactName       String?
+  // Language the submitter used, so notifications arrive in that language.
+  locale            String?
+  submittedAsSelf   Boolean               @default(false)
+  status            RadioStationStatus    @default(SUBMITTED)
+  rejectionReason   String?
+  moderationNote    String?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  user              User?                 @relation("StationSubmitter", fields: [userId], references: [id], onDelete: SetNull)
+  messages          RadioStationMessage[]
+
+  @@index([stationId])
+  @@index([userId])
+  @@index([status])
+}
+
+model RadioStationModeration {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  action            String                // APPROVED, REJECTED, SUSPENDED, CHANGES_REQUESTED, etc.
+  reason            String                // Public reason
+  internalNote      String?               // Internal moderation note
+  performedBy       String
+  createdAt         DateTime              @onCreate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([performedBy])
+  @@index([createdAt])
+}
+
+model RadioStationSuspension {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  reason            String                // Public reason
+  internalNote      String?               // Internal note
+  suspendedAt       DateTime              @onCreate(now())
+  suspendedUntil    DateTime?
+  liftedAt          DateTime?
+  liftedBy          String?
+  createdAt         DateTime              @onCreate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([suspendedAt])
+  @@index([suspendedUntil])
+}
+
+model RadioStationMessage {
+  id                String                @id @onCreate(uuid(7))
+  submissionId      String
+  sender           String                // MODERATOR or USER
+  userId            String?
+  message           String
+  createdAt         DateTime              @onCreate(now())
+
+  submission        RadioStationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+  @@index([createdAt])
+}
+
+model RadioStationPartnerHistory {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  action            String                // PARTNER_REQUESTED, PARTNER_APPROVED, PARTNER_ENDED, etc.
+  details           String?
+  performedBy       String?
+  createdAt         DateTime              @onCreate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([createdAt])
+}
+
+model DataSource {
+  id                String                @id @onCreate(uuid(7))
+  name              String
+  websiteUrl        String
+  country           String?
+  sourceType        String                // DIRECTORY, PARTNER, etc.
+  termsOfUse        String?
+  contactEmail      String?
+  canImport         Boolean               @default(false)
+  lastImportAt      DateTime?
+  lastImportStatus  String?
+  errorLog          String?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  @@index([country])
+  @@index([canImport])
+  @@index([lastImportAt])
+}
+

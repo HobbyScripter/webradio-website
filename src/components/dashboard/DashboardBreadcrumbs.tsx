@@ -21,6 +21,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   audit: 'Audit-Protokoll',
   'system-admin': 'Systemverwaltung',
   database: 'Datenbank',
+  'radio-stations': 'Sender',
+  'data-sources': 'Quellen',
   settings: 'System',
   PLUGIN: 'Plugin',
   THEME: 'Theme',

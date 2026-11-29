@@ -33,7 +33,9 @@
     "releases": "Versions",
     "docs": "Documentation",
     "news": "Actualités",
-    "home": "Accueil"
+    "home": "Accueil",
+    "radioStations": "Annuaire des stations",
+    "submitStation": "Proposer une station"
   },
   "header": {
     "developer": "Développeurs",
@@ -142,7 +144,8 @@
     "securityDesc": "Modifier le mot de passe et gérer les sessions",
     "developerArea": "Espace développeur",
     "developerAreaDesc": "Gérer les extensions et les thèmes",
-    "loading": "Chargement des données du compte …"
+    "loading": "Chargement des données du compte …",
+    "navRadioStations": "Mes stations"
   },
   "auth": {
     "accountTitle": "Compte",
@@ -340,7 +343,9 @@
         "INVALID_ICON": "Cette icône n'est pas disponible."
       },
       "iconLabel": "Icône"
-    }
+    },
+    "navRadioStations": "Annuaire des stations",
+    "navDataSources": "Sources de données"
   },
   "errors": {
     "title": "Une erreur est survenue",
@@ -506,6 +511,102 @@
     },
     "warning": {
       "macos": "macOS n'est pas encore disponible. Un paquet .deb n'est pas inclus dans chaque version ; seuls les fichiers réellement joints à chaque version font foi."
+    }
+  },
+  "radioStation": {
+    "title": "Annuaire des stations Etherpiraten",
+    "subtitle": "Découvrez des radios libres et communautaires d’Allemagne, des Pays-Bas et d’ailleurs.",
+    "searchPlaceholder": "Rechercher une station …",
+    "allCountries": "Tous les pays",
+    "allLanguages": "Toutes les langues",
+    "allGenres": "Tous les genres",
+    "empty": "Aucune station trouvée.",
+    "details": "Voir les détails",
+    "backToDirectory": "Retour à l’annuaire",
+    "country": "Pays",
+    "language": "Langue",
+    "genre": "Genre",
+    "website": "Site web",
+    "email": "E-mail",
+    "social": "Réseaux sociaux",
+    "stream": "Flux",
+    "verifiedPartner": "Partenaire vérifié",
+    "operatorSubmitted": "Proposée par l’exploitant",
+    "submit": {
+      "title": "Proposer une station",
+      "intro": "Proposez une station avec ou sans compte. Chaque proposition est examinée manuellement.",
+      "name": "Nom de la station",
+      "description": "Description",
+      "contactEmail": "E-mail de contact",
+      "contactEmailHint": "Utilisé uniquement pour les questions de modération. Jamais publié.",
+      "operator": "J’exploite cette station moi-même",
+      "action": "Proposer la station",
+      "success": "Votre station a été proposée. Nous examinerons les informations et vous répondrons par e-mail.",
+      "error": "La proposition a échoué. Veuillez vérifier vos informations."
+    },
+    "status": {
+      "DRAFT": "Brouillon",
+      "SUBMITTED": "Proposée",
+      "PENDING_REVIEW": "En cours d’examen",
+      "NEEDS_INFORMATION": "Question en attente",
+      "CHANGES_REQUESTED": "Modifications demandées",
+      "APPROVED": "Approuvée",
+      "PUBLISHED": "Publiée",
+      "REJECTED": "Refusée",
+      "SUSPENDED": "Suspendue",
+      "WITHDRAWN": "Retirée",
+      "ARCHIVED": "Archivée"
+    },
+    "account": {
+      "title": "Mes stations",
+      "intro": "Gérez vos propositions et lisez les questions de la modération.",
+      "empty": "Vous n’avez pas encore proposé de station.",
+      "withdraw": "Retirer",
+      "withdrawConfirm": "Voulez-vous vraiment retirer cette station ? Elle disparaîtra de l’annuaire public.",
+      "withdrawSuccess": "La station a été retirée.",
+      "noMessages": "Aucun message.",
+      "error": "L’action a échoué."
+    },
+    "admin": {
+      "title": "Gestion des stations",
+      "intro": "Examinez les propositions, demandez des informations, suspendez des stations et levez les suspensions.",
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "suspend": "Suspendre",
+      "lift": "Lever la suspension",
+      "question": "Question de la modération",
+      "reason": "Motif public",
+      "internalNote": "Note interne (non publique)",
+      "history": "Historique",
+      "noHistory": "Aucune décision pour le moment.",
+      "empty": "Aucune station dans cette vue.",
+      "submissionCount": "Soumissions : {count}",
+      "sourcesIntro": "Gérez les sources d'informations sur les stations et documentez leurs conditions d'utilisation.",
+      "partnersTitle": "Gestion des partenaires",
+      "sourcesTitle": "Gestion des sources",
+      "sourceCreate": "Ajouter une source",
+      "sourceEdit": "Modifier la source",
+      "sourceEmpty": "Aucune source enregistrée.",
+      "sourceName": "Nom de la source",
+      "sourceWebsite": "Site web de la source",
+      "sourceType": "Type de source",
+      "sourceTerms": "Conditions d'utilisation",
+      "sourceImport": "Import autorisé"
+    },
+    "emails": {
+      "submissionSubject": "Votre station « {station} » a été proposée",
+      "submissionBody": "merci pour votre proposition. Nous examinons « {station} » manuellement et vous contacterons dès qu’une décision sera prise.",
+      "statusSubject": "Nouveau statut pour « {station} » : {status}",
+      "statusBody": "le statut de votre station « {station} » a changé : {status}.",
+      "questionSubject": "Question concernant « {station} »",
+      "questionBody": "la modération a une question concernant « {station} » : {message}",
+      "rejectionSubject": "« {station} » n’a pas été approuvée",
+      "rejectionBody": "votre station « {station} » n’a pas été approuvée. Motif : {reason}",
+      "suspensionSubject": "« {station} » a été suspendue",
+      "suspensionBody": "votre station « {station} » a été suspendue. Motif : {reason}",
+      "liftSubject": "La suspension de « {station} » a été levée",
+      "liftBody": "la suspension de votre station « {station} » a été levée. La station est de nouveau visible dans l’annuaire.",
+      "untilLabel": "Suspendue jusqu’au : {date}"
     }
   }
 }

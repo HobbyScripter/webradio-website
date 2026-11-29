@@ -1,0 +1,20 @@
+# Local-only artefacts that must never be uploaded to a deployment.
+# Build output is produced by Vercel itself; the remaining paths contain
+# local databases, acceptance logs/backups and credentials.
+.acceptance
+.local-db
+.next
+.swc
+.agents
+.cursor
+.devin
+.freebuff
+coverage
+e2e
+*.log
+
+# Every environment file is local; deployments get their values from the
+# Vercel project environment.
+.env
+.env.*
+!.env.example
