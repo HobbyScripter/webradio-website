@@ -60,6 +60,7 @@ function result(overrides: Partial<AnalyticsScheduleResult> = {}): AnalyticsSche
       },
     ],
     retention: null,
+    watchdog: null,
     ...overrides,
   };
 }
@@ -162,7 +163,42 @@ describe('executeAnalyticsSchedule', () => {
 
     const logged = JSON.parse((console.info as jest.Mock).mock.calls[0][0] as string);
     expect(logged).toMatchObject({ event: 'analytics.schedule', source: 'cron', ok: true });
+    // Other schedules carry no watchdog payload.
+    expect(logged.watchdog).toBeNull();
     expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it('logs a watchdog run once and keeps its result in the line', async () => {
+    const watchdog = {
+      ok: true,
+      startedAt: '2026-12-09T05:15:00Z',
+      completedAt: '2026-12-09T05:15:01Z',
+      durationMs: 1000,
+      checkedSources: 11,
+      findings: [],
+      orphanedRunsRepaired: 0,
+      notification: null,
+      errorCode: null,
+    };
+    // The real task echoes the execution id into its result.
+    runMock.mockImplementation(async (_name, executionId) =>
+      result({ schedule: 'analytics-watchdog', executionId, watchdog }),
+    );
+
+    const outcome = await executeAnalyticsSchedule('analytics-watchdog', {
+      executionId: 'exec-watchdog',
+      source: 'static',
+    });
+
+    expect(outcome.ok).toBe(true);
+    expect(console.info).toHaveBeenCalledTimes(1);
+    expect(console.error).not.toHaveBeenCalled();
+    const logged = JSON.parse((console.info as jest.Mock).mock.calls[0][0] as string);
+    expect(logged).toMatchObject({
+      schedule: 'analytics-watchdog',
+      executionId: 'exec-watchdog',
+      watchdog: { checkedSources: 11, orphanedRunsRepaired: 0, errorCode: null },
+    });
   });
 
   it('uses the supplied execution id (the Vercel case)', async () => {

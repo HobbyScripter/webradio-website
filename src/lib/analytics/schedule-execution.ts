@@ -105,6 +105,8 @@ export function buildScheduleLogLine(
       })),
     })),
     retention: result.retention,
+    // Only set for the watchdog schedule; null for every other run.
+    watchdog: result.watchdog,
   };
 }
 

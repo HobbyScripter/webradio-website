@@ -46,6 +46,11 @@
       "timezone": "UTC",
       "function": "api/schedules/analytics"
     },
+    "analytics-watchdog": {
+      "schedule": "15 5 * * *",
+      "timezone": "UTC",
+      "function": "api/schedules/analytics"
+    },
     "translations-worker": {
       "schedule": "30 5 * * *",
       "timezone": "UTC",
