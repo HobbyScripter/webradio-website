@@ -59,6 +59,22 @@ export function revalidateCatalogue(
 }
 
 /**
+ * A news article was saved, published, scheduled, archived or deleted.
+ *
+ * The list, the detail page and the homepage preview read the same rows, and
+ * the archive contains only the currently visible articles, so all three are
+ * refreshed. A publication time in the future is handled by the public query
+ * itself; the cache is purged now so a stale list cannot keep the old state.
+ */
+export function revalidateNews(slug?: string | null): void {
+  revalidatePath('/news');
+  if (slug) {
+    revalidatePath(`/news/${slug}`);
+  }
+  revalidatePath('/');
+}
+
+/**
  * A content translation changed state (approved, rejected, edited, retranslated
  * or marked outdated).
  *

@@ -9,6 +9,7 @@ import { cache } from 'react';
 import { and, or } from '@prisma/orm-postgres/orm-client';
 import { db } from './db';
 import { pageOffset, type CatalogSort } from './catalog-query';
+import { uniqueMediaIds } from './news/content';
 import { WEBRADIO_PRODUCT } from './product';
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
 import { localizeRecord, localizeRecords } from './content-translations';
@@ -91,13 +92,32 @@ export type ReleaseEntry = {
   changelogs: { category: string; text: string }[];
 };
 
+export type NewsMediaView = {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  altText: string | null;
+  caption: string | null;
+};
+
+export type NewsCoverView = NewsMediaView & {
+  caption: string | null;
+  alignment: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+};
+
 export type NewsEntry = {
   id: string;
   slug: string;
   title: string;
   summary: string;
   content: string;
+  contentFormat: 'PLAIN' | 'MARKDOWN';
   publishedAt: string | null;
+  /** Cover image, when the editor set one. */
+  cover: NewsCoverView | null;
+  /** Inline images referenced by `media:<id>` in the body, keyed by id. */
+  media: Record<string, NewsMediaView>;
 };
 
 export type RoadmapEntry = {
@@ -476,9 +496,24 @@ export async function listPublishedNews(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<NewsEntry[]> {
   const now = Temporal.Now.instant();
+  // Public rule (mirrored in `src/proxy.ts`): the status must allow publication,
+  // the start must have passed and the optional end must not have passed. A
+  // scheduled article that is due is included even when the cron job that
+  // flips its status has not run yet, so visibility never depends on cron.
   const rows = await db.orm.public.News.where((n) =>
-    and(n.isPublished.eq(true), n.publishedAt.lte(now)),
+    and(
+      n.isPublished.eq(true),
+      or(n.status.eq('PUBLISHED'), n.status.eq('SCHEDULED')),
+      or(
+        and(n.status.eq('PUBLISHED'), n.publishedAt.lte(now)),
+        and(n.status.eq('SCHEDULED'), n.scheduledPublishAt.lte(now)),
+      ),
+      or(n.unpublishAt.isNull(), n.unpublishAt.gt(now)),
+    ),
   )
+    .include('coverMedia', (media) =>
+      media.select('id', 'width', 'height', 'altText', 'caption'),
+    )
     .orderBy([(n) => n.publishedAt.desc(), (n) => n.id.desc()])
     .limit(limit)
     .all();
@@ -492,9 +527,77 @@ export async function listPublishedNews(
       title: row.title,
       summary: row.summary ?? '',
       content: row.content,
+      contentFormat: row.contentFormat as 'PLAIN' | 'MARKDOWN',
       publishedAt: row.publishedAt ? row.publishedAt.toString() : null,
+      cover: toCoverView(
+        row.coverMedia,
+        row.coverImageAlt,
+        row.coverImageCaption,
+        row.coverAlignment,
+      ),
+      media: {},
     })),
   );
+}
+
+function toCoverView(
+  media:
+    | {
+        id: string;
+        width: number;
+        height: number;
+        altText?: string | null;
+        caption?: string | null;
+      }
+    | null
+    | undefined,
+  /**
+   * Alt text and caption of this article. The editor sets them per article, so
+   * they win over the values stored with the image itself; the media values are
+   * the fallback for articles that never set their own.
+   */
+  altText: string | null,
+  caption: string | null,
+  alignment: string,
+): NewsCoverView | null {
+  if (!media) {
+    return null;
+  }
+  return {
+    id: media.id,
+    url: `/api/news/media/${media.id}`,
+    width: media.width,
+    height: media.height,
+    altText: altText ?? media.altText ?? null,
+    caption: caption ?? media.caption ?? null,
+    alignment:
+      alignment === 'SQUARE' || alignment === 'PORTRAIT' || alignment === 'FULL'
+        ? alignment
+        : 'WIDE',
+  };
+}
+
+export async function loadNewsMediaViews(ids: readonly string[]): Promise<Record<string, NewsMediaView>> {
+  const wanted = [...new Set(ids)];
+  if (wanted.length === 0) {
+    return {};
+  }
+  const rows = await db.orm.public.NewsMedia.where((media) => media.id.in(wanted))
+    .select('id', 'width', 'height', 'altText', 'caption')
+    .all();
+
+  const map: Record<string, NewsMediaView> = {};
+  for (const row of rows) {
+    map[row.id] = {
+      id: row.id,
+      url: `/api/news/media/${row.id}`,
+      width: row.width,
+      height: row.height,
+      altText: row.altText,
+      caption: row.caption,
+    };
+  }
+  return map;
 }
 
 /**
@@ -505,7 +608,15 @@ export async function hasPublishedNews(): Promise<boolean> {
   try {
     const now = Temporal.Now.instant();
     const row = await db.orm.public.News.where((n) =>
-      and(n.isPublished.eq(true), n.publishedAt.lte(now)),
+      and(
+        n.isPublished.eq(true),
+        or(n.status.eq('PUBLISHED'), n.status.eq('SCHEDULED')),
+        or(
+          and(n.status.eq('PUBLISHED'), n.publishedAt.lte(now)),
+          and(n.status.eq('SCHEDULED'), n.scheduledPublishAt.lte(now)),
+        ),
+        or(n.unpublishAt.isNull(), n.unpublishAt.gt(now)),
+      ),
     ).first();
     return row !== null && row !== undefined;
   } catch {
@@ -519,8 +630,21 @@ async function queryPublishedNewsBySlug(
 ): Promise<NewsEntry | null> {
   const now = Temporal.Now.instant();
   const row = await db.orm.public.News.where((n) =>
-    and(n.slug.eq(slug), n.isPublished.eq(true), n.publishedAt.lte(now)),
-  ).first();
+    and(
+      n.slug.eq(slug),
+      n.isPublished.eq(true),
+      or(n.status.eq('PUBLISHED'), n.status.eq('SCHEDULED')),
+      or(
+        and(n.status.eq('PUBLISHED'), n.publishedAt.lte(now)),
+        and(n.status.eq('SCHEDULED'), n.scheduledPublishAt.lte(now)),
+      ),
+      or(n.unpublishAt.isNull(), n.unpublishAt.gt(now)),
+    ),
+  )
+    .include('coverMedia', (media) =>
+      media.select('id', 'width', 'height', 'altText', 'caption'),
+    )
+    .first();
 
   if (!row) {
     return null;
@@ -532,7 +656,15 @@ async function queryPublishedNewsBySlug(
     title: row.title,
     summary: row.summary ?? '',
     content: row.content,
+    contentFormat: row.contentFormat as 'PLAIN' | 'MARKDOWN',
     publishedAt: row.publishedAt ? row.publishedAt.toString() : null,
+    cover: toCoverView(
+      row.coverMedia,
+      row.coverImageAlt,
+      row.coverImageCaption,
+      row.coverAlignment,
+    ),
+    media: await loadNewsMediaViews(uniqueMediaIds(row.content)),
   };
 
   return (await localizeRecord(

@@ -2,6 +2,7 @@ import Link from '@/i18n/navigation';
 import { requireAdminSession } from '@/lib/server-auth';
 import NewsForm from '@/components/dashboard/NewsForm';
 import { createNewsAction } from '@/app/[locale]/(admin)/admin/actions';
+import { listNewsMedia } from '@/lib/news/media-service';
 import { ArrowLeftIcon } from '@/components/ui/icons';
 
 // Session-guarded page: renders on demand instead of being prerendered.
@@ -14,6 +15,8 @@ export default async function CreateNewsPage({
 }) {
   const { error } = await searchParams;
   await requireAdminSession();
+
+  const media = await listNewsMedia();
 
   return (
     <div className="space-y-6">
@@ -34,6 +37,15 @@ export default async function CreateNewsPage({
         <NewsForm
           action={createNewsAction}
           mode="create"
+          mediaLibrary={media.map((item) => ({
+            id: item.id,
+            url: item.url,
+            fileName: item.fileName,
+            width: item.width,
+            height: item.height,
+            altText: item.altText,
+            caption: item.caption,
+          }))}
           cancelHref="/admin/news"
           error={error ?? null}
         />

@@ -124,7 +124,9 @@ Client-Bundle landet (öffentliche Basis-URL, kein Geheimnis).
 | `GITHUB_INSTALLATION_ID` | Wählt die Installation beim Token-Tausch (`/app/installations/<id>/access_tokens`) | – | gelesen | Production, optional | nein | numerische Installations-ID |
 | `GITHUB_APP_ID` | Numerische App ID, nur Anzeige/Diagnose im Adminbereich | – | gelesen (Statusanzeige) | optional | nein | App ID aus den App-Einstellungen; ersetzt die Client ID nicht |
 | `GITHUB_WEBHOOK_SECRET` | HMAC-SHA256-Prüfung eingehender Webhooks | – | gelesen | Production, optional | ja | 32 zufällige Bytes, hex |
-| `STORAGE_*`, `GITHUB_CLIENT_SECRET` | derzeit von **keinem** Codepfad gelesen | – | – | nicht setzen | – | erst konfigurieren, wenn eine Funktion sie tatsächlich nutzt |
+| `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_BUCKET`, `STORAGE_REGION` | Objekt-Storage für News-Bilder | – | gelesen (nur serverseitig) | Production, sobald Bilder genutzt werden | ja (Secret) | S3-kompatibel (AWS S3, Cloudflare R2, MinIO); ohne sie antwortet der Upload mit 503. Siehe [News: Bilder und Zeitsteuerung](NEWS_MEDIA_AND_SCHEDULING.md) |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob als Bildspeicher (Vorrang vor `STORAGE_*`) | – | gelesen (nur serverseitig) | Production, sobald Bilder genutzt werden | ja (Secret) | Read-Write-Token des Blob-Stores; alternativ `VERCEL_OIDC_TOKEN` + `BLOB_STORE_ID` |
+| `GITHUB_CLIENT_SECRET` | derzeit von **keinem** Codepfad gelesen | – | – | nicht setzen | – | erst konfigurieren, wenn eine Funktion es tatsächlich nutzt |
 
 `ADMIN_BOOTSTRAP_*` und `SYSTEM_ADMIN_*` gehören **nicht** in Vercel. Beide
 Bootstraps sind einmalige, lokale CLI-Vorgänge mit Datenbankzugriff auf die

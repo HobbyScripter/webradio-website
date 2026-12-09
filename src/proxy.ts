@@ -38,7 +38,7 @@
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { and } from '@prisma/orm-postgres/orm-client';
+import { and, or } from '@prisma/orm-postgres/orm-client';
 import { db } from '@/lib/db';
 import { WEBRADIO_PRODUCT } from '@/lib/product';
 import {
@@ -203,9 +203,21 @@ async function publishedDetailExists(kind: string, slug: string): Promise<boolea
   }
 
   if (kind === 'news') {
+    // Same rule as `listPublishedNews` in `src/lib/catalog.ts`: a due scheduled
+    // article counts as published even before the status job ran, and an
+    // expired article does not. The answer is never cached (see below).
     const now = Temporal.Now.instant();
     const row = await db.orm.public.News.where((entry) =>
-      and(entry.slug.eq(slug), entry.isPublished.eq(true), entry.publishedAt.lte(now)),
+      and(
+        entry.slug.eq(slug),
+        entry.isPublished.eq(true),
+        or(entry.status.eq('PUBLISHED'), entry.status.eq('SCHEDULED')),
+        or(
+          and(entry.status.eq('PUBLISHED'), entry.publishedAt.lte(now)),
+          and(entry.status.eq('SCHEDULED'), entry.scheduledPublishAt.lte(now)),
+        ),
+        or(entry.unpublishAt.isNull(), entry.unpublishAt.gt(now)),
+      ),
     )
       .select('id')
       .first();

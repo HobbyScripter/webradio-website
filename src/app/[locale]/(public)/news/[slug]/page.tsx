@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
-import Link from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { Container } from '@/components/ui/layout';
-import { ArrowRightIcon, CalendarIcon } from '@/components/ui/icons';
 import { ErrorState } from '@/components/ui/states';
+import { NewsArticle } from '@/components/news/NewsArticle';
 import { getPublishedNewsBySlug } from '@/lib/catalog';
-import { formatDate } from '@/lib/format';
 import { absoluteUrl } from '@/lib/site';
-import { defaultSocialImages } from '@/lib/metadata';
+import { socialImagesFor } from '@/lib/metadata';
 import { alternatesFor } from '@/lib/seo';
 import { localizePath } from '@/i18n/config';
 import { getLocaleFromParams } from '@/i18n/server';
@@ -40,7 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         type: 'article',
         title: entry.title,
         description,
-        images: defaultSocialImages(),
+        // The cover image wins; the site default applies when there is none.
+        images: socialImagesFor(entry.cover ? absoluteUrl(entry.cover.url) : null),
         ...(canonical ? { url: canonical } : {}),
         ...(entry.publishedAt ? { publishedTime: entry.publishedAt } : {}),
       },
@@ -80,49 +79,20 @@ export default async function NewsDetailPage({ params }: PageProps) {
   }
 
   return (
-    <article className="py-12 sm:py-16">
+    <div className="py-12 sm:py-16">
       <Container className="max-w-3xl">
-        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-zinc-500">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link href="/" className="hover:text-zinc-300">
-                Startseite
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link href="/news" className="hover:text-zinc-300">
-                Neuigkeiten
-              </Link>
-            </li>
-          </ol>
-        </nav>
-
-        {formatDate(entry.publishedAt) ? (
-          <p className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
-            <CalendarIcon className="h-3.5 w-3.5" />
-            {formatDate(entry.publishedAt)}
-          </p>
-        ) : null}
-
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          {entry.title}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-zinc-400">{entry.summary}</p>
-
-        <div className="mt-8 whitespace-pre-line border-t border-white/[0.07] pt-8 text-sm leading-7 text-zinc-300">
-          {entry.content}
-        </div>
-
-        <div className="mt-10 border-t border-white/[0.07] pt-6">
-          <Link
-            href="/news"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-300 transition-colors hover:text-violet-200"
-          >
-            <ArrowRightIcon className="h-4 w-4 rotate-180" /> Alle Neuigkeiten
-          </Link>
-        </div>
+        <NewsArticle
+          article={{
+            title: entry.title,
+            summary: entry.summary,
+            content: entry.content,
+            contentFormat: entry.contentFormat,
+            publishedAt: entry.publishedAt,
+            cover: entry.cover,
+            media: entry.media,
+          }}
+        />
       </Container>
-    </article>
+    </div>
   );
 }

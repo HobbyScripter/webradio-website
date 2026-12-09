@@ -76,6 +76,7 @@ beforeAll(async () => {
     summary: NEWS_SUMMARY,
     content: NEWS_CONTENT,
     isPublished: true,
+    status: 'PUBLISHED',
     publishedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   });
   ids.news = news.id;
@@ -86,6 +87,7 @@ beforeAll(async () => {
     summary: 'Entwurf',
     content: 'Nicht öffentlich',
     isPublished: false,
+    status: 'DRAFT',
     publishedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   });
   ids.draft = draft.id;

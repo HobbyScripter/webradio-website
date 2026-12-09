@@ -363,17 +363,62 @@ export const releaseCreateSchema = z.object({
 // News schemas
 // ---------------------------------------------------------------------------
 
-export const newsCreateSchema = z.object({
+export const newsContentFormatSchema = z.enum(['PLAIN', 'MARKDOWN']);
+export const newsCoverAlignmentSchema = z.enum(['WIDE', 'SQUARE', 'PORTRAIT', 'FULL']);
+export const newsPublishModeSchema = z.enum(['draft', 'now', 'schedule']);
+
+/** Id of a row in `NewsMedia`. Never a URL or a storage key. */
+export const newsMediaIdSchema = z
+  .string()
+  .trim()
+  .max(64)
+  .regex(/^[A-Za-z0-9-]{8,64}$/, 'Ungültige Bildreferenz.');
+
+const newsBaseSchema = z.object({
   slug: slugSchema,
   title: z.string().min(1, 'Title is required').max(200).trim(),
-  content: z.string().min(10, 'Content must be at least 10 characters').trim(),
+  content: z
+    .string()
+    .min(10, 'Content must be at least 10 characters')
+    .max(120_000, 'Der Inhalt ist zu lang.')
+    .trim(),
   summary: z.string().max(500).trim().optional(),
-  isPublished: z.boolean().default(false),
+  // New articles use the restricted Markdown subset. Existing rows keep
+  // PLAIN until an administrator switches them over explicitly.
+  contentFormat: newsContentFormatSchema.default('MARKDOWN'),
+  coverImageId: z.union([newsMediaIdSchema, z.literal('')]).optional(),
+  coverImageAlt: z.string().max(300).trim().optional(),
+  coverImageCaption: z.string().max(300).trim().optional(),
+  coverAlignment: newsCoverAlignmentSchema.default('WIDE'),
+});
+
+/**
+ * Publication intent for a new article. Times are German wall-clock values
+ * (`YYYY-MM-DDTHH:mm`) and are converted to UTC by the service, so the browser
+ * can never choose the offset.
+ */
+export const newsPublishIntentSchema = z.object({
+  publishMode: newsPublishModeSchema.default('draft'),
+  scheduledPublishAt: z.string().max(32).optional(),
+  unpublishAt: z.string().max(32).optional(),
+});
+
+export const newsCreateSchema = newsBaseSchema.extend({
+  publish: newsPublishIntentSchema.default({ publishMode: 'draft' }),
 });
 
 // Updates may change content without touching the publication state; publishing
 // is a separate, audited transition.
-export const newsUpdateSchema = newsCreateSchema.omit({ isPublished: true });
+export const newsUpdateSchema = newsBaseSchema;
+
+/** One editorial action. Anything outside the allowlist is rejected here. */
+export const newsPublicationSchema = z.object({
+  action: z.enum(['publish', 'schedule', 'cancel_schedule', 'archive', 'restore']),
+  scheduledPublishAt: z.string().max(32).optional(),
+  unpublishAt: z.string().max(32).optional(),
+});
+
+export type NewsPublicationInput = z.infer<typeof newsPublicationSchema>;
 
 // ---------------------------------------------------------------------------
 // Roadmap schemas

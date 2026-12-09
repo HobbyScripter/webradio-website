@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from '@/i18n/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
@@ -95,27 +96,49 @@ async function NewsContent({ params }: { params: Promise<{ locale: string }> }) 
   return (
     <div className="space-y-5">
       {entries.map((entry) => (
-        <article key={entry.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
-            {formatDate(entry.publishedAt) ? (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarIcon className="h-3.5 w-3.5" />
-                {formatDate(entry.publishedAt)}
-              </span>
+        <article
+          key={entry.id}
+          className="overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] transition-colors hover:border-white/[0.12]"
+        >
+          <div className={entry.cover ? 'grid gap-0 sm:grid-cols-[16rem_1fr]' : ''}>
+            {entry.cover ? (
+              <div className="relative aspect-[16/10] w-full bg-white/[0.03] sm:aspect-auto sm:h-full sm:min-h-[10rem]">
+                <Image
+                  src={entry.cover.url}
+                  alt={entry.cover.altText ?? ''}
+                  fill
+                  sizes="(min-width: 640px) 16rem, 100vw"
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
             ) : null}
+
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+                {formatDate(entry.publishedAt) ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarIcon className="h-3.5 w-3.5" />
+                    {formatDate(entry.publishedAt)}
+                  </span>
+                ) : null}
+              </div>
+              <h2 className="mt-2 text-xl font-semibold text-white">
+                <Link href={`/news/${entry.slug}`} className="transition-colors hover:text-violet-200">
+                  {entry.title}
+                </Link>
+              </h2>
+              {entry.summary ? (
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{entry.summary}</p>
+              ) : null}
+              <Link
+                href={`/news/${entry.slug}`}
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition-colors hover:text-violet-200"
+              >
+                Weiterlesen <ArrowRightIcon className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
-          <h2 className="mt-2 text-xl font-semibold text-white">
-            <Link href={`/news/${entry.slug}`} className="transition-colors hover:text-violet-200">
-              {entry.title}
-            </Link>
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-400">{entry.summary}</p>
-          <Link
-            href={`/news/${entry.slug}`}
-            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition-colors hover:text-violet-200"
-          >
-            Weiterlesen <ArrowRightIcon className="h-3.5 w-3.5" />
-          </Link>
         </article>
       ))}
     </div>

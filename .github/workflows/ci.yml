@@ -173,6 +173,12 @@ jobs:
       - name: Emit Prisma contract
         run: npm run prisma:contract:emit
 
+      - name: Pin the CI database target
+        # The migration guard needs the fingerprint of the database it is about
+        # to change. CI derives it from its own disposable DIRECT_URL; the host
+        # rule and the loopback check in db-connection.ts still apply.
+        run: node scripts/check-db-target.mts --export >> "$GITHUB_ENV"
+
       - name: Apply migrations to the CI database
         run: npm run db:migrate
 

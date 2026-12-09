@@ -28,6 +28,7 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { DatabaseConfigError, resolveCliDatabaseUrl } from '../src/lib/db-connection.ts';
+import { parseDatabaseTarget, shortFingerprint, verifyDatabaseTarget } from '../src/lib/db-target.ts';
 import { buildDbCommandEnv, describeLockTimeout } from '../src/lib/db-cli-options.ts';
 
 function fail(message: string): never {
@@ -45,16 +46,65 @@ if (args.length === 0) {
   );
 }
 
+let connection;
 try {
   // Throws a secret-free DatabaseConfigError when DIRECT_URL is missing,
   // malformed, pooled, or points anywhere but db.prisma.io / loopback.
-  const connection = resolveCliDatabaseUrl();
+  connection = resolveCliDatabaseUrl();
   console.error(`→ Prisma CLI connection: ${connection.source} (${connection.hostname})`);
 } catch (error) {
   if (error instanceof DatabaseConfigError) {
     fail(error.message);
   }
   throw error;
+}
+
+// The wrapper owns the target. `--db` would migrate a URL that the check never
+// saw, so it is refused for every command.
+if (args.includes('--db')) {
+  fail(
+    '`--db` ist nicht erlaubt. Der Wrapper prüft `DIRECT_URL`; setze stattdessen ' +
+      'DIRECT_URL auf das geprüfte Ziel.',
+  );
+}
+
+// A schema-changing command must prove its target first. `--show` and
+// `--dry-run` only print the route and change nothing, so they may run without
+// the check.
+const mutatesSchema =
+  args[0] === 'db' &&
+  ['migrate', 'update', 'init', 'sign'].includes(args[1] ?? '') &&
+  !args.includes('--show') &&
+  !args.includes('--dry-run');
+if (mutatesSchema) {
+  const expectedFingerprint = process.env['DB_EXPECT_FINGERPRINT']?.trim() ?? '';
+  if (expectedFingerprint === '') {
+    fail(
+      'DB_EXPECT_FINGERPRINT fehlt. Vor einer Migration das Ziel mit\n' +
+        '  node scripts/check-db-target.mts --fingerprint\n' +
+        'ermitteln und den Wert in der Umgebung setzen.',
+    );
+  }
+
+  const target = parseDatabaseTarget(connection.url);
+  const result = verifyDatabaseTarget(target, {
+    fingerprint: expectedFingerprint,
+    ...(process.env['DB_EXPECT_HOST']?.trim()
+      ? { hostname: process.env['DB_EXPECT_HOST'].trim() }
+      : {}),
+    ...(process.env['DB_EXPECT_DATABASE']?.trim()
+      ? { database: process.env['DB_EXPECT_DATABASE'].trim() }
+      : {}),
+  });
+  if (!result.ok) {
+    fail(
+      `Das Datenbankziel passt nicht zur Erwartung (${result.mismatches.join(', ')}).\n` +
+        `Aktuell: ${target.hostname} / ${target.database}. Es wurde nichts migriert.`,
+    );
+  }
+  console.error(
+    `→ Ziel geprüft: ${target.hostname} / ${target.database} (${shortFingerprint(target.fingerprint)})`,
+  );
 }
 
 const require = createRequire(import.meta.url);

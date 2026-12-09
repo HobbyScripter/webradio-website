@@ -16,6 +16,7 @@ import {
   PencilIcon,
   SearchIcon,
   CheckIcon,
+  ImageIcon,
 } from '@/components/ui/icons';
 
 // Session-guarded page: renders on demand instead of being prerendered.
@@ -23,9 +24,21 @@ export const instant = false;
 
 const STATUS_TABS = [
   { key: 'all', label: 'Alle' },
-  { key: 'published', label: 'Veröffentlicht' },
   { key: 'draft', label: 'Entwürfe' },
+  { key: 'scheduled', label: 'Geplant' },
+  { key: 'published', label: 'Veröffentlicht' },
+  { key: 'archived', label: 'Archiviert' },
 ] as const;
+
+const FILTERS = ['draft', 'scheduled', 'published', 'archived'] as const;
+type NewsFilter = (typeof FILTERS)[number];
+
+const STATUS_BADGES: Record<NewsFilter, { label: string; className: string }> = {
+  draft: { label: 'Entwurf', className: 'bg-amber-500/10 text-amber-400' },
+  scheduled: { label: 'Geplant', className: 'bg-sky-500/10 text-sky-300' },
+  published: { label: 'Veröffentlicht', className: 'bg-emerald-500/10 text-emerald-400' },
+  archived: { label: 'Archiviert', className: 'bg-zinc-500/10 text-zinc-400' },
+};
 
 async function NewsContent({
   searchParams,
@@ -34,7 +47,9 @@ async function NewsContent({
 }) {
   await requireAdminSession();
   const query = await searchParams;
-  const status = query.status === 'published' || query.status === 'draft' ? query.status : 'all';
+  const status: NewsFilter | 'all' = (FILTERS as readonly string[]).includes(query.status ?? '')
+    ? (query.status as NewsFilter)
+    : 'all';
   const search = query.search ?? '';
   const page = Math.max(1, Number.parseInt(query.page ?? '1', 10) || 1);
   const pageSize = 10;
@@ -72,10 +87,16 @@ async function NewsContent({
             Erstelle, bearbeite, veröffentliche und ziehe News-Artikel zurück.
           </p>
         </div>
-        <ButtonLink href="/admin/news/create" size="sm" className="inline-flex items-center gap-2">
-          <PlusIcon className="h-4 w-4" />
-          Neuer Artikel
-        </ButtonLink>
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink href="/admin/news/media" size="sm" variant="secondary" className="inline-flex items-center gap-2">
+            <ImageIcon className="h-4 w-4" />
+            Bilder
+          </ButtonLink>
+          <ButtonLink href="/admin/news/create" size="sm" className="inline-flex items-center gap-2">
+            <PlusIcon className="h-4 w-4" />
+            Neuer Artikel
+          </ButtonLink>
+        </div>
       </div>
 
       {notice ? (
@@ -91,18 +112,26 @@ async function NewsContent({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
           <div className="text-lg font-bold text-white">{result.total}</div>
           <div className="mt-0.5 text-xs text-zinc-500">Gefilterte Artikel</div>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+          <div className="text-lg font-bold text-amber-400">{result.draft}</div>
+          <div className="mt-0.5 text-xs text-zinc-500">Entwürfe</div>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+          <div className="text-lg font-bold text-sky-300">{result.scheduled}</div>
+          <div className="mt-0.5 text-xs text-zinc-500">Geplant</div>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
           <div className="text-lg font-bold text-emerald-400">{result.published}</div>
           <div className="mt-0.5 text-xs text-zinc-500">Veröffentlicht</div>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
-          <div className="text-lg font-bold text-amber-400">{result.draft}</div>
-          <div className="mt-0.5 text-xs text-zinc-500">Entwürfe</div>
+          <div className="text-lg font-bold text-zinc-400">{result.archived}</div>
+          <div className="mt-0.5 text-xs text-zinc-500">Archiviert</div>
         </div>
       </div>
 
@@ -207,35 +236,37 @@ async function NewsContent({
                     </Link>
                   </td>
                   <td className="px-4 py-3">
-                    {article.isPublished ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-400">
-                        <CheckIcon className="h-3 w-3" />
-                        Veröffentlicht
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-md bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-400">
-                        Entwurf
-                      </span>
-                    )}
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${
+                        STATUS_BADGES[article.status.toLowerCase() as NewsFilter]?.className ??
+                        'bg-zinc-500/10 text-zinc-300'
+                      }`}
+                    >
+                      {article.status === 'PUBLISHED' ? <CheckIcon className="h-3 w-3" /> : null}
+                      {STATUS_BADGES[article.status.toLowerCase() as NewsFilter]?.label ??
+                        article.status}
+                    </span>
                   </td>
                   <td className="px-4 py-3 text-xs text-zinc-400">
-                    {article.publishedAt ? formatDate(article.publishedAt) ?? '—' : '—'}
+                    {article.publishedAt
+                      ? formatDate(article.publishedAt) ?? '—'
+                      : article.scheduledPublishAt
+                        ? `geplant: ${formatDateTime(article.scheduledPublishAt) ?? '—'}`
+                        : '—'}
                   </td>
                   <td className="px-4 py-3 text-xs text-zinc-500">
                     {formatDateTime(article.updatedAt) ?? '—'}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-1">
-                      {article.isPublished ? (
-                        <Link
-                          href={`/news/${article.slug}`}
-                          target="_blank"
-                          className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
-                          aria-label={`${article.title} öffentlich ansehen`}
-                        >
-                          <EyeIcon className="h-4 w-4" />
-                        </Link>
-                      ) : null}
+                      <Link
+                        href={`/admin/news/${article.slug}/preview`}
+                        target="_blank"
+                        className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+                        aria-label={`${article.title} in der Vorschau ansehen`}
+                      >
+                        <EyeIcon className="h-4 w-4" />
+                      </Link>
                       <Link
                         href={`/admin/news/${article.slug}/edit`}
                         className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
@@ -243,7 +274,7 @@ async function NewsContent({
                       >
                         <PencilIcon className="h-4 w-4" />
                       </Link>
-                      {!article.isPublished ? (
+                      {article.status === 'DRAFT' ? (
                         <form action={setNewsPublishedAction}>
                           <input type="hidden" name="id" value={article.id} />
                           <input type="hidden" name="slug" value={article.slug} />

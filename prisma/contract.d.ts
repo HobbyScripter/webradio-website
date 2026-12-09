@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3b0153f89753853e2818fd5122b95bd7202426ad147dcd9e5a67b908e2de5aa5'>;
+  StorageHashBase<'ca583034de34d76f2a01a5b7b01f6fc67ae4b2c4ff7c945d85baa69dec29fa9d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'35684b158042a8696467849de3514e90e54226847df7abed1dc18af7222c88d1'>;
+  ExecutionHashBase<'a2e40486650dffa8cd47e4df2b6d29b578e193ef4f72103dad3093b9debec592'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -435,6 +435,20 @@ type FieldTypeOverrides = {
           readonly input: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
         };
       };
+      readonly News: {
+        readonly contentFormat: {
+          readonly output: 'PLAIN' | 'MARKDOWN';
+          readonly input: 'PLAIN' | 'MARKDOWN';
+        };
+        readonly coverAlignment: {
+          readonly output: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+          readonly input: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+        };
+        readonly status: {
+          readonly output: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
+          readonly input: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
+        };
+      };
       readonly Partner: {
         readonly status: {
           readonly output: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
@@ -791,6 +805,20 @@ type ColumnTypeOverrides = {
       readonly type: {
         readonly output: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
         readonly input: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
+      };
+    };
+    readonly News: {
+      readonly contentFormat: {
+        readonly output: 'PLAIN' | 'MARKDOWN';
+        readonly input: 'PLAIN' | 'MARKDOWN';
+      };
+      readonly coverAlignment: {
+        readonly output: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+        readonly input: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+      };
+      readonly status: {
+        readonly output: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
+        readonly input: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
       };
     };
     readonly Partner: {
@@ -1410,16 +1438,49 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_News = {
+    archivedAt: FieldOutputTypes['public']['News']['archivedAt'];
     content: FieldOutputTypes['public']['News']['content'];
+    contentFormat: FieldOutputTypes['public']['News']['contentFormat'];
+    coverAlignment: FieldOutputTypes['public']['News']['coverAlignment'];
+    coverImageAlt: FieldOutputTypes['public']['News']['coverImageAlt'];
+    coverImageCaption: FieldOutputTypes['public']['News']['coverImageCaption'];
+    coverImageId: FieldOutputTypes['public']['News']['coverImageId'];
     createdAt: FieldOutputTypes['public']['News']['createdAt'];
     id: FieldOutputTypes['public']['News']['id'];
     isPublished: FieldOutputTypes['public']['News']['isPublished'];
     publishedAt: FieldOutputTypes['public']['News']['publishedAt'];
+    scheduledPublishAt: FieldOutputTypes['public']['News']['scheduledPublishAt'];
     slug: FieldOutputTypes['public']['News']['slug'];
+    status: FieldOutputTypes['public']['News']['status'];
     summary: FieldOutputTypes['public']['News']['summary'];
     title: FieldOutputTypes['public']['News']['title'];
+    unpublishAt: FieldOutputTypes['public']['News']['unpublishAt'];
     updatedAt: FieldOutputTypes['public']['News']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    coverMedia: public_NewsMedia | null;
+    readonly [RelationKeys]?: 'coverMedia';
+  };
+  export type public_NewsMedia = {
+    altText: FieldOutputTypes['public']['NewsMedia']['altText'];
+    byteSize: FieldOutputTypes['public']['NewsMedia']['byteSize'];
+    caption: FieldOutputTypes['public']['NewsMedia']['caption'];
+    checksum: FieldOutputTypes['public']['NewsMedia']['checksum'];
+    createdAt: FieldOutputTypes['public']['NewsMedia']['createdAt'];
+    createdById: FieldOutputTypes['public']['NewsMedia']['createdById'];
+    fileName: FieldOutputTypes['public']['NewsMedia']['fileName'];
+    height: FieldOutputTypes['public']['NewsMedia']['height'];
+    id: FieldOutputTypes['public']['NewsMedia']['id'];
+    mimeType: FieldOutputTypes['public']['NewsMedia']['mimeType'];
+    storageContentType: FieldOutputTypes['public']['NewsMedia']['storageContentType'];
+    storageEtag: FieldOutputTypes['public']['NewsMedia']['storageEtag'];
+    storageKey: FieldOutputTypes['public']['NewsMedia']['storageKey'];
+    storagePath: FieldOutputTypes['public']['NewsMedia']['storagePath'];
+    storageProvider: FieldOutputTypes['public']['NewsMedia']['storageProvider'];
+    storageSize: FieldOutputTypes['public']['NewsMedia']['storageSize'];
+    storageStatus: FieldOutputTypes['public']['NewsMedia']['storageStatus'];
+    updatedAt: FieldOutputTypes['public']['NewsMedia']['updatedAt'];
+    width: FieldOutputTypes['public']['NewsMedia']['width'];
+    covers: public_News[];
+    readonly [RelationKeys]?: 'covers';
   };
   export type public_Partner = {
     companyName: FieldOutputTypes['public']['Partner']['companyName'];
@@ -1910,6 +1971,7 @@ export declare const models: {
     LegalConsent: Models.public_LegalConsent;
     LegalDocument: Models.public_LegalDocument;
     News: Models.public_News;
+    NewsMedia: Models.public_NewsMedia;
     Partner: Models.public_Partner;
     PartnerHistory: Models.public_PartnerHistory;
     PartnerRelationship: Models.public_PartnerRelationship;
@@ -4902,10 +4964,54 @@ type ContractBase = Omit<
             };
             readonly News: {
               columns: {
+                readonly archivedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly content: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly contentFormat: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PLAIN'>;
+                  };
+                  readonly many: false;
+                };
+                readonly coverAlignment: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'WIDE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly coverImageAlt: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly coverImageCaption: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly coverImageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -4936,10 +5042,26 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly scheduledPublishAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly slug: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
                   readonly many: false;
                 };
                 readonly summary: {
@@ -4954,6 +5076,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly unpublishAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -4965,6 +5093,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
               indexes: readonly [
                 {
+                  readonly name: 'News_coverImageId_idx_d3a925cc';
+                  readonly prefix: 'News_coverImageId_idx';
+                  readonly columns: readonly ['coverImageId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'News_isPublished_idx_d7ee5985';
                   readonly prefix: 'News_isPublished_idx';
                   readonly columns: readonly ['isPublished'];
@@ -4974,6 +5108,204 @@ type ContractBase = Omit<
                   readonly name: 'News_publishedAt_idx_36121b91';
                   readonly prefix: 'News_publishedAt_idx';
                   readonly columns: readonly ['publishedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_idx_e98638ab';
+                  readonly prefix: 'News_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_publishedAt_idx_4d4b1960';
+                  readonly prefix: 'News_status_publishedAt_idx';
+                  readonly columns: readonly ['status', 'publishedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_scheduledPublishAt_idx_e809f8d5';
+                  readonly prefix: 'News_status_scheduledPublishAt_idx';
+                  readonly columns: readonly ['status', 'scheduledPublishAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_unpublishAt_idx_a4cdace6';
+                  readonly prefix: 'News_status_unpublishAt_idx';
+                  readonly columns: readonly ['status', 'unpublishAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'News';
+                    readonly columns: readonly ['coverImageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'NewsMedia';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly NewsMedia: {
+              columns: {
+                readonly altText: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly byteSize: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly caption: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly checksum: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fileName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly height: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mimeType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly storageContentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageEtag: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly storagePath: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageProvider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 's3'>;
+                  };
+                  readonly many: false;
+                };
+                readonly storageSize: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'active'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly width: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['storageKey'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'NewsMedia_checksum_idx_bad26039';
+                  readonly prefix: 'NewsMedia_checksum_idx';
+                  readonly columns: readonly ['checksum'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_createdAt_idx_9575dbd7';
+                  readonly prefix: 'NewsMedia_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_createdById_idx_8bf640ed';
+                  readonly prefix: 'NewsMedia_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_storageProvider_idx_3f5b810e';
+                  readonly prefix: 'NewsMedia_storageProvider_idx';
+                  readonly columns: readonly ['storageProvider'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_storageStatus_idx_5da7735b';
+                  readonly prefix: 'NewsMedia_storageStatus_idx';
+                  readonly columns: readonly ['storageStatus'];
                   readonly unique: false;
                 },
               ];
@@ -8113,6 +8445,18 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['IMPRESSUM', 'DATENSCHUTZ', 'NUTZUNGSBEDINGUNGEN'];
             };
+            readonly NewsContentFormat: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PLAIN', 'MARKDOWN'];
+            };
+            readonly NewsCoverAlignment: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['WIDE', 'SQUARE', 'PORTRAIT', 'FULL'];
+            };
+            readonly NewsStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'];
+            };
             readonly PartnerRelationshipStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ACTIVE', 'ENDED', 'PAUSED'];
@@ -8351,6 +8695,7 @@ type ContractBase = Omit<
       readonly model: 'LegalDocument';
     };
     readonly News: { readonly namespace: 'public' & NamespaceId; readonly model: 'News' };
+    readonly NewsMedia: { readonly namespace: 'public' & NamespaceId; readonly model: 'NewsMedia' };
     readonly Partner: { readonly namespace: 'public' & NamespaceId; readonly model: 'Partner' };
     readonly PartnerHistory: {
       readonly namespace: 'public' & NamespaceId;
@@ -10927,8 +11272,35 @@ type ContractBase = Omit<
           };
           readonly News: {
             readonly fields: {
+              readonly archivedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly content: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contentFormat: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverAlignment: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageAlt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageCaption: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly createdAt: {
@@ -10953,7 +11325,18 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly scheduledPublishAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -10965,6 +11348,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly unpublishAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -10973,20 +11363,163 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly coverMedia: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NewsMedia';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['coverImageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'News';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly archivedAt: { readonly column: 'archivedAt' };
                 readonly content: { readonly column: 'content' };
+                readonly contentFormat: { readonly column: 'contentFormat' };
+                readonly coverAlignment: { readonly column: 'coverAlignment' };
+                readonly coverImageAlt: { readonly column: 'coverImageAlt' };
+                readonly coverImageCaption: { readonly column: 'coverImageCaption' };
+                readonly coverImageId: { readonly column: 'coverImageId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isPublished: { readonly column: 'isPublished' };
                 readonly publishedAt: { readonly column: 'publishedAt' };
+                readonly scheduledPublishAt: { readonly column: 'scheduledPublishAt' };
                 readonly slug: { readonly column: 'slug' };
+                readonly status: { readonly column: 'status' };
                 readonly summary: { readonly column: 'summary' };
                 readonly title: { readonly column: 'title' };
+                readonly unpublishAt: { readonly column: 'unpublishAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly NewsMedia: {
+            readonly fields: {
+              readonly altText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly byteSize: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly caption: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly checksum: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly height: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mimeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageContentType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageEtag: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storagePath: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageProvider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageSize: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly storageStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly width: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly covers: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'News' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['coverImageId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'NewsMedia';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly altText: { readonly column: 'altText' };
+                readonly byteSize: { readonly column: 'byteSize' };
+                readonly caption: { readonly column: 'caption' };
+                readonly checksum: { readonly column: 'checksum' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly height: { readonly column: 'height' };
+                readonly id: { readonly column: 'id' };
+                readonly mimeType: { readonly column: 'mimeType' };
+                readonly storageContentType: { readonly column: 'storageContentType' };
+                readonly storageEtag: { readonly column: 'storageEtag' };
+                readonly storageKey: { readonly column: 'storageKey' };
+                readonly storagePath: { readonly column: 'storagePath' };
+                readonly storageProvider: { readonly column: 'storageProvider' };
+                readonly storageSize: { readonly column: 'storageSize' };
+                readonly storageStatus: { readonly column: 'storageStatus' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly width: { readonly column: 'width' };
               };
             };
           };
@@ -13694,6 +14227,31 @@ type ContractBase = Omit<
               { readonly name: 'NUTZUNGSBEDINGUNGEN'; readonly value: 'NUTZUNGSBEDINGUNGEN' },
             ];
           };
+          readonly NewsContentFormat: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PLAIN'; readonly value: 'PLAIN' },
+              { readonly name: 'MARKDOWN'; readonly value: 'MARKDOWN' },
+            ];
+          };
+          readonly NewsCoverAlignment: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'WIDE'; readonly value: 'WIDE' },
+              { readonly name: 'SQUARE'; readonly value: 'SQUARE' },
+              { readonly name: 'PORTRAIT'; readonly value: 'PORTRAIT' },
+              { readonly name: 'FULL'; readonly value: 'FULL' },
+            ];
+          };
+          readonly NewsStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'SCHEDULED'; readonly value: 'SCHEDULED' },
+              { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+              { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
+            ];
+          };
           readonly PartnerRelationshipStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -13935,6 +14493,22 @@ type ContractBase = Omit<
             { readonly name: 'IMPRESSUM'; readonly value: 'IMPRESSUM' },
             { readonly name: 'DATENSCHUTZ'; readonly value: 'DATENSCHUTZ' },
             { readonly name: 'NUTZUNGSBEDINGUNGEN'; readonly value: 'NUTZUNGSBEDINGUNGEN' },
+          ];
+          readonly NewsContentFormat: readonly [
+            { readonly name: 'PLAIN'; readonly value: 'PLAIN' },
+            { readonly name: 'MARKDOWN'; readonly value: 'MARKDOWN' },
+          ];
+          readonly NewsCoverAlignment: readonly [
+            { readonly name: 'WIDE'; readonly value: 'WIDE' },
+            { readonly name: 'SQUARE'; readonly value: 'SQUARE' },
+            { readonly name: 'PORTRAIT'; readonly value: 'PORTRAIT' },
+            { readonly name: 'FULL'; readonly value: 'FULL' },
+          ];
+          readonly NewsStatus: readonly [
+            { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'SCHEDULED'; readonly value: 'SCHEDULED' },
+            { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+            { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
           ];
           readonly PartnerRelationshipStatus: readonly [
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
@@ -14810,6 +15384,31 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'News';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NewsMedia';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NewsMedia';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NewsMedia';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

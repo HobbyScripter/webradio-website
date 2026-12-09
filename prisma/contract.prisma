@@ -590,21 +590,125 @@ model Changelog {
   @@index([releaseId])
 }
 
+// ---------------------------------------------------------------------------
+// News
+// ---------------------------------------------------------------------------
+
+// Lifecycle of a news article. The service layer owns the transitions; the
+// public read path additionally checks the timestamps, so a due article is
+// visible even when the scheduled status update has not run yet.
+enum NewsStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+// Authoring format of `News.content`.
+//
+//   PLAIN    — the original format: text with hard line breaks, rendered as
+//              text. Every article that existed before this change uses it, so
+//              the migration never rewrites stored content.
+//   MARKDOWN — the restricted subset parsed by `src/lib/news/content.ts`
+//              (paragraphs, headings, lists, quotes, emphasis, links and
+//              `media:<id>` images). It is never rendered as raw HTML.
+enum NewsContentFormat {
+  PLAIN
+  MARKDOWN
+}
+
+// Presentation of the cover image on the public pages.
+enum NewsCoverAlignment {
+  WIDE
+  SQUARE
+  PORTRAIT
+  FULL
+}
+
+// Uploaded news image. Bytes live in the object storage; this row keeps the
+// metadata and the storage reference (never the file itself, never base64).
+// Deletion is refused while a stored, scheduled or published article uses the
+// image either as cover or as an inline `media:<id>` reference.
+model NewsMedia {
+  id           String                  @id @onCreate(uuid(7))
+  // Random, server-generated object key. Never derived from the upload name.
+  storageKey   String                  @unique
+  // Sanitised original file name, for display only.
+  fileName     String
+  // Always `image/jpeg`, `image/png` or `image/webp` after re-encoding.
+  mimeType     String
+  byteSize     Int
+  width        Int
+  height       Int
+  // SHA-256 of the stored bytes (deduplication and integrity checks).
+  checksum     String
+  altText      String?
+  caption      String?
+  createdById  String?
+  createdAt    DateTime                @onCreate(now())
+  updatedAt    DateTime                @onCreate(now()) @onUpdate(now())
+
+  // Storage provider metadata (for Vercel Blob and future providers)
+  // 's3' | 'local' | 'vercel-blob' | null (null means legacy/unknown)
+  storageProvider String?               @default("s3")
+  // Provider-specific path (for Vercel Blob: the pathname within the store)
+  storagePath     String?
+  // ETag from the storage provider (for conditional operations)
+  storageEtag     String?
+  // Content-Type as reported by the storage provider
+  storageContentType String?
+  // Size as reported by the storage provider (should match byteSize)
+  storageSize     Int?
+  // Storage status: 'active' | 'pending' | 'deleted' | 'error'
+  storageStatus   String?               @default("active")
+
+  covers       News[]                  @relation("NewsCover")
+
+  @@index([createdAt])
+  @@index([checksum])
+  @@index([createdById])
+  @@index([storageProvider])
+  @@index([storageStatus])
+}
+
 // News article
 model News {
   id          String    @id @onCreate(uuid(7))
   slug        String    @unique
   title       String
   content     String
+  contentFormat NewsContentFormat @default(PLAIN)
   summary     String?
+  // Mirror of `status IN (SCHEDULED, PUBLISHED)`. Kept for older readers and
+  // as a second barrier; the public queries filter on `status` and the
+  // timestamps as well.
   isPublished Boolean   @default(false)
+  status      NewsStatus @default(DRAFT)
+  // First public start. Never overwritten by later edits: it is history.
   publishedAt DateTime?
+  // Planned start while `status = SCHEDULED`.
+  scheduledPublishAt DateTime?
+  // Optional end of the public window.
+  unpublishAt DateTime?
+  // Set when the article left the public window (archived or expired).
+  archivedAt  DateTime?
+  coverImageId String?
+  coverImageAlt String?
+  coverImageCaption String?
+  coverAlignment NewsCoverAlignment @default(WIDE)
   createdAt   DateTime  @onCreate(now())
   updatedAt   DateTime  @onCreate(now()) @onUpdate(now())
+
+  coverMedia  NewsMedia? @relation("NewsCover", fields: [coverImageId], references: [id], onDelete: Restrict)
 
   @@index([slug])
   @@index([isPublished])
   @@index([publishedAt])
+  @@index([status])
+  @@index([status, publishedAt])
+  @@index([status, scheduledPublishAt])
+  @@index([status, unpublishAt])
+  @@index([coverImageId])
 }
 
 // Roadmap item

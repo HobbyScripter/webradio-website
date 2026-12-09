@@ -13,14 +13,16 @@ import { revalidatePath } from 'next/cache';
 import { requireAdminSession } from '@/lib/server-auth';
 import { AuthError, changeUserRole, logServerError } from '@/lib/auth-service';
 import { consumeRateLimitSafely } from '@/lib/rate-limit';
-import { revalidateCatalogue, revalidateLegalDocument } from '@/lib/revalidate';
+import { revalidateCatalogue, revalidateLegalDocument, revalidateNews } from '@/lib/revalidate';
 import { decideCatalogEntry } from '@/lib/developer-catalog-service';
 import {
   createNews,
   deleteNews,
   setNewsPublished,
+  transitionNews,
   updateNews,
 } from '@/lib/news-service';
+import { deleteNewsMedia, getNewsMedia, updateNewsMedia } from '@/lib/news/media-service';
 import { assignableRoleSchema, reviewResultSchema, reviewTargetSchema } from '@/lib/validations';
 import { decideDeveloperApplication } from '@/lib/developer-application-service';
 import {
@@ -46,6 +48,27 @@ import { LEGAL_PAGE_LABELS } from '@/lib/legal-labels';
 function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === 'string' ? value : '';
+}
+
+/** Absent field (`null`) is different from an empty one (`''`) for dates. */
+function readOptionalString(formData: FormData, key: string): string | undefined {
+  const value = formData.get(key);
+  return typeof value === 'string' ? value : undefined;
+}
+
+/** Editable news fields, shared by create and update. */
+function readNewsFields(formData: FormData) {
+  return {
+    slug: readString(formData, 'slug'),
+    title: readString(formData, 'title'),
+    summary: readString(formData, 'summary'),
+    content: readString(formData, 'content'),
+    contentFormat: readString(formData, 'contentFormat') || 'MARKDOWN',
+    coverImageId: readString(formData, 'coverImageId'),
+    coverImageAlt: readString(formData, 'coverImageAlt'),
+    coverImageCaption: readString(formData, 'coverImageCaption'),
+    coverAlignment: readString(formData, 'coverAlignment') || 'WIDE',
+  };
 }
 
 async function meta() {
@@ -152,15 +175,17 @@ export async function createNewsAction(formData: FormData): Promise<void> {
     const created = await createNews({
       actorId: admin.id,
       raw: {
-        slug: readString(formData, 'slug'),
-        title: readString(formData, 'title'),
-        summary: readString(formData, 'summary'),
-        content: readString(formData, 'content'),
-        isPublished: false,
+        ...readNewsFields(formData),
+        publish: {
+          publishMode: readString(formData, 'publishMode') || 'draft',
+          scheduledPublishAt: readOptionalString(formData, 'scheduledPublishAt'),
+          unpublishAt: readOptionalString(formData, 'unpublishAt'),
+        },
       },
       meta: await meta(),
     });
     revalidatePath('/admin/news');
+    revalidateNews(created.slug);
     target = `/admin/news/${created.slug}/edit?created=1`;
   } catch (error) {
     target = failure('/admin/news/create', error, 'action:admin:news:create');
@@ -180,16 +205,14 @@ export async function updateNewsAction(formData: FormData): Promise<void> {
     const updated = await updateNews({
       actorId: admin.id,
       newsId,
-      raw: {
-        slug,
-        title: readString(formData, 'title'),
-        summary: readString(formData, 'summary'),
-        content: readString(formData, 'content'),
-      },
+      raw: readNewsFields(formData),
       meta: await meta(),
     });
     revalidatePath('/admin/news');
-    revalidatePath(`/news/${updated.slug}`);
+    revalidateNews(updated.slug);
+    if (updated.slug !== slug) {
+      revalidateNews(slug);
+    }
     target = `/admin/news/${updated.slug}/edit?updated=1`;
   } catch (error) {
     target = failure(`/admin/news/${slug}/edit`, error, 'action:admin:news:update');
@@ -198,6 +221,43 @@ export async function updateNewsAction(formData: FormData): Promise<void> {
   redirect(target);
 }
 
+/**
+ * One editorial action (publish, schedule, cancel, archive, restore).
+ * The service validates the transition; this action only reads the form.
+ */
+export async function transitionNewsAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession();
+  const newsId = readString(formData, 'id');
+  const slug = readString(formData, 'slug');
+  const actionName = readString(formData, 'action');
+  let target: string;
+
+  try {
+    await enforceLimit('contentWrite', admin.id);
+    const result = await transitionNews({
+      actorId: admin.id,
+      newsId,
+      raw: {
+        action: actionName,
+        scheduledPublishAt: readOptionalString(formData, 'scheduledPublishAt'),
+        unpublishAt: readOptionalString(formData, 'unpublishAt'),
+      },
+      meta: await meta(),
+    });
+    revalidatePath('/admin/news');
+    revalidateNews(result.article.slug);
+    if (result.article.slug !== slug) {
+      revalidateNews(slug);
+    }
+    target = `/admin/news/${result.article.slug}/edit?action=${encodeURIComponent(actionName)}`;
+  } catch (error) {
+    target = failure(`/admin/news/${slug}/edit`, error, 'action:admin:news:transition');
+  }
+
+  redirect(target);
+}
+
+/** Backward-compatible boolean toggle used by the list page. */
 export async function setNewsPublishedAction(formData: FormData): Promise<void> {
   const admin = await requireAdminSession();
   const newsId = readString(formData, 'id');
@@ -207,10 +267,14 @@ export async function setNewsPublishedAction(formData: FormData): Promise<void> 
 
   try {
     await enforceLimit('contentWrite', admin.id);
-    await setNewsPublished({ actorId: admin.id, newsId, published, meta: await meta() });
+    const article = await setNewsPublished({
+      actorId: admin.id,
+      newsId,
+      published,
+      meta: await meta(),
+    });
     revalidatePath('/admin/news');
-    revalidatePath('/news');
-    revalidatePath(`/news/${slug}`);
+    revalidateNews(article.slug);
     target = `/admin/news/${slug}/edit?${published ? 'published' : 'unpublished'}=1`;
   } catch (error) {
     target = failure(`/admin/news/${slug}/edit`, error, 'action:admin:news:publish');
@@ -230,7 +294,7 @@ export async function deleteNewsAction(formData: FormData): Promise<void> {
       meta: await meta(),
     });
     revalidatePath('/admin/news');
-    revalidatePath('/news');
+    revalidateNews(readString(formData, 'slug'));
     target = '/admin/news?deleted=1';
   } catch (error) {
     target = failure('/admin/news', error, 'action:admin:news:delete');
@@ -238,6 +302,47 @@ export async function deleteNewsAction(formData: FormData): Promise<void> {
 
   redirect(target);
 }
+
+// ---------------------------------------------------------------------------
+// News media library
+// ---------------------------------------------------------------------------
+
+export async function updateNewsMediaAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession();
+  let target = '/admin/news/media?updated=1';
+
+  try {
+    await enforceLimit('contentWrite', admin.id);
+    await updateNewsMedia({
+      id: readString(formData, 'mediaId'),
+      altText: readString(formData, 'altText'),
+      caption: readString(formData, 'caption'),
+    });
+    revalidatePath('/admin/news/media');
+  } catch (error) {
+    target = failure('/admin/news/media', error, 'action:admin:news:media:update');
+  }
+
+  redirect(target);
+}
+
+export async function deleteNewsMediaAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession();
+  const mediaId = readString(formData, 'mediaId');
+  let target = '/admin/news/media?deleted=1';
+
+  try {
+    await enforceLimit('contentWrite', admin.id);
+    await getNewsMedia(mediaId);
+    await deleteNewsMedia(mediaId);
+    revalidatePath('/admin/news/media');
+  } catch (error) {
+    target = failure('/admin/news/media', error, 'action:admin:news:media:delete');
+  }
+
+  redirect(target);
+}
+
 
 // ---------------------------------------------------------------------------
 // Developer access applications

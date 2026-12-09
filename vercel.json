@@ -16,6 +16,13 @@
           "type": "schedule/v1beta"
         }
       ]
+    },
+    "src/app/api/schedules/news/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
@@ -43,6 +50,11 @@
       "schedule": "30 5 * * *",
       "timezone": "UTC",
       "function": "api/schedules/translations"
+    },
+    "news-publish": {
+      "schedule": "5 0 * * *",
+      "timezone": "UTC",
+      "function": "api/schedules/news"
     }
   }
 }

@@ -148,6 +148,10 @@
       "model": "News",
       "namespace": "public"
     },
+    "NewsMedia": {
+      "model": "NewsMedia",
+      "namespace": "public"
+    },
     "Partner": {
       "model": "Partner",
       "namespace": "public"
@@ -626,6 +630,61 @@
               {
                 "name": "NUTZUNGSBEDINGUNGEN",
                 "value": "NUTZUNGSBEDINGUNGEN"
+              }
+            ]
+          },
+          "NewsContentFormat": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PLAIN",
+                "value": "PLAIN"
+              },
+              {
+                "name": "MARKDOWN",
+                "value": "MARKDOWN"
+              }
+            ]
+          },
+          "NewsCoverAlignment": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "WIDE",
+                "value": "WIDE"
+              },
+              {
+                "name": "SQUARE",
+                "value": "SQUARE"
+              },
+              {
+                "name": "PORTRAIT",
+                "value": "PORTRAIT"
+              },
+              {
+                "name": "FULL",
+                "value": "FULL"
+              }
+            ]
+          },
+          "NewsStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DRAFT",
+                "value": "DRAFT"
+              },
+              {
+                "name": "SCHEDULED",
+                "value": "SCHEDULED"
+              },
+              {
+                "name": "PUBLISHED",
+                "value": "PUBLISHED"
+              },
+              {
+                "name": "ARCHIVED",
+                "value": "ARCHIVED"
               }
             ]
           },
@@ -5025,8 +5084,62 @@
           },
           "News": {
             "fields": {
+              "archivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "content": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contentFormat": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NewsContentFormat",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "coverAlignment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NewsCoverAlignment",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "coverImageAlt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "coverImageCaption": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "coverImageId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -5060,11 +5173,31 @@
                   "kind": "scalar"
                 }
               },
+              "scheduledPublishAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "slug": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NewsStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "summary": {
@@ -5081,6 +5214,13 @@
                   "kind": "scalar"
                 }
               },
+              "unpublishAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -5089,11 +5229,46 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "coverMedia": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "coverImageId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "NewsMedia",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
+                "archivedAt": {
+                  "column": "archivedAt"
+                },
                 "content": {
                   "column": "content"
+                },
+                "contentFormat": {
+                  "column": "contentFormat"
+                },
+                "coverAlignment": {
+                  "column": "coverAlignment"
+                },
+                "coverImageAlt": {
+                  "column": "coverImageAlt"
+                },
+                "coverImageCaption": {
+                  "column": "coverImageCaption"
+                },
+                "coverImageId": {
+                  "column": "coverImageId"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -5107,8 +5282,14 @@
                 "publishedAt": {
                   "column": "publishedAt"
                 },
+                "scheduledPublishAt": {
+                  "column": "scheduledPublishAt"
+                },
                 "slug": {
                   "column": "slug"
+                },
+                "status": {
+                  "column": "status"
                 },
                 "summary": {
                   "column": "summary"
@@ -5116,12 +5297,232 @@
                 "title": {
                   "column": "title"
                 },
+                "unpublishAt": {
+                  "column": "unpublishAt"
+                },
                 "updatedAt": {
                   "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
               "table": "News"
+            }
+          },
+          "NewsMedia": {
+            "fields": {
+              "altText": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "byteSize": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "caption": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "checksum": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fileName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "height": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mimeType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageContentType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageEtag": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storagePath": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageProvider": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageSize": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "storageStatus": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "width": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "covers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "coverImageId"
+                  ]
+                },
+                "to": {
+                  "model": "News",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "altText": {
+                  "column": "altText"
+                },
+                "byteSize": {
+                  "column": "byteSize"
+                },
+                "caption": {
+                  "column": "caption"
+                },
+                "checksum": {
+                  "column": "checksum"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "fileName": {
+                  "column": "fileName"
+                },
+                "height": {
+                  "column": "height"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mimeType": {
+                  "column": "mimeType"
+                },
+                "storageContentType": {
+                  "column": "storageContentType"
+                },
+                "storageEtag": {
+                  "column": "storageEtag"
+                },
+                "storageKey": {
+                  "column": "storageKey"
+                },
+                "storagePath": {
+                  "column": "storagePath"
+                },
+                "storageProvider": {
+                  "column": "storageProvider"
+                },
+                "storageSize": {
+                  "column": "storageSize"
+                },
+                "storageStatus": {
+                  "column": "storageStatus"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "width": {
+                  "column": "width"
+                }
+              },
+              "namespaceId": "public",
+              "table": "NewsMedia"
             }
           },
           "Partner": {
@@ -12753,11 +13154,78 @@
               ]
             },
             "News": {
+              "checks": [
+                {
+                  "expression": "\"contentFormat\" IN ('PLAIN', 'MARKDOWN')",
+                  "name": "News_contentFormat_check_515e4ecd",
+                  "prefix": "News_contentFormat_check"
+                },
+                {
+                  "expression": "\"coverAlignment\" IN ('WIDE', 'SQUARE', 'PORTRAIT', 'FULL')",
+                  "name": "News_coverAlignment_check_1ffb3ee8",
+                  "prefix": "News_coverAlignment_check"
+                },
+                {
+                  "expression": "\"status\" IN ('DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED')",
+                  "name": "News_status_check_2c4291bb",
+                  "prefix": "News_status_check"
+                }
+              ],
               "columns": {
+                "archivedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
                 "content": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "contentFormat": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PLAIN"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NewsContentFormat",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "coverAlignment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "WIDE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NewsCoverAlignment",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "coverImageAlt": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "coverImageCaption": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "coverImageId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -12783,10 +13251,30 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true
                 },
+                "scheduledPublishAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
                 "slug": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DRAFT"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NewsStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "summary": {
                   "codecId": "pg/text@1",
@@ -12798,14 +13286,48 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "unpublishAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "News_coverImageId_idx_d3a925cc"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "coverImageId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "News"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "NewsMedia"
+                  }
+                }
+              ],
               "indexes": [
+                {
+                  "columns": [
+                    "coverImageId"
+                  ],
+                  "name": "News_coverImageId_idx_d3a925cc",
+                  "prefix": "News_coverImageId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "isPublished"
@@ -12821,6 +13343,41 @@
                   "name": "News_publishedAt_idx_36121b91",
                   "prefix": "News_publishedAt_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "News_status_idx_e98638ab",
+                  "prefix": "News_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "publishedAt"
+                  ],
+                  "name": "News_status_publishedAt_idx_4d4b1960",
+                  "prefix": "News_status_publishedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "scheduledPublishAt"
+                  ],
+                  "name": "News_status_scheduledPublishAt_idx_e809f8d5",
+                  "prefix": "News_status_scheduledPublishAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "unpublishAt"
+                  ],
+                  "name": "News_status_unpublishAt_idx_a4cdace6",
+                  "prefix": "News_status_unpublishAt_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -12832,6 +13389,168 @@
                 {
                   "columns": [
                     "slug"
+                  ]
+                }
+              ]
+            },
+            "NewsMedia": {
+              "columns": {
+                "altText": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "byteSize": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "caption": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "checksum": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "createdById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "fileName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "height": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "mimeType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "storageContentType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "storageEtag": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "storageKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "storagePath": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "storageProvider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "s3"
+                  },
+                  "nullable": true
+                },
+                "storageSize": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "storageStatus": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "width": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "checksum"
+                  ],
+                  "name": "NewsMedia_checksum_idx_bad26039",
+                  "prefix": "NewsMedia_checksum_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "NewsMedia_createdAt_idx_9575dbd7",
+                  "prefix": "NewsMedia_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "NewsMedia_createdById_idx_8bf640ed",
+                  "prefix": "NewsMedia_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "storageProvider"
+                  ],
+                  "name": "NewsMedia_storageProvider_idx_3f5b810e",
+                  "prefix": "NewsMedia_storageProvider_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "storageStatus"
+                  ],
+                  "name": "NewsMedia_storageStatus_idx_5da7735b",
+                  "prefix": "NewsMedia_storageStatus_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "storageKey"
                   ]
                 }
               ]
@@ -16476,6 +17195,31 @@
                 "NUTZUNGSBEDINGUNGEN"
               ]
             },
+            "NewsContentFormat": {
+              "kind": "valueSet",
+              "values": [
+                "PLAIN",
+                "MARKDOWN"
+              ]
+            },
+            "NewsCoverAlignment": {
+              "kind": "valueSet",
+              "values": [
+                "WIDE",
+                "SQUARE",
+                "PORTRAIT",
+                "FULL"
+              ]
+            },
+            "NewsStatus": {
+              "kind": "valueSet",
+              "values": [
+                "DRAFT",
+                "SCHEDULED",
+                "PUBLISHED",
+                "ARCHIVED"
+              ]
+            },
             "PartnerRelationshipStatus": {
               "kind": "valueSet",
               "values": [
@@ -16624,10 +17368,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3b0153f89753853e2818fd5122b95bd7202426ad147dcd9e5a67b908e2de5aa5"
+    "storageHash": "ca583034de34d76f2a01a5b7b01f6fc67ae4b2c4ff7c945d85baa69dec29fa9d"
   },
   "execution": {
-    "executionHash": "35684b158042a8696467849de3514e90e54226847df7abed1dc18af7222c88d1",
+    "executionHash": "a2e40486650dffa8cd47e4df2b6d29b578e193ef4f72103dad3093b9debec592",
     "mutations": {
       "defaults": [
         {
@@ -17703,6 +18447,43 @@
           },
           "ref": {
             "entry": "News",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "NewsMedia",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "NewsMedia",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "NewsMedia",
             "field": "updatedAt",
             "namespace": "public"
           }

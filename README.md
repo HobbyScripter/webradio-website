@@ -188,6 +188,21 @@ Die Routen liefern keine E-Mail-Adressen, Sessions, Audit-Logs oder Entwürfe.
   ist ein serverseitiger `GITHUB_TOKEN` empfohlen (nur `contents: read`); er
   wird nie an den Browser ausgeliefert.
 
+### News mit Bildern und Zeitsteuerung
+
+News-Artikel können ein Titelbild und Bilder im Text enthalten und zu einem
+gewählten Zeitpunkt automatisch erscheinen. Redakteure laden Bilder im
+Adminbereich hoch (`/admin/news`), prüfen das Ergebnis unter
+`/admin/news/<slug>/preview` und planen die Veröffentlichung in deutscher
+Ortszeit. Die öffentliche Sichtbarkeit hängt am Zeitfenster, nicht an einem
+Cron-Lauf; der Vercel-Schedule `news-publish` pflegt nur den gespeicherten
+Status.
+
+Bilder liegen in einem S3-kompatiblen Objekt-Storage (`STORAGE_*`). Ohne diese
+Variablen startet die Anwendung normal, Uploads antworten jedoch mit 503.
+Details, Migration, Rollback und Grenzen stehen in
+[`docs/NEWS_MEDIA_AND_SCHEDULING.md`](docs/NEWS_MEDIA_AND_SCHEDULING.md).
+
 Ohne `NEXT_PUBLIC_SITE_URL` werden keine Canonical-URLs, Open-Graph-URLs oder
 Sitemap-Einträge erzeugt.
 
@@ -387,5 +402,6 @@ Unit-Tests, 54 Integrationstests und Build. Details stehen im
 - [Phase 4.6 Bericht — CI, 404-Cache, Vercel-Vorbereitung](docs/PHASE4_6_REPORT.md)
 - [Phase 4.7 Bericht — realer CI-Lauf und Lockfile-Reparatur](docs/PHASE4_7_REPORT.md)
 - [GitHub-Integration — Release-Quelle und Projektinhalte](docs/GITHUB_INTEGRATION_REPORT.md)
+- [News: Bilder und zeitgesteuerte Veröffentlichung](docs/NEWS_MEDIA_AND_SCHEDULING.md)
 - [Deployment & Vercel-Readiness](docs/DEPLOYMENT.md)
 - [Legal- & Lizenz-Checkliste](docs/LEGAL_LAUNCH_CHECKLIST.md)
