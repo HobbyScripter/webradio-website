@@ -82,3 +82,6 @@ deploy/env.*.local
 
 # Freebuff Desktop project marker
 .freebuff/
+
+# Freebuff/Modelence local project state
+.modelence/
