@@ -6,6 +6,7 @@ import { getAdminNewsBySlug } from '@/lib/news-service';
 import { listNewsMedia } from '@/lib/news/media-service';
 import { NEWS_STATUS_LABELS } from '@/lib/news/status';
 import NewsForm from '@/components/dashboard/NewsForm';
+import NewsSchedulePanel from '@/components/dashboard/NewsSchedulePanel';
 import DangerActionForm from '@/components/dashboard/DangerActionForm';
 import {
   deleteNewsAction,
@@ -233,78 +234,16 @@ export default async function EditNewsPage({
             </div>
           </dl>
 
-          {article.status !== 'ARCHIVED' ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <form action={transitionNewsAction} className="space-y-2">
-                <input type="hidden" name="id" value={article.id} />
-                <input type="hidden" name="slug" value={article.slug} />
-                <input type="hidden" name="action" value="schedule" />
-                <label htmlFor="schedule-at" className="block text-xs font-medium text-zinc-300">
-                  {article.status === 'SCHEDULED' ? 'Neuer Termin' : 'Veröffentlichung planen'}
-                </label>
-                <input
-                  id="schedule-at"
-                  name="scheduledPublishAt"
-                  type="datetime-local"
-                  required
-                  defaultValue={article.scheduledPublishLocal}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-white focus:border-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none"
-                />
-                <input
-                  name="unpublishAt"
-                  type="datetime-local"
-                  defaultValue={article.unpublishLocal}
-                  aria-label="Optionales Veröffentlichungsende"
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-white focus:border-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
-                >
-                  {article.status === 'SCHEDULED' ? 'Termin verschieben' : 'Termin speichern'}
-                </button>
-              </form>
-
-              <form action={transitionNewsAction} className="space-y-2">
-                <input type="hidden" name="id" value={article.id} />
-                <input type="hidden" name="slug" value={article.slug} />
-                <input type="hidden" name="action" value="publish" />
-                <label htmlFor="unpublish-at" className="block text-xs font-medium text-zinc-300">
-                  Veröffentlichungsende ändern (optional)
-                </label>
-                <input
-                  id="unpublish-at"
-                  name="unpublishAt"
-                  type="datetime-local"
-                  defaultValue={article.unpublishLocal}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-white focus:border-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none"
-                />
-                <p className="text-xs text-zinc-500">
-                  Leer lassen, damit der Artikel ohne Enddatum sichtbar bleibt.
-                </p>
-                <button
-                  type="submit"
-                  className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
-                >
-                  Ende speichern
-                </button>
-              </form>
-            </div>
-          ) : null}
-
-          {article.status === 'SCHEDULED' ? (
-            <form action={transitionNewsAction}>
-              <input type="hidden" name="id" value={article.id} />
-              <input type="hidden" name="slug" value={article.slug} />
-              <input type="hidden" name="action" value="cancel_schedule" />
-              <button
-                type="submit"
-                className="rounded-lg border border-amber-500/30 px-3 py-2 text-sm font-medium text-amber-200 transition-colors hover:bg-amber-500/10"
-              >
-                Planung abbrechen
-              </button>
-            </form>
-          ) : null}
+          <NewsSchedulePanel
+            article={{
+              id: article.id,
+              slug: article.slug,
+              status: article.status,
+              scheduledPublishLocal: article.scheduledPublishLocal,
+              unpublishLocal: article.unpublishLocal,
+            }}
+            action={transitionNewsAction}
+          />
         </section>
 
         <p className="text-xs text-zinc-500">

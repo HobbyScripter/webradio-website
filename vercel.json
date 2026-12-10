@@ -57,7 +57,7 @@
       "function": "api/schedules/translations"
     },
     "news-publish": {
-      "schedule": "5 0 * * *",
+      "schedule": "*/15 * * * *",
       "timezone": "UTC",
       "function": "api/schedules/news"
     }

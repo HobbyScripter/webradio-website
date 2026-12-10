@@ -74,6 +74,23 @@ describe('transition allowlist', () => {
     expect(NEWS_TRANSITIONS.cancel_schedule.to).toBe('DRAFT');
   });
 
+  it('rejects every action that the allowlist does not cover', () => {
+    const actions = ['publish', 'schedule', 'cancel_schedule', 'archive', 'restore'] as const;
+    const statuses: NewsStatusValue[] = ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'];
+
+    for (const status of statuses) {
+      for (const action of actions) {
+        const allowed = NEWS_TRANSITIONS[action].from.includes(status);
+        expect(canTransition(status, action)).toBe(allowed);
+      }
+    }
+
+    // The rejected combinations the editor must not offer.
+    expect(canTransition('PUBLISHED', 'schedule')).toBe(false);
+    expect(canTransition('ARCHIVED', 'schedule')).toBe(false);
+    expect(canTransition('PUBLISHED', 'cancel_schedule')).toBe(false);
+  });
+
   it('builds an operator-readable rejection', () => {
     const error = transitionError('PUBLISHED', 'schedule');
     expect(error.message).toContain('Veröffentlichung planen');
