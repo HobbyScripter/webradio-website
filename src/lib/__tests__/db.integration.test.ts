@@ -357,6 +357,7 @@ beforeAll(async () => {
     summary: 'Visible',
     content: 'Visible content',
     isPublished: true,
+    status: 'PUBLISHED',
     publishedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   });
   newsPastId = pastNews.id;
@@ -367,6 +368,7 @@ beforeAll(async () => {
     summary: 'Scheduled',
     content: 'Scheduled content',
     isPublished: true,
+    status: 'PUBLISHED',
     publishedAt: Temporal.Now.instant().add({ hours: 24 }),
   });
   newsFutureId = futureNews.id;
@@ -377,6 +379,7 @@ beforeAll(async () => {
     summary: 'Draft',
     content: 'Draft content',
     isPublished: false,
+    status: 'DRAFT',
     publishedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   });
   newsDraftId = draftNews.id;

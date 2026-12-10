@@ -42,13 +42,21 @@ const config = JSON.parse(
 const schedules = config.schedules ?? {};
 const functions = config.functions ?? {};
 
+// Other features (translations, news) share this file with their own functions
+// and schedules. This test owns only the analytics entries.
+const analyticsSchedules = Object.fromEntries(
+  Object.entries(schedules).filter(([name]) => name.startsWith('analytics-')),
+);
+
 describe('vercel.json schedule contract', () => {
-  it('declares exactly the schedules that exist in the registry', () => {
-    expect(Object.keys(schedules).sort()).toEqual(Object.keys(ANALYTICS_SCHEDULES).sort());
+  it('declares exactly the analytics schedules that exist in the registry', () => {
+    expect(Object.keys(analyticsSchedules).sort()).toEqual(
+      Object.keys(ANALYTICS_SCHEDULES).sort(),
+    );
   });
 
-  it('points every schedule at the shared private function', () => {
-    for (const [name, entry] of Object.entries(schedules)) {
+  it('points every analytics schedule at the shared private function', () => {
+    for (const [name, entry] of Object.entries(analyticsSchedules)) {
       expect({ name, function: entry.function }).toEqual({
         name,
         function: FUNCTION_TARGET,
@@ -57,14 +65,13 @@ describe('vercel.json schedule contract', () => {
   });
 
   it('declares the schedule trigger on the route file of that function', () => {
-    expect(Object.keys(functions)).toEqual([ROUTE_FILE]);
     expect(functions[ROUTE_FILE]?.experimentalTriggers ?? []).toContainEqual({
       type: TRIGGER_TYPE,
     });
   });
 
-  it('gives every schedule a cron expression and a timezone', () => {
-    for (const [name, entry] of Object.entries(schedules)) {
+  it('gives every analytics schedule a cron expression and a timezone', () => {
+    for (const [name, entry] of Object.entries(analyticsSchedules)) {
       // A schedule without an expression never runs; without a timezone it runs
       // in whatever the account defaults to. Both are silent in production.
       expect([name, entry.schedule?.trim()]).toEqual([name, expect.any(String)]);

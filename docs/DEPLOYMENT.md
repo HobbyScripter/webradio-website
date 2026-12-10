@@ -124,7 +124,9 @@ Client-Bundle landet (öffentliche Basis-URL, kein Geheimnis).
 | `GITHUB_INSTALLATION_ID` | Wählt die Installation beim Token-Tausch (`/app/installations/<id>/access_tokens`) | – | gelesen | Production, optional | nein | numerische Installations-ID |
 | `GITHUB_APP_ID` | Numerische App ID, nur Anzeige/Diagnose im Adminbereich | – | gelesen (Statusanzeige) | optional | nein | App ID aus den App-Einstellungen; ersetzt die Client ID nicht |
 | `GITHUB_WEBHOOK_SECRET` | HMAC-SHA256-Prüfung eingehender Webhooks | – | gelesen | Production, optional | ja | 32 zufällige Bytes, hex |
-| `STORAGE_*`, `GITHUB_CLIENT_SECRET` | derzeit von **keinem** Codepfad gelesen | – | – | nicht setzen | – | erst konfigurieren, wenn eine Funktion sie tatsächlich nutzt |
+| `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_BUCKET`, `STORAGE_REGION` | Objekt-Storage für News-Bilder | – | gelesen (nur serverseitig) | Production, sobald Bilder genutzt werden | ja (Secret) | S3-kompatibel (AWS S3, Cloudflare R2, MinIO); ohne sie antwortet der Upload mit 503. Siehe [News: Bilder und Zeitsteuerung](NEWS_MEDIA_AND_SCHEDULING.md) |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob als Bildspeicher (Vorrang vor `STORAGE_*`) | – | gelesen (nur serverseitig) | Production, sobald Bilder genutzt werden | ja (Secret) | Read-Write-Token des Blob-Stores; alternativ `VERCEL_OIDC_TOKEN` + `BLOB_STORE_ID` |
+| `GITHUB_CLIENT_SECRET` | derzeit von **keinem** Codepfad gelesen | – | – | nicht setzen | – | erst konfigurieren, wenn eine Funktion es tatsächlich nutzt |
 
 `ADMIN_BOOTSTRAP_*` und `SYSTEM_ADMIN_*` gehören **nicht** in Vercel. Beide
 Bootstraps sind einmalige, lokale CLI-Vorgänge mit Datenbankzugriff auf die
@@ -360,6 +362,7 @@ npm run db:verify
 ## 12. Preview-Prüfmatrix (nach einem echten Deployment)
 
 - [ ] `GET /api/health` → 200, keine internen Daten
+- [ ] `GET /api/ready` → 200 (`"status":"ready"`), keine internen Daten
 - [ ] Startseite, `/plugins`, `/themes`, `/releases`, `/docs` laden ohne
       Konsolen-/Netzwerkfehler
 - [ ] `/api/releases` → 200 mit `source.provider=github`, `fetchedAt` und
@@ -381,9 +384,17 @@ npm run db:verify
 ## 13. Health-Checks, Logs und Datenschutz bei der Diagnose
 
 - `/api/health` ist ein **Liveness**-Check: Er prüft Prozess und Version, nicht
-  PostgreSQL. Für Readiness muss ein separater, nicht öffentlicher Check die
-  Datenbank anpingen; ein öffentlicher DB-Check würde Last und
-  Informationsleck-Risiko erzeugen.
+  PostgreSQL.
+- `/api/ready` ist der **Readiness**-Check: Er führt `SELECT 1` über den
+  gemeinsamen Prisma-Client aus und antwortet mit 200/`{"status":"ready"}`
+  oder 503/`{"status":"not_ready"}`. Die Antwort ist `no-store` und enthält
+  weder Fehlerdetails noch Verbindungsdaten. Caddy nutzt sie als
+  Upstream-Health-Check (`health_uri /api/ready`); das Monitoring prüft
+  Liveness und Readiness getrennt. Docker- und Vercel-Healthchecks bleiben auf
+  `/api/health`, damit ein Datenbankausfall den Prozess nicht neu startet.
+  Solange die Readiness fehlschlägt, antwortet Caddy für **alle** Pfade mit
+  503, auch für `/api/health`; für eine reine Prozess-Liveness muss die
+  Loopback-Adresse der Anwendung geprüft werden.
 - Vercel-Funktionslogs enthalten die von `console.error` ausgegebenen
   Fehlernamen/-codes. Es werden keine Passwörter, Tokens, Session-IDs,
   E-Mail-Adressen oder vollständigen Verbindungs-Strings geloggt.
@@ -394,10 +405,15 @@ npm run db:verify
 - Ein Datenbankausfall wird im Proxy **nicht** zu einem 404 (sonst würde ein
   temporärer Fehler als „nicht vorhanden“ gecacht); die Seite zeigt ihren
   Fehlerzustand.
-- **Offener Header-Befund:** API-Antworten setzen `X-Content-Type-Options:
-  nosniff`, und der direkte 404 setzt zusätzlich CSP/Referrer-Policy. Für die
-  übrigen HTML-Seiten ist derzeit **keine** globale CSP, HSTS,
-  `X-Frame-Options`- oder `Permissions-Policy`-Konfiguration vorhanden. Das
-  ist vor einem öffentlichen Launch zu ergänzen und mit Next.js-Inline-Skripten
-  bzw. HTTPS zu testen; ohne Deployment wurde bewusst keine ungeprüfte
-  CSP aktiviert.
+- **Security-Header:** `next.config.ts` setzt für alle Pfade eine CSP,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, eine
+  `Referrer-Policy` und eine `Permissions-Policy`. Die CSP erlaubt die von
+  Next.js benötigten Inline-Skripte; `'unsafe-eval'` gilt nur im
+  Development-Build. HSTS wird weiterhin von der Plattform (Vercel/Caddy)
+  gesetzt. Die Header wurden im lokalen Produktions-Build auf Redirect-, API-
+  und statischen Antworten geprüft; nach dem Deployment sind sie auf einer
+  echten Seite erneut zu verifizieren. Das erledigt read-only
+  `npm run preflight:release -- https://<deployment>`: Es prüft die Header auf
+  Dokument- und API-Antwort, die von `/api/auth/providers` gemeldete
+  Auth-Origin (optional `--expect-origin https://<origin>`) sowie Liveness
+  (`/api/health`) und Readiness inklusive Datenbank (`/api/ready`).

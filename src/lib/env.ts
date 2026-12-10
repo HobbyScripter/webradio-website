@@ -72,11 +72,21 @@ export const env = {
   },
 
   // Optional: Object Storage
+  STORAGE_PROVIDER: process.env['STORAGE_PROVIDER'],
   STORAGE_ENDPOINT: process.env['STORAGE_ENDPOINT'],
   STORAGE_ACCESS_KEY: process.env['STORAGE_ACCESS_KEY'],
   STORAGE_SECRET_KEY: process.env['STORAGE_SECRET_KEY'],
   STORAGE_BUCKET: process.env['STORAGE_BUCKET'],
   STORAGE_REGION: process.env['STORAGE_REGION'],
+
+  // Optional: news image storage limit (default 700 MB, maximum 1 GB)
+  NEWS_MEDIA_STORAGE_LIMIT_BYTES: process.env['NEWS_MEDIA_STORAGE_LIMIT_BYTES'],
+  NEWS_MEDIA_STORAGE_LIMIT_MB: process.env['NEWS_MEDIA_STORAGE_LIMIT_MB'],
+
+  // Optional: Vercel Blob Private Storage
+  BLOB_READ_WRITE_TOKEN: process.env['BLOB_READ_WRITE_TOKEN'],
+  BLOB_STORE_ID: process.env['BLOB_STORE_ID'],
+  VERCEL_OIDC_TOKEN: process.env['VERCEL_OIDC_TOKEN'],
 
   // Optional: Email
   EMAIL_FROM: process.env['EMAIL_FROM'],

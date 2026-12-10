@@ -29,6 +29,10 @@ model User {
   name             String?
   role             Role               @default(USER)
   emailVerified    DateTime?
+  // Preferred interface language (BCP-47 primary subtag: de, en, nl, fr, es, it, pl).
+  // Null means "not chosen yet" so detection can fall through to the cookie and
+  // the browser instead of forcing German onto a new account.
+  locale           String?
   status           UserStatus         @default(ACTIVE)
   suspendedAt      DateTime?
   suspendedUntil   DateTime?
@@ -52,6 +56,139 @@ model User {
   @@index([email])
   @@index([role])
   @@index([status])
+}
+
+// Translations of stored content (plugins, themes, partners, advertising, …).
+//
+// Normalised on purpose: one row per (entity, locale, field) instead of a
+// column per language. Adding a language therefore inserts rows, never a
+// schema change, and the original value stays in its own column on the entity —
+// nothing is overwritten and a missing translation simply falls back.
+//
+// `status` gates publication: only APPROVED rows are served publicly, so a
+// draft or a review copy can never leak to visitors.
+//
+// Statuses (enforced in the service layer):
+//   MISSING            — a job exists, no value yet
+//   MACHINE_TRANSLATED — produced by a provider, **never** treated as reviewed
+//   REVIEW_REQUIRED    — machine output that needs human review (legal, names)
+//   APPROVED           — explicitly released by an administrator
+//   REJECTED           — reviewed and refused; not served
+//
+// `sourceHash` records the German source the value was produced from. If the
+// source changes, the hash no longer matches and the row is outdated: it is not
+// served and is offered for re-translation instead of being overwritten.
+model ContentTranslation {
+  id             String   @id @onCreate(uuid(7))
+  // Entity name as written in the contract, e.g. "Plugin" or "AdCampaign".
+  entityType     String
+  entityId       String
+  locale         String
+  // Field of the entity, e.g. "name" or "description".
+  field          String
+  value          String   @default("")
+  // MISSING | MACHINE_TRANSLATED | REVIEW_REQUIRED | APPROVED | REJECTED.
+  status         String   @default("MISSING")
+  // Provider that produced the current value ("deepl"), null for human edits.
+  provider       String?
+  // SHA-256 of the source text this value was translated from.
+  sourceHash     String?
+  // Set when the source changed after translating; outdated rows are not served.
+  outdated       Boolean  @default(false)
+  translatedById String?
+  reviewedAt     DateTime?
+  createdAt      DateTime @onCreate(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  @@unique([entityType, entityId, locale, field])
+  @@index([entityType, entityId])
+  @@index([locale])
+  @@index([status])
+  @@index([outdated])
+}
+
+// Idempotent unit of machine translation work.
+//
+// `jobKey` is a hash over (entity, locale, field, sourceHash). The unique index
+// is what makes a job idempotent: a second request for the same source text and
+// target reuses the finished job instead of paying for the same API call twice.
+// The row is also the persistent queue — a job stays PENDING until a worker
+// (admin action, cron endpoint) claims it.
+model TranslationJob {
+  id            String    @id @onCreate(uuid(7))
+  jobKey        String    @unique
+  entityType    String
+  entityId      String
+  locale        String
+  field         String
+  provider      String
+  // PENDING | RUNNING | SUCCEEDED | FAILED | SKIPPED
+  status        String    @default("PENDING")
+  attempts      Int       @default(0)
+  // Stable, secret-free error code (e.g. RATE_LIMITED, QUOTA_EXCEEDED).
+  errorCode     String?
+  sourceHash    String
+  characters    Int       @default(0)
+  requestedById String?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  createdAt     DateTime  @onCreate(now())
+  updatedAt     DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@index([status])
+  @@index([locale])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// Append-only history of every translation decision.
+//
+// Nothing here is ever updated or deleted: who changed which translation from
+// which status to which status, with which provider, and when. Machine output
+// and human approval stay distinguishable forever.
+model TranslationEvent {
+  id            String   @id @onCreate(uuid(7))
+  // Null when the event concerns a field that has no row yet (blocked, failed).
+  translationId String?
+  entityType    String
+  entityId      String
+  locale        String
+  field         String
+  // MACHINE_TRANSLATED | EDITED | APPROVED | REJECTED | RETRANSLATED |
+  // MARKED_OUTDATED | BLOCKED | FAILED
+  action        String
+  fromStatus    String?
+  toStatus      String?
+  provider      String?
+  actorId       String?
+  // Short, non-sensitive explanation (error code, reason).
+  note          String?
+  createdAt     DateTime @onCreate(now())
+
+  @@index([entityType, entityId, locale, field])
+  @@index([createdAt])
+  @@index([action])
+}
+
+// Provider consumption and cost, one row per accepted API call.
+//
+// `costMicros` is stored at write time (characters × configured price), so a
+// later price change never rewrites the history of what was actually spent.
+model TranslationUsage {
+  id         String   @id @onCreate(uuid(7))
+  provider   String
+  // Target locale of the call, null for account-level readings.
+  locale     String?
+  characters Int      @default(0)
+  requests   Int      @default(1)
+  costMicros Int      @default(0)
+  // Provider-reported monthly quota, when the provider exposes it.
+  quotaUsed  Int?
+  quotaLimit Int?
+  createdAt  DateTime @onCreate(now())
+
+  @@index([provider, createdAt])
+  @@index([locale])
 }
 
 // Session model for server-side authentication & revocation
@@ -453,21 +590,125 @@ model Changelog {
   @@index([releaseId])
 }
 
+// ---------------------------------------------------------------------------
+// News
+// ---------------------------------------------------------------------------
+
+// Lifecycle of a news article. The service layer owns the transitions; the
+// public read path additionally checks the timestamps, so a due article is
+// visible even when the scheduled status update has not run yet.
+enum NewsStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+// Authoring format of `News.content`.
+//
+//   PLAIN    — the original format: text with hard line breaks, rendered as
+//              text. Every article that existed before this change uses it, so
+//              the migration never rewrites stored content.
+//   MARKDOWN — the restricted subset parsed by `src/lib/news/content.ts`
+//              (paragraphs, headings, lists, quotes, emphasis, links and
+//              `media:<id>` images). It is never rendered as raw HTML.
+enum NewsContentFormat {
+  PLAIN
+  MARKDOWN
+}
+
+// Presentation of the cover image on the public pages.
+enum NewsCoverAlignment {
+  WIDE
+  SQUARE
+  PORTRAIT
+  FULL
+}
+
+// Uploaded news image. Bytes live in the object storage; this row keeps the
+// metadata and the storage reference (never the file itself, never base64).
+// Deletion is refused while a stored, scheduled or published article uses the
+// image either as cover or as an inline `media:<id>` reference.
+model NewsMedia {
+  id           String                  @id @onCreate(uuid(7))
+  // Random, server-generated object key. Never derived from the upload name.
+  storageKey   String                  @unique
+  // Sanitised original file name, for display only.
+  fileName     String
+  // Always `image/jpeg`, `image/png` or `image/webp` after re-encoding.
+  mimeType     String
+  byteSize     Int
+  width        Int
+  height       Int
+  // SHA-256 of the stored bytes (deduplication and integrity checks).
+  checksum     String
+  altText      String?
+  caption      String?
+  createdById  String?
+  createdAt    DateTime                @onCreate(now())
+  updatedAt    DateTime                @onCreate(now()) @onUpdate(now())
+
+  // Storage provider metadata (for Vercel Blob and future providers)
+  // 's3' | 'local' | 'vercel-blob' | null (null means legacy/unknown)
+  storageProvider String?               @default("s3")
+  // Provider-specific path (for Vercel Blob: the pathname within the store)
+  storagePath     String?
+  // ETag from the storage provider (for conditional operations)
+  storageEtag     String?
+  // Content-Type as reported by the storage provider
+  storageContentType String?
+  // Size as reported by the storage provider (should match byteSize)
+  storageSize     Int?
+  // Storage status: 'active' | 'pending' | 'deleted' | 'error'
+  storageStatus   String?               @default("active")
+
+  covers       News[]                  @relation("NewsCover")
+
+  @@index([createdAt])
+  @@index([checksum])
+  @@index([createdById])
+  @@index([storageProvider])
+  @@index([storageStatus])
+}
+
 // News article
 model News {
   id          String    @id @onCreate(uuid(7))
   slug        String    @unique
   title       String
   content     String
+  contentFormat NewsContentFormat @default(PLAIN)
   summary     String?
+  // Mirror of `status IN (SCHEDULED, PUBLISHED)`. Kept for older readers and
+  // as a second barrier; the public queries filter on `status` and the
+  // timestamps as well.
   isPublished Boolean   @default(false)
+  status      NewsStatus @default(DRAFT)
+  // First public start. Never overwritten by later edits: it is history.
   publishedAt DateTime?
+  // Planned start while `status = SCHEDULED`.
+  scheduledPublishAt DateTime?
+  // Optional end of the public window.
+  unpublishAt DateTime?
+  // Set when the article left the public window (archived or expired).
+  archivedAt  DateTime?
+  coverImageId String?
+  coverImageAlt String?
+  coverImageCaption String?
+  coverAlignment NewsCoverAlignment @default(WIDE)
   createdAt   DateTime  @onCreate(now())
   updatedAt   DateTime  @onCreate(now()) @onUpdate(now())
+
+  coverMedia  NewsMedia? @relation("NewsCover", fields: [coverImageId], references: [id], onDelete: Restrict)
 
   @@index([slug])
   @@index([isPublished])
   @@index([publishedAt])
+  @@index([status])
+  @@index([status, publishedAt])
+  @@index([status, scheduledPublishAt])
+  @@index([status, unpublishAt])
+  @@index([coverImageId])
 }
 
 // Roadmap item
@@ -1174,5 +1415,251 @@ model AdClick {
   @@unique([campaignId, placement, day])
   @@index([day])
   @@index([placement])
+}
+
+// ---------------------------------------------------------------------------
+// Custom Links Management
+// ---------------------------------------------------------------------------
+
+enum CustomLinkPosition {
+  MAIN_NAVIGATION
+  FOOTER
+}
+
+enum CustomLinkType {
+  INTERNAL
+  EXTERNAL
+}
+
+model CustomLink {
+  id          String             @id @onCreate(uuid(7))
+  position    CustomLinkPosition
+  sortOrder   Int                @default(0)
+  isActive    Boolean            @default(true)
+  url         String
+  type        CustomLinkType
+  openInNewTab Boolean            @default(false)
+  iconName    String?
+  createdAt   DateTime           @onCreate(now())
+  updatedAt   DateTime           @onCreate(now()) @onUpdate(now())
+  createdBy   String?
+  updatedBy   String?
+
+  labels      CustomLinkLabel[]
+
+  @@index([position])
+  @@index([isActive])
+  @@index([sortOrder])
+  @@index([createdAt])
+}
+
+model CustomLinkLabel {
+  id          String   @id @onCreate(uuid(7))
+  linkId      String
+  locale      String
+  label       String
+  createdAt   DateTime @onCreate(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+
+  link        CustomLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, locale])
+  @@index([linkId])
+  @@index([locale])
+}
+
+// ---------------------------------------------------------------------------
+// Etherpiraten Sender Directory
+// ---------------------------------------------------------------------------
+
+enum RadioStationStatus {
+  DRAFT
+  SUBMITTED
+  PENDING_REVIEW
+  NEEDS_INFORMATION
+  CHANGES_REQUESTED
+  APPROVED
+  PUBLISHED
+  REJECTED
+  SUSPENDED
+  WITHDRAWN
+  ARCHIVED
+}
+
+enum RadioStationType {
+  PIRATE
+  COMMUNITY
+  INTERNET
+  UNKNOWN
+}
+
+model RadioStation {
+  id                String                @id @onCreate(uuid(7))
+  name              String
+  slug              String                @unique
+  description       String?
+  country           String                // DE, NL, etc.
+  language          String?               // de, nl, en, etc.
+  genre             String?
+  streamUrl         String?
+  streamFormat      String?
+  websiteUrl        String?
+  publicEmail       String?
+  socialMedia       String?
+  logoUrl           String?
+  status            RadioStationStatus    @default(DRAFT)
+  type              RadioStationType      @default(UNKNOWN)
+  isVerifiedPartner Boolean               @default(false)
+  partnerStatus     String                @default("NONE")
+  submittedBy       String?
+  submittedAsSelf   Boolean               @default(false)
+  publishedAt       DateTime?
+  suspendedAt       DateTime?
+  suspendedUntil    DateTime?
+  lastStreamCheck   DateTime?
+  streamIsReachable Boolean?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  submittedByUser   User?                 @relation("StationSubmitter", fields: [submittedBy], references: [id], onDelete: SetNull)
+  streams           RadioStationStream[]
+  submissions       RadioStationSubmission[]
+  moderations       RadioStationModeration[]
+  suspensions       RadioStationSuspension[]
+  partnerHistory    RadioStationPartnerHistory[]
+
+  @@index([status])
+  @@index([country])
+  @@index([language])
+  @@index([type])
+  @@index([partnerStatus])
+  @@index([isVerifiedPartner])
+  @@index([slug])
+}
+
+model RadioStationStream {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  url               String
+  format            String?
+  isPrimary         Boolean               @default(false)
+  lastChecked       DateTime?
+  isReachable       Boolean?
+  responseTime      Int?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([isPrimary])
+}
+
+model RadioStationSubmission {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  userId            String?
+  // Contact address for a submission made without an account. Never rendered
+  // publicly; used only for moderation notifications.
+  contactEmail      String?
+  contactName       String?
+  // Language the submitter used, so notifications arrive in that language.
+  locale            String?
+  submittedAsSelf   Boolean               @default(false)
+  status            RadioStationStatus    @default(SUBMITTED)
+  rejectionReason   String?
+  moderationNote    String?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  user              User?                 @relation("StationSubmitter", fields: [userId], references: [id], onDelete: SetNull)
+  messages          RadioStationMessage[]
+
+  @@index([stationId])
+  @@index([userId])
+  @@index([status])
+}
+
+model RadioStationModeration {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  action            String                // APPROVED, REJECTED, SUSPENDED, CHANGES_REQUESTED, etc.
+  reason            String                // Public reason
+  internalNote      String?               // Internal moderation note
+  performedBy       String
+  createdAt         DateTime              @onCreate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([performedBy])
+  @@index([createdAt])
+}
+
+model RadioStationSuspension {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  reason            String                // Public reason
+  internalNote      String?               // Internal note
+  suspendedAt       DateTime              @onCreate(now())
+  suspendedUntil    DateTime?
+  liftedAt          DateTime?
+  liftedBy          String?
+  createdAt         DateTime              @onCreate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([suspendedAt])
+  @@index([suspendedUntil])
+}
+
+model RadioStationMessage {
+  id                String                @id @onCreate(uuid(7))
+  submissionId      String
+  sender           String                // MODERATOR or USER
+  userId            String?
+  message           String
+  createdAt         DateTime              @onCreate(now())
+
+  submission        RadioStationSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+  @@index([createdAt])
+}
+
+model RadioStationPartnerHistory {
+  id                String                @id @onCreate(uuid(7))
+  stationId         String
+  action            String                // PARTNER_REQUESTED, PARTNER_APPROVED, PARTNER_ENDED, etc.
+  details           String?
+  performedBy       String?
+  createdAt         DateTime              @onCreate(now())
+
+  station           RadioStation          @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@index([createdAt])
+}
+
+model DataSource {
+  id                String                @id @onCreate(uuid(7))
+  name              String
+  websiteUrl        String
+  country           String?
+  sourceType        String                // DIRECTORY, PARTNER, etc.
+  termsOfUse        String?
+  contactEmail      String?
+  canImport         Boolean               @default(false)
+  lastImportAt      DateTime?
+  lastImportStatus  String?
+  errorLog          String?
+  createdAt         DateTime              @onCreate(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+
+  @@index([country])
+  @@index([canImport])
+  @@index([lastImportAt])
 }
 

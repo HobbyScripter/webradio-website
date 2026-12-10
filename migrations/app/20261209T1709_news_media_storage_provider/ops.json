@@ -1,0 +1,458 @@
+[
+  {
+    "id": "column.public.NewsMedia.storageContentType",
+    "label": "Add column \"storageContentType\" to \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storageContentType",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storageContentType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageContentType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageContentType\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"storageContentType\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD COLUMN \"storageContentType\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storageContentType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageContentType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageContentType\" on \"NewsMedia\""
+        }
+      },
+      {
+        "description": "verify column \"storageContentType\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageContentType",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsMedia.storageEtag",
+    "label": "Add column \"storageEtag\" to \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storageEtag",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storageEtag\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageEtag"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageEtag\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"storageEtag\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD COLUMN \"storageEtag\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storageEtag\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageEtag"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageEtag\" on \"NewsMedia\""
+        }
+      },
+      {
+        "description": "verify column \"storageEtag\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageEtag",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsMedia.storagePath",
+    "label": "Add column \"storagePath\" to \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storagePath",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storagePath\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storagePath"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storagePath\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"storagePath\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD COLUMN \"storagePath\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storagePath\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storagePath"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storagePath\" on \"NewsMedia\""
+        }
+      },
+      {
+        "description": "verify column \"storagePath\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storagePath",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsMedia.storageProvider",
+    "label": "Add column \"storageProvider\" to \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storageProvider",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storageProvider\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageProvider"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageProvider\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"storageProvider\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD COLUMN \"storageProvider\" text DEFAULT 's3'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storageProvider\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageProvider"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageProvider\" on \"NewsMedia\""
+        }
+      },
+      {
+        "description": "verify column \"storageProvider\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageProvider",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsMedia.storageSize",
+    "label": "Add column \"storageSize\" to \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storageSize",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storageSize\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageSize"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageSize\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"storageSize\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD COLUMN \"storageSize\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storageSize\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageSize"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageSize\" on \"NewsMedia\""
+        }
+      },
+      {
+        "description": "verify column \"storageSize\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageSize",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsMedia.storageStatus",
+    "label": "Add column \"storageStatus\" to \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "storageStatus",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"storageStatus\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageStatus"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"storageStatus\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"storageStatus\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD COLUMN \"storageStatus\" text DEFAULT 'active'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"storageStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageStatus"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"storageStatus\" on \"NewsMedia\""
+        }
+      },
+      {
+        "description": "verify column \"storageStatus\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsMedia",
+          "storageStatus",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsMedia.NewsMedia_storageProvider_idx_3f5b810e",
+    "label": "Create index \"NewsMedia_storageProvider_idx_3f5b810e\" on \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsMedia_storageProvider_idx_3f5b810e",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsMedia_storageProvider_idx_3f5b810e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_storageProvider_idx_3f5b810e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsMedia_storageProvider_idx_3f5b810e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsMedia_storageProvider_idx_3f5b810e\"",
+        "sql": "CREATE INDEX \"NewsMedia_storageProvider_idx_3f5b810e\" ON \"public\".\"NewsMedia\" (\"storageProvider\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsMedia_storageProvider_idx_3f5b810e\" exists on \"NewsMedia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_storageProvider_idx_3f5b810e\"",
+          "i",
+          "I",
+          "\"public\".\"NewsMedia\"",
+          "btree",
+          "[\"storageProvider\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsMedia.NewsMedia_storageStatus_idx_5da7735b",
+    "label": "Create index \"NewsMedia_storageStatus_idx_5da7735b\" on \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsMedia_storageStatus_idx_5da7735b",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsMedia_storageStatus_idx_5da7735b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_storageStatus_idx_5da7735b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsMedia_storageStatus_idx_5da7735b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsMedia_storageStatus_idx_5da7735b\"",
+        "sql": "CREATE INDEX \"NewsMedia_storageStatus_idx_5da7735b\" ON \"public\".\"NewsMedia\" (\"storageStatus\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsMedia_storageStatus_idx_5da7735b\" exists on \"NewsMedia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_storageStatus_idx_5da7735b\"",
+          "i",
+          "I",
+          "\"public\".\"NewsMedia\"",
+          "btree",
+          "[\"storageStatus\"]"
+        ]
+      }
+    ]
+  }
+]

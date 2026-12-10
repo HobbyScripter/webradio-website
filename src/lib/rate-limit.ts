@@ -71,6 +71,10 @@ export const RATE_LIMITS = {
   pageViewIp: { limit: 120, windowSeconds: 60 },
   // Public advertising application form: five submissions per minute per IP.
   advertisingApplicationIp: { limit: 5, windowSeconds: 60 },
+  // Station directory submissions. Anonymous submissions are limited per IP,
+  // signed-in submissions per account, so a script cannot flood the queue.
+  stationSubmissionIp: { limit: 5, windowSeconds: 60 * 60 },
+  stationSubmissionAccount: { limit: 10, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitPolicy>;
 
 export type RateLimitScope = keyof typeof RATE_LIMITS;

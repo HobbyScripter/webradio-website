@@ -255,11 +255,14 @@ describe('GET /api/news', () => {
         title: 'Update',
         summary: 'Kurz',
         content: 'Lang',
+        contentFormat: 'PLAIN',
         publishedAt: '2026-10-24T12:00:00.000Z',
+        cover: null,
+        media: {},
       },
     ]);
 
-    const response = await getNews();
+    const response = await getNews(new NextRequest('http://localhost/api/news'));
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -270,7 +273,9 @@ describe('GET /api/news', () => {
         title: 'Update',
         summary: 'Kurz',
         content: 'Lang',
+        contentFormat: 'PLAIN',
         publishedAt: '2026-10-24T12:00:00.000Z',
+        coverImage: null,
       },
     ]);
   });

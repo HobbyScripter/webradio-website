@@ -3,7 +3,7 @@
 **Datum:** 2026-10-25 (Nachtrag: Build-/`DIRECT_URL`-Trennung, §2.4)
 **Status:** Verbindungsvertrag implementiert und lokal verifiziert. Keine Migration,
 kein Deployment, keine Änderung einer Produktionsdatenbank.
-**Production URL:** https://webradio-website.vercel.app
+**Production URL:** https://webradio-weld.vercel.app
 
 ---
 

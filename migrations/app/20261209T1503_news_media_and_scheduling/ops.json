@@ -1,0 +1,1269 @@
+[
+  {
+    "id": "table.NewsMedia",
+    "label": "Create table \"NewsMedia\"",
+    "summary": "Creates table \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NewsMedia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NewsMedia\"",
+        "sql": "CREATE TABLE \"public\".\"NewsMedia\" (\n  \"altText\" text,\n  \"byteSize\" int4 NOT NULL,\n  \"caption\" text,\n  \"checksum\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"createdById\" text,\n  \"fileName\" text NOT NULL,\n  \"height\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"mimeType\" text NOT NULL,\n  \"storageKey\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"width\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NewsMedia\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"NewsMedia\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.archivedAt",
+    "label": "Add column \"archivedAt\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "archivedAt",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"archivedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "archivedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"archivedAt\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"archivedAt\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"archivedAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"archivedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "archivedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"archivedAt\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"archivedAt\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "archivedAt",
+          "timestamp with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.contentFormat",
+    "label": "Add column \"contentFormat\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contentFormat",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contentFormat\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "contentFormat"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contentFormat\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contentFormat\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"contentFormat\" text DEFAULT 'PLAIN' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contentFormat\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "contentFormat"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contentFormat\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"contentFormat\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "contentFormat",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"contentFormat\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "contentFormat",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.coverAlignment",
+    "label": "Add column \"coverAlignment\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "coverAlignment",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"coverAlignment\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverAlignment"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"coverAlignment\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"coverAlignment\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"coverAlignment\" text DEFAULT 'WIDE' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"coverAlignment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverAlignment"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"coverAlignment\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"coverAlignment\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverAlignment",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"coverAlignment\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverAlignment",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.coverImageAlt",
+    "label": "Add column \"coverImageAlt\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "coverImageAlt",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"coverImageAlt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageAlt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"coverImageAlt\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"coverImageAlt\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"coverImageAlt\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"coverImageAlt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageAlt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"coverImageAlt\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"coverImageAlt\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageAlt",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.coverImageCaption",
+    "label": "Add column \"coverImageCaption\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "coverImageCaption",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"coverImageCaption\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageCaption"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"coverImageCaption\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"coverImageCaption\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"coverImageCaption\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"coverImageCaption\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageCaption"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"coverImageCaption\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"coverImageCaption\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageCaption",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.coverImageId",
+    "label": "Add column \"coverImageId\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "coverImageId",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"coverImageId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"coverImageId\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"coverImageId\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"coverImageId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"coverImageId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"coverImageId\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"coverImageId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "coverImageId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.scheduledPublishAt",
+    "label": "Add column \"scheduledPublishAt\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "scheduledPublishAt",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"scheduledPublishAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "scheduledPublishAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"scheduledPublishAt\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"scheduledPublishAt\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"scheduledPublishAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"scheduledPublishAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "scheduledPublishAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"scheduledPublishAt\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"scheduledPublishAt\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "scheduledPublishAt",
+          "timestamp with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.News.status",
+    "label": "Add column \"status\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "status",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"status\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "status"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"status\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"status\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"status\" text DEFAULT 'DRAFT' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "status"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"status\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"status\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "status",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"status\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "status",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.News.status",
+    "label": "Backfill \"News\".\"status\" from \"isPublished\"",
+    "summary": "Marks existing published articles as PUBLISHED",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "News"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "set status=PUBLISHED for rows with isPublished=true",
+        "sql": "UPDATE \"public\".\"News\" SET \"status\" = 'PUBLISHED' WHERE \"isPublished\" = true AND \"status\" = 'DRAFT'",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "column.public.News.unpublishAt",
+    "label": "Add column \"unpublishAt\" to \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unpublishAt",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unpublishAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "unpublishAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unpublishAt\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"unpublishAt\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD COLUMN \"unpublishAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unpublishAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "unpublishAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unpublishAt\" on \"News\""
+        }
+      },
+      {
+        "description": "verify column \"unpublishAt\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "News",
+          "unpublishAt",
+          "timestamp with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.News.News_contentFormat_check_515e4ecd",
+    "label": "Add check constraint \"News_contentFormat_check_515e4ecd\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "News_contentFormat_check_515e4ecd",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"News_contentFormat_check_515e4ecd\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "News_contentFormat_check_515e4ecd",
+          "public",
+          "\"public\".\"News\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"News_contentFormat_check_515e4ecd\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"News_contentFormat_check_515e4ecd\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD CONSTRAINT \"News_contentFormat_check_515e4ecd\" CHECK (\"contentFormat\" IN ('PLAIN', 'MARKDOWN'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"News_contentFormat_check_515e4ecd\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "News_contentFormat_check_515e4ecd",
+          "public",
+          "\"public\".\"News\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.News.News_coverAlignment_check_1ffb3ee8",
+    "label": "Add check constraint \"News_coverAlignment_check_1ffb3ee8\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "News_coverAlignment_check_1ffb3ee8",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"News_coverAlignment_check_1ffb3ee8\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "News_coverAlignment_check_1ffb3ee8",
+          "public",
+          "\"public\".\"News\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"News_coverAlignment_check_1ffb3ee8\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"News_coverAlignment_check_1ffb3ee8\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD CONSTRAINT \"News_coverAlignment_check_1ffb3ee8\" CHECK (\"coverAlignment\" IN ('WIDE', 'SQUARE', 'PORTRAIT', 'FULL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"News_coverAlignment_check_1ffb3ee8\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "News_coverAlignment_check_1ffb3ee8",
+          "public",
+          "\"public\".\"News\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.News.News_status_check_2c4291bb",
+    "label": "Add check constraint \"News_status_check_2c4291bb\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "News_status_check_2c4291bb",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"News_status_check_2c4291bb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "News_status_check_2c4291bb",
+          "public",
+          "\"public\".\"News\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"News_status_check_2c4291bb\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"News_status_check_2c4291bb\"",
+        "sql": "ALTER TABLE \"public\".\"News\" ADD CONSTRAINT \"News_status_check_2c4291bb\" CHECK (\"status\" IN ('DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"News_status_check_2c4291bb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "News_status_check_2c4291bb",
+          "public",
+          "\"public\".\"News\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.NewsMedia.NewsMedia_storageKey_key",
+    "label": "Add unique constraint on \"NewsMedia\" (storageKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "NewsMedia_storageKey_key",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NewsMedia_storageKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NewsMedia_storageKey_key",
+          "public",
+          "\"public\".\"NewsMedia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"NewsMedia_storageKey_key\" on \"NewsMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"NewsMedia_storageKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"NewsMedia\" ADD CONSTRAINT \"NewsMedia_storageKey_key\" UNIQUE (\"storageKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"NewsMedia_storageKey_key\" exists on (storageKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "NewsMedia_storageKey_key",
+          "public",
+          "\"public\".\"NewsMedia\"",
+          "u",
+          "[\"storageKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.News.News_coverImageId_idx_d3a925cc",
+    "label": "Create index \"News_coverImageId_idx_d3a925cc\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "News_coverImageId_idx_d3a925cc",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"News_coverImageId_idx_d3a925cc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"News_coverImageId_idx_d3a925cc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"News_coverImageId_idx_d3a925cc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"News_coverImageId_idx_d3a925cc\"",
+        "sql": "CREATE INDEX \"News_coverImageId_idx_d3a925cc\" ON \"public\".\"News\" (\"coverImageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"News_coverImageId_idx_d3a925cc\" exists on \"News\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"News_coverImageId_idx_d3a925cc\"",
+          "i",
+          "I",
+          "\"public\".\"News\"",
+          "btree",
+          "[\"coverImageId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.News.News_status_idx_e98638ab",
+    "label": "Create index \"News_status_idx_e98638ab\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "News_status_idx_e98638ab",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"News_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"News_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"News_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"News_status_idx_e98638ab\" ON \"public\".\"News\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"News_status_idx_e98638ab\" exists on \"News\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"News\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.News.News_status_publishedAt_idx_4d4b1960",
+    "label": "Create index \"News_status_publishedAt_idx_4d4b1960\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "News_status_publishedAt_idx_4d4b1960",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"News_status_publishedAt_idx_4d4b1960\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_publishedAt_idx_4d4b1960\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"News_status_publishedAt_idx_4d4b1960\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"News_status_publishedAt_idx_4d4b1960\"",
+        "sql": "CREATE INDEX \"News_status_publishedAt_idx_4d4b1960\" ON \"public\".\"News\" (\"status\", \"publishedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"News_status_publishedAt_idx_4d4b1960\" exists on \"News\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_publishedAt_idx_4d4b1960\"",
+          "i",
+          "I",
+          "\"public\".\"News\"",
+          "btree",
+          "[\"status\",\"publishedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.News.News_status_scheduledPublishAt_idx_e809f8d5",
+    "label": "Create index \"News_status_scheduledPublishAt_idx_e809f8d5\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "News_status_scheduledPublishAt_idx_e809f8d5",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"News_status_scheduledPublishAt_idx_e809f8d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_scheduledPublishAt_idx_e809f8d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"News_status_scheduledPublishAt_idx_e809f8d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"News_status_scheduledPublishAt_idx_e809f8d5\"",
+        "sql": "CREATE INDEX \"News_status_scheduledPublishAt_idx_e809f8d5\" ON \"public\".\"News\" (\"status\", \"scheduledPublishAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"News_status_scheduledPublishAt_idx_e809f8d5\" exists on \"News\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_scheduledPublishAt_idx_e809f8d5\"",
+          "i",
+          "I",
+          "\"public\".\"News\"",
+          "btree",
+          "[\"status\",\"scheduledPublishAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.News.News_status_unpublishAt_idx_a4cdace6",
+    "label": "Create index \"News_status_unpublishAt_idx_a4cdace6\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "News_status_unpublishAt_idx_a4cdace6",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"News_status_unpublishAt_idx_a4cdace6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_unpublishAt_idx_a4cdace6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"News_status_unpublishAt_idx_a4cdace6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"News_status_unpublishAt_idx_a4cdace6\"",
+        "sql": "CREATE INDEX \"News_status_unpublishAt_idx_a4cdace6\" ON \"public\".\"News\" (\"status\", \"unpublishAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"News_status_unpublishAt_idx_a4cdace6\" exists on \"News\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"News_status_unpublishAt_idx_a4cdace6\"",
+          "i",
+          "I",
+          "\"public\".\"News\"",
+          "btree",
+          "[\"status\",\"unpublishAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsMedia.NewsMedia_checksum_idx_bad26039",
+    "label": "Create index \"NewsMedia_checksum_idx_bad26039\" on \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsMedia_checksum_idx_bad26039",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsMedia_checksum_idx_bad26039\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_checksum_idx_bad26039\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsMedia_checksum_idx_bad26039\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsMedia_checksum_idx_bad26039\"",
+        "sql": "CREATE INDEX \"NewsMedia_checksum_idx_bad26039\" ON \"public\".\"NewsMedia\" (\"checksum\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsMedia_checksum_idx_bad26039\" exists on \"NewsMedia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_checksum_idx_bad26039\"",
+          "i",
+          "I",
+          "\"public\".\"NewsMedia\"",
+          "btree",
+          "[\"checksum\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsMedia.NewsMedia_createdAt_idx_9575dbd7",
+    "label": "Create index \"NewsMedia_createdAt_idx_9575dbd7\" on \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsMedia_createdAt_idx_9575dbd7",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsMedia_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsMedia_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsMedia_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"NewsMedia_createdAt_idx_9575dbd7\" ON \"public\".\"NewsMedia\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsMedia_createdAt_idx_9575dbd7\" exists on \"NewsMedia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"NewsMedia\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsMedia.NewsMedia_createdById_idx_8bf640ed",
+    "label": "Create index \"NewsMedia_createdById_idx_8bf640ed\" on \"NewsMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsMedia_createdById_idx_8bf640ed",
+        "table": "NewsMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsMedia_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsMedia_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsMedia_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"NewsMedia_createdById_idx_8bf640ed\" ON \"public\".\"NewsMedia\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsMedia_createdById_idx_8bf640ed\" exists on \"NewsMedia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsMedia_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"NewsMedia\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.News.News_coverImageId_fkey",
+    "label": "Add foreign key \"News_coverImageId_fkey\" on \"News\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "News_coverImageId_fkey",
+        "table": "News"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"News_coverImageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "News_coverImageId_fkey",
+          "public",
+          "\"public\".\"News\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"News_coverImageId_fkey\" on \"News\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"News_coverImageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"News\"\nADD CONSTRAINT \"News_coverImageId_fkey\"\nFOREIGN KEY (\"coverImageId\")\nREFERENCES \"public\".\"NewsMedia\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"News_coverImageId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "News_coverImageId_fkey",
+          "public",
+          "\"public\".\"News\"",
+          "f",
+          "[\"coverImageId\"]",
+          "\"public\".\"NewsMedia\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 
 const SEGMENT_LABELS: Record<string, string> = {
   account: 'Mein Konto',
@@ -21,6 +21,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   audit: 'Audit-Protokoll',
   'system-admin': 'Systemverwaltung',
   database: 'Datenbank',
+  'radio-stations': 'Sender',
+  'data-sources': 'Quellen',
   settings: 'System',
   PLUGIN: 'Plugin',
   THEME: 'Theme',

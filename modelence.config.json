@@ -1,0 +1,34 @@
+{
+  "$schema": "https://cloud.modelence.com/schema/modelence.config.json?version=1",
+  "resources": {
+    "web": {
+      "type": "service",
+      "image": "node-24-slim",
+      "build": {
+        "commands": [
+          "npm ci",
+          "NEXTAUTH_SECRET=build-time-placeholder-not-a-secret NEXTAUTH_URL=http://localhost:3000 npm run build",
+          "cp -r public .next/standalone/public",
+          "mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/static"
+        ]
+      },
+      "start": {
+        "commands": ["HOSTNAME=0.0.0.0 node .next/standalone/server.js"]
+      },
+      "healthCheck": { "type": "http", "path": "/api/health" }
+    }
+  },
+  "env": {
+    "DATABASE_PROVIDER": { "value": "prisma" },
+    "DATABASE_URL_POOLED": { "type": "secret" },
+    "DIRECT_URL": { "type": "secret" },
+    "NEXTAUTH_SECRET": { "type": "secret" },
+    "NEXTAUTH_URL": { "type": "text" },
+    "NEXT_PUBLIC_SITE_URL": { "scopes": ["build", "runtime"], "required": false },
+    "TRUST_PROXY": { "value": "1", "required": false },
+    "CRON_SECRET": { "type": "secret", "required": false },
+    "EMAIL_DELIVERY_ENABLED": { "value": "false", "required": false },
+    "EMAIL_FROM": { "required": false },
+    "RESEND_API_KEY": { "type": "secret", "required": false }
+  }
+}

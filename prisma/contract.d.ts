@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e54862c5d731bb20d89d75e46c4c0d41ab25a388639be96f2f02bcb0785ae1a6'>;
+  StorageHashBase<'ca583034de34d76f2a01a5b7b01f6fc67ae4b2c4ff7c945d85baa69dec29fa9d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d44909624484e1e9a67fde066f7431c79b8ba4075055d4d4b00657ce6203f85e'>;
+  ExecutionHashBase<'a2e40486650dffa8cd47e4df2b6d29b578e193ef4f72103dad3093b9debec592'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -391,6 +391,16 @@ type FieldTypeOverrides = {
           readonly input: 'PLUGIN' | 'THEME' | 'PLUGIN_VERSION' | 'THEME_VERSION';
         };
       };
+      readonly CustomLink: {
+        readonly position: {
+          readonly output: 'MAIN_NAVIGATION' | 'FOOTER';
+          readonly input: 'MAIN_NAVIGATION' | 'FOOTER';
+        };
+        readonly type: {
+          readonly output: 'INTERNAL' | 'EXTERNAL';
+          readonly input: 'INTERNAL' | 'EXTERNAL';
+        };
+      };
       readonly DeveloperApplication: {
         readonly status: {
           readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
@@ -423,6 +433,20 @@ type FieldTypeOverrides = {
         readonly type: {
           readonly output: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
           readonly input: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
+        };
+      };
+      readonly News: {
+        readonly contentFormat: {
+          readonly output: 'PLAIN' | 'MARKDOWN';
+          readonly input: 'PLAIN' | 'MARKDOWN';
+        };
+        readonly coverAlignment: {
+          readonly output: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+          readonly input: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+        };
+        readonly status: {
+          readonly output: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
+          readonly input: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
         };
       };
       readonly Partner: {
@@ -480,6 +504,66 @@ type FieldTypeOverrides = {
         readonly targetType: {
           readonly output: 'PLUGIN' | 'THEME';
           readonly input: 'PLUGIN' | 'THEME';
+        };
+      };
+      readonly RadioStation: {
+        readonly status: {
+          readonly output:
+            | 'DRAFT'
+            | 'SUBMITTED'
+            | 'PENDING_REVIEW'
+            | 'NEEDS_INFORMATION'
+            | 'CHANGES_REQUESTED'
+            | 'APPROVED'
+            | 'PUBLISHED'
+            | 'REJECTED'
+            | 'SUSPENDED'
+            | 'WITHDRAWN'
+            | 'ARCHIVED';
+          readonly input:
+            | 'DRAFT'
+            | 'SUBMITTED'
+            | 'PENDING_REVIEW'
+            | 'NEEDS_INFORMATION'
+            | 'CHANGES_REQUESTED'
+            | 'APPROVED'
+            | 'PUBLISHED'
+            | 'REJECTED'
+            | 'SUSPENDED'
+            | 'WITHDRAWN'
+            | 'ARCHIVED';
+        };
+        readonly type: {
+          readonly output: 'PIRATE' | 'COMMUNITY' | 'INTERNET' | 'UNKNOWN';
+          readonly input: 'PIRATE' | 'COMMUNITY' | 'INTERNET' | 'UNKNOWN';
+        };
+      };
+      readonly RadioStationSubmission: {
+        readonly status: {
+          readonly output:
+            | 'DRAFT'
+            | 'SUBMITTED'
+            | 'PENDING_REVIEW'
+            | 'NEEDS_INFORMATION'
+            | 'CHANGES_REQUESTED'
+            | 'APPROVED'
+            | 'PUBLISHED'
+            | 'REJECTED'
+            | 'SUSPENDED'
+            | 'WITHDRAWN'
+            | 'ARCHIVED';
+          readonly input:
+            | 'DRAFT'
+            | 'SUBMITTED'
+            | 'PENDING_REVIEW'
+            | 'NEEDS_INFORMATION'
+            | 'CHANGES_REQUESTED'
+            | 'APPROVED'
+            | 'PUBLISHED'
+            | 'REJECTED'
+            | 'SUSPENDED'
+            | 'WITHDRAWN'
+            | 'ARCHIVED';
         };
       };
       readonly Release: {
@@ -679,6 +763,16 @@ type ColumnTypeOverrides = {
         readonly input: 'PLUGIN' | 'THEME' | 'PLUGIN_VERSION' | 'THEME_VERSION';
       };
     };
+    readonly CustomLink: {
+      readonly position: {
+        readonly output: 'MAIN_NAVIGATION' | 'FOOTER';
+        readonly input: 'MAIN_NAVIGATION' | 'FOOTER';
+      };
+      readonly type: {
+        readonly output: 'INTERNAL' | 'EXTERNAL';
+        readonly input: 'INTERNAL' | 'EXTERNAL';
+      };
+    };
     readonly DeveloperApplication: {
       readonly status: {
         readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
@@ -711,6 +805,20 @@ type ColumnTypeOverrides = {
       readonly type: {
         readonly output: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
         readonly input: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN';
+      };
+    };
+    readonly News: {
+      readonly contentFormat: {
+        readonly output: 'PLAIN' | 'MARKDOWN';
+        readonly input: 'PLAIN' | 'MARKDOWN';
+      };
+      readonly coverAlignment: {
+        readonly output: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+        readonly input: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+      };
+      readonly status: {
+        readonly output: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
+        readonly input: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED';
       };
     };
     readonly Partner: {
@@ -768,6 +876,66 @@ type ColumnTypeOverrides = {
       readonly targetType: {
         readonly output: 'PLUGIN' | 'THEME';
         readonly input: 'PLUGIN' | 'THEME';
+      };
+    };
+    readonly RadioStation: {
+      readonly status: {
+        readonly output:
+          | 'DRAFT'
+          | 'SUBMITTED'
+          | 'PENDING_REVIEW'
+          | 'NEEDS_INFORMATION'
+          | 'CHANGES_REQUESTED'
+          | 'APPROVED'
+          | 'PUBLISHED'
+          | 'REJECTED'
+          | 'SUSPENDED'
+          | 'WITHDRAWN'
+          | 'ARCHIVED';
+        readonly input:
+          | 'DRAFT'
+          | 'SUBMITTED'
+          | 'PENDING_REVIEW'
+          | 'NEEDS_INFORMATION'
+          | 'CHANGES_REQUESTED'
+          | 'APPROVED'
+          | 'PUBLISHED'
+          | 'REJECTED'
+          | 'SUSPENDED'
+          | 'WITHDRAWN'
+          | 'ARCHIVED';
+      };
+      readonly type: {
+        readonly output: 'PIRATE' | 'COMMUNITY' | 'INTERNET' | 'UNKNOWN';
+        readonly input: 'PIRATE' | 'COMMUNITY' | 'INTERNET' | 'UNKNOWN';
+      };
+    };
+    readonly RadioStationSubmission: {
+      readonly status: {
+        readonly output:
+          | 'DRAFT'
+          | 'SUBMITTED'
+          | 'PENDING_REVIEW'
+          | 'NEEDS_INFORMATION'
+          | 'CHANGES_REQUESTED'
+          | 'APPROVED'
+          | 'PUBLISHED'
+          | 'REJECTED'
+          | 'SUSPENDED'
+          | 'WITHDRAWN'
+          | 'ARCHIVED';
+        readonly input:
+          | 'DRAFT'
+          | 'SUBMITTED'
+          | 'PENDING_REVIEW'
+          | 'NEEDS_INFORMATION'
+          | 'CHANGES_REQUESTED'
+          | 'APPROVED'
+          | 'PUBLISHED'
+          | 'REJECTED'
+          | 'SUSPENDED'
+          | 'WITHDRAWN'
+          | 'ARCHIVED';
       };
     };
     readonly Release: {
@@ -994,6 +1162,65 @@ export namespace Models {
     resolvedBy: public_User | null;
     readonly [RelationKeys]?: 'reporter' | 'resolvedBy';
   };
+  export type public_ContentTranslation = {
+    createdAt: FieldOutputTypes['public']['ContentTranslation']['createdAt'];
+    entityId: FieldOutputTypes['public']['ContentTranslation']['entityId'];
+    entityType: FieldOutputTypes['public']['ContentTranslation']['entityType'];
+    field: FieldOutputTypes['public']['ContentTranslation']['field'];
+    id: FieldOutputTypes['public']['ContentTranslation']['id'];
+    locale: FieldOutputTypes['public']['ContentTranslation']['locale'];
+    outdated: FieldOutputTypes['public']['ContentTranslation']['outdated'];
+    provider: FieldOutputTypes['public']['ContentTranslation']['provider'];
+    reviewedAt: FieldOutputTypes['public']['ContentTranslation']['reviewedAt'];
+    sourceHash: FieldOutputTypes['public']['ContentTranslation']['sourceHash'];
+    status: FieldOutputTypes['public']['ContentTranslation']['status'];
+    translatedById: FieldOutputTypes['public']['ContentTranslation']['translatedById'];
+    updatedAt: FieldOutputTypes['public']['ContentTranslation']['updatedAt'];
+    value: FieldOutputTypes['public']['ContentTranslation']['value'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_CustomLink = {
+    createdAt: FieldOutputTypes['public']['CustomLink']['createdAt'];
+    createdBy: FieldOutputTypes['public']['CustomLink']['createdBy'];
+    iconName: FieldOutputTypes['public']['CustomLink']['iconName'];
+    id: FieldOutputTypes['public']['CustomLink']['id'];
+    isActive: FieldOutputTypes['public']['CustomLink']['isActive'];
+    openInNewTab: FieldOutputTypes['public']['CustomLink']['openInNewTab'];
+    position: FieldOutputTypes['public']['CustomLink']['position'];
+    sortOrder: FieldOutputTypes['public']['CustomLink']['sortOrder'];
+    type: FieldOutputTypes['public']['CustomLink']['type'];
+    updatedAt: FieldOutputTypes['public']['CustomLink']['updatedAt'];
+    updatedBy: FieldOutputTypes['public']['CustomLink']['updatedBy'];
+    url: FieldOutputTypes['public']['CustomLink']['url'];
+    labels: public_CustomLinkLabel[];
+    readonly [RelationKeys]?: 'labels';
+  };
+  export type public_CustomLinkLabel = {
+    createdAt: FieldOutputTypes['public']['CustomLinkLabel']['createdAt'];
+    id: FieldOutputTypes['public']['CustomLinkLabel']['id'];
+    label: FieldOutputTypes['public']['CustomLinkLabel']['label'];
+    linkId: FieldOutputTypes['public']['CustomLinkLabel']['linkId'];
+    locale: FieldOutputTypes['public']['CustomLinkLabel']['locale'];
+    updatedAt: FieldOutputTypes['public']['CustomLinkLabel']['updatedAt'];
+    link: public_CustomLink;
+    readonly [RelationKeys]?: 'link';
+  };
+  export type public_DataSource = {
+    canImport: FieldOutputTypes['public']['DataSource']['canImport'];
+    contactEmail: FieldOutputTypes['public']['DataSource']['contactEmail'];
+    country: FieldOutputTypes['public']['DataSource']['country'];
+    createdAt: FieldOutputTypes['public']['DataSource']['createdAt'];
+    errorLog: FieldOutputTypes['public']['DataSource']['errorLog'];
+    id: FieldOutputTypes['public']['DataSource']['id'];
+    lastImportAt: FieldOutputTypes['public']['DataSource']['lastImportAt'];
+    lastImportStatus: FieldOutputTypes['public']['DataSource']['lastImportStatus'];
+    name: FieldOutputTypes['public']['DataSource']['name'];
+    sourceType: FieldOutputTypes['public']['DataSource']['sourceType'];
+    termsOfUse: FieldOutputTypes['public']['DataSource']['termsOfUse'];
+    updatedAt: FieldOutputTypes['public']['DataSource']['updatedAt'];
+    websiteUrl: FieldOutputTypes['public']['DataSource']['websiteUrl'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_DeveloperApplication = {
     createdAt: FieldOutputTypes['public']['DeveloperApplication']['createdAt'];
     decidedAt: FieldOutputTypes['public']['DeveloperApplication']['decidedAt'];
@@ -1211,16 +1438,49 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_News = {
+    archivedAt: FieldOutputTypes['public']['News']['archivedAt'];
     content: FieldOutputTypes['public']['News']['content'];
+    contentFormat: FieldOutputTypes['public']['News']['contentFormat'];
+    coverAlignment: FieldOutputTypes['public']['News']['coverAlignment'];
+    coverImageAlt: FieldOutputTypes['public']['News']['coverImageAlt'];
+    coverImageCaption: FieldOutputTypes['public']['News']['coverImageCaption'];
+    coverImageId: FieldOutputTypes['public']['News']['coverImageId'];
     createdAt: FieldOutputTypes['public']['News']['createdAt'];
     id: FieldOutputTypes['public']['News']['id'];
     isPublished: FieldOutputTypes['public']['News']['isPublished'];
     publishedAt: FieldOutputTypes['public']['News']['publishedAt'];
+    scheduledPublishAt: FieldOutputTypes['public']['News']['scheduledPublishAt'];
     slug: FieldOutputTypes['public']['News']['slug'];
+    status: FieldOutputTypes['public']['News']['status'];
     summary: FieldOutputTypes['public']['News']['summary'];
     title: FieldOutputTypes['public']['News']['title'];
+    unpublishAt: FieldOutputTypes['public']['News']['unpublishAt'];
     updatedAt: FieldOutputTypes['public']['News']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    coverMedia: public_NewsMedia | null;
+    readonly [RelationKeys]?: 'coverMedia';
+  };
+  export type public_NewsMedia = {
+    altText: FieldOutputTypes['public']['NewsMedia']['altText'];
+    byteSize: FieldOutputTypes['public']['NewsMedia']['byteSize'];
+    caption: FieldOutputTypes['public']['NewsMedia']['caption'];
+    checksum: FieldOutputTypes['public']['NewsMedia']['checksum'];
+    createdAt: FieldOutputTypes['public']['NewsMedia']['createdAt'];
+    createdById: FieldOutputTypes['public']['NewsMedia']['createdById'];
+    fileName: FieldOutputTypes['public']['NewsMedia']['fileName'];
+    height: FieldOutputTypes['public']['NewsMedia']['height'];
+    id: FieldOutputTypes['public']['NewsMedia']['id'];
+    mimeType: FieldOutputTypes['public']['NewsMedia']['mimeType'];
+    storageContentType: FieldOutputTypes['public']['NewsMedia']['storageContentType'];
+    storageEtag: FieldOutputTypes['public']['NewsMedia']['storageEtag'];
+    storageKey: FieldOutputTypes['public']['NewsMedia']['storageKey'];
+    storagePath: FieldOutputTypes['public']['NewsMedia']['storagePath'];
+    storageProvider: FieldOutputTypes['public']['NewsMedia']['storageProvider'];
+    storageSize: FieldOutputTypes['public']['NewsMedia']['storageSize'];
+    storageStatus: FieldOutputTypes['public']['NewsMedia']['storageStatus'];
+    updatedAt: FieldOutputTypes['public']['NewsMedia']['updatedAt'];
+    width: FieldOutputTypes['public']['NewsMedia']['width'];
+    covers: public_News[];
+    readonly [RelationKeys]?: 'covers';
   };
   export type public_Partner = {
     companyName: FieldOutputTypes['public']['Partner']['companyName'];
@@ -1334,6 +1594,123 @@ export namespace Models {
     reviewer: public_User;
     readonly [RelationKeys]?: 'reviewer';
   };
+  export type public_RadioStation = {
+    country: FieldOutputTypes['public']['RadioStation']['country'];
+    createdAt: FieldOutputTypes['public']['RadioStation']['createdAt'];
+    description: FieldOutputTypes['public']['RadioStation']['description'];
+    genre: FieldOutputTypes['public']['RadioStation']['genre'];
+    id: FieldOutputTypes['public']['RadioStation']['id'];
+    isVerifiedPartner: FieldOutputTypes['public']['RadioStation']['isVerifiedPartner'];
+    language: FieldOutputTypes['public']['RadioStation']['language'];
+    lastStreamCheck: FieldOutputTypes['public']['RadioStation']['lastStreamCheck'];
+    logoUrl: FieldOutputTypes['public']['RadioStation']['logoUrl'];
+    name: FieldOutputTypes['public']['RadioStation']['name'];
+    partnerStatus: FieldOutputTypes['public']['RadioStation']['partnerStatus'];
+    publicEmail: FieldOutputTypes['public']['RadioStation']['publicEmail'];
+    publishedAt: FieldOutputTypes['public']['RadioStation']['publishedAt'];
+    slug: FieldOutputTypes['public']['RadioStation']['slug'];
+    socialMedia: FieldOutputTypes['public']['RadioStation']['socialMedia'];
+    status: FieldOutputTypes['public']['RadioStation']['status'];
+    streamFormat: FieldOutputTypes['public']['RadioStation']['streamFormat'];
+    streamIsReachable: FieldOutputTypes['public']['RadioStation']['streamIsReachable'];
+    streamUrl: FieldOutputTypes['public']['RadioStation']['streamUrl'];
+    submittedAsSelf: FieldOutputTypes['public']['RadioStation']['submittedAsSelf'];
+    submittedBy: FieldOutputTypes['public']['RadioStation']['submittedBy'];
+    suspendedAt: FieldOutputTypes['public']['RadioStation']['suspendedAt'];
+    suspendedUntil: FieldOutputTypes['public']['RadioStation']['suspendedUntil'];
+    type: FieldOutputTypes['public']['RadioStation']['type'];
+    updatedAt: FieldOutputTypes['public']['RadioStation']['updatedAt'];
+    websiteUrl: FieldOutputTypes['public']['RadioStation']['websiteUrl'];
+    moderations: public_RadioStationModeration[];
+    partnerHistory: public_RadioStationPartnerHistory[];
+    streams: public_RadioStationStream[];
+    submissions: public_RadioStationSubmission[];
+    submittedByUser: public_User | null;
+    suspensions: public_RadioStationSuspension[];
+    readonly [RelationKeys]?:
+      | 'moderations'
+      | 'partnerHistory'
+      | 'streams'
+      | 'submissions'
+      | 'submittedByUser'
+      | 'suspensions';
+  };
+  export type public_RadioStationMessage = {
+    createdAt: FieldOutputTypes['public']['RadioStationMessage']['createdAt'];
+    id: FieldOutputTypes['public']['RadioStationMessage']['id'];
+    message: FieldOutputTypes['public']['RadioStationMessage']['message'];
+    sender: FieldOutputTypes['public']['RadioStationMessage']['sender'];
+    submissionId: FieldOutputTypes['public']['RadioStationMessage']['submissionId'];
+    userId: FieldOutputTypes['public']['RadioStationMessage']['userId'];
+    submission: public_RadioStationSubmission;
+    readonly [RelationKeys]?: 'submission';
+  };
+  export type public_RadioStationModeration = {
+    action: FieldOutputTypes['public']['RadioStationModeration']['action'];
+    createdAt: FieldOutputTypes['public']['RadioStationModeration']['createdAt'];
+    id: FieldOutputTypes['public']['RadioStationModeration']['id'];
+    internalNote: FieldOutputTypes['public']['RadioStationModeration']['internalNote'];
+    performedBy: FieldOutputTypes['public']['RadioStationModeration']['performedBy'];
+    reason: FieldOutputTypes['public']['RadioStationModeration']['reason'];
+    stationId: FieldOutputTypes['public']['RadioStationModeration']['stationId'];
+    station: public_RadioStation;
+    readonly [RelationKeys]?: 'station';
+  };
+  export type public_RadioStationPartnerHistory = {
+    action: FieldOutputTypes['public']['RadioStationPartnerHistory']['action'];
+    createdAt: FieldOutputTypes['public']['RadioStationPartnerHistory']['createdAt'];
+    details: FieldOutputTypes['public']['RadioStationPartnerHistory']['details'];
+    id: FieldOutputTypes['public']['RadioStationPartnerHistory']['id'];
+    performedBy: FieldOutputTypes['public']['RadioStationPartnerHistory']['performedBy'];
+    stationId: FieldOutputTypes['public']['RadioStationPartnerHistory']['stationId'];
+    station: public_RadioStation;
+    readonly [RelationKeys]?: 'station';
+  };
+  export type public_RadioStationStream = {
+    createdAt: FieldOutputTypes['public']['RadioStationStream']['createdAt'];
+    format: FieldOutputTypes['public']['RadioStationStream']['format'];
+    id: FieldOutputTypes['public']['RadioStationStream']['id'];
+    isPrimary: FieldOutputTypes['public']['RadioStationStream']['isPrimary'];
+    isReachable: FieldOutputTypes['public']['RadioStationStream']['isReachable'];
+    lastChecked: FieldOutputTypes['public']['RadioStationStream']['lastChecked'];
+    responseTime: FieldOutputTypes['public']['RadioStationStream']['responseTime'];
+    stationId: FieldOutputTypes['public']['RadioStationStream']['stationId'];
+    updatedAt: FieldOutputTypes['public']['RadioStationStream']['updatedAt'];
+    url: FieldOutputTypes['public']['RadioStationStream']['url'];
+    station: public_RadioStation;
+    readonly [RelationKeys]?: 'station';
+  };
+  export type public_RadioStationSubmission = {
+    contactEmail: FieldOutputTypes['public']['RadioStationSubmission']['contactEmail'];
+    contactName: FieldOutputTypes['public']['RadioStationSubmission']['contactName'];
+    createdAt: FieldOutputTypes['public']['RadioStationSubmission']['createdAt'];
+    id: FieldOutputTypes['public']['RadioStationSubmission']['id'];
+    locale: FieldOutputTypes['public']['RadioStationSubmission']['locale'];
+    moderationNote: FieldOutputTypes['public']['RadioStationSubmission']['moderationNote'];
+    rejectionReason: FieldOutputTypes['public']['RadioStationSubmission']['rejectionReason'];
+    stationId: FieldOutputTypes['public']['RadioStationSubmission']['stationId'];
+    status: FieldOutputTypes['public']['RadioStationSubmission']['status'];
+    submittedAsSelf: FieldOutputTypes['public']['RadioStationSubmission']['submittedAsSelf'];
+    updatedAt: FieldOutputTypes['public']['RadioStationSubmission']['updatedAt'];
+    userId: FieldOutputTypes['public']['RadioStationSubmission']['userId'];
+    messages: public_RadioStationMessage[];
+    station: public_RadioStation;
+    user: public_User | null;
+    readonly [RelationKeys]?: 'messages' | 'station' | 'user';
+  };
+  export type public_RadioStationSuspension = {
+    createdAt: FieldOutputTypes['public']['RadioStationSuspension']['createdAt'];
+    id: FieldOutputTypes['public']['RadioStationSuspension']['id'];
+    internalNote: FieldOutputTypes['public']['RadioStationSuspension']['internalNote'];
+    liftedAt: FieldOutputTypes['public']['RadioStationSuspension']['liftedAt'];
+    liftedBy: FieldOutputTypes['public']['RadioStationSuspension']['liftedBy'];
+    reason: FieldOutputTypes['public']['RadioStationSuspension']['reason'];
+    stationId: FieldOutputTypes['public']['RadioStationSuspension']['stationId'];
+    suspendedAt: FieldOutputTypes['public']['RadioStationSuspension']['suspendedAt'];
+    suspendedUntil: FieldOutputTypes['public']['RadioStationSuspension']['suspendedUntil'];
+    station: public_RadioStation;
+    readonly [RelationKeys]?: 'station';
+  };
   export type public_RateLimitBucket = {
     count: FieldOutputTypes['public']['RateLimitBucket']['count'];
     expiresAt: FieldOutputTypes['public']['RateLimitBucket']['expiresAt'];
@@ -1428,11 +1805,60 @@ export namespace Models {
     theme: public_Theme;
     readonly [RelationKeys]?: 'theme';
   };
+  export type public_TranslationEvent = {
+    action: FieldOutputTypes['public']['TranslationEvent']['action'];
+    actorId: FieldOutputTypes['public']['TranslationEvent']['actorId'];
+    createdAt: FieldOutputTypes['public']['TranslationEvent']['createdAt'];
+    entityId: FieldOutputTypes['public']['TranslationEvent']['entityId'];
+    entityType: FieldOutputTypes['public']['TranslationEvent']['entityType'];
+    field: FieldOutputTypes['public']['TranslationEvent']['field'];
+    fromStatus: FieldOutputTypes['public']['TranslationEvent']['fromStatus'];
+    id: FieldOutputTypes['public']['TranslationEvent']['id'];
+    locale: FieldOutputTypes['public']['TranslationEvent']['locale'];
+    note: FieldOutputTypes['public']['TranslationEvent']['note'];
+    provider: FieldOutputTypes['public']['TranslationEvent']['provider'];
+    toStatus: FieldOutputTypes['public']['TranslationEvent']['toStatus'];
+    translationId: FieldOutputTypes['public']['TranslationEvent']['translationId'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_TranslationJob = {
+    attempts: FieldOutputTypes['public']['TranslationJob']['attempts'];
+    characters: FieldOutputTypes['public']['TranslationJob']['characters'];
+    createdAt: FieldOutputTypes['public']['TranslationJob']['createdAt'];
+    entityId: FieldOutputTypes['public']['TranslationJob']['entityId'];
+    entityType: FieldOutputTypes['public']['TranslationJob']['entityType'];
+    errorCode: FieldOutputTypes['public']['TranslationJob']['errorCode'];
+    field: FieldOutputTypes['public']['TranslationJob']['field'];
+    finishedAt: FieldOutputTypes['public']['TranslationJob']['finishedAt'];
+    id: FieldOutputTypes['public']['TranslationJob']['id'];
+    jobKey: FieldOutputTypes['public']['TranslationJob']['jobKey'];
+    locale: FieldOutputTypes['public']['TranslationJob']['locale'];
+    provider: FieldOutputTypes['public']['TranslationJob']['provider'];
+    requestedById: FieldOutputTypes['public']['TranslationJob']['requestedById'];
+    sourceHash: FieldOutputTypes['public']['TranslationJob']['sourceHash'];
+    startedAt: FieldOutputTypes['public']['TranslationJob']['startedAt'];
+    status: FieldOutputTypes['public']['TranslationJob']['status'];
+    updatedAt: FieldOutputTypes['public']['TranslationJob']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_TranslationUsage = {
+    characters: FieldOutputTypes['public']['TranslationUsage']['characters'];
+    costMicros: FieldOutputTypes['public']['TranslationUsage']['costMicros'];
+    createdAt: FieldOutputTypes['public']['TranslationUsage']['createdAt'];
+    id: FieldOutputTypes['public']['TranslationUsage']['id'];
+    locale: FieldOutputTypes['public']['TranslationUsage']['locale'];
+    provider: FieldOutputTypes['public']['TranslationUsage']['provider'];
+    quotaLimit: FieldOutputTypes['public']['TranslationUsage']['quotaLimit'];
+    quotaUsed: FieldOutputTypes['public']['TranslationUsage']['quotaUsed'];
+    requests: FieldOutputTypes['public']['TranslationUsage']['requests'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     emailVerified: FieldOutputTypes['public']['User']['emailVerified'];
     id: FieldOutputTypes['public']['User']['id'];
+    locale: FieldOutputTypes['public']['User']['locale'];
     name: FieldOutputTypes['public']['User']['name'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     role: FieldOutputTypes['public']['User']['role'];
@@ -1521,6 +1947,10 @@ export declare const models: {
     AuthToken: Models.public_AuthToken;
     Changelog: Models.public_Changelog;
     ContentReport: Models.public_ContentReport;
+    ContentTranslation: Models.public_ContentTranslation;
+    CustomLink: Models.public_CustomLink;
+    CustomLinkLabel: Models.public_CustomLinkLabel;
+    DataSource: Models.public_DataSource;
     DeveloperApplication: Models.public_DeveloperApplication;
     DeveloperProfile: Models.public_DeveloperProfile;
     DownloadSyncLog: Models.public_DownloadSyncLog;
@@ -1541,6 +1971,7 @@ export declare const models: {
     LegalConsent: Models.public_LegalConsent;
     LegalDocument: Models.public_LegalDocument;
     News: Models.public_News;
+    NewsMedia: Models.public_NewsMedia;
     Partner: Models.public_Partner;
     PartnerHistory: Models.public_PartnerHistory;
     PartnerRelationship: Models.public_PartnerRelationship;
@@ -1550,6 +1981,13 @@ export declare const models: {
     PluginVersion: Models.public_PluginVersion;
     PrivacyImpactNote: Models.public_PrivacyImpactNote;
     PublicationReview: Models.public_PublicationReview;
+    RadioStation: Models.public_RadioStation;
+    RadioStationMessage: Models.public_RadioStationMessage;
+    RadioStationModeration: Models.public_RadioStationModeration;
+    RadioStationPartnerHistory: Models.public_RadioStationPartnerHistory;
+    RadioStationStream: Models.public_RadioStationStream;
+    RadioStationSubmission: Models.public_RadioStationSubmission;
+    RadioStationSuspension: Models.public_RadioStationSuspension;
     RateLimitBucket: Models.public_RateLimitBucket;
     Release: Models.public_Release;
     RoadmapItem: Models.public_RoadmapItem;
@@ -1558,6 +1996,9 @@ export declare const models: {
     ThemeScreenshot: Models.public_ThemeScreenshot;
     ThemeTag: Models.public_ThemeTag;
     ThemeVersion: Models.public_ThemeVersion;
+    TranslationEvent: Models.public_TranslationEvent;
+    TranslationJob: Models.public_TranslationJob;
+    TranslationUsage: Models.public_TranslationUsage;
     User: Models.public_User;
     WebsiteDownloadRequestDaily: Models.public_WebsiteDownloadRequestDaily;
     WebsiteDownloadStat: Models.public_WebsiteDownloadStat;
@@ -2754,6 +3195,433 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly ContentTranslation: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly field: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly outdated: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reviewedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'MISSING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly translatedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['entityType', 'entityId', 'locale', 'field'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ContentTranslation_entityType_entityId_idx_ea0fa809';
+                  readonly prefix: 'ContentTranslation_entityType_entityId_idx';
+                  readonly columns: readonly ['entityType', 'entityId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContentTranslation_locale_idx_ca6adb0a';
+                  readonly prefix: 'ContentTranslation_locale_idx';
+                  readonly columns: readonly ['locale'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContentTranslation_outdated_idx_7ff64e50';
+                  readonly prefix: 'ContentTranslation_outdated_idx';
+                  readonly columns: readonly ['outdated'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ContentTranslation_status_idx_e98638ab';
+                  readonly prefix: 'ContentTranslation_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly CustomLink: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdBy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly iconName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly openInNewTab: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sortOrder: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedBy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'CustomLink_createdAt_idx_9575dbd7';
+                  readonly prefix: 'CustomLink_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomLink_isActive_idx_77fe3ba1';
+                  readonly prefix: 'CustomLink_isActive_idx';
+                  readonly columns: readonly ['isActive'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomLink_position_idx_82a01784';
+                  readonly prefix: 'CustomLink_position_idx';
+                  readonly columns: readonly ['position'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomLink_sortOrder_idx_ebf2eac2';
+                  readonly prefix: 'CustomLink_sortOrder_idx';
+                  readonly columns: readonly ['sortOrder'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly CustomLinkLabel: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly linkId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['linkId', 'locale'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'CustomLinkLabel_linkId_idx_09c902f6';
+                  readonly prefix: 'CustomLinkLabel_linkId_idx';
+                  readonly columns: readonly ['linkId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomLinkLabel_locale_idx_ca6adb0a';
+                  readonly prefix: 'CustomLinkLabel_locale_idx';
+                  readonly columns: readonly ['locale'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomLinkLabel';
+                    readonly columns: readonly ['linkId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomLink';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DataSource: {
+              columns: {
+                readonly canImport: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly contactEmail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly country: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly errorLog: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastImportAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastImportStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly termsOfUse: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly websiteUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DataSource_canImport_idx_a799601c';
+                  readonly prefix: 'DataSource_canImport_idx';
+                  readonly columns: readonly ['canImport'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DataSource_country_idx_c3994778';
+                  readonly prefix: 'DataSource_country_idx';
+                  readonly columns: readonly ['country'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DataSource_lastImportAt_idx_92434c12';
+                  readonly prefix: 'DataSource_lastImportAt_idx';
+                  readonly columns: readonly ['lastImportAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly DeveloperApplication: {
               columns: {
@@ -4096,10 +4964,54 @@ type ContractBase = Omit<
             };
             readonly News: {
               columns: {
+                readonly archivedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly content: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly contentFormat: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PLAIN'>;
+                  };
+                  readonly many: false;
+                };
+                readonly coverAlignment: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'WIDE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly coverImageAlt: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly coverImageCaption: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly coverImageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -4130,10 +5042,26 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly scheduledPublishAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly slug: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
                   readonly many: false;
                 };
                 readonly summary: {
@@ -4148,6 +5076,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly unpublishAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -4159,6 +5093,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
               indexes: readonly [
                 {
+                  readonly name: 'News_coverImageId_idx_d3a925cc';
+                  readonly prefix: 'News_coverImageId_idx';
+                  readonly columns: readonly ['coverImageId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'News_isPublished_idx_d7ee5985';
                   readonly prefix: 'News_isPublished_idx';
                   readonly columns: readonly ['isPublished'];
@@ -4168,6 +5108,204 @@ type ContractBase = Omit<
                   readonly name: 'News_publishedAt_idx_36121b91';
                   readonly prefix: 'News_publishedAt_idx';
                   readonly columns: readonly ['publishedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_idx_e98638ab';
+                  readonly prefix: 'News_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_publishedAt_idx_4d4b1960';
+                  readonly prefix: 'News_status_publishedAt_idx';
+                  readonly columns: readonly ['status', 'publishedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_scheduledPublishAt_idx_e809f8d5';
+                  readonly prefix: 'News_status_scheduledPublishAt_idx';
+                  readonly columns: readonly ['status', 'scheduledPublishAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'News_status_unpublishAt_idx_a4cdace6';
+                  readonly prefix: 'News_status_unpublishAt_idx';
+                  readonly columns: readonly ['status', 'unpublishAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'News';
+                    readonly columns: readonly ['coverImageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'NewsMedia';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly NewsMedia: {
+              columns: {
+                readonly altText: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly byteSize: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly caption: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly checksum: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fileName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly height: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mimeType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly storageContentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageEtag: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly storagePath: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageProvider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 's3'>;
+                  };
+                  readonly many: false;
+                };
+                readonly storageSize: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly storageStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'active'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly width: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['storageKey'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'NewsMedia_checksum_idx_bad26039';
+                  readonly prefix: 'NewsMedia_checksum_idx';
+                  readonly columns: readonly ['checksum'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_createdAt_idx_9575dbd7';
+                  readonly prefix: 'NewsMedia_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_createdById_idx_8bf640ed';
+                  readonly prefix: 'NewsMedia_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_storageProvider_idx_3f5b810e';
+                  readonly prefix: 'NewsMedia_storageProvider_idx';
+                  readonly columns: readonly ['storageProvider'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NewsMedia_storageStatus_idx_5da7735b';
+                  readonly prefix: 'NewsMedia_storageStatus_idx';
+                  readonly columns: readonly ['storageStatus'];
                   readonly unique: false;
                 },
               ];
@@ -4969,6 +6107,792 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly RadioStation: {
+              columns: {
+                readonly country: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly genre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isVerifiedPartner: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastStreamCheck: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly logoUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly partnerStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'NONE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly publicEmail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly publishedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly socialMedia: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
+                  readonly many: false;
+                };
+                readonly streamFormat: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly streamIsReachable: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly streamUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly submittedAsSelf: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly submittedBy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly suspendedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly suspendedUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'UNKNOWN'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly websiteUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['slug'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStation_country_idx_c3994778';
+                  readonly prefix: 'RadioStation_country_idx';
+                  readonly columns: readonly ['country'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStation_isVerifiedPartner_idx_2fb9b08d';
+                  readonly prefix: 'RadioStation_isVerifiedPartner_idx';
+                  readonly columns: readonly ['isVerifiedPartner'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStation_language_idx_28a6f524';
+                  readonly prefix: 'RadioStation_language_idx';
+                  readonly columns: readonly ['language'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStation_partnerStatus_idx_88b2dabd';
+                  readonly prefix: 'RadioStation_partnerStatus_idx';
+                  readonly columns: readonly ['partnerStatus'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStation_status_idx_e98638ab';
+                  readonly prefix: 'RadioStation_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStation_submittedBy_idx_7a456627';
+                  readonly prefix: 'RadioStation_submittedBy_idx';
+                  readonly columns: readonly ['submittedBy'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStation_type_idx_b6b604ea';
+                  readonly prefix: 'RadioStation_type_idx';
+                  readonly columns: readonly ['type'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStation';
+                    readonly columns: readonly ['submittedBy'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RadioStationMessage: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sender: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly submissionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStationMessage_createdAt_idx_9575dbd7';
+                  readonly prefix: 'RadioStationMessage_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationMessage_submissionId_idx_89cd3f4e';
+                  readonly prefix: 'RadioStationMessage_submissionId_idx';
+                  readonly columns: readonly ['submissionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationMessage';
+                    readonly columns: readonly ['submissionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationSubmission';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RadioStationModeration: {
+              columns: {
+                readonly action: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly internalNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly performedBy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStationModeration_createdAt_idx_9575dbd7';
+                  readonly prefix: 'RadioStationModeration_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationModeration_performedBy_idx_bcb36e41';
+                  readonly prefix: 'RadioStationModeration_performedBy_idx';
+                  readonly columns: readonly ['performedBy'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationModeration_stationId_idx_0626a60c';
+                  readonly prefix: 'RadioStationModeration_stationId_idx';
+                  readonly columns: readonly ['stationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationModeration';
+                    readonly columns: readonly ['stationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RadioStationPartnerHistory: {
+              columns: {
+                readonly action: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly details: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly performedBy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStationPartnerHistory_createdAt_idx_9575dbd7';
+                  readonly prefix: 'RadioStationPartnerHistory_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationPartnerHistory_stationId_idx_0626a60c';
+                  readonly prefix: 'RadioStationPartnerHistory_stationId_idx';
+                  readonly columns: readonly ['stationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationPartnerHistory';
+                    readonly columns: readonly ['stationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RadioStationStream: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly format: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isPrimary: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly isReachable: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastChecked: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly responseTime: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStationStream_isPrimary_idx_2ed7accb';
+                  readonly prefix: 'RadioStationStream_isPrimary_idx';
+                  readonly columns: readonly ['isPrimary'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationStream_stationId_idx_0626a60c';
+                  readonly prefix: 'RadioStationStream_stationId_idx';
+                  readonly columns: readonly ['stationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationStream';
+                    readonly columns: readonly ['stationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RadioStationSubmission: {
+              columns: {
+                readonly contactEmail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly contactName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly moderationNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly rejectionReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'SUBMITTED'>;
+                  };
+                  readonly many: false;
+                };
+                readonly submittedAsSelf: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStationSubmission_stationId_idx_0626a60c';
+                  readonly prefix: 'RadioStationSubmission_stationId_idx';
+                  readonly columns: readonly ['stationId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationSubmission_status_idx_e98638ab';
+                  readonly prefix: 'RadioStationSubmission_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationSubmission_userId_idx_a489d58a';
+                  readonly prefix: 'RadioStationSubmission_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationSubmission';
+                    readonly columns: readonly ['stationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationSubmission';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RadioStationSuspension: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly internalNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly liftedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly liftedBy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly suspendedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly suspendedUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RadioStationSuspension_stationId_idx_0626a60c';
+                  readonly prefix: 'RadioStationSuspension_stationId_idx';
+                  readonly columns: readonly ['stationId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationSuspension_suspendedAt_idx_fcfce25f';
+                  readonly prefix: 'RadioStationSuspension_suspendedAt_idx';
+                  readonly columns: readonly ['suspendedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RadioStationSuspension_suspendedUntil_idx_2873e401';
+                  readonly prefix: 'RadioStationSuspension_suspendedUntil_idx';
+                  readonly columns: readonly ['suspendedUntil'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStationSuspension';
+                    readonly columns: readonly ['stationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RadioStation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly RateLimitBucket: {
               columns: {
                 readonly count: {
@@ -5608,6 +7532,345 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly TranslationEvent: {
+              columns: {
+                readonly action: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly actorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly field: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fromStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly toStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly translationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TranslationEvent_action_idx_cd0d2116';
+                  readonly prefix: 'TranslationEvent_action_idx';
+                  readonly columns: readonly ['action'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TranslationEvent_createdAt_idx_9575dbd7';
+                  readonly prefix: 'TranslationEvent_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TranslationEvent_entityType_entityId_locale_field_idx_b7f094a4';
+                  readonly prefix: 'TranslationEvent_entityType_entityId_locale_field_idx';
+                  readonly columns: readonly ['entityType', 'entityId', 'locale', 'field'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly TranslationJob: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly characters: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entityType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly errorCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly field: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly finishedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly jobKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['jobKey'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'TranslationJob_createdAt_idx_9575dbd7';
+                  readonly prefix: 'TranslationJob_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TranslationJob_entityType_entityId_idx_ea0fa809';
+                  readonly prefix: 'TranslationJob_entityType_entityId_idx';
+                  readonly columns: readonly ['entityType', 'entityId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TranslationJob_locale_idx_ca6adb0a';
+                  readonly prefix: 'TranslationJob_locale_idx';
+                  readonly columns: readonly ['locale'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TranslationJob_status_idx_e98638ab';
+                  readonly prefix: 'TranslationJob_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly TranslationUsage: {
+              columns: {
+                readonly characters: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly costMicros: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quotaLimit: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly quotaUsed: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly requests: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TranslationUsage_locale_idx_ca6adb0a';
+                  readonly prefix: 'TranslationUsage_locale_idx';
+                  readonly columns: readonly ['locale'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TranslationUsage_provider_createdAt_idx_fd3b9fd1';
+                  readonly prefix: 'TranslationUsage_provider_createdAt_idx';
+                  readonly columns: readonly ['provider', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -5632,6 +7895,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly name: {
@@ -6148,6 +8417,14 @@ type ContractBase = Omit<
                 'ACCOUNT_SUSPENDED',
               ];
             };
+            readonly CustomLinkPosition: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['MAIN_NAVIGATION', 'FOOTER'];
+            };
+            readonly CustomLinkType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['INTERNAL', 'EXTERNAL'];
+            };
             readonly DeveloperApplicationStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN'];
@@ -6167,6 +8444,18 @@ type ContractBase = Omit<
             readonly LegalDocumentType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['IMPRESSUM', 'DATENSCHUTZ', 'NUTZUNGSBEDINGUNGEN'];
+            };
+            readonly NewsContentFormat: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PLAIN', 'MARKDOWN'];
+            };
+            readonly NewsCoverAlignment: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['WIDE', 'SQUARE', 'PORTRAIT', 'FULL'];
+            };
+            readonly NewsStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'];
             };
             readonly PartnerRelationshipStatus: {
               readonly kind: 'valueSet';
@@ -6199,6 +8488,26 @@ type ContractBase = Omit<
               ];
             };
             readonly Product: { readonly kind: 'valueSet'; readonly values: readonly ['WEBRADIO'] };
+            readonly RadioStationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'DRAFT',
+                'SUBMITTED',
+                'PENDING_REVIEW',
+                'NEEDS_INFORMATION',
+                'CHANGES_REQUESTED',
+                'APPROVED',
+                'PUBLISHED',
+                'REJECTED',
+                'SUSPENDED',
+                'WITHDRAWN',
+                'ARCHIVED',
+              ];
+            };
+            readonly RadioStationType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PIRATE', 'COMMUNITY', 'INTERNET', 'UNKNOWN'];
+            };
             readonly ReportReason: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -6293,6 +8602,22 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ContentReport';
     };
+    readonly ContentTranslation: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ContentTranslation';
+    };
+    readonly CustomLink: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CustomLink';
+    };
+    readonly CustomLinkLabel: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CustomLinkLabel';
+    };
+    readonly DataSource: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DataSource';
+    };
     readonly DeveloperApplication: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DeveloperApplication';
@@ -6370,6 +8695,7 @@ type ContractBase = Omit<
       readonly model: 'LegalDocument';
     };
     readonly News: { readonly namespace: 'public' & NamespaceId; readonly model: 'News' };
+    readonly NewsMedia: { readonly namespace: 'public' & NamespaceId; readonly model: 'NewsMedia' };
     readonly Partner: { readonly namespace: 'public' & NamespaceId; readonly model: 'Partner' };
     readonly PartnerHistory: {
       readonly namespace: 'public' & NamespaceId;
@@ -6397,6 +8723,34 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PublicationReview';
     };
+    readonly RadioStation: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStation';
+    };
+    readonly RadioStationMessage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStationMessage';
+    };
+    readonly RadioStationModeration: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStationModeration';
+    };
+    readonly RadioStationPartnerHistory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStationPartnerHistory';
+    };
+    readonly RadioStationStream: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStationStream';
+    };
+    readonly RadioStationSubmission: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStationSubmission';
+    };
+    readonly RadioStationSuspension: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RadioStationSuspension';
+    };
     readonly RateLimitBucket: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RateLimitBucket';
@@ -6416,6 +8770,18 @@ type ContractBase = Omit<
     readonly ThemeVersion: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ThemeVersion';
+    };
+    readonly TranslationEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TranslationEvent';
+    };
+    readonly TranslationJob: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TranslationJob';
+    };
+    readonly TranslationUsage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TranslationUsage';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly WebsiteDownloadRequestDaily: {
@@ -7396,6 +9762,330 @@ type ContractBase = Omit<
                 readonly targetId: { readonly column: 'targetId' };
                 readonly targetType: { readonly column: 'targetType' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ContentTranslation: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly entityId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly entityType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly field: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly outdated: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly provider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reviewedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly sourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly translatedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ContentTranslation';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entityId: { readonly column: 'entityId' };
+                readonly entityType: { readonly column: 'entityType' };
+                readonly field: { readonly column: 'field' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly outdated: { readonly column: 'outdated' };
+                readonly provider: { readonly column: 'provider' };
+                readonly reviewedAt: { readonly column: 'reviewedAt' };
+                readonly sourceHash: { readonly column: 'sourceHash' };
+                readonly status: { readonly column: 'status' };
+                readonly translatedById: { readonly column: 'translatedById' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly value: { readonly column: 'value' };
+              };
+            };
+          };
+          readonly CustomLink: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly iconName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly openInNewTab: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sortOrder: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly updatedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly labels: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CustomLinkLabel';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['linkId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CustomLink';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdBy: { readonly column: 'createdBy' };
+                readonly iconName: { readonly column: 'iconName' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly openInNewTab: { readonly column: 'openInNewTab' };
+                readonly position: { readonly column: 'position' };
+                readonly sortOrder: { readonly column: 'sortOrder' };
+                readonly type: { readonly column: 'type' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly updatedBy: { readonly column: 'updatedBy' };
+                readonly url: { readonly column: 'url' };
+              };
+            };
+          };
+          readonly CustomLinkLabel: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly linkId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly link: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CustomLink';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['linkId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CustomLinkLabel';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly linkId: { readonly column: 'linkId' };
+                readonly locale: { readonly column: 'locale' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly DataSource: {
+            readonly fields: {
+              readonly canImport: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly contactEmail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly country: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly errorLog: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastImportAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly lastImportStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly termsOfUse: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly websiteUrl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'DataSource';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly canImport: { readonly column: 'canImport' };
+                readonly contactEmail: { readonly column: 'contactEmail' };
+                readonly country: { readonly column: 'country' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly errorLog: { readonly column: 'errorLog' };
+                readonly id: { readonly column: 'id' };
+                readonly lastImportAt: { readonly column: 'lastImportAt' };
+                readonly lastImportStatus: { readonly column: 'lastImportStatus' };
+                readonly name: { readonly column: 'name' };
+                readonly sourceType: { readonly column: 'sourceType' };
+                readonly termsOfUse: { readonly column: 'termsOfUse' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly websiteUrl: { readonly column: 'websiteUrl' };
               };
             };
           };
@@ -8582,8 +11272,35 @@ type ContractBase = Omit<
           };
           readonly News: {
             readonly fields: {
+              readonly archivedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly content: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contentFormat: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverAlignment: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageAlt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageCaption: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly coverImageId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly createdAt: {
@@ -8608,7 +11325,18 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly scheduledPublishAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -8620,6 +11348,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly unpublishAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -8628,20 +11363,163 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly coverMedia: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NewsMedia';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['coverImageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'News';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly archivedAt: { readonly column: 'archivedAt' };
                 readonly content: { readonly column: 'content' };
+                readonly contentFormat: { readonly column: 'contentFormat' };
+                readonly coverAlignment: { readonly column: 'coverAlignment' };
+                readonly coverImageAlt: { readonly column: 'coverImageAlt' };
+                readonly coverImageCaption: { readonly column: 'coverImageCaption' };
+                readonly coverImageId: { readonly column: 'coverImageId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isPublished: { readonly column: 'isPublished' };
                 readonly publishedAt: { readonly column: 'publishedAt' };
+                readonly scheduledPublishAt: { readonly column: 'scheduledPublishAt' };
                 readonly slug: { readonly column: 'slug' };
+                readonly status: { readonly column: 'status' };
                 readonly summary: { readonly column: 'summary' };
                 readonly title: { readonly column: 'title' };
+                readonly unpublishAt: { readonly column: 'unpublishAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly NewsMedia: {
+            readonly fields: {
+              readonly altText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly byteSize: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly caption: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly checksum: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly height: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mimeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageContentType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageEtag: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storagePath: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageProvider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly storageSize: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly storageStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly width: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly covers: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'News' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['coverImageId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'NewsMedia';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly altText: { readonly column: 'altText' };
+                readonly byteSize: { readonly column: 'byteSize' };
+                readonly caption: { readonly column: 'caption' };
+                readonly checksum: { readonly column: 'checksum' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly height: { readonly column: 'height' };
+                readonly id: { readonly column: 'id' };
+                readonly mimeType: { readonly column: 'mimeType' };
+                readonly storageContentType: { readonly column: 'storageContentType' };
+                readonly storageEtag: { readonly column: 'storageEtag' };
+                readonly storageKey: { readonly column: 'storageKey' };
+                readonly storagePath: { readonly column: 'storagePath' };
+                readonly storageProvider: { readonly column: 'storageProvider' };
+                readonly storageSize: { readonly column: 'storageSize' };
+                readonly storageStatus: { readonly column: 'storageStatus' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly width: { readonly column: 'width' };
               };
             };
           };
@@ -9308,6 +12186,680 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly RadioStation: {
+            readonly fields: {
+              readonly country: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly genre: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isVerifiedPartner: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly language: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastStreamCheck: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly logoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly partnerStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly publicEmail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly publishedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly socialMedia: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly streamFormat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly streamIsReachable: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly streamUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submittedAsSelf: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly submittedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly suspendedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly suspendedUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly websiteUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly moderations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationModeration';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stationId'];
+                };
+              };
+              readonly partnerHistory: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationPartnerHistory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stationId'];
+                };
+              };
+              readonly streams: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationStream';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stationId'];
+                };
+              };
+              readonly submissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationSubmission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stationId'];
+                };
+              };
+              readonly submittedByUser: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['submittedBy'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly suspensions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationSuspension';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['stationId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStation';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly country: { readonly column: 'country' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly genre: { readonly column: 'genre' };
+                readonly id: { readonly column: 'id' };
+                readonly isVerifiedPartner: { readonly column: 'isVerifiedPartner' };
+                readonly language: { readonly column: 'language' };
+                readonly lastStreamCheck: { readonly column: 'lastStreamCheck' };
+                readonly logoUrl: { readonly column: 'logoUrl' };
+                readonly name: { readonly column: 'name' };
+                readonly partnerStatus: { readonly column: 'partnerStatus' };
+                readonly publicEmail: { readonly column: 'publicEmail' };
+                readonly publishedAt: { readonly column: 'publishedAt' };
+                readonly slug: { readonly column: 'slug' };
+                readonly socialMedia: { readonly column: 'socialMedia' };
+                readonly status: { readonly column: 'status' };
+                readonly streamFormat: { readonly column: 'streamFormat' };
+                readonly streamIsReachable: { readonly column: 'streamIsReachable' };
+                readonly streamUrl: { readonly column: 'streamUrl' };
+                readonly submittedAsSelf: { readonly column: 'submittedAsSelf' };
+                readonly submittedBy: { readonly column: 'submittedBy' };
+                readonly suspendedAt: { readonly column: 'suspendedAt' };
+                readonly suspendedUntil: { readonly column: 'suspendedUntil' };
+                readonly type: { readonly column: 'type' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly websiteUrl: { readonly column: 'websiteUrl' };
+              };
+            };
+          };
+          readonly RadioStationMessage: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sender: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submissionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly submission: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationSubmission';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['submissionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStationMessage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly message: { readonly column: 'message' };
+                readonly sender: { readonly column: 'sender' };
+                readonly submissionId: { readonly column: 'submissionId' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly RadioStationModeration: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly internalNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly performedBy: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly station: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStationModeration';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly internalNote: { readonly column: 'internalNote' };
+                readonly performedBy: { readonly column: 'performedBy' };
+                readonly reason: { readonly column: 'reason' };
+                readonly stationId: { readonly column: 'stationId' };
+              };
+            };
+          };
+          readonly RadioStationPartnerHistory: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly details: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly performedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly station: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStationPartnerHistory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly details: { readonly column: 'details' };
+                readonly id: { readonly column: 'id' };
+                readonly performedBy: { readonly column: 'performedBy' };
+                readonly stationId: { readonly column: 'stationId' };
+              };
+            };
+          };
+          readonly RadioStationStream: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly format: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPrimary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly isReachable: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastChecked: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly responseTime: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly stationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly station: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStationStream';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly format: { readonly column: 'format' };
+                readonly id: { readonly column: 'id' };
+                readonly isPrimary: { readonly column: 'isPrimary' };
+                readonly isReachable: { readonly column: 'isReachable' };
+                readonly lastChecked: { readonly column: 'lastChecked' };
+                readonly responseTime: { readonly column: 'responseTime' };
+                readonly stationId: { readonly column: 'stationId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly url: { readonly column: 'url' };
+              };
+            };
+          };
+          readonly RadioStationSubmission: {
+            readonly fields: {
+              readonly contactEmail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contactName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly moderationNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rejectionReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submittedAsSelf: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly messages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStationMessage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['submissionId'];
+                };
+              };
+              readonly station: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStationSubmission';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly contactEmail: { readonly column: 'contactEmail' };
+                readonly contactName: { readonly column: 'contactName' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly moderationNote: { readonly column: 'moderationNote' };
+                readonly rejectionReason: { readonly column: 'rejectionReason' };
+                readonly stationId: { readonly column: 'stationId' };
+                readonly status: { readonly column: 'status' };
+                readonly submittedAsSelf: { readonly column: 'submittedAsSelf' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly RadioStationSuspension: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly internalNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly liftedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly liftedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly suspendedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly suspendedUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly station: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RadioStation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['stationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RadioStationSuspension';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly internalNote: { readonly column: 'internalNote' };
+                readonly liftedAt: { readonly column: 'liftedAt' };
+                readonly liftedBy: { readonly column: 'liftedBy' };
+                readonly reason: { readonly column: 'reason' };
+                readonly stationId: { readonly column: 'stationId' };
+                readonly suspendedAt: { readonly column: 'suspendedAt' };
+                readonly suspendedUntil: { readonly column: 'suspendedUntil' };
+              };
+            };
+          };
           readonly RateLimitBucket: {
             readonly fields: {
               readonly count: {
@@ -9847,6 +13399,252 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly TranslationEvent: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly actorId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly entityId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly entityType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly field: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fromStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly toStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly translationId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'TranslationEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly actorId: { readonly column: 'actorId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entityId: { readonly column: 'entityId' };
+                readonly entityType: { readonly column: 'entityType' };
+                readonly field: { readonly column: 'field' };
+                readonly fromStatus: { readonly column: 'fromStatus' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly note: { readonly column: 'note' };
+                readonly provider: { readonly column: 'provider' };
+                readonly toStatus: { readonly column: 'toStatus' };
+                readonly translationId: { readonly column: 'translationId' };
+              };
+            };
+          };
+          readonly TranslationJob: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly characters: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly entityId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly entityType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly errorCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly field: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly finishedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly jobKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'TranslationJob';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly characters: { readonly column: 'characters' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entityId: { readonly column: 'entityId' };
+                readonly entityType: { readonly column: 'entityType' };
+                readonly errorCode: { readonly column: 'errorCode' };
+                readonly field: { readonly column: 'field' };
+                readonly finishedAt: { readonly column: 'finishedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly jobKey: { readonly column: 'jobKey' };
+                readonly locale: { readonly column: 'locale' };
+                readonly provider: { readonly column: 'provider' };
+                readonly requestedById: { readonly column: 'requestedById' };
+                readonly sourceHash: { readonly column: 'sourceHash' };
+                readonly startedAt: { readonly column: 'startedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly TranslationUsage: {
+            readonly fields: {
+              readonly characters: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly costMicros: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly quotaLimit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly quotaUsed: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly requests: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'TranslationUsage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly characters: { readonly column: 'characters' };
+                readonly costMicros: { readonly column: 'costMicros' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly provider: { readonly column: 'provider' };
+                readonly quotaLimit: { readonly column: 'quotaLimit' };
+                readonly quotaUsed: { readonly column: 'quotaUsed' };
+                readonly requests: { readonly column: 'requests' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly createdAt: {
@@ -9869,6 +13667,10 @@ type ContractBase = Omit<
               };
               readonly id: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly name: {
@@ -10044,6 +13846,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly emailVerified: { readonly column: 'emailVerified' };
                 readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
                 readonly name: { readonly column: 'name' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly role: { readonly column: 'role' };
@@ -10369,6 +14172,20 @@ type ContractBase = Omit<
               { readonly name: 'ACCOUNT_SUSPENDED'; readonly value: 'ACCOUNT_SUSPENDED' },
             ];
           };
+          readonly CustomLinkPosition: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'MAIN_NAVIGATION'; readonly value: 'MAIN_NAVIGATION' },
+              { readonly name: 'FOOTER'; readonly value: 'FOOTER' },
+            ];
+          };
+          readonly CustomLinkType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'INTERNAL'; readonly value: 'INTERNAL' },
+              { readonly name: 'EXTERNAL'; readonly value: 'EXTERNAL' },
+            ];
+          };
           readonly DeveloperApplicationStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -10408,6 +14225,31 @@ type ContractBase = Omit<
               { readonly name: 'IMPRESSUM'; readonly value: 'IMPRESSUM' },
               { readonly name: 'DATENSCHUTZ'; readonly value: 'DATENSCHUTZ' },
               { readonly name: 'NUTZUNGSBEDINGUNGEN'; readonly value: 'NUTZUNGSBEDINGUNGEN' },
+            ];
+          };
+          readonly NewsContentFormat: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PLAIN'; readonly value: 'PLAIN' },
+              { readonly name: 'MARKDOWN'; readonly value: 'MARKDOWN' },
+            ];
+          };
+          readonly NewsCoverAlignment: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'WIDE'; readonly value: 'WIDE' },
+              { readonly name: 'SQUARE'; readonly value: 'SQUARE' },
+              { readonly name: 'PORTRAIT'; readonly value: 'PORTRAIT' },
+              { readonly name: 'FULL'; readonly value: 'FULL' },
+            ];
+          };
+          readonly NewsStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'SCHEDULED'; readonly value: 'SCHEDULED' },
+              { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+              { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
             ];
           };
           readonly PartnerRelationshipStatus: {
@@ -10451,6 +14293,31 @@ type ContractBase = Omit<
           readonly Product: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [{ readonly name: 'WEBRADIO'; readonly value: 'WEBRADIO' }];
+          };
+          readonly RadioStationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'SUBMITTED'; readonly value: 'SUBMITTED' },
+              { readonly name: 'PENDING_REVIEW'; readonly value: 'PENDING_REVIEW' },
+              { readonly name: 'NEEDS_INFORMATION'; readonly value: 'NEEDS_INFORMATION' },
+              { readonly name: 'CHANGES_REQUESTED'; readonly value: 'CHANGES_REQUESTED' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
+              { readonly name: 'WITHDRAWN'; readonly value: 'WITHDRAWN' },
+              { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
+            ];
+          };
+          readonly RadioStationType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PIRATE'; readonly value: 'PIRATE' },
+              { readonly name: 'COMMUNITY'; readonly value: 'COMMUNITY' },
+              { readonly name: 'INTERNET'; readonly value: 'INTERNET' },
+              { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+            ];
           };
           readonly ReportReason: {
             readonly codecId: 'pg/text@1';
@@ -10593,6 +14460,14 @@ type ContractBase = Omit<
             { readonly name: 'WARNING_ISSUED'; readonly value: 'WARNING_ISSUED' },
             { readonly name: 'ACCOUNT_SUSPENDED'; readonly value: 'ACCOUNT_SUSPENDED' },
           ];
+          readonly CustomLinkPosition: readonly [
+            { readonly name: 'MAIN_NAVIGATION'; readonly value: 'MAIN_NAVIGATION' },
+            { readonly name: 'FOOTER'; readonly value: 'FOOTER' },
+          ];
+          readonly CustomLinkType: readonly [
+            { readonly name: 'INTERNAL'; readonly value: 'INTERNAL' },
+            { readonly name: 'EXTERNAL'; readonly value: 'EXTERNAL' },
+          ];
           readonly DeveloperApplicationStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
             { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
@@ -10618,6 +14493,22 @@ type ContractBase = Omit<
             { readonly name: 'IMPRESSUM'; readonly value: 'IMPRESSUM' },
             { readonly name: 'DATENSCHUTZ'; readonly value: 'DATENSCHUTZ' },
             { readonly name: 'NUTZUNGSBEDINGUNGEN'; readonly value: 'NUTZUNGSBEDINGUNGEN' },
+          ];
+          readonly NewsContentFormat: readonly [
+            { readonly name: 'PLAIN'; readonly value: 'PLAIN' },
+            { readonly name: 'MARKDOWN'; readonly value: 'MARKDOWN' },
+          ];
+          readonly NewsCoverAlignment: readonly [
+            { readonly name: 'WIDE'; readonly value: 'WIDE' },
+            { readonly name: 'SQUARE'; readonly value: 'SQUARE' },
+            { readonly name: 'PORTRAIT'; readonly value: 'PORTRAIT' },
+            { readonly name: 'FULL'; readonly value: 'FULL' },
+          ];
+          readonly NewsStatus: readonly [
+            { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'SCHEDULED'; readonly value: 'SCHEDULED' },
+            { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+            { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
           ];
           readonly PartnerRelationshipStatus: readonly [
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
@@ -10646,6 +14537,25 @@ type ContractBase = Omit<
             { readonly name: 'REMOVED'; readonly value: 'REMOVED' },
           ];
           readonly Product: readonly [{ readonly name: 'WEBRADIO'; readonly value: 'WEBRADIO' }];
+          readonly RadioStationStatus: readonly [
+            { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'SUBMITTED'; readonly value: 'SUBMITTED' },
+            { readonly name: 'PENDING_REVIEW'; readonly value: 'PENDING_REVIEW' },
+            { readonly name: 'NEEDS_INFORMATION'; readonly value: 'NEEDS_INFORMATION' },
+            { readonly name: 'CHANGES_REQUESTED'; readonly value: 'CHANGES_REQUESTED' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
+            { readonly name: 'WITHDRAWN'; readonly value: 'WITHDRAWN' },
+            { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
+          ];
+          readonly RadioStationType: readonly [
+            { readonly name: 'PIRATE'; readonly value: 'PIRATE' },
+            { readonly name: 'COMMUNITY'; readonly value: 'COMMUNITY' },
+            { readonly name: 'INTERNET'; readonly value: 'INTERNET' },
+            { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+          ];
           readonly ReportReason: readonly [
             { readonly name: 'ILLEGAL'; readonly value: 'ILLEGAL' },
             { readonly name: 'MALWARE'; readonly value: 'MALWARE' },
@@ -10974,6 +14884,106 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'ContentReport';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ContentTranslation';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ContentTranslation';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ContentTranslation';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomLink';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomLink';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomLink';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomLinkLabel';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomLinkLabel';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomLinkLabel';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DataSource';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DataSource';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DataSource';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
@@ -11381,6 +15391,31 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'NewsMedia';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NewsMedia';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NewsMedia';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Partner';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -11542,6 +15577,153 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStation';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStation';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStation';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationMessage';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationMessage';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationModeration';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationModeration';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationPartnerHistory';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationPartnerHistory';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationStream';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationStream';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationStream';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationSubmission';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationSubmission';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationSubmission';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationSuspension';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationSuspension';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RadioStationSuspension';
+            readonly field: 'suspendedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Release';
@@ -11660,6 +15842,63 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ThemeVersion';
             readonly field: 'releasedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationEvent';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationEvent';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationJob';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationJob';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationJob';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationUsage';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TranslationUsage';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },
