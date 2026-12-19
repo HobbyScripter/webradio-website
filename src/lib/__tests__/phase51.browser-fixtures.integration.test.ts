@@ -18,7 +18,7 @@ import {
   decideCatalogEntry,
   submitCatalogEntry,
 } from '../developer-catalog-service';
-import { createNews, setNewsPublished } from '../news-service';
+import { createNews, setNewsPublished, transitionNews } from '../news-service';
 
 const RUN = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 const PASSWORD = 'Phase51E2E!2026';
@@ -179,6 +179,8 @@ describe('Phase 5.1 browser fixtures', () => {
         content: 'Diese Nachricht ist für die Browser-Prüfung veröffentlicht.',
       },
     });
+    await transitionNews({ actorId: admin.id, newsId: publishedNews.id, raw: { action: 'submit' } });
+    await transitionNews({ actorId: admin.id, newsId: publishedNews.id, raw: { action: 'approve' } });
     await setNewsPublished({
       actorId: admin.id,
       newsId: publishedNews.id,

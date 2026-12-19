@@ -706,5 +706,210 @@
       "liftBody": "de schorsing van je zender „{station}“ is opgeheven. De zender is weer zichtbaar in het overzicht.",
       "untilLabel": "Geschorst tot: {date}"
     }
+  },
+  "notifications": {
+    "title": "Meldingen",
+    "subtitle": "Alle berichten uit je WebRadio-account.",
+    "navLabel": "Meldingen",
+    "bellLabel": "Meldingen ({count} ongelezen)",
+    "unreadCount": "{count} ongelezen",
+    "markRead": "Als gelezen markeren",
+    "markAllRead": "Alles als gelezen markeren",
+    "archive": "Archiveren",
+    "archived": "Gearchiveerd",
+    "read": "Gelezen",
+    "unread": "Ongelezen",
+    "all": "Alles",
+    "filterStatus": "Status",
+    "filterCategory": "Categorie",
+    "allCategories": "Alle categorieën",
+    "priority": "Prioriteit",
+    "mandatory": "Verplichte melding",
+    "settings": "Instellingen",
+    "settingsLink": "Meldingsinstellingen",
+    "settingsTitle": "Meldingsinstellingen",
+    "settingsDescription": "Bepaal welke meldingen je ontvangt en via welke kanalen ze worden bezorgd.",
+    "categoriesHeading": "Categorieën",
+    "channelsHeading": "Kanalen",
+    "channelsHint": "In-app is nu beschikbaar. Andere kanalen worden voorbereid en staan standaard uit.",
+    "channelUnavailable": "In voorbereiding",
+    "mandatoryHint": "Beveiligings- en verplichte meldingen kunnen niet volledig worden uitgeschakeld.",
+    "mandatoryLocked": "Altijd actief",
+    "categoriesLockedHint": "Categorieën met verplichte meldingen blijven in de app altijd actief.",
+    "save": "Instellingen opslaan",
+    "saving": "Opslaan …",
+    "saved": "Instellingen opgeslagen.",
+    "saveError": "Instellingen konden niet worden opgeslagen.",
+    "loadError": "Meldingen konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "loading": "Laden …",
+    "emptyTitle": "Geen meldingen",
+    "emptyBody": "Er zijn geen items voor dit filter.",
+    "loadMore": "Meer laden",
+    "endOfList": "Einde van de lijst",
+    "openLink": "Openen",
+    "groupToday": "Vandaag",
+    "groupYesterday": "Gisteren",
+    "groupEarlier": "Eerder",
+    "filterLabel": "Meldingen filteren",
+    "settingsAria": "Meldingsinstellingen openen",
+    "fallbackUnknown": "Deze melding is niet meer beschikbaar.",
+    "categories": {
+      "ACCOUNT": "Account en beveiliging",
+      "SECURITY": "Beveiliging",
+      "NEWS": "Nieuws en aankondigingen",
+      "RELEASES": "Releases en updates",
+      "STORE": "Store en plugins",
+      "DEVELOPER": "Ontwikkelaarsportaal",
+      "MODERATION": "Moderatie",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "Systeem en beheer"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Succes",
+      "WARNING": "Waarschuwing",
+      "CRITICAL": "Kritiek"
+    },
+    "channels": {
+      "IN_APP": "In-app",
+      "EMAIL": "E-mail",
+      "DESKTOP": "Desktop-app",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Wachtwoord gewijzigd",
+          "body": "Je WebRadio-wachtwoord is gewijzigd. Als jij dit niet was, neem dan direct contact op met het beheer."
+        },
+        "email_changed": {
+          "title": "E-mailadres gewijzigd",
+          "body": "Het e-mailadres van je account is gewijzigd. Als jij dit niet was, neem dan direct contact op met het beheer."
+        },
+        "password_reset_completed": {
+          "title": "Wachtwoord opnieuw ingesteld",
+          "body": "Je wachtwoord is opnieuw ingesteld via “Wachtwoord vergeten”. Alle sessies zijn beëindigd."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account geblokkeerd",
+          "body": "Je account is geblokkeerd. Reden: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Blokkering opgeheven",
+          "body": "De blokkering van je account is opgeheven. Je kunt weer inloggen."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "Nieuwe aankondiging: {title}",
+          "body": "Het nieuwe bericht “{title}” is gepubliceerd."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Inzending goedgekeurd",
+          "body": "Je inzending “{name}” is goedgekeurd en gepubliceerd."
+        },
+        "rejected": {
+          "title": "Inzending afgewezen",
+          "body": "Je inzending “{name}” is afgewezen. Reden: {reason}"
+        },
+        "changes_requested": {
+          "title": "Wijzigingen aangevraagd",
+          "body": "Voor je inzending “{name}” zijn wijzigingen aangevraagd: {reason}"
+        },
+        "removed": {
+          "title": "Item verwijderd",
+          "body": "Je item “{name}” is door moderatie verwijderd. Reden: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Ontwikkelaarstoegang goedgekeurd",
+          "body": "Je aanvraag voor ontwikkelaarstoegang is goedgekeurd. Het ontwikkelaarsdashboard is nu beschikbaar."
+        },
+        "application_rejected": {
+          "title": "Ontwikkelaarsaanvraag afgewezen",
+          "body": "Je aanvraag voor ontwikkelaarstoegang is afgewezen. Reden: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Waarschuwing ontvangen",
+          "body": "Je account heeft een waarschuwing ontvangen. Reden: {reason}"
+        },
+        "content_removed": {
+          "title": "Inhoud verwijderd",
+          "body": "Door jou ingediende inhoud “{name}” is verwijderd. Reden: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Melding afgesloten",
+          "body": "Je melding is beoordeeld en zonder verdere maatregelen afgesloten."
+        },
+        "report_resolved": {
+          "title": "Melding behandeld",
+          "body": "Je melding is beoordeeld. De moderatie heeft maatregelen genomen."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Zender goedgekeurd",
+          "body": "Je zender “{station}” is goedgekeurd en gepubliceerd."
+        },
+        "rejected": {
+          "title": "Zender afgewezen",
+          "body": "Je zender “{station}” is niet goedgekeurd. Reden: {reason}"
+        },
+        "suspended": {
+          "title": "Zender geblokkeerd",
+          "body": "Je zender “{station}” is geblokkeerd. Reden: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Zenderblokkering opgeheven",
+          "body": "De blokkering van je zender “{station}” is opgeheven."
+        },
+        "info_requested": {
+          "title": "Vraag over je zender",
+          "body": "De moderatie heeft een vraag over “{station}”: {message}"
+        },
+        "status_changed": {
+          "title": "Zenderstatus gewijzigd",
+          "body": "De status van je zender “{station}” is nu: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Bericht van systeembeheer",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "Nieuwe release beschikbaar",
+          "body": "Versie {version} van WebRadio is beschikbaar."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Discord-account gekoppeld",
+          "body": "Je Discord-account is succesvol gekoppeld."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Heartbeat-waarschuwing",
+          "body": "Er is een nieuwe heartbeat-gebeurtenis: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "Nieuwscategorieën",
+    "newsCategoriesHint": "Kies voor welke nieuwscategorieën je meldingen wilt ontvangen. De hoofdschakelaar „Nieuws“ hierboven blijft leidend; uitgeschakelde categorieën sturen geen meldingen.",
+    "newsCategoriesEmpty": "Er zijn momenteel geen nieuwscategorieën beschikbaar.",
+    "newsCategoryToggleLabel": "Meldingen voor categorie"
   }
 }

@@ -117,7 +117,7 @@ async function loadCampaigns(): Promise<SourceRecord[]> {
 
 async function loadNews(): Promise<SourceRecord[]> {
   const rows = await db.orm.public.News.where({ isPublished: true })
-    .select('id', 'slug', 'title', 'summary', 'content')
+    .select('id', 'slug', 'title', 'summary', 'content', 'seoTitle', 'seoDescription')
     .all();
   return rows
     .filter((row) => typeof row.id === 'string')
@@ -129,6 +129,27 @@ async function loadNews(): Promise<SourceRecord[]> {
         { field: 'title', value: text(row.title) },
         { field: 'summary', value: text(row.summary) },
         { field: 'content', value: text(row.content) },
+        { field: 'seoTitle', value: text(row.seoTitle) },
+        { field: 'seoDescription', value: text(row.seoDescription) },
+      ].filter((field) => field.value.trim() !== ''),
+    }));
+}
+
+async function loadNewsCategories(): Promise<SourceRecord[]> {
+  const rows = await db.orm.public.NewsCategory.where({ isActive: true })
+    .select('id', 'slug', 'name', 'description', 'seoTitle', 'seoDescription')
+    .all();
+  return rows
+    .filter((row) => typeof row.id === 'string')
+    .map((row) => ({
+      entityType: 'NewsCategory',
+      entityId: String(row.id),
+      label: text(row.name) || text(row.slug) || String(row.id),
+      fields: [
+        { field: 'name', value: text(row.name) },
+        { field: 'description', value: text(row.description) },
+        { field: 'seoTitle', value: text(row.seoTitle) },
+        { field: 'seoDescription', value: text(row.seoDescription) },
       ].filter((field) => field.value.trim() !== ''),
     }));
 }
@@ -174,6 +195,7 @@ const LOADERS: Record<string, () => Promise<SourceRecord[]>> = {
   Advertiser: loadAdvertisers,
   AdCampaign: loadCampaigns,
   News: loadNews,
+  NewsCategory: loadNewsCategories,
   RoadmapItem: loadRoadmap,
   LegalDocument: loadLegalDocuments,
 };

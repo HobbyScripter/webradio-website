@@ -706,5 +706,210 @@
       "liftBody": "zawieszenie Twojej stacji „{station}” zostało uchylone. Stacja jest ponownie widoczna w katalogu.",
       "untilLabel": "Zawieszona do: {date}"
     }
+  },
+  "notifications": {
+    "title": "Powiadomienia",
+    "subtitle": "Wszystkie wiadomości z Twojego konta WebRadio.",
+    "navLabel": "Powiadomienia",
+    "bellLabel": "Powiadomienia ({count} nieprzeczytanych)",
+    "unreadCount": "{count} nieprzeczytanych",
+    "markRead": "Oznacz jako przeczytane",
+    "markAllRead": "Oznacz wszystkie jako przeczytane",
+    "archive": "Archiwizuj",
+    "archived": "Zarchiwizowane",
+    "read": "Przeczytane",
+    "unread": "Nieprzeczytane",
+    "all": "Wszystkie",
+    "filterStatus": "Status",
+    "filterCategory": "Kategoria",
+    "allCategories": "Wszystkie kategorie",
+    "priority": "Priorytet",
+    "mandatory": "Powiadomienie obowiązkowe",
+    "settings": "Ustawienia",
+    "settingsLink": "Ustawienia powiadomień",
+    "settingsTitle": "Ustawienia powiadomień",
+    "settingsDescription": "Wybierz, które powiadomienia otrzymujesz i przez jakie kanały są dostarczane.",
+    "categoriesHeading": "Kategorie",
+    "channelsHeading": "Kanały",
+    "channelsHint": "In-app jest dostępny teraz. Pozostałe kanały są w przygotowaniu i domyślnie wyłączone.",
+    "channelUnavailable": "W przygotowaniu",
+    "mandatoryHint": "Powiadomień bezpieczeństwa i obowiązkowych nie można całkowicie wyłączyć.",
+    "mandatoryLocked": "Zawsze aktywne",
+    "categoriesLockedHint": "Kategorie z obowiązkowymi powiadomieniami są zawsze aktywne w aplikacji.",
+    "save": "Zapisz ustawienia",
+    "saving": "Zapisywanie …",
+    "saved": "Ustawienia zapisane.",
+    "saveError": "Nie udało się zapisać ustawień.",
+    "loadError": "Nie udało się wczytać powiadomień.",
+    "retry": "Spróbuj ponownie",
+    "loading": "Ładowanie …",
+    "emptyTitle": "Brak powiadomień",
+    "emptyBody": "Brak pozycji dla tego filtra.",
+    "loadMore": "Wczytaj więcej",
+    "endOfList": "Koniec listy",
+    "openLink": "Otwórz",
+    "groupToday": "Dzisiaj",
+    "groupYesterday": "Wczoraj",
+    "groupEarlier": "Wcześniej",
+    "filterLabel": "Filtruj powiadomienia",
+    "settingsAria": "Otwórz ustawienia powiadomień",
+    "fallbackUnknown": "To powiadomienie nie jest już dostępne.",
+    "categories": {
+      "ACCOUNT": "Konto i bezpieczeństwo",
+      "SECURITY": "Bezpieczeństwo",
+      "NEWS": "Aktualności i ogłoszenia",
+      "RELEASES": "Wydania i aktualizacje",
+      "STORE": "Sklep i wtyczki",
+      "DEVELOPER": "Portal dewelopera",
+      "MODERATION": "Moderacja",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "System i administracja"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Sukces",
+      "WARNING": "Ostrzeżenie",
+      "CRITICAL": "Krytyczny"
+    },
+    "channels": {
+      "IN_APP": "W aplikacji",
+      "EMAIL": "E-mail",
+      "DESKTOP": "Aplikacja desktopowa",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Zmieniono hasło",
+          "body": "Twoje hasło WebRadio zostało zmienione. Jeśli to nie Ty, skontaktuj się natychmiast z administracją."
+        },
+        "email_changed": {
+          "title": "Zmieniono adres e-mail",
+          "body": "Adres e-mail Twojego konta został zmieniony. Jeśli to nie Ty, skontaktuj się natychmiast z administracją."
+        },
+        "password_reset_completed": {
+          "title": "Zresetowano hasło",
+          "body": "Twoje hasło zostało zresetowane przez funkcję „Nie pamiętasz hasła?”. Wszystkie sesje zostały zakończone."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Konto zablokowane",
+          "body": "Twoje konto zostało zablokowane. Powód: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Zdjęto blokadę konta",
+          "body": "Blokada Twojego konta została zdjęta. Możesz się ponownie zalogować."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "Nowe ogłoszenie: {title}",
+          "body": "Nowy artykuł „{title}” został opublikowany."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Zgłoszenie zatwierdzone",
+          "body": "Twoje zgłoszenie „{name}” zostało zatwierdzone i opublikowane."
+        },
+        "rejected": {
+          "title": "Zgłoszenie odrzucone",
+          "body": "Twoje zgłoszenie „{name}” zostało odrzucone. Powód: {reason}"
+        },
+        "changes_requested": {
+          "title": "Poproszono o zmiany",
+          "body": "Poproszono o zmiany w zgłoszeniu „{name}”: {reason}"
+        },
+        "removed": {
+          "title": "Usunięto wpis",
+          "body": "Twój wpis „{name}” został usunięty przez moderację. Powód: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Dostęp dewelopera zatwierdzony",
+          "body": "Twój wniosek o dostęp dewelopera został zatwierdzony. Panel dewelopera jest teraz dostępny."
+        },
+        "application_rejected": {
+          "title": "Wniosek dewelopera odrzucony",
+          "body": "Twój wniosek o dostęp dewelopera został odrzucony. Powód: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Otrzymano ostrzeżenie",
+          "body": "Twoje konto otrzymało ostrzeżenie. Powód: {reason}"
+        },
+        "content_removed": {
+          "title": "Usunięto treść",
+          "body": "Treść „{name}”, którą przesłałeś, została usunięta. Powód: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Zgłoszenie zamknięte",
+          "body": "Twoje zgłoszenie zostało sprawdzone i zamknięte bez dalszych działań."
+        },
+        "report_resolved": {
+          "title": "Zgłoszenie obsłużone",
+          "body": "Twoje zgłoszenie zostało sprawdzone. Moderacja podjęła działania."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Stacja zatwierdzona",
+          "body": "Twoja stacja „{station}” została zatwierdzona i opublikowana."
+        },
+        "rejected": {
+          "title": "Stacja odrzucona",
+          "body": "Twoja stacja „{station}” nie została zatwierdzona. Powód: {reason}"
+        },
+        "suspended": {
+          "title": "Stacja zablokowana",
+          "body": "Twoja stacja „{station}” została zablokowana. Powód: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Zdjęto blokadę stacji",
+          "body": "Blokada Twojej stacji „{station}” została zdjęta."
+        },
+        "info_requested": {
+          "title": "Pytanie o Twoją stację",
+          "body": "Moderacja ma pytanie dotyczące „{station}”: {message}"
+        },
+        "status_changed": {
+          "title": "Zmieniono status stacji",
+          "body": "Status Twojej stacji „{station}” to teraz: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Wiadomość od administracji systemu",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "Dostępne nowe wydanie",
+          "body": "Wersja {version} WebRadio jest dostępna."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Połączono konto Discord",
+          "body": "Twoje konto Discord zostało pomyślnie połączone."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Ostrzeżenie Heartbeat",
+          "body": "Pojawiło się nowe zdarzenie Heartbeat: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "Kategorie aktualności",
+    "newsCategoriesHint": "Wybierz kategorie aktualności, o których chcesz otrzymywać powiadomienia. Główny przełącznik „Aktualności” powyżej pozostaje nadrzędny; odznaczone kategorie nie wysyłają powiadomień.",
+    "newsCategoriesEmpty": "Obecnie nie są dostępne żadne kategorie aktualności.",
+    "newsCategoryToggleLabel": "Powiadomienia dla kategorii"
   }
 }

@@ -7,6 +7,8 @@ jest.mock('@/lib/catalog', () => ({
   listPublishedPlugins: jest.fn(),
   listPublishedThemes: jest.fn(),
   listPublishedNews: jest.fn(),
+  listPublishedNewsPage: jest.fn(),
+  listActivePublicNewsCategories: jest.fn(),
 }));
 
 jest.mock('@/lib/github', () => ({
@@ -19,7 +21,8 @@ import { GET as getThemes } from '@/app/api/themes/route';
 import { GET as getReleases } from '@/app/api/releases/route';
 import { GET as getNews } from '@/app/api/news/route';
 import {
-  listPublishedNews,
+  listActivePublicNewsCategories,
+  listPublishedNewsPage,
   listPublishedPlugins,
   listPublishedThemes,
 } from '@/lib/catalog';
@@ -28,7 +31,8 @@ import { getGitHubSnapshot } from '@/lib/github';
 const mockPlugins = jest.mocked(listPublishedPlugins);
 const mockThemes = jest.mocked(listPublishedThemes);
 const mockSnapshot = jest.mocked(getGitHubSnapshot);
-const mockNews = jest.mocked(listPublishedNews);
+const mockNewsPage = jest.mocked(listPublishedNewsPage);
+const mockNewsCategories = jest.mocked(listActivePublicNewsCategories);
 
 const plugin = {
   id: 'plugin-1',
@@ -247,20 +251,35 @@ describe('GET /api/releases', () => {
 });
 
 describe('GET /api/news', () => {
-  it('returns only the mapped public article fields', async () => {
-    mockNews.mockResolvedValue([
-      {
-        id: 'news-1',
-        slug: 'update',
-        title: 'Update',
-        summary: 'Kurz',
-        content: 'Lang',
-        contentFormat: 'PLAIN',
-        publishedAt: '2026-10-24T12:00:00.000Z',
-        cover: null,
-        media: {},
-      },
-    ]);
+  it('returns only the mapped public article fields plus pagination meta', async () => {
+    mockNewsPage.mockResolvedValue({
+      items: [
+        {
+          id: 'news-1',
+          slug: 'update',
+          title: 'Update',
+          summary: 'Kurz',
+          content: 'Lang',
+          contentFormat: 'PLAIN',
+          publishedAt: '2026-10-24T12:00:00.000Z',
+          cover: null,
+          media: {},
+          isFeatured: false,
+          category: null,
+          author: null,
+          seoTitle: '',
+          seoDescription: '',
+          translationFallback: false,
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 50,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    });
+    mockNewsCategories.mockResolvedValue([]);
 
     const response = await getNews(new NextRequest('http://localhost/api/news'));
     const body = await response.json();
@@ -276,7 +295,28 @@ describe('GET /api/news', () => {
         contentFormat: 'PLAIN',
         publishedAt: '2026-10-24T12:00:00.000Z',
         coverImage: null,
+        isFeatured: false,
+        category: null,
+        author: null,
+        seoTitle: null,
+        seoDescription: null,
+        translationFallback: false,
       },
     ]);
+    expect(body.meta).toMatchObject({
+      locale: 'de',
+      page: 1,
+      pageSize: 50,
+      total: 1,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    });
+  });
+
+  it('rejects an invalid category slug with 400', async () => {
+    const response = await getNews(new NextRequest('http://localhost/api/news?category=BAD!'));
+    expect(response.status).toBe(400);
+    expect(mockNewsPage).not.toHaveBeenCalled();
   });
 });

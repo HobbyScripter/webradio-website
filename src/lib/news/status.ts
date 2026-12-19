@@ -1,21 +1,32 @@
 /**
- * News lifecycle: statuses, allowed transitions and public visibility.
+ * News lifecycle (Phase 3 editorial workflow):
+ *
+ *   DRAFT -> IN_REVIEW -> APPROVED -> SCHEDULED/PUBLISHED -> ARCHIVED
  *
  * Two separate rules exist on purpose:
  *
- *   1. **Status** (`DRAFT`, `SCHEDULED`, `PUBLISHED`, `ARCHIVED`) records the
- *      editorial decision. Only the service layer changes it, through the
- *      allowlist in `NEWS_TRANSITIONS`.
- *   2. **Visibility** is derived from status **and** the timestamps. A due
+ *   1. **Status** records the editorial state. It changes only through the
+ *      allowlist in `NEWS_TRANSITIONS` and the service layer, which also checks
+ *      the permission named in `NEWS_ACTION_PERMISSIONS`.
+ *   2. **Visibility** is derived from status **and** timestamps. A due
  *      `SCHEDULED` article is visible even when the cron run that flips it to
  *      `PUBLISHED` has not happened yet, and a `PUBLISHED` article disappears
  *      when `unpublishAt` has passed, even when the archival run is late.
  *
- * The pure functions here are unit-tested; they contain no database access.
+ * Existing rows keep their persisted status. Legacy `DRAFT` rows simply need
+ * to pass the review before they can be published.
  */
 import { RuleError } from '../rule-error';
+import type { PermissionKey } from '../permissions';
 
-export const NEWS_STATUSES = ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'] as const;
+export const NEWS_STATUSES = [
+  'DRAFT',
+  'IN_REVIEW',
+  'APPROVED',
+  'SCHEDULED',
+  'PUBLISHED',
+  'ARCHIVED',
+] as const;
 export type NewsStatusValue = (typeof NEWS_STATUSES)[number];
 
 export const NEWS_CONTENT_FORMATS = ['PLAIN', 'MARKDOWN'] as const;
@@ -26,11 +37,27 @@ export type NewsCoverAlignmentValue = (typeof NEWS_COVER_ALIGNMENTS)[number];
 
 /** Editorial action; the concrete command names the target status. */
 export type NewsAction =
+  | 'submit'
+  | 'withdraw'
+  | 'approve'
+  | 'request_changes'
   | 'publish'
   | 'schedule'
   | 'cancel_schedule'
   | 'archive'
   | 'restore';
+
+export const NEWS_ACTIONS: readonly NewsAction[] = [
+  'submit',
+  'withdraw',
+  'approve',
+  'request_changes',
+  'publish',
+  'schedule',
+  'cancel_schedule',
+  'archive',
+  'restore',
+];
 
 type Transition = {
   from: readonly NewsStatusValue[];
@@ -39,23 +66,46 @@ type Transition = {
 };
 
 export const NEWS_TRANSITIONS: Record<NewsAction, Transition> = {
-  // Immediate publication. Allowed from a draft, an existing scheduled plan
-  // ("vorziehen") and an archived article ("kontrolliert wieder veröffentlichen").
+  // Author submits a draft to the review queue.
+  submit: {
+    from: ['DRAFT'],
+    to: 'IN_REVIEW',
+    label: 'Zur Prüfung einreichen',
+  },
+  // Author or reviewer takes a submission back to draft editing.
+  withdraw: {
+    from: ['IN_REVIEW'],
+    to: 'DRAFT',
+    label: 'Zurückziehen',
+  },
+  // Reviewer approves the article; publication is a separate, separate right.
+  approve: {
+    from: ['IN_REVIEW'],
+    to: 'APPROVED',
+    label: 'Freigeben',
+  },
+  // Reviewer requests changes or withdraws an approval with a mandatory reason.
+  request_changes: {
+    from: ['IN_REVIEW', 'APPROVED'],
+    to: 'DRAFT',
+    label: 'Änderungen anfordern',
+  },
+  // Immediate publication of an approved (or already scheduled) article.
   publish: {
-    from: ['DRAFT', 'SCHEDULED', 'ARCHIVED'],
+    from: ['APPROVED', 'SCHEDULED'],
     to: 'PUBLISHED',
     label: 'Sofort veröffentlichen',
   },
-  // Plan a future publication. A scheduled article can be moved ("verschieben").
+  // Plan a future publication of an approved article; a scheduled plan can move.
   schedule: {
-    from: ['DRAFT', 'SCHEDULED'],
+    from: ['APPROVED', 'SCHEDULED'],
     to: 'SCHEDULED',
     label: 'Veröffentlichung planen',
   },
-  // Drop a planned publication. The article stays as a draft; nothing is lost.
+  // Drop a planned publication; the approved article remains approved.
   cancel_schedule: {
     from: ['SCHEDULED'],
-    to: 'DRAFT',
+    to: 'APPROVED',
     label: 'Veröffentlichung abbrechen',
   },
   // Remove a published article from the public window without deleting it.
@@ -72,6 +122,19 @@ export const NEWS_TRANSITIONS: Record<NewsAction, Transition> = {
   },
 };
 
+/** Permission required for each workflow action. */
+export const NEWS_ACTION_PERMISSIONS: Record<NewsAction, PermissionKey> = {
+  submit: 'news.submit',
+  withdraw: 'news.submit',
+  approve: 'news.review',
+  request_changes: 'news.review',
+  publish: 'news.publish',
+  schedule: 'news.publish',
+  cancel_schedule: 'news.publish',
+  archive: 'news.archive',
+  restore: 'news.publish',
+};
+
 /** True when `action` may start from `status`. */
 export function canTransition(status: NewsStatusValue, action: NewsAction): boolean {
   return NEWS_TRANSITIONS[action].from.includes(status);
@@ -80,6 +143,8 @@ export function canTransition(status: NewsStatusValue, action: NewsAction): bool
 /** Human-readable status for the admin panel. */
 export const NEWS_STATUS_LABELS: Record<NewsStatusValue, string> = {
   DRAFT: 'Entwurf',
+  IN_REVIEW: 'In Prüfung',
+  APPROVED: 'Freigegeben',
   SCHEDULED: 'Geplant',
   PUBLISHED: 'Veröffentlicht',
   ARCHIVED: 'Archiviert',
@@ -119,9 +184,8 @@ export function publicStartInstant(fields: VisibilityFields): Temporal.Instant |
 /**
  * The public rule, independent of `isPublished`.
  *
- * A scheduled-but-due article is visible; a published article whose end has
- * passed is not. Both cases are handled by the time comparison, so a late cron
- * run can only correct the stored status, never the visible result.
+ * Only `SCHEDULED` and `PUBLISHED` can ever be visible; drafts, articles in
+ * review, approved-but-unpublished articles and archived articles are hidden.
  */
 export function isPubliclyVisibleAt(fields: VisibilityFields, now: Temporal.Instant): boolean {
   if (fields.status !== 'SCHEDULED' && fields.status !== 'PUBLISHED') {
@@ -151,6 +215,12 @@ export function visibilityHint(
 ): string | null {
   if (fields.status === 'DRAFT') {
     return 'Entwurf: nicht öffentlich sichtbar.';
+  }
+  if (fields.status === 'IN_REVIEW') {
+    return 'In Prüfung: nicht öffentlich sichtbar.';
+  }
+  if (fields.status === 'APPROVED') {
+    return 'Freigegeben, aber noch nicht veröffentlicht.';
   }
   if (fields.status === 'ARCHIVED') {
     return 'Archiviert: nicht öffentlich sichtbar.';

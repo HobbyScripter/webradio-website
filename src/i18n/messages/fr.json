@@ -706,5 +706,210 @@
       "liftBody": "la suspension de votre station « {station} » a été levée. La station est de nouveau visible dans l’annuaire.",
       "untilLabel": "Suspendue jusqu’au : {date}"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Tous les messages de votre compte WebRadio.",
+    "navLabel": "Notifications",
+    "bellLabel": "Notifications ({count} non lues)",
+    "unreadCount": "{count} non lues",
+    "markRead": "Marquer comme lu",
+    "markAllRead": "Tout marquer comme lu",
+    "archive": "Archiver",
+    "archived": "Archivé",
+    "read": "Lu",
+    "unread": "Non lu",
+    "all": "Tout",
+    "filterStatus": "Statut",
+    "filterCategory": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "priority": "Priorité",
+    "mandatory": "Avis obligatoire",
+    "settings": "Paramètres",
+    "settingsLink": "Paramètres des notifications",
+    "settingsTitle": "Paramètres des notifications",
+    "settingsDescription": "Choisissez les notifications que vous recevez et les canaux par lesquels elles sont envoyées.",
+    "categoriesHeading": "Catégories",
+    "channelsHeading": "Canaux",
+    "channelsHint": "L’in-app est disponible maintenant. Les autres canaux sont en préparation et désactivés par défaut.",
+    "channelUnavailable": "En préparation",
+    "mandatoryHint": "Les avis de sécurité et obligatoires ne peuvent pas être entièrement désactivés.",
+    "mandatoryLocked": "Toujours actif",
+    "categoriesLockedHint": "Les catégories avec avis obligatoires restent toujours actives dans l’application.",
+    "save": "Enregistrer les paramètres",
+    "saving": "Enregistrement …",
+    "saved": "Paramètres enregistrés.",
+    "saveError": "Impossible d’enregistrer les paramètres.",
+    "loadError": "Impossible de charger les notifications.",
+    "retry": "Réessayer",
+    "loading": "Chargement …",
+    "emptyTitle": "Aucune notification",
+    "emptyBody": "Aucun élément ne correspond à ce filtre.",
+    "loadMore": "Charger plus",
+    "endOfList": "Fin de la liste",
+    "openLink": "Ouvrir",
+    "groupToday": "Aujourd’hui",
+    "groupYesterday": "Hier",
+    "groupEarlier": "Plus tôt",
+    "filterLabel": "Filtrer les notifications",
+    "settingsAria": "Ouvrir les paramètres des notifications",
+    "fallbackUnknown": "Cette notification n’est plus disponible.",
+    "categories": {
+      "ACCOUNT": "Compte et sécurité",
+      "SECURITY": "Sécurité",
+      "NEWS": "Actualités et annonces",
+      "RELEASES": "Versions et mises à jour",
+      "STORE": "Store et plugins",
+      "DEVELOPER": "Portail développeurs",
+      "MODERATION": "Modération",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "Système et administration"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Succès",
+      "WARNING": "Avertissement",
+      "CRITICAL": "Critique"
+    },
+    "channels": {
+      "IN_APP": "In-app",
+      "EMAIL": "E-mail",
+      "DESKTOP": "Application desktop",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Mot de passe modifié",
+          "body": "Votre mot de passe WebRadio a été modifié. Si vous n’êtes pas à l’origine de ce changement, contactez immédiatement l’administration."
+        },
+        "email_changed": {
+          "title": "Adresse e-mail modifiée",
+          "body": "L’adresse e-mail de votre compte a été modifiée. Si vous n’êtes pas à l’origine de ce changement, contactez immédiatement l’administration."
+        },
+        "password_reset_completed": {
+          "title": "Mot de passe réinitialisé",
+          "body": "Votre mot de passe a été réinitialisé via « Mot de passe oublié ». Toutes les sessions ont été fermées."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Compte suspendu",
+          "body": "Votre compte a été suspendu. Motif : {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Suspension du compte levée",
+          "body": "La suspension de votre compte a été levée. Vous pouvez vous reconnecter."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "Nouvelle annonce : {title}",
+          "body": "Le nouvel article « {title} » a été publié."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Soumission approuvée",
+          "body": "Votre soumission « {name} » a été approuvée et publiée."
+        },
+        "rejected": {
+          "title": "Soumission refusée",
+          "body": "Votre soumission « {name} » a été refusée. Motif : {reason}"
+        },
+        "changes_requested": {
+          "title": "Modifications demandées",
+          "body": "Des modifications ont été demandées pour votre soumission « {name} » : {reason}"
+        },
+        "removed": {
+          "title": "Élément supprimé",
+          "body": "Votre élément « {name} » a été supprimé par la modération. Motif : {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Accès développeur approuvé",
+          "body": "Votre demande d’accès développeur a été approuvée. Le tableau de bord développeur est désormais disponible."
+        },
+        "application_rejected": {
+          "title": "Demande développeur refusée",
+          "body": "Votre demande d’accès développeur a été refusée. Motif : {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Avertissement reçu",
+          "body": "Votre compte a reçu un avertissement. Motif : {reason}"
+        },
+        "content_removed": {
+          "title": "Contenu supprimé",
+          "body": "Le contenu « {name} » que vous avez soumis a été supprimé. Motif : {reason}"
+        },
+        "report_dismissed": {
+          "title": "Signalement clôturé",
+          "body": "Votre signalement a été examiné et clôturé sans autre mesure."
+        },
+        "report_resolved": {
+          "title": "Signalement traité",
+          "body": "Votre signalement a été examiné. La modération a pris une mesure."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Station approuvée",
+          "body": "Votre station « {station} » a été approuvée et publiée."
+        },
+        "rejected": {
+          "title": "Station refusée",
+          "body": "Votre station « {station} » n’a pas été approuvée. Motif : {reason}"
+        },
+        "suspended": {
+          "title": "Station suspendue",
+          "body": "Votre station « {station} » a été suspendue. Motif : {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Suspension de la station levée",
+          "body": "La suspension de votre station « {station} » a été levée."
+        },
+        "info_requested": {
+          "title": "Question concernant votre station",
+          "body": "La modération a une question concernant « {station} » : {message}"
+        },
+        "status_changed": {
+          "title": "Statut de la station modifié",
+          "body": "Le statut de votre station « {station} » est désormais : {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Message de l’administration système",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "Nouvelle version disponible",
+          "body": "La version {version} de WebRadio est disponible."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Compte Discord lié",
+          "body": "Votre compte Discord a été lié avec succès."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Avertissement Heartbeat",
+          "body": "Un nouvel événement Heartbeat est disponible : {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "Catégories d’actualités",
+    "newsCategoriesHint": "Choisissez les catégories d’actualités pour lesquelles tu veux recevoir des notifications. L’interrupteur principal « Actualités » ci-dessus reste prioritaire ; les catégories désélectionnées n’envoient pas de notification.",
+    "newsCategoriesEmpty": "Aucune catégorie d’actualités n’est disponible pour le moment.",
+    "newsCategoryToggleLabel": "Notifications pour la catégorie"
   }
 }

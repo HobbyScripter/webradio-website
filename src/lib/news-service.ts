@@ -1,24 +1,21 @@
 /**
- * News management service (admin only).
+ * News management service (Phase 3).
  *
  * Responsibilities:
  *
  *   - validate input (one schema per operation, no mass assignment),
+ *   - authorize every read/write with the granular `news.*` permissions from
+ *     PostgreSQL, including ownership checks for `news.edit_own`,
+ *   - enforce the editorial workflow DRAFT -> IN_REVIEW -> APPROVED ->
+ *     PUBLISHED -> ARCHIVED inside transactions that lock the article row,
  *   - convert German wall-clock times to UTC instants,
- *   - enforce the status transitions of `news/status.ts` inside a transaction
- *     that locks the row (`FOR UPDATE`), so two administrators clicking at the
- *     same time cannot produce an invalid state,
  *   - keep `isPublished` in sync with `status`,
  *   - never overwrite `publishedAt` once it is set (it is history),
  *   - write one audit entry per state change.
- *
- * The public read path (`catalog.ts`) applies the same visibility rule
- * independently, so a page can never show a draft even if this service is
- * bypassed.
  */
-import { and } from '@prisma/orm-postgres/orm-client';
+import { and, or } from '@prisma/orm-postgres/orm-client';
 import { db } from './db';
-import { AuthError, ForbiddenError, NotFoundError, hasRole } from './auth-service';
+import { AuthError, ForbiddenError, NotFoundError } from './auth-service';
 import { RuleError } from './rule-error';
 import {
   newsCreateSchema,
@@ -27,6 +24,7 @@ import {
   type Role,
 } from './validations';
 import {
+  NEWS_ACTION_PERMISSIONS,
   NEWS_STATUS_LABELS,
   NEWS_TRANSITIONS,
   canTransition,
@@ -38,6 +36,13 @@ import {
 import { berlinLocalToInstant, instantToBerlinLocalInput } from './news/timezone';
 import { uniqueMediaIds } from './news/content';
 import { assertMediaReferencesExist, newsMediaUrl } from './news/media-service';
+import { getEffectivePermissionsWithOrm } from './permission-service';
+import { hasPermissionKey, type PermissionKey } from './permissions';
+import {
+  filterRecipientsForNewsCategory,
+  notifyMany,
+  resolveNotificationAudience,
+} from './notifications/service';
 
 export class NewsConflictError extends AuthError {
   constructor(message: string, code = 'CONFLICT') {
@@ -47,13 +52,13 @@ export class NewsConflictError extends AuthError {
 }
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type OrmClient = typeof db.orm;
 
-/**
- * Audit action per editorial action. The names are stable: the audit page and
- * existing log rows use them, and `publish` keeps the historical
- * `NEWS_PUBLISHED` instead of the mechanical `NEWS_PUBLISH`.
- */
 const NEWS_AUDIT_ACTIONS: Record<NewsAction, string> = {
+  submit: 'NEWS_SUBMITTED_FOR_REVIEW',
+  withdraw: 'NEWS_REVIEW_WITHDRAWN',
+  approve: 'NEWS_REVIEW_APPROVED',
+  request_changes: 'NEWS_REVIEW_REJECTED',
   publish: 'NEWS_PUBLISHED',
   schedule: 'NEWS_SCHEDULED',
   cancel_schedule: 'NEWS_SCHEDULE_CANCELLED',
@@ -63,15 +68,25 @@ const NEWS_AUDIT_ACTIONS: Record<NewsAction, string> = {
 
 export type RequestMeta = { ipAddress?: string | null; userAgent?: string | null };
 
-async function requireAdminActor(tx: Transaction, actorId: string) {
+async function requireNewsActor(
+  tx: Transaction,
+  actorId: string,
+  permission: PermissionKey,
+): Promise<{ id: string; role: Role; effective: Set<PermissionKey> }> {
   const actor = await tx.orm.public.User.first({ id: actorId });
   if (!actor) {
     throw new NotFoundError('Benutzerkonto nicht gefunden.');
   }
-  if (!hasRole(actor.role as Role, 'ADMIN')) {
-    throw new ForbiddenError('Für die News-Verwaltung ist die Administratorrolle erforderlich.');
+  const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+    id: actor.id,
+    role: actor.role as Role,
+  });
+  if (!hasPermissionKey(effective, permission)) {
+    throw new ForbiddenError(
+      `Für diese News-Aktion ist die Berechtigung „${permission}“ erforderlich.`,
+    );
   }
-  return actor;
+  return { id: actor.id, role: actor.role as Role, effective };
 }
 
 async function writeAudit(
@@ -126,6 +141,7 @@ export type AdminNewsItem = {
   status: NewsStatusValue;
   /** Mirror of status; kept for older readers. */
   isPublished: boolean;
+  isFeatured: boolean;
   publishedAt: string | null;
   scheduledPublishAt: string | null;
   unpublishAt: string | null;
@@ -141,6 +157,18 @@ export type AdminNewsItem = {
   inlineMedia: { id: string; mediaId: string; alt: string; caption: string | null }[];
   /** Null when the article is publicly visible now. */
   visibilityHint: string | null;
+  // Phase 3 workflow metadata.
+  categoryId: string | null;
+  category: { id: string; slug: string; name: string; isActive: boolean } | null;
+  authorId: string | null;
+  author: { id: string; name: string } | null;
+  reviewedById: string | null;
+  reviewerName: string | null;
+  reviewRequestedAt: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -154,6 +182,7 @@ type NewsRow = {
   contentFormat: 'PLAIN' | 'MARKDOWN';
   status: NewsStatusValue;
   isPublished: boolean;
+  isFeatured: boolean;
   publishedAt: Temporal.Instant | null;
   scheduledPublishAt: Temporal.Instant | null;
   unpublishAt: Temporal.Instant | null;
@@ -162,6 +191,14 @@ type NewsRow = {
   coverImageAlt: string | null;
   coverImageCaption: string | null;
   coverAlignment: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
+  categoryId: string | null;
+  authorId: string | null;
+  reviewedById: string | null;
+  reviewRequestedAt: Temporal.Instant | null;
+  reviewedAt: Temporal.Instant | null;
+  rejectionReason: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
   createdAt: Temporal.Instant;
   updatedAt: Temporal.Instant;
 };
@@ -178,23 +215,72 @@ type CoverRow = {
   createdAt: Temporal.Instant;
 };
 
-async function loadCovers(ids: readonly (string | null)[]): Promise<Map<string, CoverRow>> {
+type UserRow = { id: string; name: string | null };
+type CategoryRow = { id: string; slug: string; name: string; isActive: boolean };
+
+function displayAuthorName(name: string | null | undefined): string {
+  return name?.trim() || 'WebRadio Redaktion';
+}
+
+async function loadCovers(orm: OrmClient, ids: readonly (string | null)[]): Promise<Map<string, CoverRow>> {
   const wanted = [...new Set(ids.filter((value): value is string => Boolean(value)))];
   if (wanted.length === 0) {
     return new Map();
   }
-  const rows = (await db.orm.public.NewsMedia.where((media) =>
+  const rows = (await orm.public.NewsMedia.where((media) =>
     media.id.in(wanted),
   ).all()) as CoverRow[];
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-function toAdminNewsItem(
-  row: NewsRow,
-  covers: Map<string, CoverRow>,
-  now: Temporal.Instant,
-): AdminNewsItem {
-  const coverRow = row.coverImageId ? covers.get(row.coverImageId) : undefined;
+async function loadUsers(orm: OrmClient, ids: readonly (string | null)[]): Promise<Map<string, UserRow>> {
+  const wanted = [...new Set(ids.filter((value): value is string => Boolean(value)))];
+  if (wanted.length === 0) {
+    return new Map();
+  }
+  const rows = (await orm.public.User.where((user) => user.id.in(wanted))
+    .select('id', 'name')
+    .all()) as UserRow[];
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+async function loadCategories(
+  orm: OrmClient,
+  ids: readonly (string | null)[],
+): Promise<Map<string, CategoryRow>> {
+  const wanted = [...new Set(ids.filter((value): value is string => Boolean(value)))];
+  if (wanted.length === 0) {
+    return new Map();
+  }
+  const rows = (await orm.public.NewsCategory.where((category) => category.id.in(wanted))
+    .select('id', 'slug', 'name', 'isActive')
+    .all()) as CategoryRow[];
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+type NewsMeta = {
+  covers: Map<string, CoverRow>;
+  users: Map<string, UserRow>;
+  categories: Map<string, CategoryRow>;
+};
+
+async function loadNewsMeta(orm: OrmClient, rows: readonly NewsRow[]): Promise<NewsMeta> {
+  const [covers, users, categories] = await Promise.all([
+    loadCovers(orm, rows.map((row) => row.coverImageId)),
+    loadUsers(
+      orm,
+      rows.flatMap((row) => [row.authorId, row.reviewedById]),
+    ),
+    loadCategories(orm, rows.map((row) => row.categoryId)),
+  ]);
+  return { covers, users, categories };
+}
+
+function toAdminNewsItem(row: NewsRow, meta: NewsMeta, now: Temporal.Instant): AdminNewsItem {
+  const coverRow = row.coverImageId ? meta.covers.get(row.coverImageId) : undefined;
+  const author = row.authorId ? meta.users.get(row.authorId) : undefined;
+  const category = row.categoryId ? meta.categories.get(row.categoryId) : undefined;
+  const reviewer = row.reviewedById ? meta.users.get(row.reviewedById) : undefined;
 
   return {
     id: row.id,
@@ -205,6 +291,7 @@ function toAdminNewsItem(
     contentFormat: row.contentFormat,
     status: row.status,
     isPublished: row.isPublished,
+    isFeatured: row.isFeatured,
     publishedAt: row.publishedAt ? row.publishedAt.toString() : null,
     scheduledPublishAt: row.scheduledPublishAt ? row.scheduledPublishAt.toString() : null,
     unpublishAt: row.unpublishAt ? row.unpublishAt.toString() : null,
@@ -243,25 +330,50 @@ function toAdminNewsItem(
       },
       now,
     ),
+    categoryId: row.categoryId,
+    category: category
+      ? { id: category.id, slug: category.slug, name: category.name, isActive: category.isActive }
+      : null,
+    authorId: row.authorId,
+    author: row.authorId
+      ? { id: row.authorId, name: displayAuthorName(author?.name ?? null) }
+      : null,
+    reviewedById: row.reviewedById,
+    reviewerName: reviewer ? displayAuthorName(reviewer.name) : null,
+    reviewRequestedAt: row.reviewRequestedAt ? row.reviewRequestedAt.toString() : null,
+    reviewedAt: row.reviewedAt ? row.reviewedAt.toString() : null,
+    rejectionReason: row.rejectionReason,
+    seoTitle: row.seoTitle,
+    seoDescription: row.seoDescription,
     createdAt: row.createdAt.toString(),
     updatedAt: row.updatedAt.toString(),
   };
 }
 
-/** Publish-state filter used by the admin list and its counters. */
-export type AdminNewsFilter = 'all' | 'draft' | 'scheduled' | 'published' | 'archived';
+/** Publish/review-state filter used by the admin list and its counters. */
+export type AdminNewsFilter =
+  | 'all'
+  | 'draft'
+  | 'in_review'
+  | 'approved'
+  | 'scheduled'
+  | 'published'
+  | 'archived';
 
 export async function listAdminNews(input: {
   search?: string;
   status?: AdminNewsFilter;
+  categoryId?: string;
   page?: number;
   pageSize?: number;
 }): Promise<{
   items: AdminNewsItem[];
   total: number;
-  published: number;
   draft: number;
+  inReview: number;
+  approved: number;
   scheduled: number;
+  published: number;
   archived: number;
 }> {
   const now = Temporal.Now.instant();
@@ -271,12 +383,19 @@ export async function listAdminNews(input: {
 
   let query = db.orm.public.News.orderBy((news) => news.createdAt.desc());
   if (search) {
-    query = query.where((news) => news.title.ilike(`%${search}%`));
+    query = query.where((news) =>
+      or(news.title.ilike(`%${search}%`), news.slug.ilike(`%${search}%`)),
+    );
+  }
+  if (input.categoryId) {
+    query = query.where({ categoryId: input.categoryId });
   }
 
   const all = (await query.all()) as NewsRow[];
   const counts = {
     draft: all.filter((row) => row.status === 'DRAFT').length,
+    inReview: all.filter((row) => row.status === 'IN_REVIEW').length,
+    approved: all.filter((row) => row.status === 'APPROVED').length,
     scheduled: all.filter((row) => row.status === 'SCHEDULED').length,
     published: all.filter((row) => row.status === 'PUBLISHED').length,
     archived: all.filter((row) => row.status === 'ARCHIVED').length,
@@ -287,10 +406,10 @@ export async function listAdminNews(input: {
     filter === 'all' ? all : all.filter((row) => row.status === filter.toUpperCase());
 
   const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
-  const covers = await loadCovers(pageRows.map((row) => row.coverImageId));
+  const meta = await loadNewsMeta(db.orm, pageRows);
 
   return {
-    items: pageRows.map((row) => toAdminNewsItem(row, covers, now)),
+    items: pageRows.map((row) => toAdminNewsItem(row, meta, now)),
     total: filtered.length,
     ...counts,
   };
@@ -301,7 +420,7 @@ export async function getAdminNewsBySlug(slug: string): Promise<AdminNewsItem | 
   if (!row) {
     return null;
   }
-  return toAdminNewsItem(row, await loadCovers([row.coverImageId]), Temporal.Now.instant());
+  return toAdminNewsItem(row, await loadNewsMeta(db.orm, [row]), Temporal.Now.instant());
 }
 
 export async function getAdminNewsById(id: string): Promise<AdminNewsItem | null> {
@@ -309,14 +428,66 @@ export async function getAdminNewsById(id: string): Promise<AdminNewsItem | null
   if (!row) {
     return null;
   }
-  return toAdminNewsItem(row, await loadCovers([row.coverImageId]), Temporal.Now.instant());
+  return toAdminNewsItem(row, await loadNewsMeta(db.orm, [row]), Temporal.Now.instant());
+}
+
+/** Author choices for the editor. Labels use display name, falling back to e-mail (admin only). */
+export async function listNewsAuthorOptions(): Promise<{ id: string; label: string }[]> {
+  const rows = await db.orm.public.User.where((user) =>
+    or(user.role.eq('ADMIN'), user.role.eq('DEVELOPER')),
+  )
+    .select('id', 'name')
+    .all();
+  return rows
+    .map((row) => ({ id: row.id, name: typeof row.name === 'string' ? row.name : '' }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    .map((row) => ({ id: row.id, label: displayAuthorName(row.name) }));
+}
+
+async function validateCategory(
+  tx: Transaction,
+  categoryId: string | null | undefined,
+  existingCategoryId?: string | null,
+): Promise<string | null> {
+  const value = categoryId?.trim() ?? '';
+  if (!value) {
+    return null;
+  }
+  const category = await tx.orm.public.NewsCategory.first({ id: value });
+  if (!category) {
+    throw new RuleError('Die gewählte Kategorie existiert nicht.');
+  }
+  if (category.isActive === false && value !== existingCategoryId) {
+    throw new RuleError('Die gewählte Kategorie ist deaktiviert.');
+  }
+  return category.id;
+}
+
+async function validateAuthor(
+  tx: Transaction,
+  authorId: string,
+  actorId: string,
+  actorCanEditAny: boolean,
+): Promise<string> {
+  if (authorId === actorId) {
+    return actorId;
+  }
+  if (!actorCanEditAny) {
+    throw new ForbiddenError(
+      'Nur Redakteure mit „news.edit_any“ dürfen Artikel anderen Autoren zuordnen.',
+    );
+  }
+  const author = await tx.orm.public.User.first({ id: authorId });
+  if (!author) {
+    throw new RuleError('Die gewählte Autorin oder der gewählte Autor existiert nicht.');
+  }
+  return author.id;
 }
 
 /**
- * Resolve the planned publication from a form/API payload.
- *
- * Returns `null` when no publication is requested (draft). Every error is a
- * `RuleError` with an operator-readable German message.
+ * Resolve the planned publication from a payload. Only the minutes of a German
+ * wall-clock value are accepted; conversion is done here so the browser cannot
+ * choose the offset.
  */
 function resolvePublicationPlan(
   input: {
@@ -390,8 +561,6 @@ function transitionValues(
   };
 
   if (status === 'PUBLISHED') {
-    // First publication date is history: never overwrite it. A scheduled plan
-    // that is published early keeps the moment it actually went live.
     values['publishedAt'] =
       existing.publishedAt ?? (start ?? existing.scheduledPublishAt ?? now);
     values['archivedAt'] = null;
@@ -400,7 +569,7 @@ function transitionValues(
     values['scheduledPublishAt'] = start;
     values['archivedAt'] = null;
   }
-  if (status === 'DRAFT') {
+  if (status === 'DRAFT' || status === 'IN_REVIEW' || status === 'APPROVED') {
     values['scheduledPublishAt'] = null;
     values['archivedAt'] = null;
   }
@@ -419,7 +588,19 @@ export async function createNews(input: {
   const data = parseOrThrow(newsCreateSchema.safeParse(input.raw));
 
   return db.transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+    const actor = await requireNewsActor(tx, input.actorId, 'news.create');
+    const canEditAny = hasPermissionKey(actor.effective, 'news.edit_any');
+
+    if (data.publish.publishMode !== 'draft') {
+      throw new RuleError(
+        'Neue Artikel werden als Entwurf angelegt und müssen vor der Veröffentlichung geprüft werden.',
+      );
+    }
+    if (data.publish.unpublishAt?.trim()) {
+      throw new RuleError(
+        'Ein Veröffentlichungsende ist nur zusammen mit einer Veröffentlichung möglich.',
+      );
+    }
 
     const duplicate = await tx.orm.public.News.first({ slug: data.slug });
     if (duplicate) {
@@ -427,7 +608,14 @@ export async function createNews(input: {
     }
 
     const now = Temporal.Now.instant();
-    const plan = resolvePublicationPlan(data.publish, now);
+    const categoryId = await validateCategory(tx, data.categoryId, null);
+    const requestedAuthor = data.authorId?.trim() ?? '';
+    const authorId = await validateAuthor(
+      tx,
+      requestedAuthor || actor.id,
+      actor.id,
+      canEditAny,
+    );
 
     if (data.coverImageId && !data.coverImageAlt?.trim()) {
       throw new RuleError('Bitte einen Alternativtext für das Titelbild angeben.');
@@ -445,49 +633,50 @@ export async function createNews(input: {
       contentFormat: data.contentFormat,
       status: 'DRAFT',
       isPublished: false,
+      isFeatured: data.isFeatured ?? false,
       publishedAt: null,
       coverImageId: data.coverImageId || null,
       coverImageAlt: data.coverImageAlt?.trim() || null,
       coverImageCaption: data.coverImageCaption?.trim() || null,
       coverAlignment: data.coverAlignment,
+      categoryId,
+      authorId,
+      seoTitle: data.seoTitle || null,
+      seoDescription: data.seoDescription || null,
     })) as NewsRow;
-
-    let finalRow = created;
-
-    if (data.publish.publishMode !== 'draft') {
-      const status: NewsStatusValue =
-        data.publish.publishMode === 'now' ? 'PUBLISHED' : 'SCHEDULED';
-      const values = transitionValues(status, {
-        start: plan.start,
-        unpublishAt: plan.unpublishAt,
-        existing: created,
-        now,
-      });
-      await tx.orm.public.News.where({ id: created.id }).update(values);
-      const updated = (await tx.orm.public.News.first({ id: created.id })) as NewsRow | null;
-      if (updated) {
-        finalRow = updated;
-      }
-    }
 
     await writeAudit(
       tx,
-      input.actorId,
+      actor.id,
       'NEWS_CREATED',
       {
         newsId: created.id,
         slug: created.slug,
-        status: finalRow.status,
-        scheduledPublishAt: finalRow.scheduledPublishAt
-          ? finalRow.scheduledPublishAt.toString()
-          : null,
-        unpublishAt: finalRow.unpublishAt ? finalRow.unpublishAt.toString() : null,
+        status: created.status,
+        authorId,
+        categoryId,
+        isFeatured: created.isFeatured,
       },
       input.meta,
     );
 
-    return toAdminNewsItem(finalRow, await loadCovers([finalRow.coverImageId]), now);
+    return toAdminNewsItem(created, await loadNewsMeta(tx.orm, [created]), now);
   });
+}
+
+function materialNewsChange(existing: NewsRow, data: ReturnType<typeof newsUpdateSchema.parse>): boolean {
+  return (
+    existing.title !== data.title ||
+    existing.slug !== data.slug ||
+    (existing.summary ?? '') !== (data.summary ?? '') ||
+    existing.content !== data.content ||
+    existing.contentFormat !== data.contentFormat ||
+    (existing.coverImageId ?? '') !== (data.coverImageId ?? '') ||
+    (existing.coverImageAlt ?? '') !== (data.coverImageAlt?.trim() ?? '') ||
+    (existing.coverImageCaption ?? '') !== (data.coverImageCaption?.trim() ?? '') ||
+    (existing.seoTitle ?? '') !== (data.seoTitle ?? '') ||
+    (existing.seoDescription ?? '') !== (data.seoDescription ?? '')
+  );
 }
 
 /**
@@ -503,13 +692,28 @@ export async function updateNews(input: {
   const data = parseOrThrow(newsUpdateSchema.safeParse(input.raw));
 
   return db.transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
-
     const existing = (await tx.orm.public.News.where({ id: input.newsId })
       .forUpdate()
       .first()) as NewsRow | null;
     if (!existing) {
       throw new NotFoundError('News-Artikel nicht gefunden.');
+    }
+
+    const actor = await tx.orm.public.User.first({ id: input.actorId });
+    if (!actor) {
+      throw new NotFoundError('Benutzerkonto nicht gefunden.');
+    }
+    const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role as Role,
+    });
+    const canEditAny = hasPermissionKey(effective, 'news.edit_any');
+    const canEditOwn = hasPermissionKey(effective, 'news.edit_own');
+    const isOwnArticle = existing.authorId === actor.id;
+    if (!canEditAny && !(canEditOwn && isOwnArticle)) {
+      throw new ForbiddenError(
+        'Du darfst nur eigene News-Artikel bearbeiten (Berechtigung „news.edit_own“).',
+      );
     }
 
     if (data.slug !== existing.slug) {
@@ -527,6 +731,27 @@ export async function updateNews(input: {
       ...uniqueMediaIds(data.content),
     ]);
 
+    const categoryId =
+      data.categoryId === undefined
+        ? existing.categoryId
+        : await validateCategory(tx, data.categoryId, existing.categoryId);
+
+    let authorId = existing.authorId ?? actor.id;
+    if (data.authorId !== undefined) {
+      const requested = data.authorId.trim() || existing.authorId || actor.id;
+      authorId =
+        requested === existing.authorId
+          ? requested
+          : await validateAuthor(tx, requested, actor.id, canEditAny);
+    }
+
+    const isFeatured = data.isFeatured ?? existing.isFeatured;
+    const materialChange = materialNewsChange(existing, data);
+    // Editing an approved article materially invalidates the approval: it goes
+    // back to draft and must pass review again.
+    const resetApproval = existing.status === 'APPROVED' && materialChange;
+
+    const now = Temporal.Now.instant();
     await tx.orm.public.News.where({ id: existing.id }).update({
       slug: data.slug,
       title: data.title,
@@ -537,6 +762,20 @@ export async function updateNews(input: {
       coverImageAlt: data.coverImageAlt?.trim() || null,
       coverImageCaption: data.coverImageCaption?.trim() || null,
       coverAlignment: data.coverAlignment,
+      categoryId,
+      authorId,
+      isFeatured,
+      seoTitle: data.seoTitle || null,
+      seoDescription: data.seoDescription || null,
+      ...(resetApproval
+        ? {
+            status: 'DRAFT',
+            isPublished: false,
+            reviewedById: null,
+            reviewedAt: null,
+            rejectionReason: null,
+          }
+        : {}),
     });
 
     const updated = (await tx.orm.public.News.first({ id: existing.id })) as NewsRow | null;
@@ -546,22 +785,28 @@ export async function updateNews(input: {
 
     await writeAudit(
       tx,
-      input.actorId,
+      actor.id,
       'NEWS_UPDATED',
       {
         newsId: existing.id,
+        approvalReset: resetApproval,
         changes: {
           slug: existing.slug !== data.slug,
           title: existing.title !== data.title,
           summary: (existing.summary ?? '') !== (data.summary ?? ''),
           content: existing.content !== data.content,
           coverImageId: (existing.coverImageId ?? '') !== (data.coverImageId ?? ''),
+          categoryId: existing.categoryId !== categoryId,
+          authorId: existing.authorId !== authorId,
+          isFeatured: existing.isFeatured !== isFeatured,
+          seo: (existing.seoTitle ?? '') !== (data.seoTitle ?? '') ||
+            (existing.seoDescription ?? '') !== (data.seoDescription ?? ''),
         },
       },
       input.meta,
     );
 
-    return toAdminNewsItem(updated, await loadCovers([updated.coverImageId]), Temporal.Now.instant());
+    return toAdminNewsItem(updated, await loadNewsMeta(tx.orm, [updated]), now);
   });
 }
 
@@ -572,12 +817,39 @@ export type NewsTransitionResult = {
 };
 
 /**
+ * Announce a newly published article to every active user who has the NEWS
+ * category enabled in-app. The central service applies preferences and
+ * deduplicates per article/user, so publishing or the scheduler can retry
+ * without creating a second notification.
+ */
+async function announceNewsPublished(article: {
+  id: string;
+  title: string;
+  slug: string;
+  authorId?: string | null;
+  categoryId?: string | null;
+}): Promise<void> {
+  try {
+    const recipients = await resolveNotificationAudience({});
+    const allowed = await filterRecipientsForNewsCategory(recipients, article.categoryId);
+    await notifyMany(
+      allowed.filter((id) => id !== article.authorId),
+      {
+        templateKey: 'news.published',
+        params: { title: article.title },
+        linkPath: `/news/${article.slug}`,
+        dedupeKey: `news:published:${article.id}`,
+      },
+    );
+  } catch (error) {
+    console.error('[news.notify] announcement failed', error instanceof Error ? error.name : 'unknown');
+  }
+}
+
+/**
  * Apply one editorial action. The row is locked for the duration of the
- * transaction, so the read-check-write sequence is atomic.
- *
- * Idempotency: repeating the same action on an article that is already in the
- * target state returns `changed: false` instead of throwing, so a double click
- * or a retried request cannot produce a second audit entry or a new date.
+ * transaction, the action's permission is resolved again from PostgreSQL and
+ * the workflow transition is validated before anything is written.
  */
 export async function transitionNews(input: {
   actorId: string;
@@ -587,9 +859,10 @@ export async function transitionNews(input: {
 }): Promise<NewsTransitionResult> {
   const data = parseOrThrow(newsPublicationSchema.safeParse(input.raw));
   const action = data.action as NewsAction;
+  const requiredPermission = NEWS_ACTION_PERMISSIONS[action];
 
-  return db.transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+  const result = await db.transaction(async (tx) => {
+    const actor = await requireNewsActor(tx, input.actorId, requiredPermission);
 
     const existing = (await tx.orm.public.News.where({ id: input.newsId })
       .forUpdate()
@@ -601,21 +874,42 @@ export async function transitionNews(input: {
     const now = Temporal.Now.instant();
     const target = NEWS_TRANSITIONS[action].to;
 
-    // Already in the requested state: nothing to do, no duplicate audit entry.
-    // An explicit new time or end date is still a real change even when the
-    // status itself stays the same (moving a schedule, editing the window).
-    if (existing.status === target && data.scheduledPublishAt === undefined && data.unpublishAt === undefined) {
+    if (
+      action !== 'request_changes' &&
+      existing.status === target &&
+      data.scheduledPublishAt === undefined &&
+      data.unpublishAt === undefined
+    ) {
       return {
         article: toAdminNewsItem(
           existing,
-          await loadCovers([existing.coverImageId]),
+          await loadNewsMeta(tx.orm, [existing]),
           now,
         ),
         action,
         changed: false,
       };
     }
-    if (existing.status !== target && !canTransition(existing.status, action)) {
+    // A published article can keep its status while the operator changes or
+    // clears its end date. This is the only allowed "publish" from PUBLISHED.
+    const isPublishedWindowUpdate =
+      action === 'publish' && existing.status === 'PUBLISHED';
+    if (
+      !isPublishedWindowUpdate &&
+      existing.status !== target &&
+      !canTransition(existing.status, action)
+    ) {
+      throw new RuleError(
+        `Aktion „${NEWS_TRANSITIONS[action].label}“ ist im Status „${
+          NEWS_STATUS_LABELS[existing.status]
+        }“ nicht erlaubt.`,
+      );
+    }
+    if (
+      !isPublishedWindowUpdate &&
+      existing.status === target &&
+      !canTransition(existing.status, action)
+    ) {
       throw new RuleError(
         `Aktion „${NEWS_TRANSITIONS[action].label}“ ist im Status „${
           NEWS_STATUS_LABELS[existing.status]
@@ -623,38 +917,153 @@ export async function transitionNews(input: {
       );
     }
 
-    // The plan is validated against the *current* state: "publish now" keeps the
-    // end date it already has unless a new one is given.
-    const plan = resolvePublicationPlan(
-      {
-        publishMode:
-          action === 'schedule' ? 'schedule' : action === 'publish' || action === 'restore' ? 'now' : 'draft',
-        scheduledPublishAt: data.scheduledPublishAt,
-        unpublishAt: data.unpublishAt,
-      },
-      now,
-    );
+    const auditDetails: Record<string, unknown> = {
+      newsId: existing.id,
+      slug: existing.slug,
+      from: existing.status,
+    };
+    let updateValues: Record<string, unknown>;
 
-    if (action === 'archive') {
-      await tx.orm.public.News.where({
-        id: existing.id,
-        status: 'PUBLISHED',
-      }).update({
-        status: 'ARCHIVED',
-        isPublished: false,
-        archivedAt: now,
-      });
-    } else {
-      const values = transitionValues(target, {
-        start: plan.start,
-        // "publish now" without an explicit end keeps the existing window.
-        unpublishAt: data.unpublishAt === undefined ? existing.unpublishAt : plan.unpublishAt,
-        existing,
-        now,
-      });
-      await tx.orm.public.News.where({ id: existing.id }).update(values);
+    switch (action) {
+      case 'submit': {
+        updateValues = {
+          status: 'IN_REVIEW',
+          isPublished: false,
+          reviewRequestedAt: now,
+          reviewedById: null,
+          reviewedAt: null,
+          rejectionReason: null,
+          scheduledPublishAt: null,
+          archivedAt: null,
+        };
+        break;
+      }
+      case 'withdraw': {
+        updateValues = {
+          status: 'DRAFT',
+          isPublished: false,
+          reviewRequestedAt: null,
+          archivedAt: null,
+        };
+        break;
+      }
+      case 'approve': {
+        updateValues = {
+          status: 'APPROVED',
+          isPublished: false,
+          reviewedById: actor.id,
+          reviewedAt: now,
+          rejectionReason: null,
+          scheduledPublishAt: null,
+          archivedAt: null,
+        };
+        break;
+      }
+      case 'request_changes': {
+        const reason = (data.reason ?? '').trim();
+        if (reason.length < 3) {
+          throw new AuthError(
+            'Bitte einen Grund für die Änderungen angeben (mindestens 3 Zeichen).',
+            400,
+            'VALIDATION_ERROR',
+          );
+        }
+        updateValues = {
+          status: 'DRAFT',
+          isPublished: false,
+          reviewRequestedAt: null,
+          reviewedById: actor.id,
+          reviewedAt: now,
+          rejectionReason: reason,
+          scheduledPublishAt: null,
+          archivedAt: null,
+        };
+        auditDetails['reason'] = reason;
+        break;
+      }
+      case 'schedule': {
+        const plan = resolvePublicationPlan(
+          {
+            publishMode: 'schedule',
+            scheduledPublishAt: data.scheduledPublishAt,
+            unpublishAt: data.unpublishAt,
+          },
+          now,
+        );
+        updateValues = {
+          ...transitionValues('SCHEDULED', {
+            start: plan.start,
+            unpublishAt: plan.unpublishAt,
+            existing,
+            now,
+          }),
+          rejectionReason: null,
+        };
+        break;
+      }
+      case 'cancel_schedule': {
+        updateValues = {
+          ...transitionValues('APPROVED', {
+            start: null,
+            unpublishAt: null,
+            existing,
+            now,
+          }),
+          unpublishAt: null,
+        };
+        break;
+      }
+      case 'publish': {
+        const plan = resolvePublicationPlan(
+          {
+            publishMode: 'now',
+            unpublishAt: data.unpublishAt,
+          },
+          now,
+        );
+        updateValues = transitionValues('PUBLISHED', {
+          start: plan.start,
+          unpublishAt: data.unpublishAt === undefined ? existing.unpublishAt : plan.unpublishAt,
+          existing,
+          now,
+        });
+        break;
+      }
+      case 'archive': {
+        if (existing.status !== 'PUBLISHED') {
+          throw new RuleError(
+            `Aktion „Archivieren“ ist im Status „${NEWS_STATUS_LABELS[existing.status]}“ nicht erlaubt.`,
+          );
+        }
+        updateValues = {
+          status: 'ARCHIVED',
+          isPublished: false,
+          archivedAt: now,
+        };
+        break;
+      }
+      case 'restore': {
+        const plan = resolvePublicationPlan(
+          {
+            publishMode: 'now',
+            unpublishAt: data.unpublishAt,
+          },
+          now,
+        );
+        updateValues = transitionValues('PUBLISHED', {
+          start: plan.start,
+          unpublishAt: data.unpublishAt === undefined ? existing.unpublishAt : plan.unpublishAt,
+          existing,
+          now,
+        });
+        break;
+      }
+      default: {
+        throw new RuleError('Unbekannte Aktion.');
+      }
     }
 
+    await tx.orm.public.News.where({ id: existing.id }).update(updateValues);
     const updated = (await tx.orm.public.News.first({ id: existing.id })) as NewsRow | null;
     if (!updated) {
       throw new NotFoundError('News-Artikel nicht gefunden.');
@@ -662,33 +1071,41 @@ export async function transitionNews(input: {
 
     await writeAudit(
       tx,
-      input.actorId,
+      actor.id,
       NEWS_AUDIT_ACTIONS[action],
       {
-        newsId: existing.id,
-        slug: existing.slug,
-        from: existing.status,
+        ...auditDetails,
         to: updated.status,
         scheduledPublishAt: updated.scheduledPublishAt
           ? updated.scheduledPublishAt.toString()
           : null,
         unpublishAt: updated.unpublishAt ? updated.unpublishAt.toString() : null,
+        rejectionReason: updated.rejectionReason ?? null,
       },
       input.meta,
     );
 
     return {
-      article: toAdminNewsItem(updated, await loadCovers([updated.coverImageId]), now),
+      article: toAdminNewsItem(updated, await loadNewsMeta(tx.orm, [updated]), now),
       action,
       changed: true,
     };
   });
+
+  if (
+    result.changed &&
+    (action === 'publish' || action === 'restore') &&
+    result.article.status === 'PUBLISHED'
+  ) {
+    await announceNewsPublished(result.article);
+  }
+
+  return result;
 }
 
 /**
  * Backward-compatible helper for the old `{ published: boolean }` callers.
- * Publishing is "publish now"; unpublishing archives the article (it stays
- * readable in the admin panel, no history is lost).
+ * Publishing requires an approved or scheduled article; unpublishing archives.
  */
 export async function setNewsPublished(input: {
   actorId: string;
@@ -711,18 +1128,36 @@ export async function deleteNews(input: {
   meta?: RequestMeta;
 }): Promise<void> {
   await db.transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
-
-    const existing = (await tx.orm.public.News.first({ id: input.newsId })) as NewsRow | null;
+    const existing = (await tx.orm.public.News.where({ id: input.newsId })
+      .forUpdate()
+      .first()) as NewsRow | null;
     if (!existing) {
       throw new NotFoundError('News-Artikel nicht gefunden.');
+    }
+    const actor = await tx.orm.public.User.first({ id: input.actorId });
+    if (!actor) {
+      throw new NotFoundError('Benutzerkonto nicht gefunden.');
+    }
+    const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role as Role,
+    });
+    const canEditAny = hasPermissionKey(effective, 'news.edit_any');
+    const canEditOwn = hasPermissionKey(effective, 'news.edit_own');
+    if (
+      !canEditAny &&
+      !(canEditOwn && existing.authorId === actor.id && existing.status === 'DRAFT')
+    ) {
+      throw new ForbiddenError(
+        'Artikel löschen erfordert „news.edit_any“ oder „news.edit_own“ bei eigenen Entwürfen.',
+      );
     }
 
     await tx.orm.public.News.where({ id: existing.id }).delete();
 
     await writeAudit(
       tx,
-      input.actorId,
+      actor.id,
       'NEWS_DELETED',
       {
         newsId: existing.id,
@@ -740,6 +1175,8 @@ export async function getNewsStats(): Promise<{
   total: number;
   published: number;
   draft: number;
+  inReview: number;
+  approved: number;
   scheduled: number;
   archived: number;
 }> {
@@ -748,6 +1185,8 @@ export async function getNewsStats(): Promise<{
     total: rows.length,
     published: rows.filter((row) => row.status === 'PUBLISHED').length,
     draft: rows.filter((row) => row.status === 'DRAFT').length,
+    inReview: rows.filter((row) => row.status === 'IN_REVIEW').length,
+    approved: rows.filter((row) => row.status === 'APPROVED').length,
     scheduled: rows.filter((row) => row.status === 'SCHEDULED').length,
     archived: rows.filter((row) => row.status === 'ARCHIVED').length,
   };
@@ -756,11 +1195,9 @@ export async function getNewsStats(): Promise<{
 /**
  * Due transitions for the cron run.
  *
- * Each row is handled in its own transaction with a conditional update that
- * repeats the status and the due time in the WHERE clause. Two concurrent runs
- * therefore cannot both change the same row, and a repeated run finds nothing.
- * `publishedAt` is set from the plan for a scheduled article, so the recorded
- * publication time is the planned one, not the moment the job happened to run.
+ * Only scheduled (therefore approved) articles become public; expired
+ * published or scheduled articles are archived. Each row is handled with a
+ * conditional update so concurrent runs cannot change the same row twice.
  */
 export async function runDueNewsTransitions(input?: {
   now?: Temporal.Instant;
@@ -769,7 +1206,7 @@ export async function runDueNewsTransitions(input?: {
   const now = input?.now ?? Temporal.Now.instant();
   const limit = Math.min(Math.max(input?.limit ?? 50, 1), 200);
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const due = (await tx.orm.public.News.where((news) =>
       and(news.status.eq('SCHEDULED'), news.scheduledPublishAt.lte(now)),
     )
@@ -778,6 +1215,13 @@ export async function runDueNewsTransitions(input?: {
       .all()) as { id: string }[];
 
     const published: string[] = [];
+    const publishedArticles: {
+      id: string;
+      title: string;
+      slug: string;
+      authorId: string | null;
+      categoryId: string | null;
+    }[] = [];
     for (const row of due) {
       const start = (await tx.orm.public.News.where({ id: row.id })
         .forUpdate()
@@ -800,6 +1244,13 @@ export async function runDueNewsTransitions(input?: {
         scheduledPublishAt: start.scheduledPublishAt.toString(),
       });
       published.push(start.slug);
+      publishedArticles.push({
+        id: start.id,
+        title: start.title,
+        slug: start.slug,
+        authorId: start.authorId,
+        categoryId: start.categoryId,
+      });
     }
 
     const expired = (await tx.orm.public.News.where((news) =>
@@ -839,6 +1290,12 @@ export async function runDueNewsTransitions(input?: {
       archived.push(article.slug);
     }
 
-    return { published, archived };
+    return { published, archived, publishedArticles };
   });
+
+  for (const article of result.publishedArticles) {
+    await announceNewsPublished(article);
+  }
+
+  return { published: result.published, archived: result.archived };
 }

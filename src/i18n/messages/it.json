@@ -706,5 +706,210 @@
       "liftBody": "la sospensione della tua stazione «{station}» è stata revocata. La stazione è di nuovo visibile nell’elenco.",
       "untilLabel": "Sospesa fino al: {date}"
     }
+  },
+  "notifications": {
+    "title": "Notifiche",
+    "subtitle": "Tutti i messaggi del tuo account WebRadio.",
+    "navLabel": "Notifiche",
+    "bellLabel": "Notifiche ({count} non lette)",
+    "unreadCount": "{count} non lette",
+    "markRead": "Segna come letta",
+    "markAllRead": "Segna tutte come lette",
+    "archive": "Archivia",
+    "archived": "Archiviata",
+    "read": "Letta",
+    "unread": "Non letta",
+    "all": "Tutte",
+    "filterStatus": "Stato",
+    "filterCategory": "Categoria",
+    "allCategories": "Tutte le categorie",
+    "priority": "Priorità",
+    "mandatory": "Avviso obbligatorio",
+    "settings": "Impostazioni",
+    "settingsLink": "Impostazioni notifiche",
+    "settingsTitle": "Impostazioni notifiche",
+    "settingsDescription": "Scegli quali notifiche ricevi e attraverso quali canali vengono inviate.",
+    "categoriesHeading": "Categorie",
+    "channelsHeading": "Canali",
+    "channelsHint": "In-app è disponibile ora. Gli altri canali sono in preparazione e disattivati per impostazione predefinita.",
+    "channelUnavailable": "In preparazione",
+    "mandatoryHint": "Gli avvisi di sicurezza e obbligatori non possono essere disattivati completamente.",
+    "mandatoryLocked": "Sempre attivo",
+    "categoriesLockedHint": "Le categorie con avvisi obbligatori restano sempre attive nell’app.",
+    "save": "Salva impostazioni",
+    "saving": "Salvataggio …",
+    "saved": "Impostazioni salvate.",
+    "saveError": "Impossibile salvare le impostazioni.",
+    "loadError": "Impossibile caricare le notifiche.",
+    "retry": "Riprova",
+    "loading": "Caricamento …",
+    "emptyTitle": "Nessuna notifica",
+    "emptyBody": "Nessun elemento per questo filtro.",
+    "loadMore": "Carica altro",
+    "endOfList": "Fine elenco",
+    "openLink": "Apri",
+    "groupToday": "Oggi",
+    "groupYesterday": "Ieri",
+    "groupEarlier": "Prima",
+    "filterLabel": "Filtra notifiche",
+    "settingsAria": "Apri impostazioni notifiche",
+    "fallbackUnknown": "Questa notifica non è più disponibile.",
+    "categories": {
+      "ACCOUNT": "Account e sicurezza",
+      "SECURITY": "Sicurezza",
+      "NEWS": "Notizie e annunci",
+      "RELEASES": "Release e aggiornamenti",
+      "STORE": "Store e plugin",
+      "DEVELOPER": "Portale sviluppatori",
+      "MODERATION": "Moderazione",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "Sistema e amministrazione"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Successo",
+      "WARNING": "Avviso",
+      "CRITICAL": "Critico"
+    },
+    "channels": {
+      "IN_APP": "In-app",
+      "EMAIL": "Email",
+      "DESKTOP": "App desktop",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Password modificata",
+          "body": "La tua password WebRadio è stata modificata. Se non sei stato tu, contatta subito l’amministrazione."
+        },
+        "email_changed": {
+          "title": "Indirizzo email modificato",
+          "body": "L’indirizzo email del tuo account è stato modificato. Se non sei stato tu, contatta subito l’amministrazione."
+        },
+        "password_reset_completed": {
+          "title": "Password reimpostata",
+          "body": "La tua password è stata reimpostata con «Password dimenticata». Tutte le sessioni sono state terminate."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account sospeso",
+          "body": "Il tuo account è stato sospeso. Motivo: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Sospensione account revocata",
+          "body": "La sospensione del tuo account è stata revocata. Puoi accedere di nuovo."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "Nuovo annuncio: {title}",
+          "body": "Il nuovo articolo «{title}» è stato pubblicato."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Invio approvato",
+          "body": "Il tuo invio «{name}» è stato approvato e pubblicato."
+        },
+        "rejected": {
+          "title": "Invio rifiutato",
+          "body": "Il tuo invio «{name}» è stato rifiutato. Motivo: {reason}"
+        },
+        "changes_requested": {
+          "title": "Modifiche richieste",
+          "body": "Sono state richieste modifiche per il tuo invio «{name}»: {reason}"
+        },
+        "removed": {
+          "title": "Elemento rimosso",
+          "body": "Il tuo elemento «{name}» è stato rimosso dalla moderazione. Motivo: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Accesso sviluppatore approvato",
+          "body": "La tua richiesta di accesso sviluppatore è stata approvata. La dashboard sviluppatore è ora disponibile."
+        },
+        "application_rejected": {
+          "title": "Richiesta sviluppatore rifiutata",
+          "body": "La tua richiesta di accesso sviluppatore è stata rifiutata. Motivo: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Avviso ricevuto",
+          "body": "Il tuo account ha ricevuto un avviso. Motivo: {reason}"
+        },
+        "content_removed": {
+          "title": "Contenuto rimosso",
+          "body": "Il contenuto «{name}» che hai inviato è stato rimosso. Motivo: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Segnalazione chiusa",
+          "body": "La tua segnalazione è stata esaminata e chiusa senza ulteriori misure."
+        },
+        "report_resolved": {
+          "title": "Segnalazione gestita",
+          "body": "La tua segnalazione è stata esaminata. La moderazione ha agito."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Stazione approvata",
+          "body": "La tua stazione «{station}» è stata approvata e pubblicata."
+        },
+        "rejected": {
+          "title": "Stazione rifiutata",
+          "body": "La tua stazione «{station}» non è stata approvata. Motivo: {reason}"
+        },
+        "suspended": {
+          "title": "Stazione sospesa",
+          "body": "La tua stazione «{station}» è stata sospesa. Motivo: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Sospensione stazione revocata",
+          "body": "La sospensione della tua stazione «{station}» è stata revocata."
+        },
+        "info_requested": {
+          "title": "Domanda sulla tua stazione",
+          "body": "La moderazione ha una domanda su «{station}»: {message}"
+        },
+        "status_changed": {
+          "title": "Stato stazione modificato",
+          "body": "Lo stato della tua stazione «{station}» è ora: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Messaggio dall’amministrazione di sistema",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "Nuova release disponibile",
+          "body": "La versione {version} di WebRadio è disponibile."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Account Discord collegato",
+          "body": "Il tuo account Discord è stato collegato con successo."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Avviso Heartbeat",
+          "body": "C’è un nuovo evento Heartbeat: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "Categorie di notizie",
+    "newsCategoriesHint": "Scegli le categorie di notizie per cui vuoi ricevere notifiche. L’interruttore principale «Notizie» qui sopra resta quello principale; le categorie deselezionate non inviano notifiche.",
+    "newsCategoriesEmpty": "Al momento non sono disponibili categorie di notizie.",
+    "newsCategoryToggleLabel": "Notifiche per la categoria"
   }
 }

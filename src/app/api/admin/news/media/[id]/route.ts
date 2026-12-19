@@ -15,7 +15,7 @@ const updateSchema = z.object({
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    await requireAdminSession();
+    await requireAdminSession('news.view');
     const media = await getNewsMedia(id);
     if (!media) {
       throw new NotFoundError('Bild nicht gefunden.');
@@ -28,7 +28,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 /** PATCH /api/admin/news/media/[id] — alt text and caption only. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const authorized = await authorizeAdminMutation(request);
+  const authorized = await authorizeAdminMutation(request, 'contentWrite', 'news.media.manage');
   if ('response' in authorized) {
     return authorized.response;
   }
@@ -60,7 +60,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
  * the image. The check and the delete run in the service, not here.
  */
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const authorized = await authorizeAdminMutation(request);
+  const authorized = await authorizeAdminMutation(request, 'contentWrite', 'news.media.manage');
   if ('response' in authorized) {
     return authorized.response;
   }

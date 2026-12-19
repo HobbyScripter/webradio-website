@@ -27,6 +27,7 @@ import {
   createNews,
   deleteNews,
   setNewsPublished,
+  transitionNews,
   updateNews,
 } from '../news-service';
 import {
@@ -658,6 +659,8 @@ describe('news management', () => {
       setNewsPublished({ actorId: regularUserId, newsId, published: true }),
     ).rejects.toThrow(ForbiddenError);
 
+    await transitionNews({ actorId: adminId, newsId, raw: { action: 'submit' } });
+    await transitionNews({ actorId: adminId, newsId, raw: { action: 'approve' } });
     const published = await setNewsPublished({ actorId: adminId, newsId, published: true });
     expect(published.isPublished).toBe(true);
     expect(published.publishedAt).not.toBeNull();

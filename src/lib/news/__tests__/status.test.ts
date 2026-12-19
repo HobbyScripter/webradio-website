@@ -34,27 +34,62 @@ function fields(overrides: {
 }
 
 describe('transition allowlist', () => {
-  it('publishes a draft, a scheduled article and an archived article', () => {
-    expect(canTransition('DRAFT', 'publish')).toBe(true);
+  it('walks the editorial workflow DRAFT → IN_REVIEW → APPROVED → PUBLISHED → ARCHIVED', () => {
+    expect(canTransition('DRAFT', 'submit')).toBe(true);
+    expect(canTransition('IN_REVIEW', 'approve')).toBe(true);
+    expect(canTransition('APPROVED', 'publish')).toBe(true);
+    expect(canTransition('PUBLISHED', 'archive')).toBe(true);
+
+    expect(NEWS_TRANSITIONS.submit.to).toBe('IN_REVIEW');
+    expect(NEWS_TRANSITIONS.approve.to).toBe('APPROVED');
+    expect(NEWS_TRANSITIONS.publish.to).toBe('PUBLISHED');
+    expect(NEWS_TRANSITIONS.archive.to).toBe('ARCHIVED');
+  });
+
+  it('never publishes an unapproved draft, in-review or approved article directly', () => {
+    expect(canTransition('DRAFT', 'publish')).toBe(false);
+    expect(canTransition('IN_REVIEW', 'publish')).toBe(false);
+    expect(canTransition('APPROVED', 'publish')).toBe(true);
     expect(canTransition('SCHEDULED', 'publish')).toBe(true);
-    expect(canTransition('ARCHIVED', 'publish')).toBe(true);
+  });
+
+  it('supports withdrawal and requesting changes with a return to draft', () => {
+    expect(canTransition('IN_REVIEW', 'withdraw')).toBe(true);
+    expect(canTransition('DRAFT', 'withdraw')).toBe(false);
+    expect(canTransition('IN_REVIEW', 'request_changes')).toBe(true);
+    expect(canTransition('APPROVED', 'request_changes')).toBe(true);
+    expect(canTransition('PUBLISHED', 'request_changes')).toBe(false);
+    expect(canTransition('SCHEDULED', 'request_changes')).toBe(false);
+    expect(NEWS_TRANSITIONS.request_changes.to).toBe('DRAFT');
+  });
+
+  it('submits and approves only from the right review states', () => {
+    expect(canTransition('DRAFT', 'submit')).toBe(true);
+    expect(canTransition('APPROVED', 'submit')).toBe(false);
+    expect(canTransition('PUBLISHED', 'submit')).toBe(false);
+    expect(canTransition('IN_REVIEW', 'approve')).toBe(true);
+    expect(canTransition('DRAFT', 'approve')).toBe(false);
+    expect(canTransition('APPROVED', 'approve')).toBe(false);
   });
 
   it('does not publish an already published article again', () => {
     expect(canTransition('PUBLISHED', 'publish')).toBe(false);
   });
 
-  it('schedules only a draft or an existing plan', () => {
-    expect(canTransition('DRAFT', 'schedule')).toBe(true);
+  it('schedules only an approved article or an existing plan', () => {
+    expect(canTransition('APPROVED', 'schedule')).toBe(true);
     expect(canTransition('SCHEDULED', 'schedule')).toBe(true);
+    expect(canTransition('DRAFT', 'schedule')).toBe(false);
+    expect(canTransition('IN_REVIEW', 'schedule')).toBe(false);
     expect(canTransition('PUBLISHED', 'schedule')).toBe(false);
     expect(canTransition('ARCHIVED', 'schedule')).toBe(false);
   });
 
-  it('cancels only a plan', () => {
+  it('cancels only a plan and returns to APPROVED', () => {
     expect(canTransition('SCHEDULED', 'cancel_schedule')).toBe(true);
     expect(canTransition('DRAFT', 'cancel_schedule')).toBe(false);
     expect(canTransition('PUBLISHED', 'cancel_schedule')).toBe(false);
+    expect(NEWS_TRANSITIONS.cancel_schedule.to).toBe('APPROVED');
   });
 
   it('archives only a published article', () => {
@@ -71,12 +106,29 @@ describe('transition allowlist', () => {
 
   it('never targets DRAFT from a publish action', () => {
     expect(NEWS_TRANSITIONS.publish.to).toBe('PUBLISHED');
-    expect(NEWS_TRANSITIONS.cancel_schedule.to).toBe('DRAFT');
+    expect(NEWS_TRANSITIONS.request_changes.to).toBe('DRAFT');
   });
 
   it('rejects every action that the allowlist does not cover', () => {
-    const actions = ['publish', 'schedule', 'cancel_schedule', 'archive', 'restore'] as const;
-    const statuses: NewsStatusValue[] = ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'];
+    const actions = [
+      'submit',
+      'withdraw',
+      'approve',
+      'request_changes',
+      'publish',
+      'schedule',
+      'cancel_schedule',
+      'archive',
+      'restore',
+    ] as const;
+    const statuses: NewsStatusValue[] = [
+      'DRAFT',
+      'IN_REVIEW',
+      'APPROVED',
+      'SCHEDULED',
+      'PUBLISHED',
+      'ARCHIVED',
+    ];
 
     for (const status of statuses) {
       for (const action of actions) {
@@ -89,6 +141,8 @@ describe('transition allowlist', () => {
     expect(canTransition('PUBLISHED', 'schedule')).toBe(false);
     expect(canTransition('ARCHIVED', 'schedule')).toBe(false);
     expect(canTransition('PUBLISHED', 'cancel_schedule')).toBe(false);
+    expect(canTransition('DRAFT', 'publish')).toBe(false);
+    expect(canTransition('IN_REVIEW', 'publish')).toBe(false);
   });
 
   it('builds an operator-readable rejection', () => {
@@ -103,7 +157,28 @@ describe('mirrorIsPublished', () => {
     expect(mirrorIsPublished('SCHEDULED')).toBe(true);
     expect(mirrorIsPublished('PUBLISHED')).toBe(true);
     expect(mirrorIsPublished('DRAFT')).toBe(false);
+    expect(mirrorIsPublished('IN_REVIEW')).toBe(false);
+    expect(mirrorIsPublished('APPROVED')).toBe(false);
     expect(mirrorIsPublished('ARCHIVED')).toBe(false);
+  });
+});
+
+describe('new workflow statuses are never public', () => {
+  it('hides IN_REVIEW and APPROVED even with publication timestamps', () => {
+    for (const status of ['IN_REVIEW', 'APPROVED'] as const) {
+      expect(
+        isPubliclyVisibleAt(
+          fields({
+            status,
+            publishedAt: '2026-12-01T10:00:00Z',
+            scheduledPublishAt: '2026-12-01T10:00:00Z',
+          }),
+          NOW,
+        ),
+      ).toBe(false);
+    }
+    expect(visibilityHint(fields({ status: 'IN_REVIEW' }), NOW)).toContain('Prüfung');
+    expect(visibilityHint(fields({ status: 'APPROVED' }), NOW)).toContain('Freigegeben');
   });
 });
 

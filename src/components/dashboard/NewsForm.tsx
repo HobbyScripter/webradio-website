@@ -38,6 +38,11 @@ export type NewsFormInitial = {
   coverAlignment: 'WIDE' | 'SQUARE' | 'PORTRAIT' | 'FULL';
   scheduledPublishLocal: string;
   unpublishLocal: string;
+  categoryId: string | null;
+  authorId: string | null;
+  isFeatured: boolean;
+  seoTitle: string | null;
+  seoDescription: string | null;
 };
 
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -52,6 +57,8 @@ export default function NewsForm({
   mode,
   initial,
   mediaLibrary: initialLibrary,
+  categories,
+  authors,
   cancelHref,
   error,
 }: {
@@ -59,6 +66,8 @@ export default function NewsForm({
   mode: 'create' | 'edit';
   initial?: NewsFormInitial;
   mediaLibrary: EditorMedia[];
+  categories: { id: string; name: string; isActive: boolean }[];
+  authors: { id: string; label: string }[];
   cancelHref: string;
   error?: string | null;
 }) {
@@ -196,7 +205,7 @@ export default function NewsForm({
             name="slug"
             required
             maxLength={64}
-            pattern="^[a-z0-9-]+$"
+            pattern="^[a-z0-9\-]+$"
             title="Nur Kleinbuchstaben, Zahlen und Bindestriche"
             defaultValue={initial?.slug}
             className={`${inputClass} font-mono`}
@@ -217,6 +226,105 @@ export default function NewsForm({
             className={`${inputClass} resize-none`}
           />
           <p className={helpClass}>Wird in der Übersicht und als Vorschautext verwendet.</p>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------------- */}
+      <section
+        aria-labelledby="news-meta-heading"
+        className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5"
+      >
+        <div>
+          <h2 id="news-meta-heading" className="text-lg font-semibold text-white">
+            Zuordnung, Hervorhebung und SEO
+          </h2>
+          <p className={helpClass}>
+            Kategorien werden unter „Kategorien verwalten“ gepflegt. SEO-Angaben sind optional und
+            übersetzbar; ohne Angabe werden Titel und Zusammenfassung verwendet.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="categoryId" className={labelClass}>
+              Kategorie
+            </label>
+            <select
+              id="categoryId"
+              name="categoryId"
+              defaultValue={initial?.categoryId ?? ''}
+              className={inputClass}
+            >
+              <option value="">Keine Kategorie</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                  {category.isActive ? '' : ' (deaktiviert)'}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="authorId" className={labelClass}>
+              Autorin / Autor
+            </label>
+            <select
+              id="authorId"
+              name="authorId"
+              defaultValue={initial?.authorId ?? ''}
+              className={inputClass}
+            >
+              <option value="">Nicht zugeordnet</option>
+              {authors.map((author) => (
+                <option key={author.id} value={author.id}>
+                  {author.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <label className="flex items-start gap-2.5 text-sm text-zinc-200">
+          <input
+            type="checkbox"
+            name="isFeatured"
+            defaultChecked={initial?.isFeatured ?? false}
+            className="mt-0.5 h-4 w-4 accent-rose-500"
+          />
+          <span>
+            Hervorgehobene Nachricht
+            <span className="mt-0.5 block text-xs text-zinc-500">
+              Erscheint in der öffentlichen Übersicht vor den übrigen Artikeln.
+            </span>
+          </span>
+        </label>
+
+        <div>
+          <label htmlFor="seoTitle" className={labelClass}>
+            SEO-Titel
+          </label>
+          <input
+            id="seoTitle"
+            name="seoTitle"
+            maxLength={200}
+            defaultValue={initial?.seoTitle ?? ''}
+            className={inputClass}
+            placeholder="Optional, empfohlen bis etwa 60–70 Zeichen"
+          />
+        </div>
+        <div>
+          <label htmlFor="seoDescription" className={labelClass}>
+            SEO-Beschreibung
+          </label>
+          <textarea
+            id="seoDescription"
+            name="seoDescription"
+            rows={2}
+            maxLength={500}
+            defaultValue={initial?.seoDescription ?? ''}
+            className={`${inputClass} resize-none`}
+            placeholder="Optional, empfohlen bis etwa 150–160 Zeichen"
+          />
         </div>
       </section>
 
@@ -461,67 +569,16 @@ export default function NewsForm({
       {mode === 'create' ? (
         <section
           aria-labelledby="news-publish-heading"
-          className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5"
+          className="space-y-2 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5"
         >
-          <div>
-            <h2 id="news-publish-heading" className="text-lg font-semibold text-white">
-              Veröffentlichung
-            </h2>
-            <p className={helpClass}>
-              Zeiten gelten in deutscher Ortszeit (Europe/Berlin), inklusive Sommer- und
-              Winterzeit.
-            </p>
-          </div>
-
-          <fieldset className="space-y-2">
-            <legend className="sr-only">Veröffentlichungsart</legend>
-            {[
-              { value: 'draft', label: 'Als Entwurf speichern' },
-              { value: 'now', label: 'Sofort veröffentlichen' },
-              { value: 'schedule', label: 'Veröffentlichung planen' },
-            ].map((option, index) => (
-              <label
-                key={option.value}
-                className="flex items-center gap-2 text-sm text-zinc-200"
-              >
-                <input
-                  type="radio"
-                  name="publishMode"
-                  value={option.value}
-                  defaultChecked={index === 0}
-                  className="h-4 w-4 accent-rose-500"
-                />
-                {option.label}
-              </label>
-            ))}
-          </fieldset>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="scheduledPublishAt" className={labelClass}>
-                Veröffentlichungsdatum und -uhrzeit
-              </label>
-              <input
-                id="scheduledPublishAt"
-                name="scheduledPublishAt"
-                type="datetime-local"
-                defaultValue={initial?.scheduledPublishLocal ?? ''}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="unpublishAt" className={labelClass}>
-                Optionales Veröffentlichungsende
-              </label>
-              <input
-                id="unpublishAt"
-                name="unpublishAt"
-                type="datetime-local"
-                defaultValue={initial?.unpublishLocal ?? ''}
-                className={inputClass}
-              />
-            </div>
-          </div>
+          <h2 id="news-publish-heading" className="text-lg font-semibold text-white">
+            Redaktionsworkflow
+          </h2>
+          <p className={helpClass}>
+            Neue Artikel starten immer als Entwurf. Danach: Zur Prüfung einreichen → Freigeben →
+            Veröffentlichen oder planen. Zeiten für die Planung werden in deutscher Ortszeit
+            (Europe/Berlin) auf der Bearbeitungsseite gesetzt.
+          </p>
         </section>
       ) : null}
 

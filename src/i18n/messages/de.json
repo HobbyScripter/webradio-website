@@ -706,5 +706,210 @@
       "liftBody": "die Sperre für deinen Sender „{station}“ wurde aufgehoben. Der Sender ist wieder im Verzeichnis sichtbar.",
       "untilLabel": "Sperre bis: {date}"
     }
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "subtitle": "Alle Mitteilungen aus deinem WebRadio-Konto.",
+    "navLabel": "Benachrichtigungen",
+    "bellLabel": "Benachrichtigungen ({count} ungelesen)",
+    "unreadCount": "{count} ungelesen",
+    "markRead": "Als gelesen markieren",
+    "markAllRead": "Alle als gelesen markieren",
+    "archive": "Archivieren",
+    "archived": "Archiviert",
+    "read": "Gelesen",
+    "unread": "Ungelesen",
+    "all": "Alle",
+    "filterStatus": "Status",
+    "filterCategory": "Kategorie",
+    "allCategories": "Alle Kategorien",
+    "priority": "Priorität",
+    "mandatory": "Pflichtmitteilung",
+    "settings": "Einstellungen",
+    "settingsLink": "Benachrichtigungseinstellungen",
+    "settingsTitle": "Benachrichtigungseinstellungen",
+    "settingsDescription": "Lege fest, welche Benachrichtigungen du erhältst und über welche Kanäle sie zugestellt werden.",
+    "categoriesHeading": "Kategorien",
+    "channelsHeading": "Kanäle",
+    "channelsHint": "In-App ist sofort verfügbar. Weitere Kanäle werden vorbereitet und sind standardmäßig aus.",
+    "channelUnavailable": "In Vorbereitung",
+    "mandatoryHint": "Sicherheits- und Pflichtmitteilungen lassen sich nicht vollständig deaktivieren.",
+    "mandatoryLocked": "Immer aktiv",
+    "categoriesLockedHint": "Kategorien mit Pflichtmitteilungen bleiben in der App immer aktiv.",
+    "save": "Einstellungen speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Einstellungen gespeichert.",
+    "saveError": "Einstellungen konnten nicht gespeichert werden.",
+    "loadError": "Benachrichtigungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen …",
+    "emptyTitle": "Keine Benachrichtigungen",
+    "emptyBody": "In diesem Filter gibt es keine Einträge.",
+    "loadMore": "Mehr laden",
+    "endOfList": "Ende der Liste",
+    "openLink": "Öffnen",
+    "groupToday": "Heute",
+    "groupYesterday": "Gestern",
+    "groupEarlier": "Früher",
+    "filterLabel": "Benachrichtigungen filtern",
+    "settingsAria": "Benachrichtigungseinstellungen öffnen",
+    "fallbackUnknown": "Diese Benachrichtigung ist nicht mehr verfügbar.",
+    "categories": {
+      "ACCOUNT": "Konto und Sicherheit",
+      "SECURITY": "Sicherheit",
+      "NEWS": "News und Ankündigungen",
+      "RELEASES": "Releases und Updates",
+      "STORE": "Store und Plugins",
+      "DEVELOPER": "Entwicklerportal",
+      "MODERATION": "Moderation",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "System und Administration"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Erfolg",
+      "WARNING": "Warnung",
+      "CRITICAL": "Kritisch"
+    },
+    "channels": {
+      "IN_APP": "In-App",
+      "EMAIL": "E-Mail",
+      "DESKTOP": "Desktop-App",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Passwort geändert",
+          "body": "Dein WebRadio-Passwort wurde geändert. Falls du das nicht warst, kontaktiere bitte sofort die Administration."
+        },
+        "email_changed": {
+          "title": "E-Mail-Adresse geändert",
+          "body": "Die E-Mail-Adresse deines Kontos wurde geändert. Falls du das nicht warst, kontaktiere bitte sofort die Administration."
+        },
+        "password_reset_completed": {
+          "title": "Passwort zurückgesetzt",
+          "body": "Dein Passwort wurde über die Funktion „Passwort vergessen“ neu gesetzt. Alle Sitzungen wurden beendet."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Konto gesperrt",
+          "body": "Dein Konto wurde gesperrt. Grund: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Kontosperre aufgehoben",
+          "body": "Die Sperre deines Kontos wurde aufgehoben. Du kannst dich wieder anmelden."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "Neue Ankündigung: {title}",
+          "body": "Der neue Beitrag „{title}“ ist veröffentlicht."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Einreichung freigegeben",
+          "body": "Deine Einreichung „{name}“ wurde freigegeben und veröffentlicht."
+        },
+        "rejected": {
+          "title": "Einreichung abgelehnt",
+          "body": "Deine Einreichung „{name}“ wurde abgelehnt. Grund: {reason}"
+        },
+        "changes_requested": {
+          "title": "Änderungen angefordert",
+          "body": "Für deine Einreichung „{name}“ wurden Änderungen angefordert: {reason}"
+        },
+        "removed": {
+          "title": "Eintrag entfernt",
+          "body": "Dein Eintrag „{name}“ wurde von der Moderation entfernt. Grund: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Entwicklerzugang freigegeben",
+          "body": "Dein Antrag auf Entwicklerzugang wurde freigegeben. Das Developer-Dashboard ist jetzt verfügbar."
+        },
+        "application_rejected": {
+          "title": "Entwicklerantrag abgelehnt",
+          "body": "Dein Antrag auf Entwicklerzugang wurde abgelehnt. Begründung: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Verwarnung erhalten",
+          "body": "Dein Konto hat eine Verwarnung erhalten. Grund: {reason}"
+        },
+        "content_removed": {
+          "title": "Inhalt entfernt",
+          "body": "Ein von dir eingereichter Inhalt „{name}“ wurde entfernt. Grund: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Meldung abgeschlossen",
+          "body": "Deine Meldung wurde geprüft und ohne weitere Maßnahme abgeschlossen."
+        },
+        "report_resolved": {
+          "title": "Meldung bearbeitet",
+          "body": "Deine Meldung wurde geprüft. Die Moderation hat eine Maßnahme getroffen."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Sender freigegeben",
+          "body": "Dein Sender „{station}“ wurde freigegeben und veröffentlicht."
+        },
+        "rejected": {
+          "title": "Sender abgelehnt",
+          "body": "Dein Sender „{station}“ wurde nicht freigegeben. Grund: {reason}"
+        },
+        "suspended": {
+          "title": "Sender gesperrt",
+          "body": "Dein Sender „{station}“ wurde gesperrt. Grund: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Sendersperre aufgehoben",
+          "body": "Die Sperre für deinen Sender „{station}“ wurde aufgehoben."
+        },
+        "info_requested": {
+          "title": "Rückfrage zu deinem Sender",
+          "body": "Die Moderation hat eine Rückfrage zu „{station}“: {message}"
+        },
+        "status_changed": {
+          "title": "Senderstatus geändert",
+          "body": "Der Status deines Senders „{station}“ ist jetzt: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Mitteilung der Systemverwaltung",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "Neues Release verfügbar",
+          "body": "Die neue Version {version} von WebRadio ist verfügbar."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Discord-Konto verknüpft",
+          "body": "Dein Discord-Konto wurde erfolgreich verknüpft."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Heartbeat-Warnung",
+          "body": "Es gibt ein neues Heartbeat-Ereignis: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "News-Kategorien",
+    "newsCategoriesHint": "Wähle aus, zu welchen News-Kategorien du benachrichtigt werden möchtest. Der Schalter für „News“ oben bleibt der Hauptschalter; abgewählte Kategorien werden nicht benachrichtigt.",
+    "newsCategoriesEmpty": "Zurzeit sind keine News-Kategorien verfügbar.",
+    "newsCategoryToggleLabel": "Benachrichtigungen für Kategorie"
   }
 }

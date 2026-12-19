@@ -273,6 +273,18 @@ describe('scheduled publishing', () => {
 
   it('plans a publication and keeps it invisible before the time', async () => {
     const article = await getAdminNewsBySlug(SLUG);
+    const submitted = await transitionNews({
+      actorId: adminId,
+      newsId: article!.id,
+      raw: { action: 'submit' },
+    });
+    expect(submitted.article.status).toBe('IN_REVIEW');
+    const approved = await transitionNews({
+      actorId: adminId,
+      newsId: article!.id,
+      raw: { action: 'approve' },
+    });
+    expect(approved.article.status).toBe('APPROVED');
     const result = await transitionNews({
       actorId: adminId,
       newsId: article!.id,
@@ -359,6 +371,27 @@ describe('scheduled publishing', () => {
     expect(result.article.publishedAt).toBe('2030-06-01T16:00:00Z');
   });
 
+  it('updates and clears the end date of a published article', async () => {
+    const article = await getAdminNewsBySlug(SLUG);
+    const planned = await transitionNews({
+      actorId: adminId,
+      newsId: article!.id,
+      raw: { action: 'publish', unpublishAt: '2033-01-02T10:00' },
+    });
+    expect(planned.changed).toBe(true);
+    expect(planned.article.status).toBe('PUBLISHED');
+    expect(planned.article.unpublishAt).toBe('2033-01-02T09:00:00Z');
+    expect(planned.article.publishedAt).toBe('2030-06-01T16:00:00Z');
+
+    const cleared = await transitionNews({
+      actorId: adminId,
+      newsId: article!.id,
+      raw: { action: 'publish', unpublishAt: '' },
+    });
+    expect(cleared.article.status).toBe('PUBLISHED');
+    expect(cleared.article.unpublishAt).toBeNull();
+  });
+
   it('archives an article when its publication window ends', async () => {
     const article = await createNews({
       actorId: adminId,
@@ -367,14 +400,21 @@ describe('scheduled publishing', () => {
         title: 'Befristeter Artikel',
         content: 'Dieser Artikel läuft ab.',
         contentFormat: 'MARKDOWN',
-        publish: {
-          publishMode: 'schedule',
-          scheduledPublishAt: '2031-01-01T10:00',
-          unpublishAt: '2031-01-02T10:00',
-        },
+        publish: { publishMode: 'draft' },
       },
     });
     newsIds.push(article.id);
+    await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'submit' } });
+    await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'approve' } });
+    await transitionNews({
+      actorId: adminId,
+      newsId: article.id,
+      raw: {
+        action: 'schedule',
+        scheduledPublishAt: '2031-01-01T10:00',
+        unpublishAt: '2031-01-02T10:00',
+      },
+    });
 
     const due = await runDueNewsTransitions({
       now: Temporal.Instant.from('2031-01-01T09:00:00Z'),
@@ -391,7 +431,7 @@ describe('scheduled publishing', () => {
     expect(after?.archivedAt).toBe('2031-01-02T09:00:00Z');
   });
 
-  it('cancels a plan and returns the article to draft', async () => {
+  it('cancels a plan and returns the article to approved', async () => {
     const article = await createNews({
       actorId: adminId,
       raw: {
@@ -399,17 +439,24 @@ describe('scheduled publishing', () => {
         title: 'Abzubrechende Planung',
         content: 'Dieser Artikel wird nicht veröffentlicht.',
         contentFormat: 'MARKDOWN',
-        publish: { publishMode: 'schedule', scheduledPublishAt: '2032-01-01T10:00' },
+        publish: { publishMode: 'draft' },
       },
     });
     newsIds.push(article.id);
+    await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'submit' } });
+    await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'approve' } });
+    await transitionNews({
+      actorId: adminId,
+      newsId: article.id,
+      raw: { action: 'schedule', scheduledPublishAt: '2032-01-01T10:00' },
+    });
 
     const cancelled = await transitionNews({
       actorId: adminId,
       newsId: article.id,
       raw: { action: 'cancel_schedule' },
     });
-    expect(cancelled.article.status).toBe('DRAFT');
+    expect(cancelled.article.status).toBe('APPROVED');
     expect(cancelled.article.scheduledPublishAt).toBeNull();
     expect(cancelled.article.isPublished).toBe(false);
   });

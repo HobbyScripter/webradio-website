@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { Container } from '@/components/ui/layout';
 import { ErrorState } from '@/components/ui/states';
 import { NewsArticle } from '@/components/news/NewsArticle';
@@ -15,6 +16,7 @@ export const instant = false;
 type PageProps = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   const locale = await getLocaleFromParams(params);
 
@@ -25,27 +27,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       notFound();
     }
 
+    const seoTitle = entry.seoTitle.trim() || entry.title;
+    const sourceDescription = entry.seoDescription.trim() || entry.summary;
     const description =
-      entry.summary.length > 155 ? `${entry.summary.slice(0, 152)}…` : entry.summary;
+      sourceDescription.length > 155
+        ? `${sourceDescription.slice(0, 152)}…`
+        : sourceDescription;
     const path = `/news/${entry.slug}`;
     const canonical = absoluteUrl(localizePath(locale, path));
     const alternates = alternatesFor(locale, path);
 
     return {
-      title: entry.title,
+      title: seoTitle,
       description,
       openGraph: {
         type: 'article',
-        title: entry.title,
+        title: seoTitle,
         description,
         // The cover image wins; the site default applies when there is none.
         images: socialImagesFor(entry.cover ? absoluteUrl(entry.cover.url) : null),
         ...(canonical ? { url: canonical } : {}),
         ...(entry.publishedAt ? { publishedTime: entry.publishedAt } : {}),
+        ...(entry.author ? { authors: [entry.author.name] } : {}),
+        ...(entry.category ? { section: entry.category.name } : {}),
       },
       twitter: {
         card: 'summary_large_image',
-        title: entry.title,
+        title: seoTitle,
         description,
       },
       alternates,
@@ -56,6 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function NewsDetailPage({ params }: PageProps) {
+  await connection();
   const { slug } = await params;
   const locale = await getLocaleFromParams(params);
 
@@ -90,6 +99,10 @@ export default async function NewsDetailPage({ params }: PageProps) {
             publishedAt: entry.publishedAt,
             cover: entry.cover,
             media: entry.media,
+            isFeatured: entry.isFeatured,
+            category: entry.category,
+            authorName: entry.author?.name ?? null,
+            translationFallback: entry.translationFallback,
           }}
         />
       </Container>

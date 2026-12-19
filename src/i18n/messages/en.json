@@ -706,5 +706,210 @@
       "liftBody": "the suspension of your station “{station}” was lifted. The station is visible in the directory again.",
       "untilLabel": "Suspended until: {date}"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "All messages from your WebRadio account.",
+    "navLabel": "Notifications",
+    "bellLabel": "Notifications ({count} unread)",
+    "unreadCount": "{count} unread",
+    "markRead": "Mark as read",
+    "markAllRead": "Mark all as read",
+    "archive": "Archive",
+    "archived": "Archived",
+    "read": "Read",
+    "unread": "Unread",
+    "all": "All",
+    "filterStatus": "Status",
+    "filterCategory": "Category",
+    "allCategories": "All categories",
+    "priority": "Priority",
+    "mandatory": "Mandatory notice",
+    "settings": "Settings",
+    "settingsLink": "Notification settings",
+    "settingsTitle": "Notification settings",
+    "settingsDescription": "Choose which notifications you receive and through which channels they are delivered.",
+    "categoriesHeading": "Categories",
+    "channelsHeading": "Channels",
+    "channelsHint": "In-app is available now. Other channels are in preparation and are off by default.",
+    "channelUnavailable": "In preparation",
+    "mandatoryHint": "Security and mandatory notices cannot be fully disabled.",
+    "mandatoryLocked": "Always on",
+    "categoriesLockedHint": "Categories with mandatory notices always stay active in the app.",
+    "save": "Save settings",
+    "saving": "Saving …",
+    "saved": "Settings saved.",
+    "saveError": "Could not save settings.",
+    "loadError": "Could not load notifications.",
+    "retry": "Try again",
+    "loading": "Loading …",
+    "emptyTitle": "No notifications",
+    "emptyBody": "No entries match this filter.",
+    "loadMore": "Load more",
+    "endOfList": "End of list",
+    "openLink": "Open",
+    "groupToday": "Today",
+    "groupYesterday": "Yesterday",
+    "groupEarlier": "Earlier",
+    "filterLabel": "Filter notifications",
+    "settingsAria": "Open notification settings",
+    "fallbackUnknown": "This notification is no longer available.",
+    "categories": {
+      "ACCOUNT": "Account and security",
+      "SECURITY": "Security",
+      "NEWS": "News and announcements",
+      "RELEASES": "Releases and updates",
+      "STORE": "Store and plugins",
+      "DEVELOPER": "Developer portal",
+      "MODERATION": "Moderation",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "System and administration"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Success",
+      "WARNING": "Warning",
+      "CRITICAL": "Critical"
+    },
+    "channels": {
+      "IN_APP": "In-app",
+      "EMAIL": "Email",
+      "DESKTOP": "Desktop app",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Password changed",
+          "body": "Your WebRadio password was changed. If this was not you, contact the administration immediately."
+        },
+        "email_changed": {
+          "title": "Email address changed",
+          "body": "The email address of your account was changed. If this was not you, contact the administration immediately."
+        },
+        "password_reset_completed": {
+          "title": "Password reset",
+          "body": "Your password was reset via the “Forgot password” function. All sessions were ended."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account suspended",
+          "body": "Your account was suspended. Reason: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Account suspension lifted",
+          "body": "The suspension of your account was lifted. You can sign in again."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "New announcement: {title}",
+          "body": "The new article “{title}” has been published."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Submission approved",
+          "body": "Your submission “{name}” was approved and published."
+        },
+        "rejected": {
+          "title": "Submission rejected",
+          "body": "Your submission “{name}” was rejected. Reason: {reason}"
+        },
+        "changes_requested": {
+          "title": "Changes requested",
+          "body": "Changes were requested for your submission “{name}”: {reason}"
+        },
+        "removed": {
+          "title": "Entry removed",
+          "body": "Your entry “{name}” was removed by moderation. Reason: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Developer access approved",
+          "body": "Your developer access application was approved. The developer dashboard is now available."
+        },
+        "application_rejected": {
+          "title": "Developer application rejected",
+          "body": "Your developer access application was rejected. Reason: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Warning received",
+          "body": "Your account received a warning. Reason: {reason}"
+        },
+        "content_removed": {
+          "title": "Content removed",
+          "body": "Content you submitted, “{name}”, was removed. Reason: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Report closed",
+          "body": "Your report was reviewed and closed without further action."
+        },
+        "report_resolved": {
+          "title": "Report handled",
+          "body": "Your report was reviewed. Moderation took action."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Station approved",
+          "body": "Your station “{station}” was approved and published."
+        },
+        "rejected": {
+          "title": "Station rejected",
+          "body": "Your station “{station}” was not approved. Reason: {reason}"
+        },
+        "suspended": {
+          "title": "Station suspended",
+          "body": "Your station “{station}” was suspended. Reason: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Station suspension lifted",
+          "body": "The suspension of your station “{station}” was lifted."
+        },
+        "info_requested": {
+          "title": "Question about your station",
+          "body": "Moderation has a question about “{station}”: {message}"
+        },
+        "status_changed": {
+          "title": "Station status changed",
+          "body": "The status of your station “{station}” is now: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Message from system administration",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "New release available",
+          "body": "Version {version} of WebRadio is available."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Discord account linked",
+          "body": "Your Discord account was linked successfully."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Heartbeat warning",
+          "body": "There is a new heartbeat event: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "News categories",
+    "newsCategoriesHint": "Choose which news categories you want to be notified about. The main “News” switch above stays the master switch; deselected categories will not send notifications.",
+    "newsCategoriesEmpty": "No news categories are available at the moment.",
+    "newsCategoryToggleLabel": "Notifications for category"
   }
 }

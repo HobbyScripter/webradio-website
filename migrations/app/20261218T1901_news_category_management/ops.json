@@ -1,0 +1,759 @@
+[
+  {
+    "id": "table.NewsCategoryNotificationPreference",
+    "label": "Create table \"NewsCategoryNotificationPreference\"",
+    "summary": "Creates table \"NewsCategoryNotificationPreference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NewsCategoryNotificationPreference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NewsCategoryNotificationPreference\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategoryNotificationPreference\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"NewsCategoryNotificationPreference\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NewsCategoryNotificationPreference\"",
+        "sql": "CREATE TABLE \"public\".\"NewsCategoryNotificationPreference\" (\n  \"categoryId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"id\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NewsCategoryNotificationPreference\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategoryNotificationPreference\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"NewsCategoryNotificationPreference\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsCategory.color",
+    "label": "Add column \"color\" to \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "color",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"color\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "color"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"color\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"color\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\" ADD COLUMN \"color\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"color\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "color"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"color\" on \"NewsCategory\""
+        }
+      },
+      {
+        "description": "verify column \"color\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "color",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsCategory.description",
+    "label": "Add column \"description\" to \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "description",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"description\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "description"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"description\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"description\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\" ADD COLUMN \"description\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"description\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "description"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"description\" on \"NewsCategory\""
+        }
+      },
+      {
+        "description": "verify column \"description\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "description",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsCategory.icon",
+    "label": "Add column \"icon\" to \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "icon",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"icon\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "icon"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"icon\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"icon\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\" ADD COLUMN \"icon\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"icon\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "icon"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"icon\" on \"NewsCategory\""
+        }
+      },
+      {
+        "description": "verify column \"icon\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "icon",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsCategory.imageId",
+    "label": "Add column \"imageId\" to \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "imageId",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"imageId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "imageId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"imageId\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"imageId\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\" ADD COLUMN \"imageId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"imageId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "imageId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"imageId\" on \"NewsCategory\""
+        }
+      },
+      {
+        "description": "verify column \"imageId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "imageId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsCategory.seoDescription",
+    "label": "Add column \"seoDescription\" to \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seoDescription",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seoDescription\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "seoDescription"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seoDescription\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seoDescription\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\" ADD COLUMN \"seoDescription\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seoDescription\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "seoDescription"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seoDescription\" on \"NewsCategory\""
+        }
+      },
+      {
+        "description": "verify column \"seoDescription\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "seoDescription",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.NewsCategory.seoTitle",
+    "label": "Add column \"seoTitle\" to \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "seoTitle",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"seoTitle\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "seoTitle"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"seoTitle\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"seoTitle\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\" ADD COLUMN \"seoTitle\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"seoTitle\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "seoTitle"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"seoTitle\" on \"NewsCategory\""
+        }
+      },
+      {
+        "description": "verify column \"seoTitle\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "NewsCategory",
+          "seoTitle",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.NewsCategoryNotificationPreference.NewsCategoryNotificationPreference_userId_categoryId_key",
+    "label": "Add unique constraint on \"NewsCategoryNotificationPreference\" (userId, categoryId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "NewsCategoryNotificationPreference_userId_categoryId_key",
+        "table": "NewsCategoryNotificationPreference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NewsCategoryNotificationPreference_userId_categoryId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NewsCategoryNotificationPreference_userId_categoryId_key",
+          "public",
+          "\"public\".\"NewsCategoryNotificationPreference\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"NewsCategoryNotificationPreference_userId_categoryId_key\" on \"NewsCategoryNotificationPreference\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"NewsCategoryNotificationPreference_userId_categoryId_key\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategoryNotificationPreference\" ADD CONSTRAINT \"NewsCategoryNotificationPreference_userId_categoryId_key\" UNIQUE (\"userId\", \"categoryId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"NewsCategoryNotificationPreference_userId_categoryId_key\" exists on (userId, categoryId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "NewsCategoryNotificationPreference_userId_categoryId_key",
+          "public",
+          "\"public\".\"NewsCategoryNotificationPreference\"",
+          "u",
+          "[\"userId\",\"categoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsCategory.NewsCategory_imageId_idx_9d3c09ba",
+    "label": "Create index \"NewsCategory_imageId_idx_9d3c09ba\" on \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsCategory_imageId_idx_9d3c09ba",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsCategory_imageId_idx_9d3c09ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategory_imageId_idx_9d3c09ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsCategory_imageId_idx_9d3c09ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsCategory_imageId_idx_9d3c09ba\"",
+        "sql": "CREATE INDEX \"NewsCategory_imageId_idx_9d3c09ba\" ON \"public\".\"NewsCategory\" (\"imageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsCategory_imageId_idx_9d3c09ba\" exists on \"NewsCategory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategory_imageId_idx_9d3c09ba\"",
+          "i",
+          "I",
+          "\"public\".\"NewsCategory\"",
+          "btree",
+          "[\"imageId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsCategoryNotificationPreference.NewsCategoryNotificationPreference_categoryId_idx_15c304f2",
+    "label": "Create index \"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\" on \"NewsCategoryNotificationPreference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsCategoryNotificationPreference_categoryId_idx_15c304f2",
+        "table": "NewsCategoryNotificationPreference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\"",
+        "sql": "CREATE INDEX \"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\" ON \"public\".\"NewsCategoryNotificationPreference\" (\"categoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\" exists on \"NewsCategoryNotificationPreference\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategoryNotificationPreference_categoryId_idx_15c304f2\"",
+          "i",
+          "I",
+          "\"public\".\"NewsCategoryNotificationPreference\"",
+          "btree",
+          "[\"categoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NewsCategoryNotificationPreference.NewsCategoryNotificationPreference_userId_idx_a489d58a",
+    "label": "Create index \"NewsCategoryNotificationPreference_userId_idx_a489d58a\" on \"NewsCategoryNotificationPreference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NewsCategoryNotificationPreference_userId_idx_a489d58a",
+        "table": "NewsCategoryNotificationPreference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NewsCategoryNotificationPreference_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategoryNotificationPreference_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NewsCategoryNotificationPreference_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NewsCategoryNotificationPreference_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"NewsCategoryNotificationPreference_userId_idx_a489d58a\" ON \"public\".\"NewsCategoryNotificationPreference\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NewsCategoryNotificationPreference_userId_idx_a489d58a\" exists on \"NewsCategoryNotificationPreference\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"NewsCategoryNotificationPreference_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"NewsCategoryNotificationPreference\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.NewsCategory.NewsCategory_imageId_fkey",
+    "label": "Add foreign key \"NewsCategory_imageId_fkey\" on \"NewsCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "NewsCategory_imageId_fkey",
+        "table": "NewsCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"NewsCategory_imageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NewsCategory_imageId_fkey",
+          "public",
+          "\"public\".\"NewsCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"NewsCategory_imageId_fkey\" on \"NewsCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"NewsCategory_imageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategory\"\nADD CONSTRAINT \"NewsCategory_imageId_fkey\"\nFOREIGN KEY (\"imageId\")\nREFERENCES \"public\".\"NewsMedia\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"NewsCategory_imageId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "NewsCategory_imageId_fkey",
+          "public",
+          "\"public\".\"NewsCategory\"",
+          "f",
+          "[\"imageId\"]",
+          "\"public\".\"NewsMedia\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.NewsCategoryNotificationPreference.NewsCategoryNotificationPreference_userId_fkey",
+    "label": "Add foreign key \"NewsCategoryNotificationPreference_userId_fkey\" on \"NewsCategoryNotificationPreference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "NewsCategoryNotificationPreference_userId_fkey",
+        "table": "NewsCategoryNotificationPreference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"NewsCategoryNotificationPreference_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NewsCategoryNotificationPreference_userId_fkey",
+          "public",
+          "\"public\".\"NewsCategoryNotificationPreference\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"NewsCategoryNotificationPreference_userId_fkey\" on \"NewsCategoryNotificationPreference\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"NewsCategoryNotificationPreference_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategoryNotificationPreference\"\nADD CONSTRAINT \"NewsCategoryNotificationPreference_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"NewsCategoryNotificationPreference_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "NewsCategoryNotificationPreference_userId_fkey",
+          "public",
+          "\"public\".\"NewsCategoryNotificationPreference\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.NewsCategoryNotificationPreference.NewsCategoryNotificationPreference_categoryId_fkey",
+    "label": "Add foreign key \"NewsCategoryNotificationPreference_categoryId_fkey\" on \"NewsCategoryNotificationPreference\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "NewsCategoryNotificationPreference_categoryId_fkey",
+        "table": "NewsCategoryNotificationPreference"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"NewsCategoryNotificationPreference_categoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NewsCategoryNotificationPreference_categoryId_fkey",
+          "public",
+          "\"public\".\"NewsCategoryNotificationPreference\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"NewsCategoryNotificationPreference_categoryId_fkey\" on \"NewsCategoryNotificationPreference\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"NewsCategoryNotificationPreference_categoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"NewsCategoryNotificationPreference\"\nADD CONSTRAINT \"NewsCategoryNotificationPreference_categoryId_fkey\"\nFOREIGN KEY (\"categoryId\")\nREFERENCES \"public\".\"NewsCategory\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"NewsCategoryNotificationPreference_categoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "NewsCategoryNotificationPreference_categoryId_fkey",
+          "public",
+          "\"public\".\"NewsCategoryNotificationPreference\"",
+          "f",
+          "[\"categoryId\"]",
+          "\"public\".\"NewsCategory\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

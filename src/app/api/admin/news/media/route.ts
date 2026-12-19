@@ -15,7 +15,7 @@ import { mediaStorageRoot, resolveMediaStorage } from '@/lib/news/storage';
  */
 export async function GET() {
   try {
-    await requireAdminSession();
+    await requireAdminSession('news.view');
     const media = await listNewsMedia();
     return noStoreJson({ media });
   } catch (error) {
@@ -24,7 +24,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const authorized = await authorizeAdminMutation(request);
+  const authorized = await authorizeAdminMutation(request, 'contentWrite', 'news.media.manage');
   if ('response' in authorized) {
     return authorized.response;
   }

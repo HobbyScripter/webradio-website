@@ -133,9 +133,17 @@ test('renders Markdown as elements and Plain Text literally, without HTML', asyn
     '#content',
     '<b>Hallo</b> und **fett** und [Link](https://example.com)\n\n<script>window.__xss = 1</script>',
   );
-  await admin.check('input[name="publishMode"][value="now"]');
   await admin.getByRole('button', { name: 'Artikel anlegen' }).click();
   await admin.waitForURL(new RegExp(`/admin/news/${ARTICLE_SLUG}/edit`), { timeout: 30_000 });
+  await expect(admin.getByRole('status')).toContainText('Artikel als Entwurf gespeichert.');
+
+  // New articles are drafts: submit, approve, then publish.
+  await admin.getByRole('button', { name: 'Zur Prüfung einreichen' }).click();
+  await expect(admin.getByRole('status')).toContainText('Artikel zur Prüfung eingereicht.');
+  await admin.getByRole('button', { name: 'Freigeben' }).click();
+  await expect(admin.getByRole('status')).toContainText('Artikel freigegeben.');
+  await admin.getByRole('button', { name: 'Jetzt veröffentlichen' }).first().click();
+  await expect(admin.getByRole('status')).toContainText('Artikel ist jetzt veröffentlicht.');
 
   let dialog = false;
   admin.on('dialog', async (event) => {
@@ -183,6 +191,7 @@ test('hides the article after its end date without a cron run', async ({ request
   const end = local.replace(' ', 'T');
   await admin.fill('#unpublish-at', end);
   await admin.getByRole('button', { name: 'Ende speichern' }).click();
+  await expect(admin.getByRole('status')).toContainText('Artikel ist jetzt veröffentlicht.');
   await admin.waitForLoadState('networkidle');
 
   // Before the end: still public. After it: the server hides it, no cron needed.

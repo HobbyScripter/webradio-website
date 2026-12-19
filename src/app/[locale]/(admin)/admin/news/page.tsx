@@ -5,10 +5,7 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { listAdminNews } from '@/lib/news-service';
 import { ButtonLink } from '@/components/ui/button';
 import DangerActionForm from '@/components/dashboard/DangerActionForm';
-import {
-  deleteNewsAction,
-  setNewsPublishedAction,
-} from '@/app/[locale]/(admin)/admin/actions';
+import { deleteNewsAction } from '@/app/[locale]/(admin)/admin/actions';
 import {
   NewsIcon,
   PlusIcon,
@@ -25,16 +22,27 @@ export const instant = false;
 const STATUS_TABS = [
   { key: 'all', label: 'Alle' },
   { key: 'draft', label: 'Entwürfe' },
+  { key: 'in_review', label: 'In Prüfung' },
+  { key: 'approved', label: 'Freigegeben' },
   { key: 'scheduled', label: 'Geplant' },
   { key: 'published', label: 'Veröffentlicht' },
   { key: 'archived', label: 'Archiviert' },
 ] as const;
 
-const FILTERS = ['draft', 'scheduled', 'published', 'archived'] as const;
+const FILTERS = [
+  'draft',
+  'in_review',
+  'approved',
+  'scheduled',
+  'published',
+  'archived',
+] as const;
 type NewsFilter = (typeof FILTERS)[number];
 
 const STATUS_BADGES: Record<NewsFilter, { label: string; className: string }> = {
   draft: { label: 'Entwurf', className: 'bg-amber-500/10 text-amber-400' },
+  in_review: { label: 'In Prüfung', className: 'bg-purple-500/10 text-purple-300' },
+  approved: { label: 'Freigegeben', className: 'bg-teal-500/10 text-teal-300' },
   scheduled: { label: 'Geplant', className: 'bg-sky-500/10 text-sky-300' },
   published: { label: 'Veröffentlicht', className: 'bg-emerald-500/10 text-emerald-400' },
   archived: { label: 'Archiviert', className: 'bg-zinc-500/10 text-zinc-400' },
@@ -88,6 +96,9 @@ async function NewsContent({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink href="/admin/news/categories" size="sm" variant="secondary" className="inline-flex items-center gap-2">
+            Kategorien
+          </ButtonLink>
           <ButtonLink href="/admin/news/media" size="sm" variant="secondary" className="inline-flex items-center gap-2">
             <ImageIcon className="h-4 w-4" />
             Bilder
@@ -112,24 +123,32 @@ async function NewsContent({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
           <div className="text-lg font-bold text-white">{result.total}</div>
-          <div className="mt-0.5 text-xs text-zinc-500">Gefilterte Artikel</div>
+          <div className="mt-0.5 text-xs text-zinc-500">Gefiltert</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
           <div className="text-lg font-bold text-amber-400">{result.draft}</div>
           <div className="mt-0.5 text-xs text-zinc-500">Entwürfe</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
+          <div className="text-lg font-bold text-purple-300">{result.inReview}</div>
+          <div className="mt-0.5 text-xs text-zinc-500">In Prüfung</div>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
+          <div className="text-lg font-bold text-teal-300">{result.approved}</div>
+          <div className="mt-0.5 text-xs text-zinc-500">Freigegeben</div>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
           <div className="text-lg font-bold text-sky-300">{result.scheduled}</div>
           <div className="mt-0.5 text-xs text-zinc-500">Geplant</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
           <div className="text-lg font-bold text-emerald-400">{result.published}</div>
           <div className="mt-0.5 text-xs text-zinc-500">Veröffentlicht</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-center">
           <div className="text-lg font-bold text-zinc-400">{result.archived}</div>
           <div className="mt-0.5 text-xs text-zinc-500">Archiviert</div>
         </div>
@@ -232,7 +251,12 @@ async function NewsContent({
                       <div className="font-semibold text-white group-hover:text-violet-400">
                         {article.title}
                       </div>
-                      <div className="text-xs text-zinc-500">{article.slug}</div>
+                      <div className="text-xs text-zinc-500">
+                        {article.slug}
+                        {article.category ? ` · ${article.category.name}` : ''}
+                        {article.author ? ` · ${article.author.name}` : ''}
+                        {article.isFeatured ? ' · hervorgehoben' : ''}
+                      </div>
                     </Link>
                   </td>
                   <td className="px-4 py-3">
@@ -274,20 +298,6 @@ async function NewsContent({
                       >
                         <PencilIcon className="h-4 w-4" />
                       </Link>
-                      {article.status === 'DRAFT' ? (
-                        <form action={setNewsPublishedAction}>
-                          <input type="hidden" name="id" value={article.id} />
-                          <input type="hidden" name="slug" value={article.slug} />
-                          <input type="hidden" name="published" value="true" />
-                          <button
-                            type="submit"
-                            className="rounded-lg p-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/10 hover:text-emerald-300"
-                            aria-label={`${article.title} veröffentlichen`}
-                          >
-                            <CheckIcon className="h-4 w-4" />
-                          </button>
-                        </form>
-                      ) : null}
                       <DangerActionForm
                         action={deleteNewsAction}
                         fields={{ id: article.id, slug: article.slug }}
