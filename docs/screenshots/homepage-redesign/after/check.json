@@ -1,0 +1,344 @@
+[
+  {
+    "name": "de-desktop",
+    "status": "WebRadio — Internetradio für Windows und Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F01-main-de.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F01-main-de.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F02-themes-de.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": true,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=Yn3SR-0UxUYeW7oW9vvOz' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=Yn3SR-0UxUYeW7oW9vvOz' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=Yn3SR-0UxUYeW7oW9vvOz' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "en-desktop",
+    "status": "WebRadio — Internet radio for Windows and Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": true,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=qlEQgs3cPf73cclsTgSWE' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=qlEQgs3cPf73cclsTgSWE' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=qlEQgs3cPf73cclsTgSWE' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "nl-desktop",
+    "status": "WebRadio — Internetradio voor Windows en Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": false,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=ePQXZmMEKixvM_-TCx2qP' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=ePQXZmMEKixvM_-TCx2qP' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=ePQXZmMEKixvM_-TCx2qP' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "fr-desktop",
+    "status": "WebRadio — Radio sur Internet pour Windows et Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": false,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=SYWJ4_MSB66Siql2Gj0nY' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=SYWJ4_MSB66Siql2Gj0nY' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=SYWJ4_MSB66Siql2Gj0nY' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "es-desktop",
+    "status": "WebRadio — Radio por Internet para Windows y Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": false,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=y3-p5DogPqon4ztH0Ln9S' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=y3-p5DogPqon4ztH0Ln9S' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=y3-p5DogPqon4ztH0Ln9S' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "it-desktop",
+    "status": "WebRadio — Radio via Internet per Windows e Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": false,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=C6K8LSaT9TrpwgGwR46yA' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=C6K8LSaT9TrpwgGwR46yA' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=C6K8LSaT9TrpwgGwR46yA' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "pl-desktop",
+    "status": "WebRadio — Radio internetowe dla Windows i Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 640
+      }
+    ],
+    "hasCatalogFallback": false,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=UYYaUsSce6bsyER4SoGCB' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=UYYaUsSce6bsyER4SoGCB' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=UYYaUsSce6bsyER4SoGCB' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "de-mobile",
+    "status": "WebRadio — Internetradio für Windows und Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F01-main-de.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F01-main-de.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F02-themes-de.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      }
+    ],
+    "hasCatalogFallback": true,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=aTZekAIAHUfeMgFQd0a8Z' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=aTZekAIAHUfeMgFQd0a8Z' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=aTZekAIAHUfeMgFQd0a8Z' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=aTZekAIAHUfeMgFQd0a8Z' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "en-mobile",
+    "status": "WebRadio — Internet radio for Windows and Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F06-main-en.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F07-themes-en.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=640&q=75",
+        "ok": true,
+        "w": 390
+      }
+    ],
+    "hasCatalogFallback": true,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=_KTP9i-kfHAGIbRpx2euq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=_KTP9i-kfHAGIbRpx2euq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=_KTP9i-kfHAGIbRpx2euq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=_KTP9i-kfHAGIbRpx2euq' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  },
+  {
+    "name": "de-tablet",
+    "status": "WebRadio — Internetradio für Windows und Linux",
+    "overflow": false,
+    "broken": [],
+    "shotImgs": [
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F01-main-de.png&w=828&q=75",
+        "ok": true,
+        "w": 768
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F01-main-de.png&w=828&q=75",
+        "ok": true,
+        "w": 768
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F02-themes-de.png&w=828&q=75",
+        "ok": true,
+        "w": 742
+      },
+      {
+        "src": "http://127.0.0.1:3000/_next/image?url=%2Fscreenshots%2F08-plugins-en.png&w=828&q=75",
+        "ok": true,
+        "w": 742
+      }
+    ],
+    "hasCatalogFallback": true,
+    "errors": [
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=rTvmIgQgqITahSAU398v_' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=rTvmIgQgqITahSAU398v_' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+      "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=rTvmIgQgqITahSAU398v_' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+    ]
+  }
+]

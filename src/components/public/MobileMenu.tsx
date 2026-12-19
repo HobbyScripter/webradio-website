@@ -105,7 +105,7 @@ export default function MobileMenu({
   const accountLinks = getAccountNavItems(userRole);
 
   return (
-    <div className="md:hidden">
+    <div className="flex items-center gap-1 xl:hidden">
       <button
         ref={toggleRef}
         type="button"

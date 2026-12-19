@@ -388,129 +388,227 @@
   },
   "home": {
     "hero": {
-      "titleLead": "Tu radio por internet para el",
-      "titleAccent": "escritorio",
-      "subtitle": "WebRadio reúne la búsqueda de emisoras de todo el mundo, los favoritos y una interfaz personalizable en una aplicación de código abierto para Windows y Linux. Amplíala con plugins y temas, o crea los tuyos.",
-      "download": "Descargar WebRadio",
-      "docs": "Documentación",
-      "platforms": "Plataformas",
-      "license": "Licencia",
-      "extensions": "Extensiones"
+      "titleLead": "Tu mundo de la radio.",
+      "titleAccent": "Un reproductor.",
+      "subtitle": "Descubre emisoras de todo el mundo, gestiona tus favoritos y personaliza tu reproductor con temas y plugins.",
+      "downloadFor": "Descargar para {os} (v{version})",
+      "downloadGeneric": "Abrir descargas",
+      "allPlatforms": "Todas las plataformas",
+      "fileSize": "{size}",
+      "platformNote": "WebRadio está disponible para Windows y Linux. macOS no se ofrece por el momento.",
+      "screenshotAlt": "Vista previa de la aplicación de escritorio WebRadio",
+      "screenshotPlaceholderTitle": "Captura de la aplicación próximamente",
+      "screenshotPlaceholderBody": "Este marco está preparado para una imagen real de la aplicación de escritorio.",
+      "windowLabel": "WebRadio Desktop",
+      "screenshotCaption": "WebRadio Desktop – vista previa"
     },
-    "features": {
-      "eyebrow": "Funciones",
-      "title": "Escuchar. Personalizar. Ampliar.",
-      "description": "Las funciones siguientes ya están implementadas en la aplicación de escritorio WebRadio, no solo planificadas.",
+    "trust": {
+      "openSource": "Código abierto",
+      "openSourceDetail": "Código fuente en GitHub",
+      "license": "Apache-2.0",
+      "licenseDetail": "Licencia libre",
+      "noTrackers": "Sin rastreadores",
+      "noTrackersDetail": "Sin cookies de analítica, sin identificadores publicitarios, sin rastreadores de terceros",
+      "latest": "Versión actual {version}",
+      "published": "Publicado el {date}",
+      "versionUnavailable": "Versión actual en GitHub",
+      "publishedUnknown": "Fecha de publicación no disponible"
+    },
+    "benefits": {
+      "eyebrow": "Para oyentes",
+      "title": "Lo que WebRadio hace hoy",
+      "description": "Todo lo esencial para escuchar radio, sin conocimientos técnicos.",
       "stations": {
         "title": "Emisoras de todo el mundo",
-        "body": "Busca emisoras de radio por internet con la API Radio Browser y filtra por país y género. Los favoritos y el historial recuperan rápido lo que escuchaste."
+        "body": "Busca emisoras de muchos países, géneros y temas y descubre nuevos programas."
       },
-      "audio": {
-        "title": "Canal de audio nativo",
-        "body": "Los flujos pasan por FFmpeg, se procesan como PCM y se reproducen mediante un canal AudioWorklet, sin un elemento de audio HTML como solución central."
+      "personal": {
+        "title": "Tu mundo radio personal",
+        "body": "Guarda favoritos, recupera las emisoras escuchadas recientemente y accede rápido a tus preferidas."
       },
-      "plugins": {
-        "title": "Ampliable con plugins",
-        "body": "El sistema de plugins admite manifiestos, capacidades, permisos, ciclo de vida, almacenamiento, navegación y extensiones de interfaz. El núcleo comprueba las capacidades."
+      "style": {
+        "title": "Tu reproductor, tu estilo",
+        "body": "Cambia el aspecto con temas y amplía WebRadio con plugins."
+      }
+    },
+    "preview": {
+      "eyebrow": "Vista previa del producto",
+      "title": "WebRadio de un vistazo",
+      "description": "La aplicación de escritorio reúne búsqueda de emisoras, reproductor y extensiones en una sola ventana.",
+      "screenshotAlt": "Vista previa de la aplicación de escritorio WebRadio",
+      "placeholderTitle": "Vista previa de la aplicación",
+      "placeholderBody": "Aquí se añadirá una captura real de la aplicación cuando esté disponible.",
+      "windowLabel": "WebRadio Desktop",
+      "caption": "Ventana principal de la aplicación de escritorio",
+      "window": {
+        "title": "Una ventana para todo",
+        "body": "Buscar, escuchar y gestionar emisoras sin cambiar de programa."
       },
-      "themes": {
-        "title": "Temas para tu interfaz",
-        "body": "Los temas se basan en variables CSS y paquetes de temas. Se incluyen default, dark y neon; también son posibles paquetes propios."
+      "stations": {
+        "title": "Vista de emisoras",
+        "body": "Busca emisoras por país, idioma y género."
       },
       "player": {
-        "title": "Un reproductor para todas las fuentes",
-        "body": "El reproductor unificado reúne radio e integraciones como YouTube tras una API común para reproducción, títulos, carátulas y estado del proveedor."
+        "title": "Reproductor",
+        "body": "Reproducción, título y favoritos en un solo lugar."
       },
-      "presence": {
-        "title": "Favoritos, historial y rich presence",
-        "body": "Emisoras guardadas, escuchas recientes y rich presence de Discord con la emisora y el título actuales. Las actualizaciones siguen el canal stable, beta o alpha."
-      }
-    },
-    "audiences": {
-      "listeners": {
-        "title": "Para oyentes",
-        "body": "Buscar emisoras, guardar favoritos y escuchar radio, sin entorno de desarrollo. Los instaladores de Windows y los paquetes de Linux están en las releases de GitHub."
+      "themes": {
+        "title": "Temas y plugins",
+        "body": "Cambia el aspecto y añade nuevas funciones a WebRadio."
       },
-      "developers": {
-        "title": "Para desarrolladores",
-        "body": "Una aplicación Electron/React con capas separadas de núcleo, reproductor, plugins e interfaz. El SDK de plugins documenta manifiestos, capacidades y API públicas."
-      },
-      "creators": {
-        "title": "Para creadores y modders",
-        "body": "Crea tus propios plugins, temas e integraciones. Las extensiones solicitan capacidades; no pueden cambiar por sí mismas los límites de seguridad."
-      }
-    },
-    "release": {
-      "logoAlt": "Logotipo oficial de WebRadio",
-      "subtitle": "Tu radio por internet de escritorio, con búsqueda mundial de emisoras, plugins y temas.",
-      "latestStable": "Última versión estable",
-      "stable": "Estable",
-      "publishedOn": "Publicado el {date}",
-      "unavailable": "Los datos de la versión no están disponibles en este momento. Las descargas oficiales están directamente en GitHub.",
-      "all": "Todas las versiones y descargas",
-      "details": "Detalles de la versión",
-      "macosUnavailable": "macOS no disponible por ahora",
-      "downloadAria": "Descargar {platform}: {version}",
-      "underReview": "Paquete en revisión"
+      "themesAlt": "Selección de temas en la aplicación de escritorio WebRadio",
+      "themesCaption": "Selección de temas en los ajustes",
+      "pluginsAlt": "Gestión de plugins en la aplicación de escritorio WebRadio",
+      "pluginsCaption": "Gestión de plugins en los ajustes"
     },
     "catalog": {
-      "eyebrow": "Catálogo del sitio",
-      "title": "Plugins y temas para WebRadio",
-      "description": "Este catálogo lo gestiona el sitio web y está destinado únicamente a la aplicación de escritorio WebRadio. Solo son visibles públicamente las entradas aprobadas y publicadas.",
-      "errorTitle": "Vista previa del catálogo no disponible",
-      "errorBody": "La base de datos no está disponible en este momento. Aun así puedes llegar a los catálogos completos desde la navegación.",
-      "emptyTitle": "Aún no hay entradas en el catálogo del sitio",
-      "emptyBody": "Este catálogo lo gestiona el sitio web y es nuevo. No se muestran datos de ejemplo a propósito. Los temas incluidos y el SDK de plugins están documentados en el repositorio oficial.",
-      "latestPlugins": "Plugins más recientes",
-      "latestThemes": "Temas más recientes",
+      "eyebrow": "Extensiones",
+      "title": "Plugins y temas de la comunidad",
+      "description": "Extensiones aprobadas para WebRadio, gestionadas desde el catálogo del sitio.",
+      "errorTitle": "Extensiones en el catálogo",
+      "errorBody": "Gestiona plugins y temas en el catálogo. Abre el catálogo de plugins o de temas para ver todas las entradas aprobadas.",
+      "emptyTitle": "Aún no hay entradas en el catálogo",
+      "emptyBody": "En cuanto se apruebe una extensión, aparecerá aquí.",
+      "latestPlugins": "Plugins",
+      "latestThemes": "Temas",
       "emptyPlugins": "Aún no hay plugins publicados.",
       "emptyThemes": "Aún no hay temas publicados.",
       "viewAll": "Ver todo",
-      "by": "por {name}"
+      "by": "por {name}",
+      "details": "Detalles",
+      "noPreview": "Sin vista previa disponible",
+      "submitTitle": "Desarrolla tu propia extensión",
+      "submitBody": "Crea tus propios plugins o temas y amplía WebRadio con nuevas posibilidades.",
+      "submitCta": "Cómo enviarlo"
+    },
+    "underHood": {
+      "eyebrow": "Para desarrolladores",
+      "title": "Bajo el capó",
+      "description": "Detalles técnicos para curiosos y desarrolladores, explicados brevemente.",
+      "docsLabel": "Documentación oficial",
+      "sdkLabel": "SDK de plugins",
+      "sourceLabel": "Arquitectura",
+      "ffmpeg": {
+        "body": "FFmpeg decodifica los flujos de radio y entrega los datos de audio al reproductor."
+      },
+      "pcm": {
+        "body": "PCM es audio digital sin compresión. Los datos se procesan en este formato entre la decodificación y la salida."
+      },
+      "audioworklet": {
+        "body": "AudioWorklet reproduce el audio en el proceso del navegador de la aplicación, sin un elemento de audio HTML."
+      },
+      "capabilities": {
+        "body": "Los plugins deben solicitar sus permisos (capabilities). El núcleo comprueba cada solicitud y aplica los límites de seguridad."
+      },
+      "pluginSystem": {
+        "title": "Sistema de plugins",
+        "body": "Las extensiones tienen manifiestos, permisos y ciclos de vida definidos. Amplían la interfaz y las funciones sin modificar el núcleo."
+      },
+      "architecture": {
+        "title": "Arquitectura extensible",
+        "body": "Una aplicación Electron/React con capas separadas para núcleo, reproductor, plugins e interfaz."
+      }
+    },
+    "start": {
+      "eyebrow": "Primeros pasos",
+      "title": "Cómo empezar",
+      "description": "En tres pasos ya estás en el aire.",
+      "note": "En Linux, el AppImage se inicia directamente sin instalación. En Windows hay un instalador.",
+      "download": {
+        "title": "Descargar",
+        "body": "Descarga la versión adecuada para tu sistema operativo."
+      },
+      "install": {
+        "title": "Instalar",
+        "body": "Instala WebRadio o ejecuta directamente el AppImage en Linux."
+      },
+      "discover": {
+        "title": "Descubrir la radio",
+        "body": "Busca emisoras, crea favoritos y personaliza tu reproductor."
+      }
+    },
+    "release": {
+      "stable": "Estable",
+      "publishedOn": "Publicado el {date}",
+      "underReview": "Paquete en revisión",
+      "unavailable": "Los datos de las versiones no están disponibles en este momento. Las descargas oficiales están directamente en GitHub."
     },
     "releases": {
-      "eyebrow": "Descargas",
-      "title": "Versiones oficiales de GitHub",
-      "description": "Las versiones estables y las compilaciones beta se muestran por separado. Los enlaces de descarga provienen únicamente de los recursos de GitHub publicados.",
-      "all": "Todas las versiones",
-      "errorTitle": "Datos de versiones no disponibles",
-      "errorBody": "No se pudo consultar GitHub. No se muestran versiones sustitutas ni enlaces de descarga inventados.",
-      "emptyTitle": "Aún no hay versión pública",
-      "emptyBody": "GitHub no informa de versiones publicadas por ahora. Los borradores no se muestran.",
-      "github": "Versiones de GitHub",
       "stale": "GitHub no está disponible en este momento; se muestran los últimos datos públicos cargados.",
-      "fresh": "Cargado directamente desde GitHub. Los borradores y los metadatos de actualización no se muestran.",
-      "dateUnknown": "Fecha de publicación no disponible",
+      "fresh": "Cargado directamente desde GitHub. No se muestran borradores ni metadatos de actualización.",
+      "all": "Todas las versiones",
       "beta": "Beta"
+    },
+    "downloads": {
+      "eyebrow": "Descargas",
+      "title": "Descarga para tu sistema",
+      "description": "Elige el archivo adecuado. Todos los paquetes proceden de las versiones oficiales de GitHub.",
+      "allReleases": "Ver todas las versiones",
+      "platformWindows": "Windows",
+      "platformLinux": "Linux",
+      "platformArch": "Arch Linux (AUR/paquete)",
+      "winFormat": "Instalador (.exe)",
+      "winReq": "Windows x64",
+      "winHint": "Abre el archivo y sigue el instalador.",
+      "linuxFormat": "AppImage (.AppImage) y paquete Debian (.deb), si está incluido en la versión",
+      "linuxReq": "Linux x86_64; el AppImage requiere libfuse2",
+      "linuxHint": "Haz ejecutable el AppImage (chmod +x) y ejecútalo. Instala un .deb con tu gestor de paquetes.",
+      "archFormat": "Paquete Arch (.pkg.tar.zst)",
+      "archReq": "Arch Linux x86_64",
+      "archHint": "Instalar con pacman -U.",
+      "formatLabel": "Formato",
+      "requirementsLabel": "Requisitos",
+      "hintLabel": "Instalación",
+      "fileSize": "Tamaño del archivo",
+      "checksum": "Suma de comprobación SHA-256",
+      "noChecksum": "Sin suma de comprobación en los datos de la versión",
+      "download": "Descargar",
+      "downloadAria": "Descargar {platform}: {version}",
+      "signatureValue": "Firma digital: sin datos en la información de la versión",
+      "notInRelease": "No incluido en esta versión",
+      "betaSection": "Preversiones",
+      "betaDescription": "Las compilaciones beta y alfa están marcadas como preversiones.",
+      "security": {
+        "smartScreenTitle": "Windows SmartScreen",
+        "smartScreenBody": "SmartScreen puede avisar sobre descargas nuevas y desconocidas. Comprueba el archivo con la suma SHA-256 antes de abrirlo.",
+        "signatureTitle": "Firma digital",
+        "signatureBody": "Los datos de la versión no indican estado de firma. Confía en la suma de comprobación y en la fuente oficial de GitHub.",
+        "checksumTitle": "Verificar la suma de comprobación",
+        "checksumBody": "Compara la suma SHA-256 tras la descarga: sha256sum archivo (Linux) o certutil -hashfile archivo SHA256 (Windows).",
+        "sourceTitle": "Fuente oficial",
+        "sourceBody": "Todas las descargas enlazan directamente con los assets publicados en el repositorio de GitHub de WebRadio."
+      }
+    },
+    "faq": {
+      "eyebrow": "Preguntas frecuentes",
+      "title": "Preguntas y respuestas",
+      "description": "Respuestas breves y honestas sobre WebRadio.",
+      "q1": "¿WebRadio es gratuito?",
+      "a1": "Sí. WebRadio tiene licencia Apache-2.0 y es gratuito en Windows y Linux.",
+      "q2": "¿De dónde vienen las emisoras?",
+      "a2": "La búsqueda usa la API de Radio Browser. Los datos de emisoras y los flujos provienen de ese directorio público; WebRadio no opera su propio servicio de emisoras.",
+      "q3": "¿Qué ofrece la integración con YouTube?",
+      "a3": "El reproductor unificado añade YouTube como fuente junto a la radio, con reproducción, título, artwork y estado del proveedor comunes. Los plugins opcionales pueden añadir más funciones.",
+      "q4": "¿Hay una versión portable?",
+      "a4": "En Linux, el AppImage se inicia directamente sin instalación. En Windows hay un instalador; si se incluye un archivo portable se indica en la versión correspondiente.",
+      "q5": "¿Qué datos recopila WebRadio?",
+      "a5": "El sitio cuenta las visitas de forma anónima y agregada, sin cookies de analítica, sin direcciones IP en los datos de analítica y sin identificadores publicitarios; se respetan Do Not Track y Global Privacy Control. La aplicación de escritorio no envía telemetría sin tu acción. Los detalles están en la política de privacidad.",
+      "q6": "¿Qué sistemas operativos son compatibles?",
+      "a6": "Windows y Linux. En Linux hay AppImage, paquete Arch y, si está incluido en la versión, un paquete .deb. macOS no se ofrece por el momento.",
+      "q7": "¿Cómo puedo usar plugins y temas?",
+      "a7": "Encontrarás plugins y temas en el catálogo de este sitio. Los plugins están en su propia carpeta del directorio de extensiones; los temas se eligen en la aplicación.",
+      "q8": "¿Cómo puedo desarrollar mis propias extensiones?",
+      "a8": "Los SDK de plugins y temas documentan manifiestos, permisos e interfaces públicas. Envía tu extensión desde la página «Enviar plugin» y el área de desarrolladores."
     },
     "partners": {
       "eyebrow": "Red",
       "title": "Nuestros socios",
-      "description": "Empresas y organizaciones que acompañan a WebRadio. Solo se publican colaboraciones públicas y aprobadas.",
+      "description": "Empresas y organizaciones que acompañan a WebRadio. Solo se publican colaboraciones aprobadas y públicas.",
       "all": "Ver todos los socios"
     },
-    "docs": {
-      "eyebrow": "Documentación",
-      "title": "Una introducción a la aplicación, los plugins y los temas",
-      "body": "La documentación oficial describe la arquitectura, el SDK de plugins, el SDK de temas, las capacidades y las API públicas. Este sitio resume el estado del proyecto y remite a los documentos externos para los detalles.",
-      "official": "Documentación oficial",
-      "overview": "Resumen del proyecto"
-    },
-    "opensource": {
-      "title": "Código abierto en GitHub",
-      "body": "El código fuente de WebRadio está bajo Apache-2.0. Los errores y sugerencias van a los issues de GitHub; informa de las vulnerabilidades mediante la política de seguridad, no públicamente.",
-      "repository": "Repositorio",
-      "issues": "Issues",
-      "note": "La aplicación de escritorio está disponible públicamente. El catálogo del sitio para plugins y temas se modera por separado y solo contiene entradas aprobadas."
-    },
-    "links": {
-      "license": "Licencia Apache-2.0",
-      "contributing": "Contribuir",
-      "security": "Seguridad",
-      "privacy": "Privacidad de la aplicación"
-    },
-    "warning": {
-      "macos": "macOS aún no está disponible. No todas las versiones incluyen un paquete .deb; solo cuentan los archivos realmente adjuntos a cada versión."
+    "closing": {
+      "title": "¿Listo para tu radio?",
+      "body": "Descarga WebRadio y empieza con tu emisora favorita."
     }
   },
   "radioStation": {

@@ -72,7 +72,7 @@ async function MainNav({ t, locale }: { t: Translator; locale: Locale }) {
   const customItems = await getCustomNavItems(locale);
 
   return (
-    <nav aria-label={t('nav.main')} className="hidden items-center gap-1 md:flex">
+    <nav aria-label={t('nav.main')} className="hidden items-center gap-1 xl:flex">
       {items.map((item) => (
         <Link
           key={item.href}
@@ -192,13 +192,13 @@ export default function Header({ locale = DEFAULT_LOCALE }: { locale?: Locale })
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-7">
           <Brand locale={locale} />
-          <Suspense fallback={<nav aria-label={t('nav.main')} className="hidden md:block" />}>
+          <Suspense fallback={<nav aria-label={t('nav.main')} className="hidden xl:block" />}>
             <MainNav t={t} locale={locale} />
           </Suspense>
         </div>
 
         {/* Desktop Navigation - Right Side */}
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           <LanguageSelector variant="header" showLabel={false} />
 
           <a

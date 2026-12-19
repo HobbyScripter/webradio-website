@@ -24,6 +24,8 @@ export type PluginSummary = {
   downloads: number;
   latestVersion: string | null;
   updatedAt: string;
+  /** First preview screenshot, when the catalogue entry has one. */
+  imageUrl?: string | null;
 };
 
 export type PluginDetail = PluginSummary & {
@@ -59,6 +61,8 @@ export type ThemeSummary = {
   downloads: number;
   latestVersion: string | null;
   updatedAt: string;
+  /** First preview screenshot, when the catalogue entry has one. */
+  imageUrl?: string | null;
 };
 
 export type ThemeDetail = ThemeSummary & {
@@ -162,6 +166,9 @@ function fetchPluginList(input: {
   )
     .include('developer', (developer) => developer.select('displayName'))
     .include('tags', (tags) => tags.select('tag'))
+    .include('screenshots', (screenshots) =>
+      screenshots.select('url').orderBy((s) => s.order.asc()),
+    )
     .include('versions', (versions) => versions.select('version', 'isLatest'));
 
   if (input.sort === 'name') {
@@ -209,6 +216,9 @@ function fetchThemeList(input: {
   )
     .include('developer', (developer) => developer.select('displayName'))
     .include('tags', (tags) => tags.select('tag'))
+    .include('screenshots', (screenshots) =>
+      screenshots.select('url').orderBy((s) => s.order.asc()),
+    )
     .include('versions', (versions) => versions.select('version', 'isLatest'));
 
   if (input.sort === 'name') {
@@ -243,6 +253,7 @@ function toPluginSummary(row: PluginRow): PluginSummary {
     downloads: row.downloads,
     latestVersion: latestVersion(row.versions),
     updatedAt: row.updatedAt.toString(),
+    imageUrl: row.screenshots?.[0]?.url ?? null,
   };
 }
 
@@ -257,6 +268,7 @@ function toThemeSummary(row: ThemeRow): ThemeSummary {
     downloads: row.downloads,
     latestVersion: latestVersion(row.versions),
     updatedAt: row.updatedAt.toString(),
+    imageUrl: row.screenshots?.[0]?.url ?? null,
   };
 }
 
