@@ -145,7 +145,8 @@
     "developerArea": "Developer-Bereich",
     "developerAreaDesc": "Plugins und Themes verwalten",
     "loading": "Kontodaten werden geladen …",
-    "navRadioStations": "Meine Sender"
+    "navRadioStations": "Meine Sender",
+    "navNotifications": "Benachrichtigungen"
   },
   "auth": {
     "accountTitle": "Konto",
@@ -345,7 +346,8 @@
       "iconLabel": "Icon"
     },
     "navRadioStations": "Senderverzeichnis",
-    "navDataSources": "Datenquellen"
+    "navDataSources": "Datenquellen",
+    "navNotifications": "Benachrichtigungen"
   },
   "errors": {
     "title": "Ein Fehler ist aufgetreten",

@@ -145,7 +145,8 @@
     "developerArea": "Ontwikkelaarsomgeving",
     "developerAreaDesc": "Plug-ins en thema's beheren",
     "loading": "Accountgegevens worden geladen …",
-    "navRadioStations": "Mijn zenders"
+    "navRadioStations": "Mijn zenders",
+    "navNotifications": "Meldingen"
   },
   "auth": {
     "accountTitle": "Account",
@@ -345,7 +346,8 @@
       "iconLabel": "Pictogram"
     },
     "navRadioStations": "Zenderoverzicht",
-    "navDataSources": "Bronnen"
+    "navDataSources": "Bronnen",
+    "navNotifications": "Meldingen"
   },
   "errors": {
     "title": "Er is een fout opgetreden",

@@ -7,6 +7,7 @@ import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { passwordSchema } from '@/lib/validations';
 import { validatePassword } from '@/lib/password-policy';
 import { and, not } from '@prisma/orm-postgres/orm-client';
+import { notifySafely } from '@/lib/notifications/service';
 
 const changePasswordBodySchema = z.object({
   currentPassword: z.string().min(1, 'Bitte gib dein aktuelles Passwort ein.'),
@@ -110,6 +111,12 @@ export async function PUT(request: Request) {
     } catch {
       // Non-critical
     }
+
+    await notifySafely({
+      userId: session.user.id,
+      templateKey: 'security.password_changed',
+      linkPath: '/account/security',
+    }, 'account.password.notify');
 
     return NextResponse.json(
       { success: true, message: 'Passwort geändert.' },

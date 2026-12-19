@@ -14,6 +14,7 @@ import {
   CodeIcon,
   ServerIcon,
   RadioIcon,
+  BellIcon,
 } from '@/components/ui/icons';
 
 type LayoutProps = {
@@ -46,6 +47,8 @@ function iconFor(name: AccountNavIcon) {
       return <ServerIcon className="h-5 w-5" />;
     case 'radio':
       return <RadioIcon className="h-5 w-5" />;
+    case 'bell':
+      return <BellIcon className="h-5 w-5" />;
     default:
       return <UserIcon className="h-5 w-5" />;
   }

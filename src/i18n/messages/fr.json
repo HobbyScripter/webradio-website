@@ -145,7 +145,8 @@
     "developerArea": "Espace développeur",
     "developerAreaDesc": "Gérer les extensions et les thèmes",
     "loading": "Chargement des données du compte …",
-    "navRadioStations": "Mes stations"
+    "navRadioStations": "Mes stations",
+    "navNotifications": "Notifications"
   },
   "auth": {
     "accountTitle": "Compte",
@@ -345,7 +346,8 @@
       "iconLabel": "Icône"
     },
     "navRadioStations": "Annuaire des stations",
-    "navDataSources": "Sources de données"
+    "navDataSources": "Sources de données",
+    "navNotifications": "Notifications"
   },
   "errors": {
     "title": "Une erreur est survenue",

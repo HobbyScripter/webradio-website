@@ -45,6 +45,8 @@ import {
 import { getLegalDetails } from '@/lib/legal';
 import { renderLegalTemplate } from '@/lib/legal-template';
 import { LEGAL_PAGE_LABELS } from '@/lib/legal-labels';
+import { sendSystemAnnouncement, type SystemAnnouncementAudience } from '@/lib/notifications/service';
+import { NOTIFICATION_PRIORITIES, type NotificationPriority } from '@/lib/notifications/catalog';
 
 function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -95,7 +97,11 @@ async function localizedTarget(path: string): Promise<string> {
 }
 
 async function enforceLimit(
-  scope: 'moderationDecision' | 'contentWrite' | 'adminUserWrite',
+  scope:
+    | 'moderationDecision'
+    | 'contentWrite'
+    | 'adminUserWrite'
+    | 'notificationBroadcast',
   identifier: string,
 ): Promise<void> {
   const decision = await consumeRateLimitSafely({ scope, identifier });
@@ -798,4 +804,61 @@ export async function markPrivacyImpactAction(formData: FormData): Promise<void>
     target = failure('/admin/legal', error, 'action:admin:legal:privacy');
   }
   redirect(target);
+}
+
+// ---------------------------------------------------------------------------
+// Central system notifications
+// ---------------------------------------------------------------------------
+
+export async function sendSystemNotificationAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession('system.notifications.manage');
+  const message = readString(formData, 'message').trim();
+  const audienceRaw = readString(formData, 'audience');
+  const priorityRaw = readString(formData, 'priority');
+  const linkPath = readString(formData, 'linkPath').trim();
+  const dedupeKey = readString(formData, 'dedupeKey').trim();
+  const path = '/admin/notifications';
+  let target: string;
+
+  try {
+    await enforceLimit('notificationBroadcast', admin.id);
+
+    if (
+      !NOTIFICATION_PRIORITIES.includes(priorityRaw as NotificationPriority)
+    ) {
+      throw new AuthError('Ungültige Priorität.', 400, 'VALIDATION_ERROR');
+    }
+
+    let audience: SystemAnnouncementAudience;
+    if (audienceRaw === 'ALL') {
+      audience = { type: 'ALL' };
+    } else if (audienceRaw.startsWith('ROLE:')) {
+      const role = audienceRaw.slice('ROLE:'.length);
+      if (!['USER', 'DEVELOPER', 'ADMIN', 'SYSTEM_ADMIN'].includes(role)) {
+        throw new AuthError('Ungültige Empfängergruppe.', 400, 'VALIDATION_ERROR');
+      }
+      audience = {
+        type: 'ROLE',
+        role: role as 'USER' | 'DEVELOPER' | 'ADMIN' | 'SYSTEM_ADMIN',
+      };
+    } else {
+      throw new AuthError('Ungültige Empfängergruppe.', 400, 'VALIDATION_ERROR');
+    }
+
+    const result = await sendSystemAnnouncement({
+      actorId: admin.id,
+      message,
+      audience,
+      priority: priorityRaw as NotificationPriority,
+      linkPath: linkPath || null,
+      dedupeKey: dedupeKey || null,
+    });
+
+    revalidatePath('/admin/notifications');
+    target = `/admin/notifications?sent=1&recipients=${result.recipients}&created=${result.created}`;
+  } catch (error) {
+    target = failure(path, error, 'action:admin:notifications:send');
+  }
+
+  redirect(await localizedTarget(target));
 }

@@ -8,6 +8,7 @@
 import { db } from './db';
 import { hashPassword, AuthError, ForbiddenError, NotFoundError, UnauthorizedError, hasRole } from './auth-service';
 import { isAccountAccessible } from './roles';
+import { notifySafely } from './notifications/service';
 import type { Role } from './validations';
 import {
   consumeEmailVerificationToken,
@@ -91,7 +92,15 @@ export async function resetPasswordWithToken(
 ): Promise<boolean> {
   const passwordHash = await hashPassword(newPassword);
   const result = await consumePasswordResetToken(rawToken, passwordHash);
-  return result !== null;
+  if (result !== null) {
+    await notifySafely({
+      userId: result.userId,
+      templateKey: 'security.password_reset_completed',
+      linkPath: '/account/security',
+    }, 'account.reset.notify');
+    return true;
+  }
+  return false;
 }
 
 /**

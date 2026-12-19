@@ -19,6 +19,7 @@ import {
 import { ConflictError as BaseConflictError } from './developer-catalog-service';
 import { applyTakedownInTransaction } from './catalog-moderation-service';
 import { suspendAccount } from './account-suspension';
+import { notifySafely } from './notifications/service';
 import { hasRole, isAccountAccessible } from './roles';
 import type { Role } from './validations';
 
@@ -349,7 +350,7 @@ export async function dismissReport(input: {
 }): Promise<void> {
   const notes = normalizeNotes(input.notes);
 
-  await db.transaction(async (tx) => {
+  const reporterId = await db.transaction(async (tx) => {
     await resolveActingAdmin(tx, input.actorId);
     const report = await closeReport(tx, {
       reportId: input.reportId,
@@ -365,7 +366,15 @@ export async function dismissReport(input: {
       ipAddress: input.ipAddress,
       userAgent: input.userAgent,
     });
+    return report.reporterId;
   });
+
+  await notifySafely({
+    userId: reporterId,
+    templateKey: 'moderation.report_dismissed',
+    linkPath: '/account',
+    dedupeKey: `report:dismissed:${input.reportId}`,
+  }, 'report.dismiss.notify');
 }
 
 /**
@@ -382,7 +391,7 @@ export async function removeReportedContent(input: {
 }): Promise<void> {
   const notes = normalizeNotes(input.notes);
 
-  await db.transaction(async (tx) => {
+  const notice = await db.transaction(async (tx) => {
     await resolveActingAdmin(tx, input.actorId);
 
     const report = await tx.orm.public.ContentReport.first({ id: input.reportId });
@@ -425,7 +434,23 @@ export async function removeReportedContent(input: {
       ipAddress: input.ipAddress,
       userAgent: input.userAgent,
     });
+    return { reporterId: report.reporterId, ownerUserId: target.ownerUserId, label: target.label, reportId: report.id };
   });
+
+  await notifySafely({
+    userId: notice.reporterId,
+    templateKey: 'moderation.report_resolved',
+    linkPath: '/account',
+    dedupeKey: `report:resolved:${notice.reportId}`,
+  }, 'report.remove.notify');
+  if (notice.ownerUserId) {
+    await notifySafely({
+      userId: notice.ownerUserId,
+      templateKey: 'moderation.content_removed',
+      params: { name: notice.label, reason: notes },
+      dedupeKey: `report:content_removed:${notice.reportId}`,
+    }, 'report.remove.notify');
+  }
 }
 
 /**
@@ -442,7 +467,7 @@ export async function warnReportedAccount(input: {
 }): Promise<void> {
   const notes = normalizeNotes(input.notes);
 
-  await db.transaction(async (tx) => {
+  const notice = await db.transaction(async (tx) => {
     await resolveActingAdmin(tx, input.actorId);
 
     const report = await tx.orm.public.ContentReport.first({ id: input.reportId });
@@ -490,7 +515,22 @@ export async function warnReportedAccount(input: {
       ipAddress: input.ipAddress,
       userAgent: input.userAgent,
     });
+    return { reporterId: report.reporterId, ownerUserId: target.ownerUserId, reportId: report.id };
   });
+
+  await notifySafely({
+    userId: notice.reporterId,
+    templateKey: 'moderation.report_resolved',
+    linkPath: '/account',
+    dedupeKey: `report:resolved:${notice.reportId}`,
+  }, 'report.warn.notify');
+  await notifySafely({
+    userId: notice.ownerUserId,
+    templateKey: 'moderation.warning',
+    params: { reason: notes },
+    linkPath: '/account',
+    dedupeKey: `report:warning:${notice.reportId}`,
+  }, 'report.warn.notify');
 }
 
 export type AccountWarning = {
@@ -622,4 +662,11 @@ export async function suspendReportedAccount(input: {
       userAgent: input.userAgent,
     });
   });
+
+  await notifySafely({
+    userId: report.reporterId,
+    templateKey: 'moderation.report_resolved',
+    linkPath: '/account',
+    dedupeKey: `report:resolved:${report.id}`,
+  }, 'report.suspend.notify');
 }

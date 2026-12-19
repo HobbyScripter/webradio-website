@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { hasRole } from '@/lib/roles';
+import { getEffectivePermissions } from '@/lib/permission-service';
+import { hasPermissionKey } from '@/lib/permissions';
 import Header from '@/components/public/Header';
 import Footer from '@/components/public/Footer';
 import DashboardNav, { type DashboardNavItem } from '@/components/dashboard/DashboardNav';
@@ -25,6 +27,7 @@ import {
   GlobeIcon,
   SettingsIcon,
   DatabaseIcon,
+  BellIcon,
 } from '@/components/ui/icons';
 
 type LayoutProps = {
@@ -71,6 +74,9 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
     );
   }
 
+  const effective = await getEffectivePermissions(session.user);
+  const canManageNotifications = hasPermissionKey(effective, 'system.notifications.manage');
+
   const adminNavItems: DashboardNavItem[] = [
     { label: t('admin.navDashboard'), href: '/admin', icon: <HomeIcon className="h-5 w-5" />, exact: true },
     { label: t('admin.navUsers'), href: '/admin/users', icon: <UserIcon className="h-5 w-5" /> },
@@ -82,6 +88,9 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
       icon: <UserIcon className="h-5 w-5" />,
     },
     { label: t('admin.navNews'), href: '/admin/news', icon: <NewsIcon className="h-5 w-5" /> },
+    ...(canManageNotifications
+      ? [{ label: t('admin.navNotifications'), href: '/admin/notifications', icon: <BellIcon className="h-5 w-5" /> }]
+      : []),
     {
       label: t('admin.navRadioStations'),
       href: '/admin/radio-stations',

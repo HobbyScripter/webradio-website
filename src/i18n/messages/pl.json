@@ -145,7 +145,8 @@
     "developerArea": "Strefa dewelopera",
     "developerAreaDesc": "Zarządzaj wtyczkami i motywami",
     "loading": "Ładowanie danych konta …",
-    "navRadioStations": "Moje stacje"
+    "navRadioStations": "Moje stacje",
+    "navNotifications": "Powiadomienia"
   },
   "auth": {
     "accountTitle": "Konto",
@@ -345,7 +346,8 @@
       "iconLabel": "Ikona"
     },
     "navRadioStations": "Katalog stacji",
-    "navDataSources": "Źródła danych"
+    "navDataSources": "Źródła danych",
+    "navNotifications": "Powiadomienia"
   },
   "errors": {
     "title": "Wystąpił błąd",

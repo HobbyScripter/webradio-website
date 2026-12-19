@@ -30,6 +30,7 @@ import {
   type MessageRow,
 } from './policy';
 import { NotificationService, resolveSubmissionRecipient } from './notification-service';
+import { notifySafely } from '@/lib/notifications/service';
 import { StreamSecurityService } from './stream-security';
 
 const optionalText = (max: number) =>
@@ -372,7 +373,7 @@ export class RadioStationService {
     const now = Temporal.Now.instant();
     const reason = input.reason?.trim() || this.defaultReason(action);
 
-    await db.orm.public.RadioStationModeration.create({
+    const moderationRow = await db.orm.public.RadioStationModeration.create({
       stationId: station.id,
       action,
       reason,
@@ -460,6 +461,7 @@ export class RadioStationService {
       reason,
       message: input.message?.trim(),
       suspendedUntil: input.suspendedUntil ?? null,
+      moderationId: moderationRow.id,
     });
 
     return updated;
@@ -549,6 +551,7 @@ export class RadioStationService {
     reason: string;
     message?: string;
     suspendedUntil: Temporal.Instant | null;
+    moderationId: string;
   }): Promise<void> {
     try {
       const recipient = await resolveSubmissionRecipient({
@@ -602,6 +605,69 @@ export class RadioStationService {
         '[radio-stations] moderation notification failed',
         error instanceof Error ? error.name : 'unknown',
       );
+    }
+
+    const linkedUserId = input.latestSubmission?.userId ?? input.station.submittedBy;
+    if (linkedUserId) {
+      const dedupeKey = `radio:moderation:${input.moderationId}`;
+      const linkPath = '/account/radio-stations';
+      const stationName = input.station.name;
+      switch (input.action) {
+        case 'APPROVE':
+        case 'RESTORE':
+          await notifySafely({
+            userId: linkedUserId,
+            templateKey: 'radio.approved',
+            params: { station: stationName },
+            linkPath,
+            dedupeKey,
+          }, 'radio-stations.in-app.notify');
+          break;
+        case 'REJECT':
+          await notifySafely({
+            userId: linkedUserId,
+            templateKey: 'radio.rejected',
+            params: { station: stationName, reason: input.reason },
+            linkPath,
+            dedupeKey,
+          }, 'radio-stations.in-app.notify');
+          break;
+        case 'SUSPEND':
+          await notifySafely({
+            userId: linkedUserId,
+            templateKey: 'radio.suspended',
+            params: { station: stationName, reason: input.reason },
+            linkPath,
+            dedupeKey,
+          }, 'radio-stations.in-app.notify');
+          break;
+        case 'LIFT_SUSPENSION':
+          await notifySafely({
+            userId: linkedUserId,
+            templateKey: 'radio.suspension_lifted',
+            params: { station: stationName },
+            linkPath,
+            dedupeKey,
+          }, 'radio-stations.in-app.notify');
+          break;
+        case 'REQUEST_INFORMATION':
+          await notifySafely({
+            userId: linkedUserId,
+            templateKey: 'radio.info_requested',
+            params: { station: stationName, message: input.message ?? input.reason },
+            linkPath,
+            dedupeKey,
+          }, 'radio-stations.in-app.notify');
+          break;
+        default:
+          await notifySafely({
+            userId: linkedUserId,
+            templateKey: 'radio.status_changed',
+            params: { station: stationName, status: input.station.status },
+            linkPath,
+            dedupeKey,
+          }, 'radio-stations.in-app.notify');
+      }
     }
   }
 

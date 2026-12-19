@@ -10,6 +10,7 @@
  * audit entry inside the same transaction as the data change.
  */
 import { db } from './db';
+import { notifySafely } from './notifications/service';
 import {
   AuthError,
   ForbiddenError,
@@ -837,7 +838,7 @@ export async function decideCatalogEntry(input: {
     );
   }
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const actor = await tx.orm.public.User.first({ id: input.actorId });
     if (!actor) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
@@ -912,6 +913,31 @@ export async function decideCatalogEntry(input: {
 
     return { id: entry.id, status: outcome.status, isPublished: outcome.isPublished };
   });
+
+  try {
+    const entry =
+      input.kind === 'PLUGIN'
+        ? await db.orm.public.Plugin.first({ id: input.entryId })
+        : await db.orm.public.Theme.first({ id: input.entryId });
+    if (entry) {
+      const templateKey =
+        input.decision === 'APPROVED'
+          ? 'store.approved'
+          : input.decision === 'REJECTED'
+            ? 'store.rejected'
+            : 'store.changes_requested';
+      await notifySafely({
+        userId: entry.developerId,
+        templateKey,
+        params: { name: entry.name, reason: input.notes?.trim() || '—' },
+        linkPath: '/developer',
+        dedupeKey: `store:review:${entry.id}:${result.status}:${result.isPublished ? 'published' : 'unpublished'}:${Temporal.Now.instant().epochMilliseconds}`,
+      }, 'catalog.review.notify');
+    }
+  } catch (error) {
+    console.error('[catalog.review] notification failed', error instanceof Error ? error.name : 'unknown');
+  }
+  return result;
 }
 
 /**

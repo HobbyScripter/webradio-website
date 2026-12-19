@@ -24,6 +24,7 @@ import {
   lockPrivilegedUsers,
 } from './auth-service';
 import { isAccountAccessible } from './roles';
+import { notifySafely } from './notifications/service';
 export * from './account-service';
 
 export const SUSPENSION_REASON_MIN_LENGTH = 10;
@@ -99,7 +100,7 @@ export async function suspendAccount(input: SuspensionInput): Promise<{
 }> {
   const reason = normalizeReason(input.reason);
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const { actor, privileged } = await resolveActingAdmin(tx, input.actorId);
 
     if (input.actorId === input.targetUserId) {
@@ -177,6 +178,14 @@ export async function suspendAccount(input: SuspensionInput): Promise<{
 
     return { id: target.id, suspendedUntil };
   });
+
+  await notifySafely({
+    userId: result.id,
+    templateKey: 'account.suspended',
+    params: { reason },
+    dedupeKey: `account:suspended:${result.id}:${Temporal.Now.instant().epochMilliseconds}`,
+  }, 'account.suspension.notify');
+  return result;
 }
 
 /**
@@ -192,7 +201,7 @@ export async function liftSuspension(input: {
 }): Promise<{ id: string }> {
   const reason = normalizeReason(input.reason);
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const { actor } = await resolveActingAdmin(tx, input.actorId);
 
     const target = await tx.orm.public.User.first({ id: input.targetUserId });
@@ -239,4 +248,11 @@ export async function liftSuspension(input: {
 
     return { id: target.id };
   });
+
+  await notifySafely({
+    userId: result.id,
+    templateKey: 'account.suspension_lifted',
+    dedupeKey: `account:suspension_lifted:${result.id}:${Temporal.Now.instant().epochMilliseconds}`,
+  }, 'account.suspension.notify');
+  return result;
 }

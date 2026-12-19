@@ -17,6 +17,7 @@
  * renders, but it can not revoke a URL someone already knows.
  */
 import { db } from './db';
+import { notifySafely } from './notifications/service';
 import {
   AuthError,
   ForbiddenError,
@@ -125,7 +126,7 @@ export async function removeCatalogEntry(input: {
   ipAddress?: string;
   userAgent?: string;
 }): Promise<{ id: string; statusBefore: string }> {
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const actor = await tx.orm.public.User.first({ id: input.actorId });
     if (!actor) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
@@ -138,4 +139,23 @@ export async function removeCatalogEntry(input: {
 
     return applyTakedownInTransaction(tx, input);
   });
+
+  try {
+    const entry =
+      input.kind === 'PLUGIN'
+        ? await db.orm.public.Plugin.first({ id: input.entryId })
+        : await db.orm.public.Theme.first({ id: input.entryId });
+    if (entry) {
+      await notifySafely({
+        userId: entry.developerId,
+        templateKey: 'store.removed',
+        params: { name: entry.name, reason: input.notes?.trim() || '—' },
+        linkPath: '/developer',
+        dedupeKey: `store:removed:${result.id}`,
+      }, 'catalog.takedown.notify');
+    }
+  } catch (error) {
+    console.error('[catalog.takedown] notification failed', error instanceof Error ? error.name : 'unknown');
+  }
+  return result;
 }

@@ -17,7 +17,9 @@ import {
   ServerIcon,
   ChevronRightIcon,
   RadioIcon,
+  BellIcon,
 } from '@/components/ui/icons';
+import NotificationBell from '@/components/notifications/NotificationBell';
 import { PRODUCT_REPOSITORY_URL } from '@/lib/site';
 import { getAccountNavItems, ROLE_LABEL_KEYS, type AccountNavIcon } from '@/lib/roles';
 import type { Role } from '@/lib/validations';
@@ -41,6 +43,7 @@ type MobileMenuProps = {
   userRole?: Role;
   /** Kept for layout parity; the menu itself translates through the provider. */
   locale?: Locale;
+  unreadNotificationCount?: number;
 };
 
 const ROLE_COLORS: Record<Role, string> = {
@@ -56,6 +59,7 @@ export default function MobileMenu({
   isAuthenticated = false,
   userEmail = '',
   userRole = 'USER',
+  unreadNotificationCount = 0,
 }: MobileMenuProps) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -96,6 +100,8 @@ export default function MobileMenu({
         return <ServerIcon className="h-4 w-4" />;
       case 'radio':
         return <RadioIcon className="h-4 w-4" />;
+      case 'bell':
+        return <BellIcon className="h-4 w-4" />;
       default:
         return <UserIcon className="h-4 w-4" />;
     }
@@ -106,6 +112,9 @@ export default function MobileMenu({
 
   return (
     <div className="flex items-center gap-1 xl:hidden">
+      {isAuthenticated ? (
+        <NotificationBell initialUnreadCount={unreadNotificationCount} variant="mobile" />
+      ) : null}
       <button
         ref={toggleRef}
         type="button"
