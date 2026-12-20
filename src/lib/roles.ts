@@ -84,7 +84,8 @@ export type AccountNavIcon =
   | 'code'
   | 'server'
   | 'logout'
-  | 'radio';
+  | 'radio'
+  | 'bell';
 
 export type AccountNavItem = {
   key: string;
@@ -105,6 +106,13 @@ export const ACCOUNT_NAV_ITEMS: readonly AccountNavItem[] = [
     labelKey: 'account.navOverview',
     href: '/account',
     icon: 'user',
+    requiredRole: 'USER',
+  },
+  {
+    key: 'notifications',
+    labelKey: 'account.navNotifications',
+    href: '/account/notifications',
+    icon: 'bell',
     requiredRole: 'USER',
   },
   {

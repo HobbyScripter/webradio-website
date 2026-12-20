@@ -4,6 +4,7 @@ import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { verifyPassword } from '@/lib/auth-service';
 import { errorResponse } from '@/lib/api-response';
+import { notifySafely } from '@/lib/notifications/service';
 
 const profileSchema = z.object({
   name: z.string().max(100).nullable().optional(),
@@ -130,6 +131,14 @@ export async function PUT(request: Request) {
       });
     } catch {
       // Non-critical
+    }
+
+    if (emailChanged) {
+      await notifySafely({
+        userId: session.user.id,
+        templateKey: 'security.email_changed',
+        linkPath: '/account/security',
+      }, 'account.profile.notify');
     }
 
     return NextResponse.json(

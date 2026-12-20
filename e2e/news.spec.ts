@@ -161,12 +161,20 @@ test('creates a scheduled article with a cover and an inline image', async () =>
   await admin.keyboard.press('Control+End');
   await admin.keyboard.type('\n\nSchlussabsatz des E2E-Artikels.');
 
-  await admin.check('input[name="publishMode"][value="schedule"]');
-  await admin.fill('#scheduledPublishAt', nextMinuteLocal());
   await admin.click('button[type="submit"]');
 
   await admin.waitForURL(new RegExp(`/admin/news/${SCHEDULED_SLUG}/edit`));
-  await expect(admin.getByRole('status')).toContainText('Artikel gespeichert.');
+  await expect(admin.getByRole('status')).toContainText('Artikel als Entwurf gespeichert.');
+  await expect(admin.getByText('Entwurf', { exact: true }).first()).toBeVisible();
+
+  // New articles start as drafts: submit, approve, then plan the publication.
+  await admin.getByRole('button', { name: 'Zur Prüfung einreichen' }).click();
+  await expect(admin.getByRole('status')).toContainText('Artikel zur Prüfung eingereicht.');
+  await admin.getByRole('button', { name: 'Freigeben' }).click();
+  await expect(admin.getByRole('status')).toContainText('Artikel freigegeben.');
+  await admin.fill('#schedule-at', nextMinuteLocal());
+  await admin.getByRole('button', { name: 'Termin speichern' }).click();
+  await expect(admin.getByRole('status')).toContainText('Veröffentlichung ist geplant.');
   await expect(admin.getByText('Geplant', { exact: true }).first()).toBeVisible();
 });
 
@@ -236,7 +244,7 @@ test('publishes the scheduled article on demand and archives it again', async ({
   // The article is already visible, but its stored status is still SCHEDULED
   // until the schedule job runs. Archiving is only allowed from PUBLISHED, so
   // publish it explicitly first.
-  await admin.getByRole('button', { name: 'Jetzt veröffentlichen' }).click();
+  await admin.getByRole('button', { name: 'Jetzt veröffentlichen' }).first().click();
   await expect(admin.getByRole('status')).toContainText('Artikel ist jetzt veröffentlicht.');
 
   await admin.getByRole('button', { name: 'Archivieren' }).first().click();

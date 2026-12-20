@@ -3,6 +3,8 @@ import { requireAdminSession } from '@/lib/server-auth';
 import NewsForm from '@/components/dashboard/NewsForm';
 import { createNewsAction } from '@/app/[locale]/(admin)/admin/actions';
 import { listNewsMedia } from '@/lib/news/media-service';
+import { listActiveNewsCategories } from '@/lib/news/categories';
+import { listNewsAuthorOptions } from '@/lib/news-service';
 import { ArrowLeftIcon } from '@/components/ui/icons';
 
 // Session-guarded page: renders on demand instead of being prerendered.
@@ -16,7 +18,11 @@ export default async function CreateNewsPage({
   const { error } = await searchParams;
   await requireAdminSession();
 
-  const media = await listNewsMedia();
+  const [media, categories, authors] = await Promise.all([
+    listNewsMedia(),
+    listActiveNewsCategories(),
+    listNewsAuthorOptions(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -31,12 +37,19 @@ export default async function CreateNewsPage({
       <div className="max-w-3xl">
         <h1 className="text-2xl font-bold tracking-tight text-white">Neuer News-Artikel</h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Der Artikel wird als Entwurf gespeichert und erst nach dem Veröffentlichen sichtbar.
+          Der Artikel startet immer als Entwurf. Sichtbar wird er erst nach Prüfung, Freigabe und
+          Veröffentlichung.
         </p>
 
         <NewsForm
           action={createNewsAction}
           mode="create"
+          categories={categories.map((category) => ({
+            id: category.id,
+            name: category.name,
+            isActive: category.isActive,
+          }))}
+          authors={authors}
           mediaLibrary={media.map((item) => ({
             id: item.id,
             url: item.url,

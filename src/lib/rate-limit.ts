@@ -75,6 +75,11 @@ export const RATE_LIMITS = {
   // signed-in submissions per account, so a script cannot flood the queue.
   stationSubmissionIp: { limit: 5, windowSeconds: 60 * 60 },
   stationSubmissionAccount: { limit: 10, windowSeconds: 60 * 60 },
+  // Notification inbox actions and settings, per account.
+  notificationRead: { limit: 300, windowSeconds: 10 * 60 },
+  notificationPreference: { limit: 60, windowSeconds: 10 * 60 },
+  // Administrative broadcasts (per admin account).
+  notificationBroadcast: { limit: 20, windowSeconds: 10 * 60 },
 } as const satisfies Record<string, RateLimitPolicy>;
 
 export type RateLimitScope = keyof typeof RATE_LIMITS;

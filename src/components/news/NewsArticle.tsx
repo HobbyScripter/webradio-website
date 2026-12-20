@@ -3,6 +3,8 @@ import Link from '@/i18n/navigation';
 import type { NewsBlock, NewsInline } from '@/lib/news/content';
 import { parseNewsContent } from '@/lib/news/content';
 import type { NewsCoverView, NewsMediaView } from '@/lib/catalog';
+import { CategoryIcon } from '@/components/news/CategoryIcon';
+import { DEFAULT_NEWS_CATEGORY_COLOR } from '@/lib/news/category-meta';
 import { formatDate } from '@/lib/format';
 import { CalendarIcon, ArrowRightIcon } from '@/components/ui/icons';
 
@@ -196,6 +198,18 @@ export type NewsArticleData = {
   publishedAt: string | null;
   cover: NewsCoverView | null;
   media: Record<string, NewsMediaView>;
+  isFeatured?: boolean;
+  category?: {
+    slug: string;
+    name: string;
+    description?: string | null;
+    icon?: string | null;
+    color?: string | null;
+    image?: { url: string; alt: string } | null;
+    isActive?: boolean;
+  } | null;
+  authorName?: string | null;
+  translationFallback?: boolean;
 };
 
 /**
@@ -246,16 +260,42 @@ export function NewsArticle({
         </nav>
       ) : null}
 
-      {formatDate(article.publishedAt) ? (
-        <p className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
-          <CalendarIcon className="h-3.5 w-3.5" />
-          {formatDate(article.publishedAt)}
-        </p>
-      ) : null}
+      <div className="flex flex-wrap items-center gap-2.5 text-xs text-zinc-500">
+        {article.isFeatured ? (
+          <span className="rounded-full bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-violet-200">
+            Hervorgehoben
+          </span>
+        ) : null}
+        {article.category ? (
+          <Link
+            href={
+              article.category.isActive === false
+                ? `/news?category=${encodeURIComponent(article.category.slug)}`
+                : `/news/category/${encodeURIComponent(article.category.slug)}`
+            }
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300 transition-colors hover:text-white"
+            style={{ color: article.category.color ?? undefined }}
+          >
+            <CategoryIcon name={article.category.icon} className="h-3.5 w-3.5" />
+            {article.category.name}
+          </Link>
+        ) : null}
+        {formatDate(article.publishedAt) ? (
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarIcon className="h-3.5 w-3.5" />
+            {formatDate(article.publishedAt)}
+          </span>
+        ) : null}
+        {article.authorName ? <span>von {article.authorName}</span> : null}
+      </div>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
         {article.title}
       </h1>
+
+      {article.translationFallback ? (
+        <p className="mt-3 text-xs text-zinc-500">Übersetzung fehlt – deutscher Originaltext.</p>
+      ) : null}
 
       {article.summary ? (
         <p className="mt-4 text-base leading-relaxed text-zinc-400">{article.summary}</p>
@@ -265,6 +305,65 @@ export function NewsArticle({
         <div className="mt-8">
           <NewsCoverImage cover={article.cover} priority />
         </div>
+      ) : null}
+
+      {article.category && (article.category.description || article.category.image) ? (
+        <aside
+          aria-label="Kategorieinformationen"
+          className="mt-8 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02]"
+          style={{ borderColor: `${article.category.color ?? DEFAULT_NEWS_CATEGORY_COLOR}33` }}
+        >
+          <div className="flex flex-col gap-4 sm:flex-row">
+            {article.category.image ? (
+              <div className="relative aspect-[16/9] w-full shrink-0 bg-white/[0.03] sm:aspect-square sm:w-36">
+                <Image
+                  src={article.category.image.url}
+                  alt={article.category.image.alt}
+                  fill
+                  sizes="(min-width: 640px) 9rem, 100vw"
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
+            ) : null}
+            <div className="min-w-0 p-4 sm:py-4 sm:pr-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-zinc-950/50"
+                  style={{ color: article.category.color ?? DEFAULT_NEWS_CATEGORY_COLOR }}
+                >
+                  <CategoryIcon name={article.category.icon} className="h-4 w-4" />
+                </span>
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  Kategorie
+                </p>
+                {article.category.isActive !== false ? (
+                  <Link
+                    href={`/news/category/${encodeURIComponent(article.category.slug)}`}
+                    className="text-sm font-semibold text-white transition-colors hover:text-violet-200"
+                  >
+                    {article.category.name}
+                  </Link>
+                ) : (
+                  <span className="text-sm font-semibold text-white">{article.category.name}</span>
+                )}
+              </div>
+              {article.category.description ? (
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  {article.category.description}
+                </p>
+              ) : null}
+              {article.category.isActive !== false ? (
+                <Link
+                  href={`/news/category/${encodeURIComponent(article.category.slug)}`}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition-colors hover:text-violet-200"
+                >
+                  Alle Beiträge dieser Kategorie <ArrowRightIcon className="h-3.5 w-3.5" />
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        </aside>
       ) : null}
 
       <div className="mt-8 border-t border-white/[0.07] pt-8">

@@ -145,7 +145,8 @@
     "developerArea": "Ontwikkelaarsomgeving",
     "developerAreaDesc": "Plug-ins en thema's beheren",
     "loading": "Accountgegevens worden geladen …",
-    "navRadioStations": "Mijn zenders"
+    "navRadioStations": "Mijn zenders",
+    "navNotifications": "Meldingen"
   },
   "auth": {
     "accountTitle": "Account",
@@ -345,7 +346,8 @@
       "iconLabel": "Pictogram"
     },
     "navRadioStations": "Zenderoverzicht",
-    "navDataSources": "Bronnen"
+    "navDataSources": "Bronnen",
+    "navNotifications": "Meldingen"
   },
   "errors": {
     "title": "Er is een fout opgetreden",
@@ -388,100 +390,217 @@
   },
   "home": {
     "hero": {
-      "titleLead": "Jouw internetradio voor de",
-      "titleAccent": "desktop",
-      "subtitle": "WebRadio combineert zoeken naar zenders wereldwijd, favorieten en een aanpasbare interface in één opensource-applicatie voor Windows en Linux. Breid het uit met plugins en thema's – of bouw je eigen.",
-      "download": "WebRadio downloaden",
-      "docs": "Documentatie",
-      "platforms": "Platformen",
-      "license": "Licentie",
-      "extensions": "Extensies"
+      "titleLead": "Jouw radiowereld.",
+      "titleAccent": "Eén speler.",
+      "subtitle": "Ontdek radiostations van over de hele wereld, beheer je favorieten en geef je speler vorm met thema’s en plugins.",
+      "downloadFor": "Downloaden voor {os} (v{version})",
+      "downloadGeneric": "Downloads openen",
+      "allPlatforms": "Alle platformen",
+      "fileSize": "{size}",
+      "platformNote": "WebRadio is beschikbaar voor Windows en Linux. macOS wordt momenteel niet aangeboden.",
+      "screenshotAlt": "Voorbeeld van de WebRadio-desktopapp",
+      "screenshotPlaceholderTitle": "Screenshot van de app volgt",
+      "screenshotPlaceholderBody": "Dit frame is voorbereid op een echte afbeelding van de desktopapp.",
+      "windowLabel": "WebRadio Desktop",
+      "screenshotCaption": "WebRadio Desktop – voorbeeld"
     },
-    "features": {
-      "eyebrow": "Functies",
-      "title": "Luisteren. Aanpassen. Uitbreiden.",
-      "description": "De onderstaande functies zijn in de WebRadio-desktopapp geïmplementeerd – niet alleen gepland.",
+    "trust": {
+      "openSource": "Open source",
+      "openSourceDetail": "Broncode op GitHub",
+      "license": "Apache-2.0",
+      "licenseDetail": "Vrije licentie",
+      "noTrackers": "Geen trackers",
+      "noTrackersDetail": "Geen analytische cookies, geen advertentie-IDs, geen trackers van derden",
+      "latest": "Huidige versie {version}",
+      "published": "Gepubliceerd op {date}",
+      "versionUnavailable": "Huidige versie op GitHub",
+      "publishedUnknown": "Publicatiedatum niet beschikbaar"
+    },
+    "benefits": {
+      "eyebrow": "Voor luisteraars",
+      "title": "Dit kan WebRadio vandaag",
+      "description": "Alles wat je nodig hebt om te luisteren – zonder technische kennis.",
       "stations": {
-        "title": "Zenders van over de hele wereld",
-        "body": "Doorzoek internetradiostations via de Radio Browser API en filter op land en genre. Favorieten en geschiedenis maken recent beluisterde zenders snel terug te vinden."
+        "title": "Radiostations van over de hele wereld",
+        "body": "Doorzoek zenders uit veel landen, genres en onderwerpen en ontdek nieuwe programma’s."
       },
-      "audio": {
-        "title": "Native audiopipeline",
-        "body": "Streams lopen via FFmpeg, worden als PCM verwerkt en via een AudioWorklet-pipeline weergegeven – geen HTML-audio-element als centrale afspeeloplossing."
+      "personal": {
+        "title": "Jouw persoonlijke radiowereld",
+        "body": "Sla favorieten op, vind recent beluisterde zenders terug en bereik je favoriete zenders snel."
       },
-      "plugins": {
-        "title": "Uitbreidbaar met plugins",
-        "body": "Het pluginsysteem kent manifests, capabilities, permissions, lifecycle, opslag, navigatie en UI-uitbreidingen. Capabilities worden door de core gecontroleerd."
-      },
-      "themes": {
-        "title": "Thema's voor je interface",
-        "body": "Thema's zijn gebaseerd op CSS-variabelen en themapakketten. Meegeleverd zijn onder meer default, dark en neon; eigen themapakketten zijn mogelijk."
-      },
-      "player": {
-        "title": "Eén speler voor alle bronnen",
-        "body": "De unified player bundelt radio en integraties zoals YouTube achter één API voor weergave, titels, artwork en providerstatus."
-      },
-      "presence": {
-        "title": "Favorieten, geschiedenis & rich presence",
-        "body": "Opgeslagen zenders, recent beluisterd en Discord rich presence met de huidige zender en songtitel. Updates lopen via het stable-, beta- of alfakanaal."
+      "style": {
+        "title": "Jouw speler, jouw stijl",
+        "body": "Pas het uiterlijk aan met thema’s en breid WebRadio uit met plugins."
       }
     },
-    "audiences": {
-      "listeners": {
-        "title": "Voor luisteraars",
-        "body": "Zenders zoeken, favorieten opslaan en radio luisteren – zonder ontwikkelomgeving. Windows-installers en Linux-pakketten staan in de GitHub-releases."
+    "preview": {
+      "eyebrow": "Productvoorbeeld",
+      "title": "WebRadio in één oogopslag",
+      "description": "De desktopapp bundelt zenderzoekopdracht, speler en extensies in één venster.",
+      "screenshotAlt": "Voorbeeld van de WebRadio-desktopapp",
+      "placeholderTitle": "App-voorbeeld",
+      "placeholderBody": "Een echte screenshot van de desktopapp wordt hier toegevoegd zodra die beschikbaar is.",
+      "windowLabel": "WebRadio Desktop",
+      "caption": "Hoofdvenster van de desktopapp",
+      "window": {
+        "title": "Eén venster voor alles",
+        "body": "Zenders zoeken, beluisteren en beheren zonder tussen programma’s te wisselen."
       },
-      "developers": {
-        "title": "Voor ontwikkelaars",
-        "body": "Een Electron-/React-applicatie met gescheiden core-, player-, plugin- en UI-lagen. De plugin-SDK documenteert manifests, capabilities en openbare API's."
+      "stations": {
+        "title": "Zenderoverzicht",
+        "body": "Doorzoek zenders op land, taal en genre."
       },
-      "creators": {
-        "title": "Voor creators & modders",
-        "body": "Bouw je eigen plugins, thema's en integraties. Extensies vragen capabilities aan; ze kunnen beveiligingsgrenzen niet zelf wijzigen."
+      "player": {
+        "title": "Speler",
+        "body": "Weergave, titelinfo en favorieten op één plek."
+      },
+      "themes": {
+        "title": "Thema’s en plugins",
+        "body": "Wissel het uiterlijk en voeg nieuwe functies toe aan WebRadio."
+      },
+      "themesAlt": "Themakeuze in de WebRadio-desktopapp",
+      "themesCaption": "Themakeuze in de instellingen",
+      "pluginsAlt": "Pluginbeheer in de WebRadio-desktopapp",
+      "pluginsCaption": "Pluginbeheer in de instellingen"
+    },
+    "catalog": {
+      "eyebrow": "Extensies",
+      "title": "Plugins en thema’s uit de community",
+      "description": "Goedgekeurde extensies voor WebRadio – beheerd via de websitecatalogus.",
+      "errorTitle": "Extensies in de catalogus",
+      "errorBody": "Beheer plugins en thema’s in de catalogus. Open de plugin- of themacatalogus om alle goedgekeurde vermeldingen te zien.",
+      "emptyTitle": "Nog geen vermeldingen in de catalogus",
+      "emptyBody": "Zodra een extensie is goedgekeurd, verschijnt die hier.",
+      "latestPlugins": "Plugins",
+      "latestThemes": "Thema’s",
+      "emptyPlugins": "Nog geen gepubliceerde plugins.",
+      "emptyThemes": "Nog geen gepubliceerde thema’s.",
+      "viewAll": "Alles bekijken",
+      "by": "door {name}",
+      "details": "Details",
+      "noPreview": "Geen voorbeeld beschikbaar",
+      "submitTitle": "Eigen extensie ontwikkelen",
+      "submitBody": "Maak je eigen plugins of thema’s en breid WebRadio uit met nieuwe mogelijkheden.",
+      "submitCta": "Zo dien je in"
+    },
+    "underHood": {
+      "eyebrow": "Voor ontwikkelaars",
+      "title": "Onder de motorkap",
+      "description": "Technische details voor geïnteresseerde bezoekers en ontwikkelaars – kort uitgelegd.",
+      "docsLabel": "Officiële documentatie",
+      "sdkLabel": "Plugin-SDK",
+      "sourceLabel": "Architectuur",
+      "ffmpeg": {
+        "body": "FFmpeg decodeert de radiostreams en geeft de audiodata door aan de speler."
+      },
+      "pcm": {
+        "body": "PCM is ongecomprimeerde digitale audio. Tussen decodering en uitvoer worden de audiodata in dit formaat verwerkt."
+      },
+      "audioworklet": {
+        "body": "AudioWorklet geeft de audio uit in het browserproces van de desktopapp – zonder HTML-audio-element."
+      },
+      "capabilities": {
+        "body": "Plugins moeten hun rechten (capabilities) aanvragen. De core controleert elke aanvraag en handhaaft de beveiligingsgrenzen."
+      },
+      "pluginSystem": {
+        "title": "Pluginsysteem",
+        "body": "Extensies hebben manifests, rechten en gedefinieerde levenscycli. Ze breiden de interface en functies uit zonder de core te wijzigen."
+      },
+      "architecture": {
+        "title": "Uitbreidbare architectuur",
+        "body": "Een Electron-/React-applicatie met gescheiden lagen voor core, speler, plugins en interface."
+      }
+    },
+    "start": {
+      "eyebrow": "Aan de slag",
+      "title": "Zo begin je",
+      "description": "In drie stappen ben je on air.",
+      "note": "Op Linux start de AppImage direct zonder installatie. Voor Windows is er een installer.",
+      "download": {
+        "title": "Downloaden",
+        "body": "Download de juiste versie voor je besturingssysteem."
+      },
+      "install": {
+        "title": "Installeren",
+        "body": "Installeer WebRadio of start de AppImage op Linux direct."
+      },
+      "discover": {
+        "title": "Radio ontdekken",
+        "body": "Zoek zenders, maak favorieten aan en geef je speler vorm."
       }
     },
     "release": {
-      "logoAlt": "Officieel WebRadio-logo",
-      "subtitle": "Jouw internetradio voor de desktop – met wereldwijde zenderzoekopdracht, plugins en thema's.",
-      "latestStable": "Nieuwste stabiele versie",
       "stable": "Stabiel",
       "publishedOn": "Gepubliceerd op {date}",
-      "unavailable": "Releasedata is momenteel niet beschikbaar. De officiële downloads staan direct op GitHub.",
-      "all": "Alle releases & downloads",
-      "details": "Releasedetails",
-      "macosUnavailable": "macOS momenteel niet beschikbaar",
-      "downloadAria": "{platform} downloaden: {version}",
-      "underReview": "Pakket wordt gecontroleerd"
-    },
-    "catalog": {
-      "eyebrow": "Websitecatalogus",
-      "title": "Plugins en thema's voor WebRadio",
-      "description": "Deze catalogus wordt door de website beheerd en is uitsluitend bedoeld voor de WebRadio-desktopapp. Alleen goedgekeurde en gepubliceerde vermeldingen zijn openbaar zichtbaar.",
-      "errorTitle": "Catalogusvoorbeeld niet beschikbaar",
-      "errorBody": "De database is momenteel niet bereikbaar. De volledige catalogi vind je toch via de navigatie.",
-      "emptyTitle": "Nog geen vermeldingen in de websitecatalogus",
-      "emptyBody": "Deze catalogus wordt door de website beheerd en is nieuw. Er worden bewust geen voorbeeldgegevens getoond. De meegeleverde thema's en de plugin-SDK zijn gedocumenteerd in de officiële repository.",
-      "latestPlugins": "Nieuwste plugins",
-      "latestThemes": "Nieuwste thema's",
-      "emptyPlugins": "Nog geen gepubliceerde plugins.",
-      "emptyThemes": "Nog geen gepubliceerde thema's.",
-      "viewAll": "Alles bekijken",
-      "by": "door {name}"
+      "underReview": "Pakket wordt gecontroleerd",
+      "unavailable": "Releasedata is momenteel niet beschikbaar. De officiële downloads staan direct op GitHub."
     },
     "releases": {
-      "eyebrow": "Downloads",
-      "title": "Officiële releases van GitHub",
-      "description": "Stabiele versies en bètabuilds worden apart getoond. Downloadlinks komen uitsluitend van de daadwerkelijk gepubliceerde GitHub-assets.",
-      "all": "Alle releases",
-      "errorTitle": "Releasedata niet beschikbaar",
-      "errorBody": "GitHub kon niet worden bevraagd. Er worden geen vervangende versies of verzonnen downloadlinks getoond.",
-      "emptyTitle": "Nog geen openbare release",
-      "emptyBody": "GitHub meldt momenteel geen gepubliceerde releases. Concepten worden niet getoond.",
-      "github": "GitHub-releases",
       "stale": "GitHub is momenteel niet bereikbaar; de laatst geladen openbare gegevens worden getoond.",
       "fresh": "Rechtstreeks van GitHub geladen. Concepten en pure updatemetadata worden niet getoond.",
-      "dateUnknown": "Publicatiedatum niet beschikbaar",
+      "all": "Alle releases",
       "beta": "Bèta"
+    },
+    "downloads": {
+      "eyebrow": "Downloads",
+      "title": "Download voor jouw systeem",
+      "description": "Kies het juiste bestand. Alle pakketten komen uit de officiële GitHub-releases.",
+      "allReleases": "Alle releases bekijken",
+      "platformWindows": "Windows",
+      "platformLinux": "Linux",
+      "platformArch": "Arch Linux (AUR/pakket)",
+      "winFormat": "Installer (.exe)",
+      "winReq": "Windows x64",
+      "winHint": "Open het bestand en volg het installatieprogramma.",
+      "linuxFormat": "AppImage (.AppImage) en Debian-pakket (.deb), indien opgenomen in de release",
+      "linuxReq": "Linux x86_64; voor de AppImage is libfuse2 nodig",
+      "linuxHint": "Maak de AppImage uitvoerbaar (chmod +x) en start deze. Een .deb installeer je via je pakketbeheer.",
+      "archFormat": "Arch-pakket (.pkg.tar.zst)",
+      "archReq": "Arch Linux x86_64",
+      "archHint": "Installeren met pacman -U.",
+      "formatLabel": "Formaat",
+      "requirementsLabel": "Vereisten",
+      "hintLabel": "Installatie",
+      "fileSize": "Bestandsgrootte",
+      "checksum": "SHA-256-controlesom",
+      "noChecksum": "Geen controlesom in de releasedata",
+      "download": "Downloaden",
+      "downloadAria": "{platform} downloaden: {version}",
+      "signatureValue": "Digitale handtekening: geen informatie in de releasedata",
+      "notInRelease": "Niet opgenomen in deze release",
+      "betaSection": "Vooruitgaven",
+      "betaDescription": "Bèta- en alfabuilds zijn als vooruitgave gemarkeerd.",
+      "security": {
+        "smartScreenTitle": "Windows SmartScreen",
+        "smartScreenBody": "SmartScreen kan waarschuwen bij nieuwe, onbekende downloads. Controleer het bestand vóór het starten met de SHA-256-controlesom.",
+        "signatureTitle": "Digitale handtekening",
+        "signatureBody": "De releasedata vermelden geen handtekeningstatus. Vertrouw op de controlesom en de officiële GitHub-bron.",
+        "checksumTitle": "Controlesom controleren",
+        "checksumBody": "Vergelijk de SHA-256-controlesom na het downloaden: sha256sum bestand (Linux) of certutil -hashfile bestand SHA256 (Windows).",
+        "sourceTitle": "Officiële bron",
+        "sourceBody": "Alle downloads linken direct naar gepubliceerde assets in de WebRadio GitHub-repository."
+      }
+    },
+    "faq": {
+      "eyebrow": "Veelgestelde vragen",
+      "title": "Vragen en antwoorden",
+      "description": "Korte en eerlijke antwoorden over WebRadio.",
+      "q1": "Is WebRadio gratis?",
+      "a1": "Ja. WebRadio valt onder de Apache-2.0-licentie en is gratis beschikbaar voor Windows en Linux.",
+      "q2": "Waar komen de radiostations vandaan?",
+      "a2": "De zenderzoekopdracht gebruikt de Radio Browser API. Zendergegevens en streams komen uit dit openbare register; WebRadio beheert geen eigen zenderdienst.",
+      "q3": "Welke functies biedt de YouTube-integratie?",
+      "a3": "De unified player voegt YouTube als bron naast radio toe – met gedeelde weergave, titelinfo, artwork en providerstatus. Optionele plugins kunnen extra functies toevoegen.",
+      "q4": "Is er een draagbare versie?",
+      "a4": "Op Linux start de AppImage direct zonder installatie. Voor Windows is er een installer; of een draagbaar bestand is opgenomen, staat in de betreffende release.",
+      "q5": "Welke gegevens verzamelt WebRadio?",
+      "a5": "De website telt paginaweergaven anoniem en geaggregeerd – zonder analytische cookies, zonder IP-adressen in analyticsgegevens en zonder advertentie-IDs; Do Not Track en Global Privacy Control worden gerespecteerd. De desktopapp verstuurt niet automatisch telemetrie. Details staan in het privacybeleid.",
+      "q6": "Welke besturingssystemen worden ondersteund?",
+      "a6": "Windows en Linux. Voor Linux zijn er een AppImage, een Arch-pakket en – indien opgenomen in de release – een .deb-pakket. macOS wordt momenteel niet aangeboden.",
+      "q7": "Hoe kan ik plugins en thema’s gebruiken?",
+      "a7": "Plugins en thema’s vind je in de catalogus op deze website. Plugins staan in een eigen map in de extensiemap; thema’s kies je in de app.",
+      "q8": "Hoe kan ik eigen extensies ontwikkelen?",
+      "a8": "De plugin-SDK en theme-SDK documenteren manifests, rechten en openbare interfaces. Dien je extensie in via de pagina “Plugin indienen” en het ontwikkelaarsgedeelte."
     },
     "partners": {
       "eyebrow": "Netwerk",
@@ -489,28 +608,9 @@
       "description": "Bedrijven en organisaties die WebRadio begeleiden. Alleen goedgekeurde, openbare partnerschappen worden gepubliceerd.",
       "all": "Alle partners bekijken"
     },
-    "docs": {
-      "eyebrow": "Documentatie",
-      "title": "Een kennismaking met de app, plugins en thema's",
-      "body": "De officiële documentatie beschrijft de architectuur, plugin-SDK, theme-SDK, capabilities en de openbare API's. Deze website vat de projectstatus samen en verwijst voor details naar de externe documenten.",
-      "official": "Officiële docs",
-      "overview": "Projectoverzicht"
-    },
-    "opensource": {
-      "title": "Open source op GitHub",
-      "body": "De broncode van WebRadio valt onder Apache-2.0. Bugs en suggesties horen in de GitHub-issues; meld beveiligingsproblemen via het securitybeleid, niet openbaar.",
-      "repository": "Repository",
-      "issues": "Issues",
-      "note": "De desktopapp is openbaar beschikbaar. De websitecatalogus voor plugins en thema's wordt apart gemodereerd en bevat alleen goedgekeurde vermeldingen."
-    },
-    "links": {
-      "license": "Apache-2.0-licentie",
-      "contributing": "Bijdragen",
-      "security": "Beveiliging",
-      "privacy": "Privacy van de app"
-    },
-    "warning": {
-      "macos": "macOS is momenteel niet beschikbaar. Een .deb-pakket zit niet in elke release; alleen de daadwerkelijk bijgevoegde bestanden van een release zijn bepalend."
+    "closing": {
+      "title": "Klaar voor jouw radio?",
+      "body": "Download WebRadio en begin met je favoriete zender."
     }
   },
   "radioStation": {
@@ -608,5 +708,210 @@
       "liftBody": "de schorsing van je zender „{station}“ is opgeheven. De zender is weer zichtbaar in het overzicht.",
       "untilLabel": "Geschorst tot: {date}"
     }
+  },
+  "notifications": {
+    "title": "Meldingen",
+    "subtitle": "Alle berichten uit je WebRadio-account.",
+    "navLabel": "Meldingen",
+    "bellLabel": "Meldingen ({count} ongelezen)",
+    "unreadCount": "{count} ongelezen",
+    "markRead": "Als gelezen markeren",
+    "markAllRead": "Alles als gelezen markeren",
+    "archive": "Archiveren",
+    "archived": "Gearchiveerd",
+    "read": "Gelezen",
+    "unread": "Ongelezen",
+    "all": "Alles",
+    "filterStatus": "Status",
+    "filterCategory": "Categorie",
+    "allCategories": "Alle categorieën",
+    "priority": "Prioriteit",
+    "mandatory": "Verplichte melding",
+    "settings": "Instellingen",
+    "settingsLink": "Meldingsinstellingen",
+    "settingsTitle": "Meldingsinstellingen",
+    "settingsDescription": "Bepaal welke meldingen je ontvangt en via welke kanalen ze worden bezorgd.",
+    "categoriesHeading": "Categorieën",
+    "channelsHeading": "Kanalen",
+    "channelsHint": "In-app is nu beschikbaar. Andere kanalen worden voorbereid en staan standaard uit.",
+    "channelUnavailable": "In voorbereiding",
+    "mandatoryHint": "Beveiligings- en verplichte meldingen kunnen niet volledig worden uitgeschakeld.",
+    "mandatoryLocked": "Altijd actief",
+    "categoriesLockedHint": "Categorieën met verplichte meldingen blijven in de app altijd actief.",
+    "save": "Instellingen opslaan",
+    "saving": "Opslaan …",
+    "saved": "Instellingen opgeslagen.",
+    "saveError": "Instellingen konden niet worden opgeslagen.",
+    "loadError": "Meldingen konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "loading": "Laden …",
+    "emptyTitle": "Geen meldingen",
+    "emptyBody": "Er zijn geen items voor dit filter.",
+    "loadMore": "Meer laden",
+    "endOfList": "Einde van de lijst",
+    "openLink": "Openen",
+    "groupToday": "Vandaag",
+    "groupYesterday": "Gisteren",
+    "groupEarlier": "Eerder",
+    "filterLabel": "Meldingen filteren",
+    "settingsAria": "Meldingsinstellingen openen",
+    "fallbackUnknown": "Deze melding is niet meer beschikbaar.",
+    "categories": {
+      "ACCOUNT": "Account en beveiliging",
+      "SECURITY": "Beveiliging",
+      "NEWS": "Nieuws en aankondigingen",
+      "RELEASES": "Releases en updates",
+      "STORE": "Store en plugins",
+      "DEVELOPER": "Ontwikkelaarsportaal",
+      "MODERATION": "Moderatie",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "Systeem en beheer"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Succes",
+      "WARNING": "Waarschuwing",
+      "CRITICAL": "Kritiek"
+    },
+    "channels": {
+      "IN_APP": "In-app",
+      "EMAIL": "E-mail",
+      "DESKTOP": "Desktop-app",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Wachtwoord gewijzigd",
+          "body": "Je WebRadio-wachtwoord is gewijzigd. Als jij dit niet was, neem dan direct contact op met het beheer."
+        },
+        "email_changed": {
+          "title": "E-mailadres gewijzigd",
+          "body": "Het e-mailadres van je account is gewijzigd. Als jij dit niet was, neem dan direct contact op met het beheer."
+        },
+        "password_reset_completed": {
+          "title": "Wachtwoord opnieuw ingesteld",
+          "body": "Je wachtwoord is opnieuw ingesteld via “Wachtwoord vergeten”. Alle sessies zijn beëindigd."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account geblokkeerd",
+          "body": "Je account is geblokkeerd. Reden: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Blokkering opgeheven",
+          "body": "De blokkering van je account is opgeheven. Je kunt weer inloggen."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "Nieuwe aankondiging: {title}",
+          "body": "Het nieuwe bericht “{title}” is gepubliceerd."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Inzending goedgekeurd",
+          "body": "Je inzending “{name}” is goedgekeurd en gepubliceerd."
+        },
+        "rejected": {
+          "title": "Inzending afgewezen",
+          "body": "Je inzending “{name}” is afgewezen. Reden: {reason}"
+        },
+        "changes_requested": {
+          "title": "Wijzigingen aangevraagd",
+          "body": "Voor je inzending “{name}” zijn wijzigingen aangevraagd: {reason}"
+        },
+        "removed": {
+          "title": "Item verwijderd",
+          "body": "Je item “{name}” is door moderatie verwijderd. Reden: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Ontwikkelaarstoegang goedgekeurd",
+          "body": "Je aanvraag voor ontwikkelaarstoegang is goedgekeurd. Het ontwikkelaarsdashboard is nu beschikbaar."
+        },
+        "application_rejected": {
+          "title": "Ontwikkelaarsaanvraag afgewezen",
+          "body": "Je aanvraag voor ontwikkelaarstoegang is afgewezen. Reden: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Waarschuwing ontvangen",
+          "body": "Je account heeft een waarschuwing ontvangen. Reden: {reason}"
+        },
+        "content_removed": {
+          "title": "Inhoud verwijderd",
+          "body": "Door jou ingediende inhoud “{name}” is verwijderd. Reden: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Melding afgesloten",
+          "body": "Je melding is beoordeeld en zonder verdere maatregelen afgesloten."
+        },
+        "report_resolved": {
+          "title": "Melding behandeld",
+          "body": "Je melding is beoordeeld. De moderatie heeft maatregelen genomen."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Zender goedgekeurd",
+          "body": "Je zender “{station}” is goedgekeurd en gepubliceerd."
+        },
+        "rejected": {
+          "title": "Zender afgewezen",
+          "body": "Je zender “{station}” is niet goedgekeurd. Reden: {reason}"
+        },
+        "suspended": {
+          "title": "Zender geblokkeerd",
+          "body": "Je zender “{station}” is geblokkeerd. Reden: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Zenderblokkering opgeheven",
+          "body": "De blokkering van je zender “{station}” is opgeheven."
+        },
+        "info_requested": {
+          "title": "Vraag over je zender",
+          "body": "De moderatie heeft een vraag over “{station}”: {message}"
+        },
+        "status_changed": {
+          "title": "Zenderstatus gewijzigd",
+          "body": "De status van je zender “{station}” is nu: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Bericht van systeembeheer",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "Nieuwe release beschikbaar",
+          "body": "Versie {version} van WebRadio is beschikbaar."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Discord-account gekoppeld",
+          "body": "Je Discord-account is succesvol gekoppeld."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Heartbeat-waarschuwing",
+          "body": "Er is een nieuwe heartbeat-gebeurtenis: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "Nieuwscategorieën",
+    "newsCategoriesHint": "Kies voor welke nieuwscategorieën je meldingen wilt ontvangen. De hoofdschakelaar „Nieuws“ hierboven blijft leidend; uitgeschakelde categorieën sturen geen meldingen.",
+    "newsCategoriesEmpty": "Er zijn momenteel geen nieuwscategorieën beschikbaar.",
+    "newsCategoryToggleLabel": "Meldingen voor categorie"
   }
 }

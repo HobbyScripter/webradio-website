@@ -1,9 +1,12 @@
 import Link from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { requireAdminSession } from '@/lib/server-auth';
+import { getEffectivePermissions } from '@/lib/permission-service';
+import { hasPermissionKey, type PermissionKey } from '@/lib/permissions';
 import { formatDateTime } from '@/lib/format';
-import { getAdminNewsBySlug } from '@/lib/news-service';
+import { getAdminNewsBySlug, listNewsAuthorOptions } from '@/lib/news-service';
 import { listNewsMedia } from '@/lib/news/media-service';
+import { listNewsCategories } from '@/lib/news/categories';
 import { NEWS_STATUS_LABELS } from '@/lib/news/status';
 import NewsForm from '@/components/dashboard/NewsForm';
 import NewsSchedulePanel from '@/components/dashboard/NewsSchedulePanel';
@@ -19,22 +22,28 @@ import { ArrowLeftIcon, CheckIcon, EyeIcon } from '@/components/ui/icons';
 export const instant = false;
 
 const NOTICES: Record<string, string> = {
-  created: 'Artikel gespeichert.',
+  created: 'Artikel als Entwurf gespeichert.',
   updated: 'Änderungen gespeichert.',
   published: 'Artikel veröffentlicht.',
   unpublished: 'Artikel archiviert und öffentlich nicht mehr erreichbar.',
 };
 
 const ACTION_NOTICES: Record<string, string> = {
+  submit: 'Artikel zur Prüfung eingereicht.',
+  withdraw: 'Artikel zurückgezogen und wieder im Entwurf.',
+  approve: 'Artikel freigegeben. Er kann jetzt veröffentlicht oder geplant werden.',
+  request_changes: 'Änderungen angefordert. Der Artikel ist wieder im Entwurf.',
   publish: 'Artikel ist jetzt veröffentlicht.',
   schedule: 'Veröffentlichung ist geplant.',
-  cancel_schedule: 'Planung abgebrochen. Der Artikel ist wieder ein Entwurf.',
+  cancel_schedule: 'Planung abgebrochen. Der Artikel ist wieder freigegeben.',
   archive: 'Artikel archiviert.',
   restore: 'Artikel ist wieder veröffentlicht.',
 };
 
 const STATUS_TONE: Record<string, string> = {
   DRAFT: 'text-amber-300',
+  IN_REVIEW: 'text-purple-300',
+  APPROVED: 'text-teal-300',
   SCHEDULED: 'text-sky-300',
   PUBLISHED: 'text-emerald-300',
   ARCHIVED: 'text-zinc-400',
@@ -48,14 +57,24 @@ export default async function EditNewsPage({
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  await requireAdminSession();
+  const user = await requireAdminSession();
 
   const article = await getAdminNewsBySlug(slug);
   if (!article) {
     notFound();
   }
 
-  const media = await listNewsMedia();
+  const [media, categories, authors, effective] = await Promise.all([
+    listNewsMedia(),
+    listNewsCategories(),
+    listNewsAuthorOptions(),
+    getEffectivePermissions(user),
+  ]);
+  const can = (permission: PermissionKey) => hasPermissionKey(effective, permission);
+  const canPublish = can('news.publish');
+  const canDelete =
+    can('news.edit_any') ||
+    (can('news.edit_own') && article.authorId === user.id && article.status === 'DRAFT');
 
   const successKey = Object.keys(NOTICES).find((key) => query[key]);
   const success = successKey
@@ -63,6 +82,14 @@ export default async function EditNewsPage({
     : query.action
       ? ACTION_NOTICES[query.action] ?? null
       : null;
+
+  const actionHidden = (action: string) => (
+    <>
+      <input type="hidden" name="id" value={article.id} />
+      <input type="hidden" name="slug" value={article.slug} />
+      <input type="hidden" name="action" value={action} />
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -100,22 +127,55 @@ export default async function EditNewsPage({
             <EyeIcon className="h-4 w-4" /> Vorschau
           </Link>
 
-          {article.status === 'DRAFT' || article.status === 'SCHEDULED' ? (
+          {article.status === 'DRAFT' && can('news.submit') ? (
             <form action={transitionNewsAction}>
-              <input type="hidden" name="id" value={article.id} />
-              <input type="hidden" name="slug" value={article.slug} />
-              <input type="hidden" name="action" value="publish" />
+              {actionHidden('submit')}
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
+                className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-purple-500"
               >
-                <CheckIcon className="h-4 w-4" />
-                {article.status === 'SCHEDULED' ? 'Jetzt veröffentlichen' : 'Veröffentlichen'}
+                <CheckIcon className="h-4 w-4" /> Zur Prüfung einreichen
               </button>
             </form>
           ) : null}
 
-          {article.status === 'PUBLISHED' ? (
+          {article.status === 'IN_REVIEW' && can('news.review') ? (
+            <form action={transitionNewsAction}>
+              {actionHidden('approve')}
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-500"
+              >
+                <CheckIcon className="h-4 w-4" /> Freigeben
+              </button>
+            </form>
+          ) : null}
+
+          {article.status === 'IN_REVIEW' && can('news.submit') ? (
+            <form action={transitionNewsAction}>
+              {actionHidden('withdraw')}
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+              >
+                Zurückziehen
+              </button>
+            </form>
+          ) : null}
+
+          {(article.status === 'APPROVED' || article.status === 'SCHEDULED') && canPublish ? (
+            <form action={transitionNewsAction}>
+              {actionHidden('publish')}
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
+              >
+                <CheckIcon className="h-4 w-4" /> Jetzt veröffentlichen
+              </button>
+            </form>
+          ) : null}
+
+          {article.status === 'PUBLISHED' && can('news.archive') ? (
             <DangerActionForm
               action={transitionNewsAction}
               fields={{ id: article.id, slug: article.slug, action: 'archive' }}
@@ -128,11 +188,9 @@ export default async function EditNewsPage({
             />
           ) : null}
 
-          {article.status === 'ARCHIVED' ? (
+          {article.status === 'ARCHIVED' && canPublish ? (
             <form action={transitionNewsAction}>
-              <input type="hidden" name="id" value={article.id} />
-              <input type="hidden" name="slug" value={article.slug} />
-              <input type="hidden" name="action" value="restore" />
+              {actionHidden('restore')}
               <button
                 type="submit"
                 className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
@@ -142,13 +200,15 @@ export default async function EditNewsPage({
             </form>
           ) : null}
 
-          <DangerActionForm
-            action={deleteNewsAction}
-            fields={{ id: article.id, slug: article.slug }}
-            title="Artikel endgültig löschen?"
-            description={`„${article.title}“ wird dauerhaft entfernt. Diese Aktion kann nicht rückgängig gemacht werden.`}
-            confirmLabel="Endgültig löschen"
-          />
+          {canDelete ? (
+            <DangerActionForm
+              action={deleteNewsAction}
+              fields={{ id: article.id, slug: article.slug }}
+              title="Artikel endgültig löschen?"
+              description={`„${article.title}“ wird dauerhaft entfernt. Diese Aktion kann nicht rückgängig gemacht werden.`}
+              confirmLabel="Endgültig löschen"
+            />
+          ) : null}
         </div>
       </div>
 
@@ -163,10 +223,66 @@ export default async function EditNewsPage({
         </p>
       ) : null}
 
+      {article.rejectionReason ? (
+        <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3 text-sm text-amber-100">
+          <p className="font-semibold">Änderungen angefordert</p>
+          <p className="mt-1 whitespace-pre-line text-amber-100/85">{article.rejectionReason}</p>
+          {article.reviewedAt || article.reviewerName ? (
+            <p className="mt-1 text-xs text-amber-100/60">
+              {article.reviewerName ? `von ${article.reviewerName}` : ''}
+              {article.reviewedAt ? ` · ${formatDateTime(article.reviewedAt) ?? '—'}` : ''}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {(article.status === 'IN_REVIEW' || article.status === 'APPROVED') && can('news.review') ? (
+        <section
+          aria-labelledby="news-review-heading"
+          className="max-w-3xl space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5"
+        >
+          <h2 id="news-review-heading" className="text-lg font-semibold text-white">
+            Prüfung
+          </h2>
+          <p className="text-xs text-zinc-500">
+            Eine Ablehnung setzt den Artikel mit Begründung zurück in den Entwurf. Die Begründung
+            ist für die Redaktion sichtbar und wird im Audit-Log protokolliert.
+          </p>
+          <form action={transitionNewsAction} className="space-y-2">
+            {actionHidden('request_changes')}
+            <label htmlFor="rejectionReason" className="block text-xs font-medium text-zinc-300">
+              Grund für Änderungen
+            </label>
+            <textarea
+              id="rejectionReason"
+              name="reason"
+              required
+              minLength={3}
+              maxLength={500}
+              rows={2}
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-white focus:border-transparent focus:ring-2 focus:ring-rose-400 focus:outline-none"
+              placeholder="Was muss geändert werden?"
+            />
+            <button
+              type="submit"
+              className="rounded-lg border border-amber-500/30 px-3 py-2 text-sm font-medium text-amber-200 transition-colors hover:bg-amber-500/10"
+            >
+              Änderungen anfordern
+            </button>
+          </form>
+        </section>
+      ) : null}
+
       <div className="max-w-3xl space-y-6">
         <NewsForm
           action={updateNewsAction}
           mode="edit"
+          categories={categories.map((category) => ({
+            id: category.id,
+            name: category.name,
+            isActive: category.isActive,
+          }))}
+          authors={authors}
           mediaLibrary={media.map((item) => ({
             id: item.id,
             url: item.url,
@@ -190,6 +306,11 @@ export default async function EditNewsPage({
             coverAlignment: article.coverAlignment,
             scheduledPublishLocal: article.scheduledPublishLocal,
             unpublishLocal: article.unpublishLocal,
+            categoryId: article.categoryId,
+            authorId: article.authorId,
+            isFeatured: article.isFeatured,
+            seoTitle: article.seoTitle,
+            seoDescription: article.seoDescription,
           }}
           cancelHref="/admin/news"
           error={null}
@@ -201,7 +322,7 @@ export default async function EditNewsPage({
         >
           <div>
             <h2 id="news-window-heading" className="text-lg font-semibold text-white">
-              Veröffentlichung
+              Veröffentlichung & Prüfung
             </h2>
             <p className="mt-1 text-xs text-zinc-500">
               Zeiten in deutscher Ortszeit (Europe/Berlin). Status und Zeitfenster werden
@@ -214,6 +335,33 @@ export default async function EditNewsPage({
               <dt className="text-xs text-zinc-500">Status</dt>
               <dd className={STATUS_TONE[article.status] ?? 'text-zinc-200'}>
                 {NEWS_STATUS_LABELS[article.status]}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-zinc-500">Autorin / Autor</dt>
+              <dd className="text-zinc-300">{article.author?.name ?? 'Nicht zugeordnet'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-zinc-500">Kategorie</dt>
+              <dd className="text-zinc-300">
+                {article.category
+                  ? `${article.category.name}${article.category.isActive ? '' : ' (deaktiviert)'}`
+                  : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-zinc-500">Hervorgehoben</dt>
+              <dd className="text-zinc-300">{article.isFeatured ? 'Ja' : 'Nein'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-zinc-500">Zur Prüfung eingereicht</dt>
+              <dd className="text-zinc-300">{formatDateTime(article.reviewRequestedAt) ?? '—'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-zinc-500">Geprüft von / am</dt>
+              <dd className="text-zinc-300">
+                {article.reviewerName ? `${article.reviewerName} · ` : ''}
+                {formatDateTime(article.reviewedAt) ?? '—'}
               </dd>
             </div>
             <div>
@@ -243,11 +391,14 @@ export default async function EditNewsPage({
               unpublishLocal: article.unpublishLocal,
             }}
             action={transitionNewsAction}
+            canPublish={canPublish}
           />
         </section>
 
         <p className="text-xs text-zinc-500">
-          Änderungen an einem veröffentlichten Artikel sind sofort öffentlich sichtbar.
+          Änderungen an einem veröffentlichten Artikel sind sofort öffentlich sichtbar. Wird ein
+          freigegebener Artikel inhaltlich bearbeitet, fällt er automatisch zurück in den Entwurf
+          und muss erneut geprüft werden.
         </p>
       </div>
     </div>

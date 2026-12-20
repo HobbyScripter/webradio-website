@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdminSession } from '@/lib/server-auth';
+import { requirePermissionSession } from '@/lib/server-auth';
 import { errorResponse, noStoreJson, readJsonObject } from '@/lib/api-response';
-import { authorizeAdminMutation } from '@/lib/admin-api';
+import { authorizeAnyPermissionMutation } from '@/lib/admin-api';
 import {
   deleteNews,
   getAdminNewsById,
@@ -13,7 +13,6 @@ import {
 import { NotFoundError } from '@/lib/auth-service';
 import { newsPublicationSchema } from '@/lib/validations';
 import { revalidateNews } from '@/lib/revalidate';
-
 const publishSchema = z.object({ published: z.boolean() });
 
 export async function GET(
@@ -21,7 +20,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireAdminSession();
+    await requirePermissionSession('news.view');
     const { id } = await params;
     const article = await getAdminNewsById(id);
     if (!article) {
@@ -38,7 +37,10 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const authorized = await authorizeAdminMutation(request);
+  const authorized = await authorizeAnyPermissionMutation(request, 'contentWrite', [
+    'news.edit_any',
+    'news.edit_own',
+  ]);
   if ('response' in authorized) {
     return authorized.response;
   }
@@ -66,19 +68,29 @@ export async function PUT(
 /**
  * PATCH — one editorial action:
  *
- *   { "action": "publish" | "schedule" | "cancel_schedule" | "archive" | "restore",
- *     "scheduledPublishAt"?: "YYYY-MM-DDTHH:mm", "unpublishAt"?: "YYYY-MM-DDTHH:mm" }
+ *   { "action": "submit" | "withdraw" | "approve" | "request_changes" |
+ *                "publish" | "schedule" | "cancel_schedule" | "archive" | "restore",
+ *     "scheduledPublishAt"?: "YYYY-MM-DDTHH:mm", "unpublishAt"?: "YYYY-MM-DDTHH:mm",
+ *     "reason"?: "..." }
  *
- * The older `{ "published": true|false }` form is still accepted: `true`
- * publishes now, `false` archives.
+ * The permission is resolved from the requested action before the service is
+ * called; the service re-checks it inside the transaction. The older
+ * `{ "published": true|false }` form is still accepted: `true` publishes now
+ * (requires APPROVED/SCHEDULED and `news.publish`), `false` archives
+ * (`news.archive`).
  */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const authorized = await authorizeAdminMutation(request);
-  if ('response' in authorized) {
-    return authorized.response;
+  const precheck = await authorizeAnyPermissionMutation(request, 'contentWrite', [
+    'news.submit',
+    'news.review',
+    'news.publish',
+    'news.archive',
+  ]);
+  if ('response' in precheck) {
+    return precheck.response;
   }
 
   const parsed = await readJsonObject(request);
@@ -86,8 +98,6 @@ export async function PATCH(
     return parsed.response;
   }
 
-  // The body shape is decided before any service call, so an invalid payload
-  // never reaches the database and always answers 400.
   const usesLegacyFlag = 'published' in parsed.body;
   const legacy = publishSchema.safeParse(parsed.body);
   const transition = newsPublicationSchema.safeParse(parsed.body);
@@ -106,23 +116,32 @@ export async function PATCH(
 
   try {
     const { id } = await params;
+    const meta = { userAgent: request.headers.get('user-agent') ?? undefined };
 
     if (usesLegacyFlag && legacy.success) {
+      // The service checks the exact permission again per action; this early
+      // guard returns 403 before any database write for the common case.
       const article = await setNewsPublished({
-        actorId: authorized.user.id,
+        actorId: precheck.user.id,
         newsId: id,
         published: legacy.data.published,
-        meta: { userAgent: request.headers.get('user-agent') ?? undefined },
+        meta,
       });
       revalidateNews(article.slug);
       return noStoreJson({ article });
     }
 
+    if (!transition.success) {
+      return NextResponse.json(
+        { error: 'VALIDATION_ERROR', message: 'Ungültige Aktion oder Zeitangabe.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     const result = await transitionNews({
-      actorId: authorized.user.id,
+      actorId: precheck.user.id,
       newsId: id,
       raw: parsed.body,
-      meta: { userAgent: request.headers.get('user-agent') ?? undefined },
+      meta,
     });
     revalidateNews(result.article.slug);
     return noStoreJson({ article: result.article, action: result.action, changed: result.changed });
@@ -135,7 +154,10 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const authorized = await authorizeAdminMutation(request);
+  const authorized = await authorizeAnyPermissionMutation(request, 'contentWrite', [
+    'news.edit_any',
+    'news.edit_own',
+  ]);
   if ('response' in authorized) {
     return authorized.response;
   }

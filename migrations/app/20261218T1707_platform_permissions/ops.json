@@ -1,0 +1,783 @@
+[
+  {
+    "id": "table.Permission",
+    "label": "Create table \"Permission\"",
+    "summary": "Creates table \"Permission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Permission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Permission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Permission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Permission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Permission\"",
+        "sql": "CREATE TABLE \"public\".\"Permission\" (\n  \"createdAt\" timestamptz NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"key\" text NOT NULL,\n  \"module\" text NOT NULL,\n  \"protected\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Permission\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Permission\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Permission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RolePermission",
+    "label": "Create table \"RolePermission\"",
+    "summary": "Creates table \"RolePermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RolePermission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RolePermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RolePermission\"",
+        "sql": "CREATE TABLE \"public\".\"RolePermission\" (\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"permissionId\" text NOT NULL,\n  \"role\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"RolePermission_role_check_c07371c4\" CHECK (\"role\" IN ('USER', 'DEVELOPER', 'ADMIN', 'SYSTEM_ADMIN'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RolePermission\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RolePermission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserPermissionOverride",
+    "label": "Create table \"UserPermissionOverride\"",
+    "summary": "Creates table \"UserPermissionOverride\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserPermissionOverride\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserPermissionOverride\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserPermissionOverride\"",
+        "sql": "CREATE TABLE \"public\".\"UserPermissionOverride\" (\n  \"createdAt\" timestamptz NOT NULL,\n  \"effect\" text NOT NULL,\n  \"expiresAt\" timestamptz,\n  \"grantedById\" text,\n  \"id\" text NOT NULL,\n  \"permissionId\" text NOT NULL,\n  \"reason\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"UserPermissionOverride_effect_check_823827ef\" CHECK (\"effect\" IN ('GRANT', 'DENY'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserPermissionOverride\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserPermissionOverride\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Permission.Permission_key_key",
+    "label": "Add unique constraint on \"Permission\" (key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Permission_key_key",
+        "table": "Permission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Permission_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Permission_key_key",
+          "public",
+          "\"public\".\"Permission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Permission_key_key\" on \"Permission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Permission_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"Permission\" ADD CONSTRAINT \"Permission_key_key\" UNIQUE (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Permission_key_key\" exists on (key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Permission_key_key",
+          "public",
+          "\"public\".\"Permission\"",
+          "u",
+          "[\"key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.RolePermission.RolePermission_role_permissionId_key",
+    "label": "Add unique constraint on \"RolePermission\" (role, permissionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RolePermission_role_permissionId_key",
+        "table": "RolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RolePermission_role_permissionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RolePermission_role_permissionId_key",
+          "public",
+          "\"public\".\"RolePermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"RolePermission_role_permissionId_key\" on \"RolePermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RolePermission_role_permissionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"RolePermission\" ADD CONSTRAINT \"RolePermission_role_permissionId_key\" UNIQUE (\"role\", \"permissionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"RolePermission_role_permissionId_key\" exists on (role, permissionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "RolePermission_role_permissionId_key",
+          "public",
+          "\"public\".\"RolePermission\"",
+          "u",
+          "[\"role\",\"permissionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.UserPermissionOverride.UserPermissionOverride_userId_permissionId_key",
+    "label": "Add unique constraint on \"UserPermissionOverride\" (userId, permissionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserPermissionOverride_userId_permissionId_key",
+        "table": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserPermissionOverride_userId_permissionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserPermissionOverride_userId_permissionId_key",
+          "public",
+          "\"public\".\"UserPermissionOverride\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"UserPermissionOverride_userId_permissionId_key\" on \"UserPermissionOverride\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserPermissionOverride_userId_permissionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"UserPermissionOverride\" ADD CONSTRAINT \"UserPermissionOverride_userId_permissionId_key\" UNIQUE (\"userId\", \"permissionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"UserPermissionOverride_userId_permissionId_key\" exists on (userId, permissionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "UserPermissionOverride_userId_permissionId_key",
+          "public",
+          "\"public\".\"UserPermissionOverride\"",
+          "u",
+          "[\"userId\",\"permissionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Permission.Permission_module_idx_dc74a7ea",
+    "label": "Create index \"Permission_module_idx_dc74a7ea\" on \"Permission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Permission_module_idx_dc74a7ea",
+        "table": "Permission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Permission_module_idx_dc74a7ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Permission_module_idx_dc74a7ea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Permission_module_idx_dc74a7ea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Permission_module_idx_dc74a7ea\"",
+        "sql": "CREATE INDEX \"Permission_module_idx_dc74a7ea\" ON \"public\".\"Permission\" (\"module\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Permission_module_idx_dc74a7ea\" exists on \"Permission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Permission_module_idx_dc74a7ea\"",
+          "i",
+          "I",
+          "\"public\".\"Permission\"",
+          "btree",
+          "[\"module\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RolePermission.RolePermission_permissionId_idx_f46fcdf5",
+    "label": "Create index \"RolePermission_permissionId_idx_f46fcdf5\" on \"RolePermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RolePermission_permissionId_idx_f46fcdf5",
+        "table": "RolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RolePermission_permissionId_idx_f46fcdf5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission_permissionId_idx_f46fcdf5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RolePermission_permissionId_idx_f46fcdf5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RolePermission_permissionId_idx_f46fcdf5\"",
+        "sql": "CREATE INDEX \"RolePermission_permissionId_idx_f46fcdf5\" ON \"public\".\"RolePermission\" (\"permissionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RolePermission_permissionId_idx_f46fcdf5\" exists on \"RolePermission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission_permissionId_idx_f46fcdf5\"",
+          "i",
+          "I",
+          "\"public\".\"RolePermission\"",
+          "btree",
+          "[\"permissionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RolePermission.RolePermission_role_idx_2c1ddf83",
+    "label": "Create index \"RolePermission_role_idx_2c1ddf83\" on \"RolePermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RolePermission_role_idx_2c1ddf83",
+        "table": "RolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RolePermission_role_idx_2c1ddf83\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission_role_idx_2c1ddf83\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RolePermission_role_idx_2c1ddf83\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RolePermission_role_idx_2c1ddf83\"",
+        "sql": "CREATE INDEX \"RolePermission_role_idx_2c1ddf83\" ON \"public\".\"RolePermission\" (\"role\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RolePermission_role_idx_2c1ddf83\" exists on \"RolePermission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission_role_idx_2c1ddf83\"",
+          "i",
+          "I",
+          "\"public\".\"RolePermission\"",
+          "btree",
+          "[\"role\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserPermissionOverride.UserPermissionOverride_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"UserPermissionOverride_expiresAt_idx_6b6b8c10\" on \"UserPermissionOverride\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserPermissionOverride_expiresAt_idx_6b6b8c10",
+        "table": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserPermissionOverride_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserPermissionOverride_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserPermissionOverride_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"UserPermissionOverride_expiresAt_idx_6b6b8c10\" ON \"public\".\"UserPermissionOverride\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserPermissionOverride_expiresAt_idx_6b6b8c10\" exists on \"UserPermissionOverride\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"UserPermissionOverride\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserPermissionOverride.UserPermissionOverride_permissionId_idx_f46fcdf5",
+    "label": "Create index \"UserPermissionOverride_permissionId_idx_f46fcdf5\" on \"UserPermissionOverride\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserPermissionOverride_permissionId_idx_f46fcdf5",
+        "table": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserPermissionOverride_permissionId_idx_f46fcdf5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride_permissionId_idx_f46fcdf5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserPermissionOverride_permissionId_idx_f46fcdf5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserPermissionOverride_permissionId_idx_f46fcdf5\"",
+        "sql": "CREATE INDEX \"UserPermissionOverride_permissionId_idx_f46fcdf5\" ON \"public\".\"UserPermissionOverride\" (\"permissionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserPermissionOverride_permissionId_idx_f46fcdf5\" exists on \"UserPermissionOverride\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride_permissionId_idx_f46fcdf5\"",
+          "i",
+          "I",
+          "\"public\".\"UserPermissionOverride\"",
+          "btree",
+          "[\"permissionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserPermissionOverride.UserPermissionOverride_userId_idx_a489d58a",
+    "label": "Create index \"UserPermissionOverride_userId_idx_a489d58a\" on \"UserPermissionOverride\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserPermissionOverride_userId_idx_a489d58a",
+        "table": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserPermissionOverride_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserPermissionOverride_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserPermissionOverride_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"UserPermissionOverride_userId_idx_a489d58a\" ON \"public\".\"UserPermissionOverride\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserPermissionOverride_userId_idx_a489d58a\" exists on \"UserPermissionOverride\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserPermissionOverride_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"UserPermissionOverride\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RolePermission.RolePermission_permissionId_fkey",
+    "label": "Add foreign key \"RolePermission_permissionId_fkey\" on \"RolePermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RolePermission_permissionId_fkey",
+        "table": "RolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RolePermission_permissionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RolePermission_permissionId_fkey",
+          "public",
+          "\"public\".\"RolePermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RolePermission_permissionId_fkey\" on \"RolePermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RolePermission_permissionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RolePermission\"\nADD CONSTRAINT \"RolePermission_permissionId_fkey\"\nFOREIGN KEY (\"permissionId\")\nREFERENCES \"public\".\"Permission\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RolePermission_permissionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RolePermission_permissionId_fkey",
+          "public",
+          "\"public\".\"RolePermission\"",
+          "f",
+          "[\"permissionId\"]",
+          "\"public\".\"Permission\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserPermissionOverride.UserPermissionOverride_userId_fkey",
+    "label": "Add foreign key \"UserPermissionOverride_userId_fkey\" on \"UserPermissionOverride\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserPermissionOverride_userId_fkey",
+        "table": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserPermissionOverride_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserPermissionOverride_userId_fkey",
+          "public",
+          "\"public\".\"UserPermissionOverride\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserPermissionOverride_userId_fkey\" on \"UserPermissionOverride\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserPermissionOverride_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserPermissionOverride\"\nADD CONSTRAINT \"UserPermissionOverride_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserPermissionOverride_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserPermissionOverride_userId_fkey",
+          "public",
+          "\"public\".\"UserPermissionOverride\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserPermissionOverride.UserPermissionOverride_permissionId_fkey",
+    "label": "Add foreign key \"UserPermissionOverride_permissionId_fkey\" on \"UserPermissionOverride\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserPermissionOverride_permissionId_fkey",
+        "table": "UserPermissionOverride"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserPermissionOverride_permissionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserPermissionOverride_permissionId_fkey",
+          "public",
+          "\"public\".\"UserPermissionOverride\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserPermissionOverride_permissionId_fkey\" on \"UserPermissionOverride\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserPermissionOverride_permissionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserPermissionOverride\"\nADD CONSTRAINT \"UserPermissionOverride_permissionId_fkey\"\nFOREIGN KEY (\"permissionId\")\nREFERENCES \"public\".\"Permission\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserPermissionOverride_permissionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserPermissionOverride_permissionId_fkey",
+          "public",
+          "\"public\".\"UserPermissionOverride\"",
+          "f",
+          "[\"permissionId\"]",
+          "\"public\".\"Permission\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.Permission.catalog",
+    "label": "Seed permission catalog",
+    "summary": "Inserts every catalog permission idempotently",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Permission"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "insert missing permission rows",
+        "sql": "INSERT INTO \"public\".\"Permission\" (\"id\", \"key\", \"module\", \"description\", \"protected\", \"createdAt\")\nSELECT gen_random_uuid()::text, v.\"key\", v.\"module\", v.\"description\", v.\"protected\", now()\nFROM (VALUES\n          ('users.view', 'users', 'Benutzerkonten ansehen', false),\n          ('users.manage', 'users', 'Benutzerkonten und Profile bearbeiten', false),\n          ('users.suspend', 'users', 'Konten sperren und entsperren', false),\n          ('users.delete', 'users', 'Konten löschen', false),\n          ('users.verify_email', 'users', 'E-Mail-Adressen manuell verifizieren', false),\n          ('roles.view', 'roles', 'Rollen und Berechtigungen ansehen', false),\n          ('roles.manage', 'roles', 'Berechtigungsbündel der Rollen ändern', true),\n          ('roles.assign', 'roles', 'Rollen und Berechtigungen zuweisen', false),\n          ('roles.revoke', 'roles', 'Rollen und Berechtigungen entziehen', false),\n          ('news.view', 'news', 'News-Verwaltung ansehen', false),\n          ('news.create', 'news', 'News-Artikel erstellen', false),\n          ('news.edit_own', 'news', 'Eigene News-Artikel bearbeiten', false),\n          ('news.edit_any', 'news', 'Alle News-Artikel bearbeiten', false),\n          ('news.publish', 'news', 'News veröffentlichen und planen', false),\n          ('news.archive', 'news', 'News archivieren und wiederherstellen', false),\n          ('news.categories.manage', 'news', 'News-Kategorien verwalten', false),\n          ('news.media.manage', 'news', 'News-Medien verwalten', false),\n          ('store.view', 'store', 'Store-Verwaltung und Katalog ansehen', false),\n          ('store.manage', 'store', 'Store-Inhalte verwalten', false),\n          ('store.moderate', 'store', 'Store-Einreichungen moderieren', false),\n          ('store.publish', 'store', 'Store-Inhalte veröffentlichen', false),\n          ('developer.view', 'developer', 'Entwicklerportal ansehen', false),\n          ('developer.manage', 'developer', 'Eigene Plugins, Themes und Profile verwalten', false),\n          ('developer.publish', 'developer', 'Veröffentlichung eigener Inhalte beantragen', false),\n          ('system.settings.manage', 'system', 'System- und Integrationseinstellungen verwalten', true),\n          ('system.audit.view', 'system', 'Audit-Protokoll ansehen', false),\n          ('system.notifications.manage', 'system', 'Systembenachrichtigungen und Vorlagen verwalten', true),\n          ('system.translations.manage', 'system', 'Übersetzungen verwalten', false),\n          ('system.legal.manage', 'system', 'Rechtstexte verwalten', false),\n          ('system.custom_links.manage', 'system', 'Benutzerdefinierte Links verwalten', false),\n          ('heartbeat.view', 'heartbeat', 'Heartbeat-Status ansehen', false),\n          ('heartbeat.manage', 'heartbeat', 'Heartbeat-Einstellungen verwalten', true),\n          ('discord.integration.manage', 'discord', 'Discord-Integration verwalten', false),\n          ('discord.accounts.view', 'discord', 'Verknüpfte Discord-Konten einsehen', false),\n          ('discord.bot.manage', 'discord', 'Discord-Bot-Zugänge verwalten', true),\n          ('moderation.view', 'moderation', 'Moderationsaufgaben ansehen', false),\n          ('moderation.decide', 'moderation', 'Moderationsentscheidungen treffen', false),\n          ('reports.view', 'reports', 'Meldungen ansehen', false),\n          ('reports.manage', 'reports', 'Meldungen bearbeiten und entscheiden', false),\n          ('radio_stations.view', 'radio_stations', 'Senderverwaltung ansehen', false),\n          ('radio_stations.moderate', 'radio_stations', 'Sender und Partnerstatus moderieren', false),\n          ('partners.view', 'partners', 'Partner ansehen', false),\n          ('partners.manage', 'partners', 'Partner und Beziehungen verwalten', false),\n          ('advertising.view', 'advertising', 'Werbung und Kampagnen ansehen', false),\n          ('advertising.manage', 'advertising', 'Werbekampagnen und Bewerbungen verwalten', false),\n          ('analytics.view', 'analytics', 'Analytics und Datenquellen ansehen', false)\n) AS v(\"key\", \"module\", \"description\", \"protected\")\nON CONFLICT (\"key\") DO NOTHING",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "data.RolePermission.defaultBundles",
+    "label": "Seed default role permission bundles",
+    "summary": "Preserves every existing role capability through explicit bundles",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RolePermission"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "insert default role bundles",
+        "sql": "INSERT INTO \"public\".\"RolePermission\" (\"id\", \"role\", \"permissionId\", \"createdAt\")\nSELECT gen_random_uuid()::text, r.\"role\", p.\"id\", now()\nFROM (VALUES\n          ('DEVELOPER', 'developer.view'),\n          ('DEVELOPER', 'developer.manage'),\n          ('DEVELOPER', 'developer.publish'),\n          ('DEVELOPER', 'store.view'),\n          ('ADMIN', 'users.view'),\n          ('ADMIN', 'users.manage'),\n          ('ADMIN', 'users.suspend'),\n          ('ADMIN', 'users.delete'),\n          ('ADMIN', 'users.verify_email'),\n          ('ADMIN', 'roles.view'),\n          ('ADMIN', 'roles.manage'),\n          ('ADMIN', 'roles.assign'),\n          ('ADMIN', 'roles.revoke'),\n          ('ADMIN', 'news.view'),\n          ('ADMIN', 'news.create'),\n          ('ADMIN', 'news.edit_own'),\n          ('ADMIN', 'news.edit_any'),\n          ('ADMIN', 'news.publish'),\n          ('ADMIN', 'news.archive'),\n          ('ADMIN', 'news.categories.manage'),\n          ('ADMIN', 'news.media.manage'),\n          ('ADMIN', 'store.view'),\n          ('ADMIN', 'store.manage'),\n          ('ADMIN', 'store.moderate'),\n          ('ADMIN', 'store.publish'),\n          ('ADMIN', 'developer.view'),\n          ('ADMIN', 'developer.manage'),\n          ('ADMIN', 'developer.publish'),\n          ('ADMIN', 'system.settings.manage'),\n          ('ADMIN', 'system.audit.view'),\n          ('ADMIN', 'system.notifications.manage'),\n          ('ADMIN', 'system.translations.manage'),\n          ('ADMIN', 'system.legal.manage'),\n          ('ADMIN', 'system.custom_links.manage'),\n          ('ADMIN', 'heartbeat.view'),\n          ('ADMIN', 'heartbeat.manage'),\n          ('ADMIN', 'discord.integration.manage'),\n          ('ADMIN', 'discord.accounts.view'),\n          ('ADMIN', 'discord.bot.manage'),\n          ('ADMIN', 'moderation.view'),\n          ('ADMIN', 'moderation.decide'),\n          ('ADMIN', 'reports.view'),\n          ('ADMIN', 'reports.manage'),\n          ('ADMIN', 'radio_stations.view'),\n          ('ADMIN', 'radio_stations.moderate'),\n          ('ADMIN', 'partners.view'),\n          ('ADMIN', 'partners.manage'),\n          ('ADMIN', 'advertising.view'),\n          ('ADMIN', 'advertising.manage'),\n          ('ADMIN', 'analytics.view')\n) AS r(\"role\", \"key\")\nJOIN \"public\".\"Permission\" p ON p.\"key\" = r.\"key\"\nON CONFLICT (\"role\", \"permissionId\") DO NOTHING",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  }
+]

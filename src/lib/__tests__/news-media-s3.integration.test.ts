@@ -277,6 +277,8 @@ describeS3('S3-compatible media storage', () => {
     expect(await isNewsMediaPublic(coverId)).toBe(false);
     expect(await isNewsMediaPublic(inlineId)).toBe(false);
 
+    await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'submit' } });
+    await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'approve' } });
     await transitionNews({ actorId: adminId, newsId: article.id, raw: { action: 'publish' } });
     expect(await isNewsMediaPublic(coverId)).toBe(true);
     expect(await isNewsMediaPublic(inlineId)).toBe(true);

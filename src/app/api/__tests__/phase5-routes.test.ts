@@ -65,6 +65,8 @@ jest.mock('@/lib/rate-limit-http', () => ({
 jest.mock('@/lib/server-auth', () => ({
   requireDeveloperSession: jest.fn(),
   requireAdminSession: jest.fn(),
+  requirePermissionSession: jest.fn(),
+  requireAnyPermissionSession: jest.fn(),
 }));
 
 jest.mock('@/lib/developer-catalog-service', () => ({
@@ -83,6 +85,7 @@ jest.mock('@/lib/news-service', () => ({
   listAdminNews: jest.fn(),
   createNews: jest.fn(),
   updateNews: jest.fn(),
+  transitionNews: jest.fn(),
   setNewsPublished: jest.fn(),
   deleteNews: jest.fn(),
   getAdminNewsById: jest.fn(),
@@ -102,7 +105,12 @@ import {
 import { POST as decide } from '@/app/api/admin/moderation/decision/route';
 import { GET as listNews, POST as createNews } from '@/app/api/admin/news/route';
 import { PATCH as publishNews } from '@/app/api/admin/news/[id]/route';
-import { requireAdminSession, requireDeveloperSession } from '@/lib/server-auth';
+import {
+  requireAdminSession,
+  requireAnyPermissionSession,
+  requireDeveloperSession,
+  requirePermissionSession,
+} from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import {
   createCatalogEntry,
@@ -117,6 +125,8 @@ import { createNews as createNewsService, listAdminNews, setNewsPublished } from
 
 const mockDeveloperSession = jest.mocked(requireDeveloperSession);
 const mockAdminSession = jest.mocked(requireAdminSession);
+const mockPermissionSession = jest.mocked(requirePermissionSession);
+const mockAnyPermissionSession = jest.mocked(requireAnyPermissionSession);
 const mockLimits = jest.mocked(enforceRateLimits);
 const mockListOwned = jest.mocked(listOwnedEntries);
 const mockGetOwned = jest.mocked(getOwnedEntry);
@@ -164,6 +174,8 @@ beforeEach(() => {
   mockLimits.mockResolvedValue(null);
   mockDeveloperSession.mockResolvedValue(DEVELOPER);
   mockAdminSession.mockResolvedValue(ADMIN);
+  mockPermissionSession.mockResolvedValue(ADMIN);
+  mockAnyPermissionSession.mockResolvedValue(ADMIN);
 });
 
 describe('developer API authorization', () => {
@@ -420,7 +432,7 @@ describe('admin moderation API', () => {
 describe('admin news API', () => {
   it('keeps drafts out of reach for non-admin sessions', async () => {
     const { ForbiddenError } = jest.requireMock('@/lib/auth-service');
-    mockAdminSession.mockRejectedValue(new ForbiddenError());
+    mockPermissionSession.mockRejectedValue(new ForbiddenError());
 
     const response = await listNews(
       new Request('http://localhost/api/admin/news?status=all', {

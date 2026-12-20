@@ -20,6 +20,7 @@ import {
   applyRoleChangeInTransaction,
   lockPrivilegedUsers,
 } from './auth-service';
+import { notifySafely } from './notifications/service';
 import { hasRole, isAccountAccessible } from './roles';
 
 export const DEVELOPER_APPLICATION_MIN_MOTIVATION = 50;
@@ -218,7 +219,8 @@ export async function decideDeveloperApplication(input: {
 }> {
   const notes = normalizeDecisionNotes(input.notes);
 
-  return db.transaction(async (tx) => {
+  const result: { applicationId: string; status: 'APPROVED' | 'REJECTED'; grantedRole: boolean } =
+    await db.transaction(async (tx) => {
     await lockKey(tx, `developer-application:${input.applicationId}`);
 
     // Same lock and role checks as every other privileged admin action.
@@ -311,4 +313,25 @@ export async function decideDeveloperApplication(input: {
 
     return { applicationId: application.id, status: 'APPROVED', grantedRole: true };
   });
+
+  try {
+    const application = await db.orm.public.DeveloperApplication.first({
+      id: result.applicationId,
+    });
+    if (application) {
+      await notifySafely({
+        userId: application.userId,
+        templateKey:
+          result.status === 'APPROVED'
+            ? 'developer.application_approved'
+            : 'developer.application_rejected',
+        params: { reason: notes ?? '' },
+        linkPath: '/account/developer',
+        dedupeKey: `developer:application:${result.applicationId}:${result.status}`,
+      }, 'developer.application.notify');
+    }
+  } catch (error) {
+    console.error('[developer.application] notification failed', error instanceof Error ? error.name : 'unknown');
+  }
+  return result;
 }

@@ -28,6 +28,7 @@ describe('account navigation', () => {
     // it is open to every account and grants nothing by itself.
     expect(keys).toEqual([
       'account',
+      'notifications',
       'radio-stations',
       'profile',
       'security',
@@ -57,6 +58,7 @@ describe('account navigation', () => {
     const keys = getAccountNavItems('SYSTEM_ADMIN').map((item) => item.key);
     expect(keys).toEqual([
       'account',
+      'notifications',
       'radio-stations',
       'profile',
       'security',
@@ -71,6 +73,7 @@ describe('account navigation', () => {
   it('treats a missing or unknown role as USER', () => {
     expect(getAccountNavItems(null).map((item) => item.key)).toEqual([
       'account',
+      'notifications',
       'radio-stations',
       'profile',
       'security',
@@ -79,6 +82,7 @@ describe('account navigation', () => {
     ]);
     expect(getAccountNavItems(undefined).map((item) => item.key)).toEqual([
       'account',
+      'notifications',
       'radio-stations',
       'profile',
       'security',

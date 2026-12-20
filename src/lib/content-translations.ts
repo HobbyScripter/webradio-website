@@ -65,7 +65,8 @@ export const TRANSLATABLE_FIELDS: Record<string, readonly string[]> = {
   Partner: ['description'],
   Advertiser: ['description'],
   AdCampaign: ['name', 'description'],
-  News: ['title', 'summary', 'content'],
+  News: ['title', 'summary', 'content', 'seoTitle', 'seoDescription'],
+  NewsCategory: ['name', 'description', 'seoTitle', 'seoDescription'],
   RoadmapItem: ['title', 'description'],
   LegalDocument: ['title', 'content'],
 };

@@ -3,11 +3,10 @@ import type { NewsStatusValue } from '@/lib/news/status';
 /**
  * Publication controls for the news editor.
  *
- * The schedule form is only rendered for a status that the service layer
- * accepts it from (`DRAFT`, `SCHEDULED`). A published article cannot be moved
- * to a future date directly: the state machine rejects that transition, so the
- * panel explains the valid path instead of offering a button that always fails.
- * The end-date form stays available for a published article.
+ * Scheduling is only available once an article is APPROVED (or already
+ * SCHEDULED), matching the workflow transitions in the service layer. Draft
+ * and in-review articles cannot be scheduled; published articles can only have
+ * their end date adjusted or be archived via the workflow actions.
  */
 
 const inputClass =
@@ -22,17 +21,26 @@ export type NewsSchedulePanelProps = {
     unpublishLocal: string;
   };
   action: (formData: FormData) => void | Promise<void>;
+  canPublish?: boolean;
 };
 
-export default function NewsSchedulePanel({ article, action }: NewsSchedulePanelProps) {
-  if (article.status === 'ARCHIVED') {
-    return null;
+export default function NewsSchedulePanel({
+  article,
+  action,
+  canPublish = true,
+}: NewsSchedulePanelProps) {
+  if (!canPublish || article.status === 'ARCHIVED' || article.status === 'IN_REVIEW' || article.status === 'DRAFT') {
+    return article.status === 'IN_REVIEW' || article.status === 'DRAFT' ? (
+      <p className="text-xs text-zinc-500">
+        Die Veröffentlichung kann erst nach der Freigabe geplant oder gestartet werden.
+      </p>
+    ) : null;
   }
 
-  const canPlan = article.status === 'DRAFT' || article.status === 'SCHEDULED';
+  const canPlan = article.status === 'APPROVED' || article.status === 'SCHEDULED';
 
   return (
-    <>
+    <div className="space-y-4">
       {canPlan ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <form action={action} className="space-y-2">
@@ -57,6 +65,7 @@ export default function NewsSchedulePanel({ article, action }: NewsSchedulePanel
               aria-label="Optionales Veröffentlichungsende"
               className={inputClass}
             />
+            <p className="text-xs text-zinc-500">Deutsche Ortszeit (Europe/Berlin).</p>
             <button
               type="submit"
               className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
@@ -70,7 +79,7 @@ export default function NewsSchedulePanel({ article, action }: NewsSchedulePanel
             <input type="hidden" name="slug" value={article.slug} />
             <input type="hidden" name="action" value="publish" />
             <label htmlFor="unpublish-at" className="block text-xs font-medium text-zinc-300">
-              Veröffentlichungsende ändern (optional)
+              Sofort veröffentlichen mit optionalem Ende
             </label>
             <input
               id="unpublish-at"
@@ -84,48 +93,37 @@ export default function NewsSchedulePanel({ article, action }: NewsSchedulePanel
             </p>
             <button
               type="submit"
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+              className="rounded-lg border border-emerald-500/40 px-3 py-2 text-sm font-medium text-emerald-200 transition-colors hover:bg-emerald-500/10"
             >
-              Ende speichern
+              Jetzt veröffentlichen
             </button>
           </form>
         </div>
       ) : (
-        <div className="space-y-4">
-          <p
-            role="note"
-            className="rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2 text-sm text-sky-200"
-          >
-            Dieser Artikel ist bereits veröffentlicht. Ein Zukunftstermin lässt sich nur
-            für Entwürfe und geplante Artikel setzen. Das Veröffentlichungsende kann hier
-            weiterhin geändert werden.
+        <form action={action} className="space-y-2">
+          <input type="hidden" name="id" value={article.id} />
+          <input type="hidden" name="slug" value={article.slug} />
+          <input type="hidden" name="action" value="publish" />
+          <label htmlFor="unpublish-at" className="block text-xs font-medium text-zinc-300">
+            Veröffentlichungsende ändern (optional)
+          </label>
+          <input
+            id="unpublish-at"
+            name="unpublishAt"
+            type="datetime-local"
+            defaultValue={article.unpublishLocal}
+            className={inputClass}
+          />
+          <p className="text-xs text-zinc-500">
+            Leer lassen, damit der Artikel ohne Enddatum sichtbar bleibt.
           </p>
-
-          <form action={action} className="space-y-2">
-            <input type="hidden" name="id" value={article.id} />
-            <input type="hidden" name="slug" value={article.slug} />
-            <input type="hidden" name="action" value="publish" />
-            <label htmlFor="unpublish-at" className="block text-xs font-medium text-zinc-300">
-              Veröffentlichungsende ändern (optional)
-            </label>
-            <input
-              id="unpublish-at"
-              name="unpublishAt"
-              type="datetime-local"
-              defaultValue={article.unpublishLocal}
-              className={inputClass}
-            />
-            <p className="text-xs text-zinc-500">
-              Leer lassen, damit der Artikel ohne Enddatum sichtbar bleibt.
-            </p>
-            <button
-              type="submit"
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
-            >
-              Ende speichern
-            </button>
-          </form>
-        </div>
+          <button
+            type="submit"
+            className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+          >
+            Ende speichern
+          </button>
+        </form>
       )}
 
       {article.status === 'SCHEDULED' ? (
@@ -141,6 +139,6 @@ export default function NewsSchedulePanel({ article, action }: NewsSchedulePanel
           </button>
         </form>
       ) : null}
-    </>
+    </div>
   );
 }

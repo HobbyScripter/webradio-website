@@ -145,7 +145,8 @@
     "developerArea": "Developer area",
     "developerAreaDesc": "Manage plugins and themes",
     "loading": "Loading account data …",
-    "navRadioStations": "My stations"
+    "navRadioStations": "My stations",
+    "navNotifications": "Notifications"
   },
   "auth": {
     "accountTitle": "Account",
@@ -345,7 +346,8 @@
       "iconLabel": "Icon"
     },
     "navRadioStations": "Station directory",
-    "navDataSources": "Data sources"
+    "navDataSources": "Data sources",
+    "navNotifications": "Notifications"
   },
   "errors": {
     "title": "An error occurred",
@@ -388,100 +390,217 @@
   },
   "home": {
     "hero": {
-      "titleLead": "Your internet radio for the",
-      "titleAccent": "desktop",
-      "subtitle": "WebRadio combines worldwide station search, favourites and a customisable interface in one open-source application for Windows and Linux. Extend it with plugins and themes – or build your own.",
-      "download": "Download WebRadio",
-      "docs": "Documentation",
-      "platforms": "Platforms",
-      "license": "Licence",
-      "extensions": "Extensions"
+      "titleLead": "Your radio world.",
+      "titleAccent": "One player.",
+      "subtitle": "Discover radio stations from all over the world, manage your favourites and style your player with themes and plugins.",
+      "downloadFor": "Download for {os} (v{version})",
+      "downloadGeneric": "Open downloads",
+      "allPlatforms": "All platforms",
+      "fileSize": "{size}",
+      "platformNote": "WebRadio is available for Windows and Linux. macOS is not offered at the moment.",
+      "screenshotAlt": "Preview of the WebRadio desktop app",
+      "screenshotPlaceholderTitle": "App screenshot coming soon",
+      "screenshotPlaceholderBody": "This frame is ready for a real image of the desktop app.",
+      "windowLabel": "WebRadio Desktop",
+      "screenshotCaption": "WebRadio Desktop – preview"
     },
-    "features": {
-      "eyebrow": "Features",
-      "title": "Listen. Customise. Extend.",
-      "description": "The features below are implemented in the WebRadio desktop application – not just planned.",
+    "trust": {
+      "openSource": "Open source",
+      "openSourceDetail": "Source code on GitHub",
+      "license": "Apache-2.0",
+      "licenseDetail": "Free licence",
+      "noTrackers": "No trackers",
+      "noTrackersDetail": "No analytics cookies, no ad IDs, no third-party trackers",
+      "latest": "Current version {version}",
+      "published": "Published on {date}",
+      "versionUnavailable": "Current version on GitHub",
+      "publishedUnknown": "Publication date unavailable"
+    },
+    "benefits": {
+      "eyebrow": "For listeners",
+      "title": "What WebRadio can do today",
+      "description": "Everything you need for listening – no technical knowledge required.",
       "stations": {
-        "title": "Stations from all over the world",
-        "body": "Search internet radio stations through the Radio Browser API and filter by country and genre. Favourites and history bring back what you listened to recently."
+        "title": "Radio stations from all over the world",
+        "body": "Search stations from many countries, genres and topics and discover new programmes."
       },
-      "audio": {
-        "title": "Native audio pipeline",
-        "body": "Streams run through FFmpeg, are processed as PCM and output through an AudioWorklet pipeline – no HTML audio element as the core playback solution."
+      "personal": {
+        "title": "Your personal radio world",
+        "body": "Save favourites, find recently played stations again and reach your preferred stations quickly."
       },
-      "plugins": {
-        "title": "Extensible through plugins",
-        "body": "The plugin system understands manifests, capabilities, permissions, lifecycle, storage, navigation and UI extensions. Capabilities are checked by the core."
+      "style": {
+        "title": "Your player, your style",
+        "body": "Change the look with themes and extend WebRadio with plugins."
+      }
+    },
+    "preview": {
+      "eyebrow": "Product preview",
+      "title": "WebRadio at a glance",
+      "description": "The desktop app combines station search, player and extensions in one window.",
+      "screenshotAlt": "Preview of the WebRadio desktop app",
+      "placeholderTitle": "App preview",
+      "placeholderBody": "A real screenshot of the desktop app will be added here once available.",
+      "windowLabel": "WebRadio Desktop",
+      "caption": "Main window of the desktop app",
+      "window": {
+        "title": "One window for everything",
+        "body": "Search, play and manage stations without switching between programs."
       },
-      "themes": {
-        "title": "Themes for your interface",
-        "body": "Themes are based on CSS variables and theme packages. Bundled examples include default, dark and neon; custom theme packages are possible."
+      "stations": {
+        "title": "Station view",
+        "body": "Search stations by country, language and genre."
       },
       "player": {
-        "title": "One player for every source",
-        "body": "The unified player brings radio and integrations such as YouTube together behind one API for playback, titles, artwork and provider status."
+        "title": "Player",
+        "body": "Playback, track information and favourites in one place."
       },
-      "presence": {
-        "title": "Favourites, history & rich presence",
-        "body": "Saved stations, recent listening and Discord rich presence with the current station and track title. Updates follow the stable, beta or alpha channel."
-      }
-    },
-    "audiences": {
-      "listeners": {
-        "title": "For listeners",
-        "body": "Search stations, save favourites and listen – no development environment needed. Windows installers and Linux packages are available in the GitHub releases."
+      "themes": {
+        "title": "Themes and plugins",
+        "body": "Change the look and add new features to WebRadio."
       },
-      "developers": {
-        "title": "For developers",
-        "body": "An Electron/React application with separate core, player, plugin and UI layers. The plugin SDK documents manifests, capabilities and public APIs."
-      },
-      "creators": {
-        "title": "For creators & modders",
-        "body": "Build your own plugins, themes and integrations. Extensions request capabilities; they cannot change security boundaries themselves."
-      }
-    },
-    "release": {
-      "logoAlt": "Official WebRadio logo",
-      "subtitle": "Your desktop internet radio – with worldwide station search, plugins and themes.",
-      "latestStable": "Latest stable version",
-      "stable": "Stable",
-      "publishedOn": "Published on {date}",
-      "unavailable": "Release data is currently unavailable. The official downloads are available directly on GitHub.",
-      "all": "All releases & downloads",
-      "details": "Release details",
-      "macosUnavailable": "macOS not available yet",
-      "downloadAria": "Download {platform}: {version}",
-      "underReview": "Package under review"
+      "themesAlt": "Theme selection in the WebRadio desktop app",
+      "themesCaption": "Theme selection in settings",
+      "pluginsAlt": "Plugin management in the WebRadio desktop app",
+      "pluginsCaption": "Plugin management in settings"
     },
     "catalog": {
-      "eyebrow": "Website catalogue",
-      "title": "Plugins and themes for WebRadio",
-      "description": "This catalogue is managed by the website and is intended solely for the WebRadio desktop application. Only approved and published entries are publicly visible.",
-      "errorTitle": "Catalogue preview unavailable",
-      "errorBody": "The database is currently unreachable. You can still reach the full catalogues through the navigation.",
-      "emptyTitle": "No entries in the website catalogue yet",
-      "emptyBody": "This catalogue is managed by the website and is new. No sample data is shown on purpose. The themes bundled with the application and the plugin SDK are documented in the official repository.",
-      "latestPlugins": "Latest plugins",
-      "latestThemes": "Latest themes",
+      "eyebrow": "Extensions",
+      "title": "Plugins and themes from the community",
+      "description": "Approved extensions for WebRadio – managed through the website catalogue.",
+      "errorTitle": "Extensions in the catalogue",
+      "errorBody": "Manage plugins and themes in the catalogue. Open the plugin or theme catalogue to see all approved entries.",
+      "emptyTitle": "No entries in the catalogue yet",
+      "emptyBody": "As soon as an extension is approved, it appears here.",
+      "latestPlugins": "Plugins",
+      "latestThemes": "Themes",
       "emptyPlugins": "No published plugins yet.",
       "emptyThemes": "No published themes yet.",
       "viewAll": "View all",
-      "by": "by {name}"
+      "by": "by {name}",
+      "details": "Details",
+      "noPreview": "No preview available",
+      "submitTitle": "Build your own extension",
+      "submitBody": "Create your own plugins or themes and extend WebRadio with new possibilities.",
+      "submitCta": "How to submit"
+    },
+    "underHood": {
+      "eyebrow": "For developers",
+      "title": "Under the hood",
+      "description": "Technical details for interested visitors and developers – briefly explained.",
+      "docsLabel": "Official documentation",
+      "sdkLabel": "Plugin SDK",
+      "sourceLabel": "Architecture",
+      "ffmpeg": {
+        "body": "FFmpeg decodes the radio streams and passes the audio data to the player."
+      },
+      "pcm": {
+        "body": "PCM is uncompressed digital audio. Audio is processed in this format between decoding and output."
+      },
+      "audioworklet": {
+        "body": "AudioWorklet outputs the audio inside the browser process of the desktop app – without an HTML audio element."
+      },
+      "capabilities": {
+        "body": "Plugins must request their permissions (capabilities). The core checks every request and enforces the security boundaries."
+      },
+      "pluginSystem": {
+        "title": "Plugin system",
+        "body": "Extensions have manifests, permissions and defined lifecycles. They extend the interface and features without changing the core."
+      },
+      "architecture": {
+        "title": "Extensible architecture",
+        "body": "An Electron/React application with separate core, player, plugin and UI layers."
+      }
+    },
+    "start": {
+      "eyebrow": "Getting started",
+      "title": "How to get started",
+      "description": "You are on air in three steps.",
+      "note": "On Linux, the AppImage runs directly without installation. Windows uses an installer.",
+      "download": {
+        "title": "Download",
+        "body": "Download the right version for your operating system."
+      },
+      "install": {
+        "title": "Install",
+        "body": "Install WebRadio or run the AppImage directly on Linux."
+      },
+      "discover": {
+        "title": "Discover radio",
+        "body": "Search stations, create favourites and style your player."
+      }
+    },
+    "release": {
+      "stable": "Stable",
+      "publishedOn": "Published on {date}",
+      "underReview": "Package under review",
+      "unavailable": "Release data is currently unavailable. The official downloads are available directly on GitHub."
     },
     "releases": {
-      "eyebrow": "Downloads",
-      "title": "Official releases from GitHub",
-      "description": "Stable versions and beta builds are shown separately. Download links come exclusively from the GitHub assets that were actually published.",
-      "all": "All releases",
-      "errorTitle": "Release data unavailable",
-      "errorBody": "GitHub could not be queried. No substitute versions or invented download links are shown.",
-      "emptyTitle": "No public release yet",
-      "emptyBody": "GitHub currently reports no published releases. Drafts are not shown.",
-      "github": "GitHub releases",
       "stale": "GitHub is currently unreachable; the most recently loaded public data is shown.",
       "fresh": "Loaded directly from GitHub. Drafts and update-only metadata are not shown.",
-      "dateUnknown": "Publication date unavailable",
+      "all": "All releases",
       "beta": "Beta"
+    },
+    "downloads": {
+      "eyebrow": "Downloads",
+      "title": "Download for your system",
+      "description": "Choose the right file. All packages come from the official GitHub releases.",
+      "allReleases": "View all releases",
+      "platformWindows": "Windows",
+      "platformLinux": "Linux",
+      "platformArch": "Arch Linux (AUR/package)",
+      "winFormat": "Installer (.exe)",
+      "winReq": "Windows x64",
+      "winHint": "Open the file and follow the installer.",
+      "linuxFormat": "AppImage (.AppImage) and Debian package (.deb), if included in the release",
+      "linuxReq": "Linux x86_64; the AppImage requires libfuse2",
+      "linuxHint": "Make the AppImage executable (chmod +x) and run it. Install a .deb through your package manager.",
+      "archFormat": "Arch package (.pkg.tar.zst)",
+      "archReq": "Arch Linux x86_64",
+      "archHint": "Install with pacman -U.",
+      "formatLabel": "Format",
+      "requirementsLabel": "Requirements",
+      "hintLabel": "Installation",
+      "fileSize": "File size",
+      "checksum": "SHA-256 checksum",
+      "noChecksum": "No checksum in the release data",
+      "download": "Download",
+      "downloadAria": "Download {platform}: {version}",
+      "signatureValue": "Digital signature: no information in the release data",
+      "notInRelease": "Not included in this release",
+      "betaSection": "Pre-releases",
+      "betaDescription": "Beta and alpha builds are marked as pre-releases.",
+      "security": {
+        "smartScreenTitle": "Windows SmartScreen",
+        "smartScreenBody": "SmartScreen may warn about new, unknown downloads. Check the file with the SHA-256 checksum before running it.",
+        "signatureTitle": "Digital signature",
+        "signatureBody": "The release data does not state a signature status. Rely on the checksum and the official GitHub source.",
+        "checksumTitle": "Verify the checksum",
+        "checksumBody": "Compare the SHA-256 checksum after downloading: sha256sum file (Linux) or certutil -hashfile file SHA256 (Windows).",
+        "sourceTitle": "Official source",
+        "sourceBody": "All downloads link directly to published assets in the WebRadio GitHub repository."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions and answers",
+      "description": "Short and honest answers about WebRadio.",
+      "q1": "Is WebRadio free?",
+      "a1": "Yes. WebRadio is licensed under Apache-2.0 and is free to use on Windows and Linux.",
+      "q2": "Where do the radio stations come from?",
+      "a2": "Station search uses the Radio Browser API. Station data and streams come from this public directory; WebRadio does not run its own station service.",
+      "q3": "What does the YouTube integration offer?",
+      "a3": "The unified player adds YouTube as a source next to radio – with shared playback, track information, artwork and provider status. Optional plugins can add further features.",
+      "q4": "Is there a portable version?",
+      "a4": "On Linux, the AppImage runs directly without installation. Windows uses an installer; whether a portable file is included is stated in the respective release.",
+      "q5": "What data does WebRadio collect?",
+      "a5": "The website counts page views anonymously and in aggregate – without analytics cookies, without IP addresses in analytics data and without ad IDs; Do Not Track and Global Privacy Control are respected. The desktop app sends no telemetry without your action. Details are in the privacy policy.",
+      "q6": "Which operating systems are supported?",
+      "a6": "Windows and Linux. Linux offers an AppImage, an Arch package and – if included in the release – a .deb package. macOS is not offered at the moment.",
+      "q7": "How can I use plugins and themes?",
+      "a7": "Find plugins and themes in the catalogue on this website. Plugins live in their own folder in the extensions directory; themes are selected in the app.",
+      "q8": "How can I develop my own extensions?",
+      "a8": "The plugin SDK and theme SDK document manifests, permissions and public interfaces. Submit your extension through the \"Submit plugin\" page and the developer area."
     },
     "partners": {
       "eyebrow": "Network",
@@ -489,28 +608,9 @@
       "description": "Companies and organisations that support WebRadio. Only approved, public partnerships are published.",
       "all": "View all partners"
     },
-    "docs": {
-      "eyebrow": "Documentation",
-      "title": "An introduction to the application, plugins and themes",
-      "body": "The official documentation describes the architecture, plugin SDK, theme SDK, capabilities and public APIs. This website summarises the project status and links to the external documents for details.",
-      "official": "Official docs",
-      "overview": "Project overview"
-    },
-    "opensource": {
-      "title": "Open source on GitHub",
-      "body": "WebRadio's source code is licensed under Apache-2.0. Bugs and suggestions belong in the GitHub issues; please report security issues through the security policy, not publicly.",
-      "repository": "Repository",
-      "issues": "Issues",
-      "note": "The desktop application is publicly available. The website catalogue for plugins and themes is moderated separately and only contains approved entries."
-    },
-    "links": {
-      "license": "Apache-2.0 licence",
-      "contributing": "Contributing",
-      "security": "Security",
-      "privacy": "Application privacy"
-    },
-    "warning": {
-      "macos": "macOS is not available yet. A .deb package is not included in every release; only the files actually attached to each release are authoritative."
+    "closing": {
+      "title": "Ready for your radio?",
+      "body": "Download WebRadio and start with your favourite station."
     }
   },
   "radioStation": {
@@ -608,5 +708,210 @@
       "liftBody": "the suspension of your station “{station}” was lifted. The station is visible in the directory again.",
       "untilLabel": "Suspended until: {date}"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "All messages from your WebRadio account.",
+    "navLabel": "Notifications",
+    "bellLabel": "Notifications ({count} unread)",
+    "unreadCount": "{count} unread",
+    "markRead": "Mark as read",
+    "markAllRead": "Mark all as read",
+    "archive": "Archive",
+    "archived": "Archived",
+    "read": "Read",
+    "unread": "Unread",
+    "all": "All",
+    "filterStatus": "Status",
+    "filterCategory": "Category",
+    "allCategories": "All categories",
+    "priority": "Priority",
+    "mandatory": "Mandatory notice",
+    "settings": "Settings",
+    "settingsLink": "Notification settings",
+    "settingsTitle": "Notification settings",
+    "settingsDescription": "Choose which notifications you receive and through which channels they are delivered.",
+    "categoriesHeading": "Categories",
+    "channelsHeading": "Channels",
+    "channelsHint": "In-app is available now. Other channels are in preparation and are off by default.",
+    "channelUnavailable": "In preparation",
+    "mandatoryHint": "Security and mandatory notices cannot be fully disabled.",
+    "mandatoryLocked": "Always on",
+    "categoriesLockedHint": "Categories with mandatory notices always stay active in the app.",
+    "save": "Save settings",
+    "saving": "Saving …",
+    "saved": "Settings saved.",
+    "saveError": "Could not save settings.",
+    "loadError": "Could not load notifications.",
+    "retry": "Try again",
+    "loading": "Loading …",
+    "emptyTitle": "No notifications",
+    "emptyBody": "No entries match this filter.",
+    "loadMore": "Load more",
+    "endOfList": "End of list",
+    "openLink": "Open",
+    "groupToday": "Today",
+    "groupYesterday": "Yesterday",
+    "groupEarlier": "Earlier",
+    "filterLabel": "Filter notifications",
+    "settingsAria": "Open notification settings",
+    "fallbackUnknown": "This notification is no longer available.",
+    "categories": {
+      "ACCOUNT": "Account and security",
+      "SECURITY": "Security",
+      "NEWS": "News and announcements",
+      "RELEASES": "Releases and updates",
+      "STORE": "Store and plugins",
+      "DEVELOPER": "Developer portal",
+      "MODERATION": "Moderation",
+      "DISCORD": "Discord",
+      "HEARTBEAT": "Heartbeat",
+      "SYSTEM": "System and administration"
+    },
+    "priorities": {
+      "INFO": "Info",
+      "SUCCESS": "Success",
+      "WARNING": "Warning",
+      "CRITICAL": "Critical"
+    },
+    "channels": {
+      "IN_APP": "In-app",
+      "EMAIL": "Email",
+      "DESKTOP": "Desktop app",
+      "DISCORD": "Discord",
+      "PUSH": "Push"
+    },
+    "templates": {
+      "security": {
+        "password_changed": {
+          "title": "Password changed",
+          "body": "Your WebRadio password was changed. If this was not you, contact the administration immediately."
+        },
+        "email_changed": {
+          "title": "Email address changed",
+          "body": "The email address of your account was changed. If this was not you, contact the administration immediately."
+        },
+        "password_reset_completed": {
+          "title": "Password reset",
+          "body": "Your password was reset via the “Forgot password” function. All sessions were ended."
+        }
+      },
+      "account": {
+        "suspended": {
+          "title": "Account suspended",
+          "body": "Your account was suspended. Reason: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Account suspension lifted",
+          "body": "The suspension of your account was lifted. You can sign in again."
+        }
+      },
+      "news": {
+        "published": {
+          "title": "New announcement: {title}",
+          "body": "The new article “{title}” has been published."
+        }
+      },
+      "store": {
+        "approved": {
+          "title": "Submission approved",
+          "body": "Your submission “{name}” was approved and published."
+        },
+        "rejected": {
+          "title": "Submission rejected",
+          "body": "Your submission “{name}” was rejected. Reason: {reason}"
+        },
+        "changes_requested": {
+          "title": "Changes requested",
+          "body": "Changes were requested for your submission “{name}”: {reason}"
+        },
+        "removed": {
+          "title": "Entry removed",
+          "body": "Your entry “{name}” was removed by moderation. Reason: {reason}"
+        }
+      },
+      "developer": {
+        "application_approved": {
+          "title": "Developer access approved",
+          "body": "Your developer access application was approved. The developer dashboard is now available."
+        },
+        "application_rejected": {
+          "title": "Developer application rejected",
+          "body": "Your developer access application was rejected. Reason: {reason}"
+        }
+      },
+      "moderation": {
+        "warning": {
+          "title": "Warning received",
+          "body": "Your account received a warning. Reason: {reason}"
+        },
+        "content_removed": {
+          "title": "Content removed",
+          "body": "Content you submitted, “{name}”, was removed. Reason: {reason}"
+        },
+        "report_dismissed": {
+          "title": "Report closed",
+          "body": "Your report was reviewed and closed without further action."
+        },
+        "report_resolved": {
+          "title": "Report handled",
+          "body": "Your report was reviewed. Moderation took action."
+        }
+      },
+      "radio": {
+        "approved": {
+          "title": "Station approved",
+          "body": "Your station “{station}” was approved and published."
+        },
+        "rejected": {
+          "title": "Station rejected",
+          "body": "Your station “{station}” was not approved. Reason: {reason}"
+        },
+        "suspended": {
+          "title": "Station suspended",
+          "body": "Your station “{station}” was suspended. Reason: {reason}"
+        },
+        "suspension_lifted": {
+          "title": "Station suspension lifted",
+          "body": "The suspension of your station “{station}” was lifted."
+        },
+        "info_requested": {
+          "title": "Question about your station",
+          "body": "Moderation has a question about “{station}”: {message}"
+        },
+        "status_changed": {
+          "title": "Station status changed",
+          "body": "The status of your station “{station}” is now: {status}"
+        }
+      },
+      "system": {
+        "announcement": {
+          "title": "Message from system administration",
+          "body": "{message}"
+        }
+      },
+      "releases": {
+        "published": {
+          "title": "New release available",
+          "body": "Version {version} of WebRadio is available."
+        }
+      },
+      "discord": {
+        "linked": {
+          "title": "Discord account linked",
+          "body": "Your Discord account was linked successfully."
+        }
+      },
+      "heartbeat": {
+        "alert": {
+          "title": "Heartbeat warning",
+          "body": "There is a new heartbeat event: {message}"
+        }
+      }
+    },
+    "newsCategoriesHeading": "News categories",
+    "newsCategoriesHint": "Choose which news categories you want to be notified about. The main “News” switch above stays the master switch; deselected categories will not send notifications.",
+    "newsCategoriesEmpty": "No news categories are available at the moment.",
+    "newsCategoryToggleLabel": "Notifications for category"
   }
 }

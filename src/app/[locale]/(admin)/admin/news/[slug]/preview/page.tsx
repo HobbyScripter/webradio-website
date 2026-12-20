@@ -95,6 +95,11 @@ export default async function NewsPreviewPage({
                   }
                 : null,
               media,
+              isFeatured: article.isFeatured,
+              category: article.category
+                ? { slug: article.category.slug, name: article.category.name }
+                : null,
+              authorName: article.author?.name ?? null,
             }}
           />
         </div>

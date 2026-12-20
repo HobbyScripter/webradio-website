@@ -52,6 +52,12 @@ model User {
   reportsFiled     ContentReport[]        @relation("ReportReporter")
   reportsResolved  ContentReport[]        @relation("ReportResolver")
   applicationDecisions DeveloperApplication[] @relation("DeveloperApplicationDecisions")
+  permissionOverrides UserPermissionOverride[] @relation("UserPermissionOverrides")
+  newsArticles     News[]                 @relation("NewsAuthor")
+  newsReviews      News[]                 @relation("NewsReviewer")
+  notifications    Notification[]
+  notificationPreferences NotificationPreference[]
+  newsCategoryNotificationPreferences NewsCategoryNotificationPreference[]
 
   @@index([email])
   @@index([role])
@@ -599,6 +605,8 @@ model Changelog {
 // visible even when the scheduled status update has not run yet.
 enum NewsStatus {
   DRAFT
+  IN_REVIEW
+  APPROVED
   SCHEDULED
   PUBLISHED
   ARCHIVED
@@ -663,12 +671,56 @@ model NewsMedia {
   storageStatus   String?               @default("active")
 
   covers       News[]                  @relation("NewsCover")
+  categoryImages NewsCategory[]        @relation("NewsCategoryImage")
 
   @@index([createdAt])
   @@index([checksum])
   @@index([createdById])
   @@index([storageProvider])
   @@index([storageStatus])
+}
+
+// Dynamic categories for official WebRadio news. `name` is the German source
+// name; translations live in `ContentTranslation` (entityType `NewsCategory`).
+model NewsCategory {
+  id             String   @id @onCreate(uuid(7))
+  slug           String   @unique
+  name           String
+  description    String?
+  icon           String?
+  color          String?
+  imageId        String?
+  seoTitle       String?
+  seoDescription String?
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @onCreate(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  news                    News[]
+  image                   NewsMedia? @relation("NewsCategoryImage", fields: [imageId], references: [id], onDelete: SetNull)
+  notificationPreferences NewsCategoryNotificationPreference[]
+
+  @@index([isActive, sortOrder])
+  @@index([imageId])
+}
+
+// Per-user choice for news announcements of one category. Missing rows mean
+// "enabled": the global NEWS preference remains the master switch.
+model NewsCategoryNotificationPreference {
+  id         String   @id @onCreate(uuid(7))
+  userId     String
+  categoryId String
+  enabled    Boolean  @default(true)
+  createdAt  DateTime @onCreate(now())
+  updatedAt  DateTime @onCreate(now()) @onUpdate(now())
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category NewsCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
+  @@index([userId])
+  @@index([categoryId])
 }
 
 // News article
@@ -696,10 +748,23 @@ model News {
   coverImageAlt String?
   coverImageCaption String?
   coverAlignment NewsCoverAlignment @default(WIDE)
+  // Editorial workflow (Phase 3): category, author, featured flag and review metadata.
+  categoryId        String?
+  authorId          String?
+  isFeatured        Boolean   @default(false)
+  reviewRequestedAt DateTime?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  rejectionReason   String?
+  seoTitle          String?
+  seoDescription    String?
   createdAt   DateTime  @onCreate(now())
   updatedAt   DateTime  @onCreate(now()) @onUpdate(now())
 
   coverMedia  NewsMedia? @relation("NewsCover", fields: [coverImageId], references: [id], onDelete: Restrict)
+  category    NewsCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  author      User?       @relation("NewsAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  reviewedBy  User?       @relation("NewsReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([slug])
   @@index([isPublished])
@@ -709,6 +774,9 @@ model News {
   @@index([status, scheduledPublishAt])
   @@index([status, unpublishAt])
   @@index([coverImageId])
+  @@index([status, isFeatured, publishedAt])
+  @@index([categoryId, status])
+  @@index([authorId])
 }
 
 // Roadmap item
@@ -1641,6 +1709,179 @@ model RadioStationPartnerHistory {
 
   @@index([stationId])
   @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Global permissions (Phase 2)
+// ---------------------------------------------------------------------------
+
+// Effect of a user-specific permission override. A DENY wins over a GRANT.
+enum PermissionEffect {
+  GRANT
+  DENY
+}
+
+// Catalog of granular permissions (module.action). The code catalog in
+// `src/lib/permissions.ts` is the source of truth; rows are seeded by migration
+// and referenced by role bundles and user overrides.
+model Permission {
+  id          String   @id @onCreate(uuid(7))
+  key         String   @unique
+  module      String
+  description String
+  // Protected permissions can only be changed by a SYSTEM_ADMIN.
+  protected   Boolean  @default(false)
+  createdAt   DateTime @onCreate(now())
+
+  rolePermissions RolePermission[]
+  userOverrides   UserPermissionOverride[]
+
+  @@index([module])
+}
+
+// A role bundle: which permissions a role grants by default.
+// SYSTEM_ADMIN implicitly holds every permission and cannot be edited.
+model RolePermission {
+  id           String   @id @onCreate(uuid(7))
+  role         Role
+  permissionId String
+  createdAt    DateTime @onCreate(now())
+
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([role, permissionId])
+  @@index([role])
+  @@index([permissionId])
+}
+
+// Optional per-user override (GRANT or DENY), with an optional expiry.
+// Every change is written to the AuditLog in the same transaction.
+model UserPermissionOverride {
+  id           String           @id @onCreate(uuid(7))
+  userId       String
+  permissionId String
+  effect       PermissionEffect
+  reason       String?
+  grantedById  String?
+  expiresAt    DateTime?
+  createdAt    DateTime         @onCreate(now())
+  updatedAt    DateTime         @onCreate(now()) @onUpdate(now())
+
+  user       User       @relation("UserPermissionOverrides", fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, permissionId])
+  @@index([userId])
+  @@index([permissionId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Central notifications (Phase 4)
+// ---------------------------------------------------------------------------
+
+enum NotificationCategory {
+  ACCOUNT
+  SECURITY
+  NEWS
+  RELEASES
+  STORE
+  DEVELOPER
+  MODERATION
+  DISCORD
+  HEARTBEAT
+  SYSTEM
+}
+
+enum NotificationPriority {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  DESKTOP
+  DISCORD
+  PUSH
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  RETRY
+  SKIPPED
+}
+
+// One user-visible notification. Text is rendered from `templateKey` + `params`
+// in the reader's language, so a later language change shows the message in
+// the new language and no translated copies are stored. `mandatory` marks
+// security/system notices that preferences can not suppress in-app.
+model Notification {
+  id          String               @id @onCreate(uuid(7))
+  userId      String
+  category    NotificationCategory
+  priority    NotificationPriority @default(INFO)
+  templateKey String
+  params      String               @default("{}")
+  linkPath    String?
+  dedupeKey   String?
+  mandatory   Boolean              @default(false)
+  readAt      DateTime?
+  archivedAt  DateTime?
+  createdAt   DateTime             @onCreate(now())
+  expiresAt   DateTime?
+
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, archivedAt, createdAt])
+  @@index([userId, readAt])
+  @@index([expiresAt])
+  @@index([category])
+}
+
+// Per-channel delivery state. In-app is marked SENT immediately; external
+// channels use this row as a durable queue with attempts/backoff.
+model NotificationDelivery {
+  id             String                     @id @onCreate(uuid(7))
+  notificationId String
+  channel        NotificationChannel
+  status         NotificationDeliveryStatus @default(PENDING)
+  attempts       Int                        @default(0)
+  maxAttempts    Int                        @default(5)
+  nextAttemptAt  DateTime?
+  lastAttemptAt  DateTime?
+  sentAt         DateTime?
+  lastErrorCode  String?
+  createdAt      DateTime                   @onCreate(now())
+  updatedAt      DateTime                   @onCreate(now()) @onUpdate(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, channel])
+  @@index([status, nextAttemptAt])
+}
+
+// Explicit per-user opt-out/opt-in per category and channel. Missing rows use
+// the documented defaults (in-app on, external channels off).
+model NotificationPreference {
+  id        String               @id @onCreate(uuid(7))
+  userId    String
+  category  NotificationCategory
+  channel   NotificationChannel
+  enabled   Boolean              @default(true)
+  createdAt DateTime             @onCreate(now())
+  updatedAt DateTime             @onCreate(now()) @onUpdate(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, channel])
+  @@index([userId])
 }
 
 model DataSource {

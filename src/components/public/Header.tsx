@@ -13,6 +13,8 @@ import { GitHubIcon } from '@/components/ui/icons';
 import { PRODUCT_REPOSITORY_URL } from '@/lib/site';
 import { getPublicCustomLinks, type PublicCustomLink } from '@/lib/custom-links/service';
 import AccountDropdown from './AccountDropdown';
+import NotificationBell from '@/components/notifications/NotificationBell';
+import { getUnreadNotificationCount } from '@/lib/notifications/service';
 
 type NavItem = {
   labelKey?: string;
@@ -72,7 +74,7 @@ async function MainNav({ t, locale }: { t: Translator; locale: Locale }) {
   const customItems = await getCustomNavItems(locale);
 
   return (
-    <nav aria-label={t('nav.main')} className="hidden items-center gap-1 md:flex">
+    <nav aria-label={t('nav.main')} className="hidden items-center gap-1 xl:flex">
       {items.map((item) => (
         <Link
           key={item.href}
@@ -136,14 +138,25 @@ async function AuthControls({ t }: { t: Translator }) {
   await connection();
   const session = await getServerAuthSession();
   const isAuthenticated = Boolean(session?.user);
+  let unreadCount = 0;
+  if (session?.user) {
+    try {
+      unreadCount = await getUnreadNotificationCount(session.user.id);
+    } catch {
+      unreadCount = 0;
+    }
+  }
 
   return (
     <>
       {isAuthenticated ? (
-        <AccountDropdown
-          email={session?.user.email ?? ''}
-          role={session?.user.role ?? 'USER'}
-        />
+        <div className="flex items-center gap-1.5">
+          <NotificationBell initialUnreadCount={unreadCount} />
+          <AccountDropdown
+            email={session?.user.email ?? ''}
+            role={session?.user.role ?? 'USER'}
+          />
+        </div>
       ) : (
         <SignedOutControls t={t} />
       )}
@@ -162,6 +175,14 @@ async function AuthMobileMenu({ locale }: { locale: Locale }) {
     getCustomNavItems(locale),
   ]);
   const isAuthenticated = Boolean(session?.user);
+  let unreadCount = 0;
+  if (session?.user) {
+    try {
+      unreadCount = await getUnreadNotificationCount(session.user.id);
+    } catch {
+      unreadCount = 0;
+    }
+  }
 
   return (
     <MobileMenu
@@ -171,6 +192,7 @@ async function AuthMobileMenu({ locale }: { locale: Locale }) {
       userEmail={session?.user.email ?? ''}
       userRole={session?.user.role ?? 'USER'}
       locale={locale}
+      unreadNotificationCount={unreadCount}
     />
   );
 }
@@ -192,13 +214,13 @@ export default function Header({ locale = DEFAULT_LOCALE }: { locale?: Locale })
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-7">
           <Brand locale={locale} />
-          <Suspense fallback={<nav aria-label={t('nav.main')} className="hidden md:block" />}>
+          <Suspense fallback={<nav aria-label={t('nav.main')} className="hidden xl:block" />}>
             <MainNav t={t} locale={locale} />
           </Suspense>
         </div>
 
         {/* Desktop Navigation - Right Side */}
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           <LanguageSelector variant="header" showLabel={false} />
 
           <a

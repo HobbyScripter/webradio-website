@@ -137,7 +137,7 @@ export default async function NewsMediaPage({
                       {item.usage.map((article) => (
                         <li key={article.id} className="truncate">
                           <Link
-                            href={`/admin/news/${article.slug}/edit`}
+                            href={article.kind === 'category' ? `/admin/news/categories?edit=${article.id}` : `/admin/news/${article.slug}/edit`}
                             className="text-violet-300 hover:text-violet-200"
                           >
                             {article.title}

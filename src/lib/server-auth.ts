@@ -20,6 +20,9 @@ import {
   validateDatabaseSessionById,
 } from './auth-service';
 import type { Role } from './validations';
+import type { PermissionKey } from './permissions';
+import { hasPermissionKey } from './permissions';
+import { assertAnyPermission, assertPermission, getEffectivePermissions } from './permission-service';
 
 export type ServerAuthUser = {
   id: string;
@@ -102,15 +105,61 @@ export async function requireRoleSession(requiredRole: Role): Promise<ServerAuth
 }
 
 /**
- * Require Developer or Admin role
+ * Central granular-permission guard for pages, route handlers and server
+ * actions. The session and the effective permissions are always resolved from
+ * PostgreSQL. `SYSTEM_ADMIN` implicitly holds every permission.
  */
-export async function requireDeveloperSession(): Promise<ServerAuthUser> {
-  return requireRoleSession('DEVELOPER');
+export async function requirePermissionSession(
+  permission: PermissionKey,
+): Promise<ServerAuthUser> {
+  const user = await requireUserSession();
+  await assertPermission(user, permission);
+  return user;
+}
+
+/** Requires any one of the given permissions. */
+export async function requireAnyPermissionSession(
+  permissions: readonly PermissionKey[],
+): Promise<ServerAuthUser> {
+  const user = await requireUserSession();
+  await assertAnyPermission(user, permissions);
+  return user;
+}
+
+/** True when the signed-in user holds the permission (for UI hints only). */
+export async function sessionHasPermission(permission: PermissionKey): Promise<boolean> {
+  const session = await getServerAuthSession();
+  if (!session) {
+    return false;
+  }
+  const effective = await getEffectivePermissions(session.user);
+  return hasPermissionKey(effective, permission);
 }
 
 /**
- * Require Admin role
+ * Require Developer or Admin role. When a permission is supplied, it is
+ * additionally enforced from the database (e.g. `developer.view`).
  */
-export async function requireAdminSession(): Promise<ServerAuthUser> {
-  return requireRoleSession('ADMIN');
+export async function requireDeveloperSession(
+  permission?: PermissionKey,
+): Promise<ServerAuthUser> {
+  const user = await requireRoleSession('DEVELOPER');
+  if (permission) {
+    await assertPermission(user, permission);
+  }
+  return user;
+}
+
+/**
+ * Require Admin role. When a permission is supplied, it is additionally
+ * enforced from the database (e.g. `users.view`).
+ */
+export async function requireAdminSession(
+  permission?: PermissionKey,
+): Promise<ServerAuthUser> {
+  const user = await requireRoleSession('ADMIN');
+  if (permission) {
+    await assertPermission(user, permission);
+  }
+  return user;
 }

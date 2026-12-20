@@ -209,8 +209,23 @@ export type NewsMediaItem = {
   altText: string | null;
   caption: string | null;
   createdAt: string;
-  /** Articles that use this image, cover or inline. */
-  usage: { id: string; slug: string; title: string; status: string; public: boolean }[];
+  /** Articles and categories that use this image. */
+  usage: {
+    id: string;
+    slug: string;
+    title: string;
+    status: string;
+    public: boolean;
+    kind?: 'article' | 'category';
+  }[];
+};
+
+type CategoryRowForUsage = {
+  id: string;
+  slug: string;
+  name: string;
+  isActive: boolean;
+  imageId: string | null;
 };
 
 type MediaRow = {
@@ -244,10 +259,16 @@ function inlineIds(article: NewsRowForUsage): string[] {
   return article.contentFormat === 'MARKDOWN' ? uniqueMediaIds(article.content) : [];
 }
 
-function toMediaItem(row: MediaRow, usage: NewsRowForUsage[], now: Temporal.Instant): NewsMediaItem {
+function toMediaItem(
+  row: MediaRow,
+  usage: NewsRowForUsage[],
+  now: Temporal.Instant,
+  categories: CategoryRowForUsage[] = [],
+): NewsMediaItem {
   const usedBy = usage.filter(
     (article) => article.coverImageId === row.id || inlineIds(article).includes(row.id),
   );
+  const categoryUsage = categories.filter((category) => category.imageId === row.id);
 
   return {
     id: row.id,
@@ -260,21 +281,32 @@ function toMediaItem(row: MediaRow, usage: NewsRowForUsage[], now: Temporal.Inst
     altText: row.altText,
     caption: row.caption,
     createdAt: row.createdAt.toString(),
-    usage: usedBy.map((article) => ({
-      id: article.id,
-      slug: article.slug,
-      title: article.title,
-      status: article.status,
-      public: isPubliclyVisibleAt(
-        {
-          status: article.status as 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED',
-          publishedAt: article.publishedAt,
-          scheduledPublishAt: article.scheduledPublishAt,
-          unpublishAt: article.unpublishAt,
-        },
-        now,
-      ),
-    })),
+    usage: [
+      ...usedBy.map((article) => ({
+        id: article.id,
+        slug: article.slug,
+        title: article.title,
+        status: article.status,
+        kind: 'article' as const,
+        public: isPubliclyVisibleAt(
+          {
+            status: article.status as 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'ARCHIVED',
+            publishedAt: article.publishedAt,
+            scheduledPublishAt: article.scheduledPublishAt,
+            unpublishAt: article.unpublishAt,
+          },
+          now,
+        ),
+      })),
+      ...categoryUsage.map((category) => ({
+        id: category.id,
+        slug: category.slug,
+        title: `Kategorie: ${category.name}`,
+        status: category.isActive ? 'ACTIVE' : 'INACTIVE',
+        kind: 'category' as const,
+        public: category.isActive,
+      })),
+    ],
   };
 }
 
@@ -294,14 +326,20 @@ async function loadUsageRows(): Promise<NewsRowForUsage[]> {
   return rows as unknown as NewsRowForUsage[];
 }
 
+async function loadCategoryUsageRows(): Promise<CategoryRowForUsage[]> {
+  const rows = await db.orm.public.NewsCategory.select('id', 'slug', 'name', 'isActive', 'imageId').all();
+  return rows as unknown as CategoryRowForUsage[];
+}
+
 export async function listNewsMedia(): Promise<NewsMediaItem[]> {
   const now = Temporal.Now.instant();
-  const [mediaRows, usage] = await Promise.all([
+  const [mediaRows, usage, categories] = await Promise.all([
     db.orm.public.NewsMedia.orderBy((media) => media.createdAt.desc()).all(),
     loadUsageRows(),
+    loadCategoryUsageRows(),
   ]);
   const rows = mediaRows as unknown as MediaRow[];
-  return rows.map((row) => toMediaItem(row, usage, now));
+  return rows.map((row) => toMediaItem(row, usage, now, categories));
 }
 
 export async function getNewsMedia(id: string): Promise<NewsMediaItem | null> {
@@ -310,7 +348,8 @@ export async function getNewsMedia(id: string): Promise<NewsMediaItem | null> {
   if (!row) {
     return null;
   }
-  return toMediaItem(row, await loadUsageRows(), now);
+  const [usage, categories] = await Promise.all([loadUsageRows(), loadCategoryUsageRows()]);
+  return toMediaItem(row, usage, now, categories);
 }
 
 /**
@@ -473,8 +512,14 @@ export async function deleteNewsMedia(id: string): Promise<void> {
   const usage = await listNewsMedia();
   const item = usage.find((entry) => entry.id === id);
   if (item && item.usage.length > 0) {
+    const articleCount = item.usage.filter((entry) => entry.kind !== 'category').length;
+    const categoryCount = item.usage.length - articleCount;
+    const reasons = [
+      articleCount > 0 ? `${articleCount} Artikel(n)` : null,
+      categoryCount > 0 ? `${categoryCount} Kategorie(n)` : null,
+    ].filter(Boolean);
     throw new MediaInUseError(
-      `Das Bild wird noch von ${item.usage.length} Artikel(n) verwendet und kann nicht gelöscht werden.`,
+      `Das Bild wird noch von ${reasons.join(' und ')} verwendet und kann nicht gelöscht werden.`,
     );
   }
 

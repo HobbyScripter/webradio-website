@@ -23,6 +23,7 @@ import {
   updateNews,
 } from '@/lib/news-service';
 import { deleteNewsMedia, getNewsMedia, updateNewsMedia } from '@/lib/news/media-service';
+import { createNewsCategory, updateNewsCategory } from '@/lib/news/categories';
 import { assignableRoleSchema, reviewResultSchema, reviewTargetSchema } from '@/lib/validations';
 import { decideDeveloperApplication } from '@/lib/developer-application-service';
 import {
@@ -44,6 +45,8 @@ import {
 import { getLegalDetails } from '@/lib/legal';
 import { renderLegalTemplate } from '@/lib/legal-template';
 import { LEGAL_PAGE_LABELS } from '@/lib/legal-labels';
+import { sendSystemAnnouncement, type SystemAnnouncementAudience } from '@/lib/notifications/service';
+import { NOTIFICATION_PRIORITIES, type NotificationPriority } from '@/lib/notifications/catalog';
 
 function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -68,6 +71,11 @@ function readNewsFields(formData: FormData) {
     coverImageAlt: readString(formData, 'coverImageAlt'),
     coverImageCaption: readString(formData, 'coverImageCaption'),
     coverAlignment: readString(formData, 'coverAlignment') || 'WIDE',
+    categoryId: readString(formData, 'categoryId'),
+    authorId: readOptionalString(formData, 'authorId'),
+    isFeatured: formData.get('isFeatured') === 'on',
+    seoTitle: readString(formData, 'seoTitle'),
+    seoDescription: readString(formData, 'seoDescription'),
   };
 }
 
@@ -76,8 +84,24 @@ async function meta() {
   return { userAgent: headerBag.get('user-agent') ?? undefined };
 }
 
+/**
+ * Server-action redirects return a raw path; prefix the locale from the
+ * referring admin page so the browser lands on the localized route.
+ */
+async function localizedTarget(path: string): Promise<string> {
+  if (/^\/(de|en|nl|fr|es|it|pl)(\/|$)/.test(path)) return path;
+  const headerBag = await headers();
+  const referer = headerBag.get('referer') ?? '';
+  const match = referer.match(/^https?:\/\/[^/]+\/(de|en|nl|fr|es|it|pl)(\/|$)/);
+  return match ? `/${match[1]}${path}` : path;
+}
+
 async function enforceLimit(
-  scope: 'moderationDecision' | 'contentWrite' | 'adminUserWrite',
+  scope:
+    | 'moderationDecision'
+    | 'contentWrite'
+    | 'adminUserWrite'
+    | 'notificationBroadcast',
   identifier: string,
 ): Promise<void> {
   const decision = await consumeRateLimitSafely({ scope, identifier });
@@ -167,7 +191,7 @@ export async function changeRoleAction(formData: FormData): Promise<void> {
 }
 
 export async function createNewsAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('news.create');
   let target: string;
 
   try {
@@ -176,11 +200,7 @@ export async function createNewsAction(formData: FormData): Promise<void> {
       actorId: admin.id,
       raw: {
         ...readNewsFields(formData),
-        publish: {
-          publishMode: readString(formData, 'publishMode') || 'draft',
-          scheduledPublishAt: readOptionalString(formData, 'scheduledPublishAt'),
-          unpublishAt: readOptionalString(formData, 'unpublishAt'),
-        },
+        publish: { publishMode: 'draft' },
       },
       meta: await meta(),
     });
@@ -191,10 +211,11 @@ export async function createNewsAction(formData: FormData): Promise<void> {
     target = failure('/admin/news/create', error, 'action:admin:news:create');
   }
 
-  redirect(target);
+  redirect(await localizedTarget(target));
 }
 
 export async function updateNewsAction(formData: FormData): Promise<void> {
+  // Ownership (`news.edit_own`) and `news.edit_any` are checked in the service.
   const admin = await requireAdminSession();
   const newsId = readString(formData, 'id');
   const slug = readString(formData, 'slug');
@@ -218,7 +239,7 @@ export async function updateNewsAction(formData: FormData): Promise<void> {
     target = failure(`/admin/news/${slug}/edit`, error, 'action:admin:news:update');
   }
 
-  redirect(target);
+  redirect(await localizedTarget(target));
 }
 
 /**
@@ -226,6 +247,7 @@ export async function updateNewsAction(formData: FormData): Promise<void> {
  * The service validates the transition; this action only reads the form.
  */
 export async function transitionNewsAction(formData: FormData): Promise<void> {
+  // The action-specific `news.*` permission is checked in the service.
   const admin = await requireAdminSession();
   const newsId = readString(formData, 'id');
   const slug = readString(formData, 'slug');
@@ -241,6 +263,7 @@ export async function transitionNewsAction(formData: FormData): Promise<void> {
         action: actionName,
         scheduledPublishAt: readOptionalString(formData, 'scheduledPublishAt'),
         unpublishAt: readOptionalString(formData, 'unpublishAt'),
+        reason: readOptionalString(formData, 'reason'),
       },
       meta: await meta(),
     });
@@ -254,7 +277,7 @@ export async function transitionNewsAction(formData: FormData): Promise<void> {
     target = failure(`/admin/news/${slug}/edit`, error, 'action:admin:news:transition');
   }
 
-  redirect(target);
+  redirect(await localizedTarget(target));
 }
 
 /** Backward-compatible boolean toggle used by the list page. */
@@ -280,7 +303,7 @@ export async function setNewsPublishedAction(formData: FormData): Promise<void> 
     target = failure(`/admin/news/${slug}/edit`, error, 'action:admin:news:publish');
   }
 
-  redirect(target);
+  redirect(await localizedTarget(target));
 }
 
 export async function deleteNewsAction(formData: FormData): Promise<void> {
@@ -300,7 +323,70 @@ export async function deleteNewsAction(formData: FormData): Promise<void> {
     target = failure('/admin/news', error, 'action:admin:news:delete');
   }
 
-  redirect(target);
+  redirect(await localizedTarget(target));
+}
+
+// ---------------------------------------------------------------------------
+// News categories
+// ---------------------------------------------------------------------------
+
+function readNewsCategoryFields(formData: FormData) {
+  const color = readString(formData, 'color');
+  return {
+    slug: readString(formData, 'slug'),
+    name: readString(formData, 'name'),
+    description: readString(formData, 'description'),
+    icon: readString(formData, 'icon'),
+    color: color || '',
+    imageId: readString(formData, 'imageId'),
+    seoTitle: readString(formData, 'seoTitle'),
+    seoDescription: readString(formData, 'seoDescription'),
+    sortOrder: readString(formData, 'sortOrder') || '0',
+    isActive: formData.get('isActive') === 'on' || formData.get('isActive') === 'true',
+  };
+}
+
+export async function createNewsCategoryAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession('news.categories.manage');
+  let target = '/admin/news/categories?created=1';
+
+  try {
+    await enforceLimit('contentWrite', admin.id);
+    await createNewsCategory({
+      actorId: admin.id,
+      raw: readNewsCategoryFields(formData),
+      meta: await meta(),
+    });
+    revalidatePath('/admin/news/categories');
+    revalidatePath('/admin/news');
+    revalidatePath('/news');
+  } catch (error) {
+    target = failure('/admin/news/categories', error, 'action:admin:news:categories:create');
+  }
+
+  redirect(await localizedTarget(target));
+}
+
+export async function updateNewsCategoryAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession('news.categories.manage');
+  let target = '/admin/news/categories?updated=1';
+
+  try {
+    await enforceLimit('contentWrite', admin.id);
+    await updateNewsCategory({
+      actorId: admin.id,
+      categoryId: readString(formData, 'categoryId'),
+      raw: readNewsCategoryFields(formData),
+      meta: await meta(),
+    });
+    revalidatePath('/admin/news/categories');
+    revalidatePath('/admin/news');
+    revalidatePath('/news');
+  } catch (error) {
+    target = failure('/admin/news/categories', error, 'action:admin:news:categories:update');
+  }
+
+  redirect(await localizedTarget(target));
 }
 
 // ---------------------------------------------------------------------------
@@ -308,7 +394,7 @@ export async function deleteNewsAction(formData: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function updateNewsMediaAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('news.media.manage');
   let target = '/admin/news/media?updated=1';
 
   try {
@@ -327,7 +413,7 @@ export async function updateNewsMediaAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteNewsMediaAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('news.media.manage');
   const mediaId = readString(formData, 'mediaId');
   let target = '/admin/news/media?deleted=1';
 
@@ -720,3 +806,59 @@ export async function markPrivacyImpactAction(formData: FormData): Promise<void>
   redirect(target);
 }
 
+// ---------------------------------------------------------------------------
+// Central system notifications
+// ---------------------------------------------------------------------------
+
+export async function sendSystemNotificationAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession('system.notifications.manage');
+  const message = readString(formData, 'message').trim();
+  const audienceRaw = readString(formData, 'audience');
+  const priorityRaw = readString(formData, 'priority');
+  const linkPath = readString(formData, 'linkPath').trim();
+  const dedupeKey = readString(formData, 'dedupeKey').trim();
+  const path = '/admin/notifications';
+  let target: string;
+
+  try {
+    await enforceLimit('notificationBroadcast', admin.id);
+
+    if (
+      !NOTIFICATION_PRIORITIES.includes(priorityRaw as NotificationPriority)
+    ) {
+      throw new AuthError('Ungültige Priorität.', 400, 'VALIDATION_ERROR');
+    }
+
+    let audience: SystemAnnouncementAudience;
+    if (audienceRaw === 'ALL') {
+      audience = { type: 'ALL' };
+    } else if (audienceRaw.startsWith('ROLE:')) {
+      const role = audienceRaw.slice('ROLE:'.length);
+      if (!['USER', 'DEVELOPER', 'ADMIN', 'SYSTEM_ADMIN'].includes(role)) {
+        throw new AuthError('Ungültige Empfängergruppe.', 400, 'VALIDATION_ERROR');
+      }
+      audience = {
+        type: 'ROLE',
+        role: role as 'USER' | 'DEVELOPER' | 'ADMIN' | 'SYSTEM_ADMIN',
+      };
+    } else {
+      throw new AuthError('Ungültige Empfängergruppe.', 400, 'VALIDATION_ERROR');
+    }
+
+    const result = await sendSystemAnnouncement({
+      actorId: admin.id,
+      message,
+      audience,
+      priority: priorityRaw as NotificationPriority,
+      linkPath: linkPath || null,
+      dedupeKey: dedupeKey || null,
+    });
+
+    revalidatePath('/admin/notifications');
+    target = `/admin/notifications?sent=1&recipients=${result.recipients}&created=${result.created}`;
+  } catch (error) {
+    target = failure(path, error, 'action:admin:notifications:send');
+  }
+
+  redirect(await localizedTarget(target));
+}

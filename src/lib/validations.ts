@@ -9,6 +9,7 @@
  */
 import { z } from 'zod';
 import { WEBRADIO_PRODUCT } from './product';
+import { NEWS_CATEGORY_COLOR_PATTERN, NEWS_CATEGORY_ICONS } from './news/category-meta';
 import { validatePassword } from './password-policy';
 import {
   GitHubRepositoryError,
@@ -374,6 +375,13 @@ export const newsMediaIdSchema = z
   .max(64)
   .regex(/^[A-Za-z0-9-]{8,64}$/, 'Ungültige Bildreferenz.');
 
+const optionalEntityIdSchema = z
+  .union([
+    z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9-]+$/, 'Ungültige Referenz.'),
+    z.literal(''),
+  ])
+  .optional();
+
 const newsBaseSchema = z.object({
   slug: slugSchema,
   title: z.string().min(1, 'Title is required').max(200).trim(),
@@ -390,6 +398,12 @@ const newsBaseSchema = z.object({
   coverImageAlt: z.string().max(300).trim().optional(),
   coverImageCaption: z.string().max(300).trim().optional(),
   coverAlignment: newsCoverAlignmentSchema.default('WIDE'),
+  // Phase 3 editorial metadata.
+  categoryId: optionalEntityIdSchema,
+  authorId: optionalEntityIdSchema,
+  isFeatured: z.boolean().optional(),
+  seoTitle: z.string().max(200).trim().optional(),
+  seoDescription: z.string().max(500).trim().optional(),
 });
 
 /**
@@ -413,9 +427,53 @@ export const newsUpdateSchema = newsBaseSchema;
 
 /** One editorial action. Anything outside the allowlist is rejected here. */
 export const newsPublicationSchema = z.object({
-  action: z.enum(['publish', 'schedule', 'cancel_schedule', 'archive', 'restore']),
+  action: z.enum([
+    'submit',
+    'withdraw',
+    'approve',
+    'request_changes',
+    'publish',
+    'schedule',
+    'cancel_schedule',
+    'archive',
+    'restore',
+  ]),
   scheduledPublishAt: z.string().max(32).optional(),
   unpublishAt: z.string().max(32).optional(),
+  reason: z.string().trim().max(500).optional(),
+});
+
+const optionalTrimmedText = (max: number, message: string) =>
+  z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? null : value),
+    z.union([z.string().trim().max(max, message), z.null()]).optional(),
+  );
+
+export const newsCategorySchema = z.object({
+  slug: slugSchema,
+  name: z.string().trim().min(1, 'Name ist erforderlich.').max(100, 'Name ist zu lang.'),
+  description: optionalTrimmedText(500, 'Beschreibung ist zu lang.'),
+  icon: z.preprocess(
+    (value) => (value === '' ? null : value),
+    z.union([z.enum(NEWS_CATEGORY_ICONS), z.null()]).optional(),
+  ),
+  color: z.preprocess(
+    (value) => (value === '' ? null : value),
+    z
+      .union([
+        z
+          .string()
+          .trim()
+          .regex(NEWS_CATEGORY_COLOR_PATTERN, 'Farbe muss ein Hex-Wert wie #8b5cf6 sein.'),
+        z.null(),
+      ])
+      .optional(),
+  ),
+  imageId: optionalTrimmedText(64, 'Bild-ID ist zu lang.'),
+  seoTitle: optionalTrimmedText(120, 'SEO-Titel ist zu lang.'),
+  seoDescription: optionalTrimmedText(300, 'SEO-Beschreibung ist zu lang.'),
+  isActive: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
 });
 
 export type NewsPublicationInput = z.infer<typeof newsPublicationSchema>;

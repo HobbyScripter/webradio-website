@@ -23,6 +23,13 @@
           "type": "schedule/v1beta"
         }
       ]
+    },
+    "src/app/api/schedules/notifications/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
@@ -60,6 +67,11 @@
       "schedule": "*/15 * * * *",
       "timezone": "UTC",
       "function": "api/schedules/news"
+    },
+    "notifications-worker": {
+      "schedule": "*/30 * * * *",
+      "timezone": "UTC",
+      "function": "api/schedules/notifications"
     }
   }
 }
