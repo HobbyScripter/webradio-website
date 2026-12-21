@@ -71,6 +71,7 @@ jest.mock('@/lib/desktop/service', () => ({
 }));
 
 import { POST as authorizePost } from '@/app/api/account/desktop/authorize/route';
+import { POST as reauthPost } from '@/app/api/account/reauth/route';
 import {
   GET as devicesGet,
   DELETE as devicesDeleteAll,
@@ -201,6 +202,72 @@ describe('POST /api/account/desktop/authorize', () => {
     expect(mockDecide).toHaveBeenCalledWith(
       expect.objectContaining({ decision: 'deny', hasFreshReauth: false }),
     );
+  });
+
+  it('rejects oversized consent bodies before parsing or calling the service', async () => {
+    const oversized = JSON.stringify({
+      requestId: 'r1',
+      state: 's',
+      decision: 'approve',
+      padding: 'x'.repeat(17_000),
+    });
+    const response = await authorizePost(
+      new Request('http://localhost/api/account/desktop/authorize', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost', host: 'localhost' },
+        body: oversized,
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    await expect(response.json()).resolves.toMatchObject({ error: 'PAYLOAD_TOO_LARGE' });
+    expect(mockDecide).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized consent bodies declared by content-length', async () => {
+    const response = await authorizePost(
+      new Request('http://localhost/api/account/desktop/authorize', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': '999999',
+          origin: 'http://localhost',
+          host: 'localhost',
+        },
+        body: '{}',
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(mockRequireUser).toHaveBeenCalled();
+    expect(mockDecide).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/account/reauth', () => {
+  it('rejects oversized password bodies with 413 before verification', async () => {
+    const oversized = JSON.stringify({ password: 'x'.repeat(17_000) });
+    const response = await reauthPost(
+      new Request('http://localhost/api/account/reauth', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': String(Buffer.byteLength(oversized)),
+          origin: 'http://localhost',
+          host: 'localhost',
+        },
+        body: oversized,
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    await expect(response.json()).resolves.toMatchObject({ error: 'PAYLOAD_TOO_LARGE' });
+  });
+
+  it('returns 400 for invalid JSON in the password body', async () => {
+    const response = await reauthPost(
+      jsonRequest('/api/account/reauth', undefined as never),
+    );
+    expect(response.status).toBe(400);
   });
 });
 

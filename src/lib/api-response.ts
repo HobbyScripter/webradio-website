@@ -10,37 +10,78 @@ import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { logServerError, toPublicError } from './auth-service';
 import { RuleError } from './rule-error';
+import { readBoundedText } from './bounded-body';
 
 type JsonObjectResult =
   | { ok: true; body: Record<string, unknown> }
   | { ok: false; response: NextResponse };
 
-/** Parse a JSON object body, rejecting arrays, scalars and invalid JSON. */
-export async function readJsonObject(request: Request): Promise<JsonObjectResult> {
+function invalidJsonResponse(): NextResponse {
+  return NextResponse.json(
+    { error: 'INVALID_JSON', message: 'Ungültiger JSON-Inhalt.' },
+    { status: 400, headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+function invalidBodyResponse(): NextResponse {
+  return NextResponse.json(
+    { error: 'INVALID_BODY', message: 'Es wird ein JSON-Objekt erwartet.' },
+    { status: 400, headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+function parseJsonObject(text: string): JsonObjectResult {
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'INVALID_JSON', message: 'Ungültiger JSON-Inhalt.' },
-        { status: 400, headers: { 'Cache-Control': 'no-store' } },
-      ),
-    };
+    return { ok: false, response: invalidJsonResponse() };
   }
 
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'INVALID_BODY', message: 'Es wird ein JSON-Objekt erwartet.' },
-        { status: 400, headers: { 'Cache-Control': 'no-store' } },
-      ),
-    };
+    return { ok: false, response: invalidBodyResponse() };
   }
 
   return { ok: true, body: body as Record<string, unknown> };
+}
+
+/** Parse a JSON object body, rejecting arrays, scalars and invalid JSON. */
+export async function readJsonObject(request: Request): Promise<JsonObjectResult> {
+  let text: string;
+  try {
+    text = await request.text();
+  } catch {
+    return { ok: false, response: invalidJsonResponse() };
+  }
+  return parseJsonObject(text);
+}
+
+/**
+ * Parse a JSON object body with a hard size cap. Oversized bodies are rejected
+ * with 413 before the whole body is buffered. Use this for authentication and
+ * consent endpoints whose payloads are always small.
+ */
+export async function readBoundedJsonObject(
+  request: Request,
+  maxBytes = 16_384,
+): Promise<JsonObjectResult> {
+  const bounded = await readBoundedText(request, maxBytes);
+  if (!bounded.ok) {
+    if (!bounded.tooLarge) {
+      return { ok: false, response: invalidJsonResponse() };
+    }
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'PAYLOAD_TOO_LARGE', message: 'Der Inhalt ist zu groß.' },
+        {
+          status: 413,
+          headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+        },
+      ),
+    };
+  }
+  return parseJsonObject(bounded.text);
 }
 
 export function errorResponse(scope: string, error: unknown): NextResponse {

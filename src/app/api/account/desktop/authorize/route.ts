@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
-import { errorResponse, isSameOriginRequest, noStoreJson, readJsonObject } from '@/lib/api-response';
+import { errorResponse, isSameOriginRequest, noStoreJson, readBoundedJsonObject } from '@/lib/api-response';
 import { getReauthVerification } from '@/lib/reauth';
 import { decideDesktopAuthRequest } from '@/lib/desktop/service';
 import { desktopRequestMeta } from '@/lib/desktop/http';
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       return limited;
     }
 
-    const body = await readJsonObject(request);
+    const body = await readBoundedJsonObject(request);
     if (!body.ok) {
       return body.response;
     }
