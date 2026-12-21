@@ -5,6 +5,7 @@ import { resolveReportTarget, type ReportStatus } from '@/lib/report-service';
 import { Button } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/layout';
 import { reportDecisionAction } from '@/app/[locale]/(admin)/admin/actions';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const instant = false;
 
@@ -38,6 +39,7 @@ export default async function AdminReportsPage({
 }: {
   searchParams: Promise<{ status?: string; error?: string; decided?: string }>;
 }) {
+  await requireAdminSession();
   const { status: rawStatus, error, decided } = await searchParams;
   const status = STATUS_TABS.some((tab) => tab.value !== '' && tab.value === rawStatus)
     ? (rawStatus as ReportStatus)

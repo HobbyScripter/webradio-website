@@ -15,7 +15,7 @@ const deleteQuerySchema = z.object({ id: z.string().uuid('Ungültige Werbemittel
 /** GET /api/admin/advertising/creatives?campaignId=… — creatives for the admin. */
 export async function GET(request: NextRequest) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('advertising.view');
 
     const query = creativeQuerySchema.parse({
       ...(request.nextUrl.searchParams.get('campaignId')
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await requireAdminSession();
+    await requireAdminSession('advertising.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {
@@ -64,7 +64,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    await requireAdminSession();
+    await requireAdminSession('advertising.manage');
 
     const query = deleteQuerySchema.parse({
       ...(request.nextUrl.searchParams.get('id')

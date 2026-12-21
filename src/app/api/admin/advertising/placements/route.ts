@@ -10,7 +10,7 @@ import { requireAdminSession } from '@/lib/server-auth';
  */
 export async function GET() {
   try {
-    await requireAdminSession();
+    await requireAdminSession('advertising.view');
 
     const placements = await AdvertisingService.getPlacementOverview();
 

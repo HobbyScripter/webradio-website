@@ -13,7 +13,7 @@ export async function POST(
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
 
-    const admin = await requireAdminSession();
+    const admin = await requireAdminSession('users.verify_email');
     const limited = await enforceRateLimits([{ scope: 'adminUserWrite', identifier: admin.id }]);
     if (limited) return limited;
 

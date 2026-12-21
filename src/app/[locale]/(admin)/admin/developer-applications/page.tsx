@@ -7,6 +7,7 @@ import type { Role } from '@/lib/validations';
 import { Button } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/layout';
 import { decideDeveloperApplicationAction } from '@/app/[locale]/(admin)/admin/actions';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const instant = false;
 
@@ -25,6 +26,7 @@ export default async function AdminDeveloperApplicationsPage({
 }: {
   searchParams: Promise<{ status?: string; error?: string; decided?: string }>;
 }) {
+  await requireAdminSession();
   const { status: rawStatus, error, decided } = await searchParams;
   const status: StatusTab = (STATUS_TABS as readonly string[]).includes(rawStatus ?? '')
     ? (rawStatus as StatusTab)

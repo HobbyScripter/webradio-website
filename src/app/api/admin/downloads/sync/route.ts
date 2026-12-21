@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerAuthSession } from '@/lib/server-auth';
-import { hasRole } from '@/lib/roles';
+import { assertPermission } from '@/lib/permission-service';
 import { syncGitHubDownloadStats } from '@/lib/download-analytics-service';
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -14,8 +14,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     isAuthorized = true;
   } else {
     const session = await getServerAuthSession();
-    if (session?.user && hasRole(session.user.role, 'ADMIN')) {
-      isAuthorized = true;
+    if (session?.user) {
+      try {
+        await assertPermission(session.user, 'analytics.view');
+        isAuthorized = true;
+      } catch {
+        // Missing/denied permission keeps the request unauthorized.
+      }
     }
   }
 

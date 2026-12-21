@@ -16,7 +16,7 @@ import { requireAdminSession } from '@/lib/server-auth';
 /** GET /api/admin/partners — full partner list for the admin portal. */
 export async function GET(request: NextRequest) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('partners.view');
 
     const statusParam = request.nextUrl.searchParams.get('status');
     const status = statusParam ? partnerStatusSchema.parse(statusParam) : undefined;
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await requireAdminSession();
+    await requireAdminSession('partners.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {
@@ -60,7 +60,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    await requireAdminSession();
+    await requireAdminSession('partners.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {

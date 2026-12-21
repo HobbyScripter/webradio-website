@@ -7,7 +7,7 @@ import { AuthError, logServerError } from '@/lib/auth-service';
 // GET developer profile
 export async function GET() {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.view');
 
     // Get developer profile
     const profile = await db.orm.public.DeveloperProfile.where({
@@ -54,7 +54,7 @@ export async function GET() {
 // POST create developer profile
 export async function POST(request: Request) {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.manage');
 
     // Check if user already has a profile
     const existingProfile = await db.orm.public.DeveloperProfile.where({
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
 // PUT update developer profile
 export async function PUT(request: Request) {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.manage');
 
     // Get developer profile
     const profile = await db.orm.public.DeveloperProfile.where({
@@ -218,7 +218,7 @@ export async function PUT(request: Request) {
 // DELETE developer profile
 export async function DELETE() {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.manage');
 
     // Get developer profile
     const profile = await db.orm.public.DeveloperProfile.where({

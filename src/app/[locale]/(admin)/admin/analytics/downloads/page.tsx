@@ -6,6 +6,7 @@ import {
   type AnalyticsWindow,
 } from '@/lib/analytics/queries';
 import { Card, CountList, DaysFilter, ErrorPanel, SimpleTable, Stat, formatNumber } from '../_ui';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
   title: 'Analytics – Downloads',
@@ -19,6 +20,7 @@ export default async function DownloadRequestsPage({
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
+  await requireAdminSession();
   await connection();
   const days = parseAnalyticsWindow((await searchParams).days) as AnalyticsWindow;
 

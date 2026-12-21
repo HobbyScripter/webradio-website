@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 jest.mock('@/lib/server-auth', () => ({ getServerAuthSession: jest.fn() }));
+jest.mock('@/lib/permission-service', () => ({ assertPermission: jest.fn() }));
 jest.mock('@/lib/radio-stations/service', () => {
   const actual = jest.requireActual('@/lib/radio-stations/service');
   return {
@@ -48,6 +49,7 @@ import { RadioStationService } from '@/lib/radio-stations/service';
 import { PartnerService } from '@/lib/radio-stations/partner-service';
 import { DataSourceService } from '@/lib/radio-stations/datasource-service';
 import { getServerAuthSession } from '@/lib/server-auth';
+import { assertPermission } from '@/lib/permission-service';
 
 const service = RadioStationService as unknown as {
   getAdminStations: jest.Mock;
@@ -64,6 +66,7 @@ const sources = DataSourceService as unknown as {
   updateSource: jest.Mock;
 };
 const session = getServerAuthSession as jest.Mock;
+const assertPermissionMock = assertPermission as jest.Mock;
 
 function patchRequest(url: string, body: unknown) {
   return new NextRequest(url, {
@@ -84,6 +87,8 @@ function postRequest(url: string, body: unknown) {
 beforeEach(() => {
   jest.clearAllMocks();
   session.mockResolvedValue(null);
+  assertPermissionMock.mockReset();
+  assertPermissionMock.mockResolvedValue(undefined);
 });
 
 describe('authorization', () => {
@@ -97,6 +102,7 @@ describe('authorization', () => {
 
   it('answers 403 for an authenticated non-admin', async () => {
     session.mockResolvedValue({ user: { id: 'user-1', role: 'USER' } });
+    assertPermissionMock.mockRejectedValue(new Error('Forbidden'));
 
     expect((await GET(new NextRequest('http://localhost/api/admin/radio-stations'))).status).toBe(
       403,

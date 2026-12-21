@@ -205,9 +205,29 @@
     "navThemes": "Temi",
     "navSubmissions": "Invii",
     "navProfile": "Il mio profilo",
+    "navApi": "API",
+    "navDiagnostics": "Diagnostica",
+    "navReleases": "Rilasci",
+    "navSystemInfo": "Info di sistema",
     "navDocs": "Documentazione",
     "profileCreate": "Crea profilo sviluppatore",
     "profileCreateHint": "Crea un profilo per inviare plugin e temi"
+  },
+  "systemAdmin": {
+    "area": "Amministrazione di sistema",
+    "protectedArea": "Area protetta",
+    "criticalOperations": "Operazioni critiche",
+    "nav": "Navigazione amministrazione di sistema",
+    "navHeading": "Amministrazione di sistema",
+    "navMenuLabel": "Menu amministrazione di sistema",
+    "navOverview": "Panoramica",
+    "navRoles": "Gestione ruoli",
+    "navPermissions": "Permessi",
+    "navSecurity": "Sicurezza",
+    "navAudit": "Registro di audit",
+    "navConfiguration": "Configurazione",
+    "navInfrastructure": "Infrastruttura",
+    "navAdmin": "Amministrazione ordinaria"
   },
   "admin": {
     "area": "Area amministrazione",
@@ -232,6 +252,7 @@
     "navGithub": "Integrazione GitHub",
     "navAudit": "Registro di audit",
     "navTranslations": "Traduzioni",
+    "navSystemAdmin": "Amministrazione di sistema",
     "translationsTitle": "Traduzioni",
     "translationsSubtitle": "Stato delle traduzioni dell'interfaccia e dei contenuti dinamici.",
     "translationsInterface": "Testi dell'interfaccia",
@@ -347,6 +368,7 @@
     },
     "navRadioStations": "Elenco delle stazioni",
     "navDataSources": "Fonti dati",
+    "navRoles": "Ruoli e permessi",
     "navNotifications": "Notifiche"
   },
   "errors": {

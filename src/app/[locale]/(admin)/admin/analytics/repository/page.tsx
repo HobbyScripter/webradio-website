@@ -4,6 +4,7 @@ import { getRepositoryAnalytics } from '@/lib/analytics/queries';
 import { Badge } from '@/components/ui/badge';
 import { formatDateTime } from '@/lib/format';
 import { Card, CountList, Empty, ErrorPanel, SimpleTable, Stat, formatNumber } from '../_ui';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
   title: 'Analytics – Repository',
@@ -15,6 +16,7 @@ export const instant = false;
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
 
 export default async function RepositoryPage() {
+  await requireAdminSession();
   await connection();
   let data;
   try {

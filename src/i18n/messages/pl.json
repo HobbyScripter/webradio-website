@@ -205,9 +205,29 @@
     "navThemes": "Motywy",
     "navSubmissions": "Zgłoszenia",
     "navProfile": "Mój profil",
+    "navApi": "API",
+    "navDiagnostics": "Diagnostyka",
+    "navReleases": "Wydania",
+    "navSystemInfo": "Informacje o systemie",
     "navDocs": "Dokumentacja",
     "profileCreate": "Utwórz profil dewelopera",
     "profileCreateHint": "Utwórz profil, aby zgłaszać wtyczki i motywy"
+  },
+  "systemAdmin": {
+    "area": "Administracja systemem",
+    "protectedArea": "Obszar chroniony",
+    "criticalOperations": "Operacje krytyczne",
+    "nav": "Nawigacja administracji systemem",
+    "navHeading": "Administracja systemem",
+    "navMenuLabel": "Menu administracji systemem",
+    "navOverview": "Przegląd",
+    "navRoles": "Zarządzanie rolami",
+    "navPermissions": "Uprawnienia",
+    "navSecurity": "Bezpieczeństwo",
+    "navAudit": "Dziennik audytu",
+    "navConfiguration": "Konfiguracja",
+    "navInfrastructure": "Infrastruktura",
+    "navAdmin": "Standardowa administracja"
   },
   "admin": {
     "area": "Strefa administracji",
@@ -232,6 +252,7 @@
     "navGithub": "Integracja z GitHub",
     "navAudit": "Dziennik audytu",
     "navTranslations": "Tłumaczenia",
+    "navSystemAdmin": "Administracja systemem",
     "translationsTitle": "Tłumaczenia",
     "translationsSubtitle": "Stan tłumaczeń interfejsu i treści dynamicznych.",
     "translationsInterface": "Teksty interfejsu",
@@ -347,6 +368,7 @@
     },
     "navRadioStations": "Katalog stacji",
     "navDataSources": "Źródła danych",
+    "navRoles": "Role i uprawnienia",
     "navNotifications": "Powiadomienia"
   },
   "errors": {

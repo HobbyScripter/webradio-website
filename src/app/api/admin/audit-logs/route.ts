@@ -20,7 +20,7 @@ const querySchema = z.object({
  */
 export async function GET(request: Request) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('system.audit.view');
 
     const url = new URL(request.url);
     const parsed = querySchema.safeParse({

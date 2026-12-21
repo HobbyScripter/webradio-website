@@ -14,6 +14,17 @@ jest.mock('next/server', () => ({
   connection: async () => undefined,
 }));
 
+jest.mock('@/lib/server-auth', () => ({
+  requireAdminSession: jest.fn().mockResolvedValue({
+    id: 'admin-1',
+    email: 'admin@example.com',
+    name: 'Admin',
+    role: 'ADMIN',
+    sessionId: 'session-1',
+    emailVerified: null,
+  }),
+}));
+
 jest.mock('@/lib/analytics/queries', () => ({
   parseAnalyticsWindow: (value: string | undefined) =>
     value === '7' ? 7 : value === '90' ? 90 : 30,

@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const actor = await requireAdminActor();
+  const actor = await requireAdminActor('radio_stations.moderate');
   if (!isAdminActor(actor)) {
     return actor;
   }
