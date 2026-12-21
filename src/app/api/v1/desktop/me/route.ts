@@ -1,5 +1,4 @@
 import { getDesktopMe } from '@/lib/desktop/service';
-import { parseDesktopToken } from '@/lib/desktop/validation';
 import {
   desktopErrorResponse,
   desktopJson,
@@ -20,10 +19,9 @@ export async function GET(request: Request) {
       );
     }
 
-    const parsed = parseDesktopToken(token);
-    // Unauthenticated endpoint: key by IP first so rotating fake session ids
-    // cannot bypass the rate limit or multiply database lookups.
-    const identifier = meta.ipAddress ?? parsed?.sessionId ?? 'unknown';
+    // Unauthenticated endpoint: key by trusted IP; without one, all callers
+    // share a single fallback bucket. Never key by unverified token data.
+    const identifier = meta.ipAddress ?? 'unknown-ip';
     const decision = await consumeRateLimitSafely({
       scope: 'desktopMe',
       identifier,

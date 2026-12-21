@@ -366,6 +366,74 @@ describe('OAuth token endpoint input handling', () => {
     }
   });
 
+  it('uses one shared fallback bucket for me when no trusted IP is available', async () => {
+    const previousVercel = process.env.VERCEL;
+    const previousTrustProxy = process.env.TRUST_PROXY;
+    delete process.env.VERCEL;
+    delete process.env.TRUST_PROXY;
+    mockConsumeRateLimit.mockClear();
+    mockGetDesktopMe.mockRejectedValue(
+      new AuthError('Ungültiges Zugriffstoken.', 401, 'invalid_token'),
+    );
+    try {
+      for (const sessionId of ['fake_A', 'fake_B']) {
+        const response = await meGet(
+          new Request('http://localhost/api/v1/desktop/me', {
+            headers: {
+              authorization: `Bearer wbr_da_${sessionId}.${'A'.repeat(43)}`,
+            },
+          }),
+        );
+        expect(response.status).toBe(401);
+      }
+      const meCalls = mockConsumeRateLimit.mock.calls
+        .map(([check]) => check)
+        .filter((check) => check.scope === 'desktopMe');
+      expect(meCalls).toEqual([
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+      ]);
+    } finally {
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+      if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY;
+      else process.env.TRUST_PROXY = previousTrustProxy;
+    }
+  });
+
+  it('uses one shared fallback bucket for revoke when no trusted IP is available', async () => {
+    const previousVercel = process.env.VERCEL;
+    const previousTrustProxy = process.env.TRUST_PROXY;
+    delete process.env.VERCEL;
+    delete process.env.TRUST_PROXY;
+    mockConsumeRateLimit.mockClear();
+    mockRevokeByToken.mockClear();
+    try {
+      for (const sessionId of ['fake_A', 'fake_B']) {
+        const response = await revokePost(
+          new Request('http://localhost/api/v1/desktop/revoke', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ token: `wbr_dr_${sessionId}.${'A'.repeat(43)}` }),
+          }),
+        );
+        expect(response.status).toBe(200);
+      }
+      const revokeCalls = mockConsumeRateLimit.mock.calls
+        .map(([check]) => check)
+        .filter((check) => check.scope === 'desktopRevoke');
+      expect(revokeCalls).toEqual([
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+      ]);
+    } finally {
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+      if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY;
+      else process.env.TRUST_PROXY = previousTrustProxy;
+    }
+  });
+
   it('never reveals whether a revoke token existed', async () => {
     const response = await revokePost(
       new Request('http://localhost/api/v1/desktop/revoke', {
