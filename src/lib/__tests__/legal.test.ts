@@ -1,6 +1,7 @@
 import {
   BUILTIN_LEGAL_DOCUMENT_IDS,
   OPERATOR_FIELDS,
+  REAUTH_COOKIE_NAME,
   SESSION_COOKIE_NAME,
   getLegalDetails,
   impressumSections,
@@ -40,6 +41,17 @@ afterAll(() => {
     }
   }
 });
+
+function privacyText(): string {
+  const { operator } = getLegalDetails(COMPLETE_ENV);
+  return privacySections(operator)
+    .flatMap((section) => [
+      section.heading,
+      ...section.paragraphs,
+      ...(section.table?.rows.flat() ?? []),
+    ])
+    .join(' ');
+}
 
 function allParagraphs(detailsCompleteEnv: Record<string, string> = COMPLETE_ENV) {
   const { operator } = getLegalDetails(detailsCompleteEnv);
@@ -141,6 +153,52 @@ describe('legal sections', () => {
     expect(text).not.toContain('können verwendet werden');
   });
 
+  it('documents the technical reauth cookie without the outdated cookie claim', () => {
+    const text = privacyText();
+
+    expect(text).toContain(REAUTH_COOKIE_NAME);
+    expect(text).toContain('10 Minuten');
+    expect(text).toContain('HttpOnly');
+    expect(text).toContain('SameSite=Lax');
+    expect(text).toContain('Passwortänderung');
+    expect(text).toContain('Widerruf der Web-Sitzung');
+    expect(text).not.toContain('Weitere Cookies werden nicht gesetzt');
+  });
+
+  it('documents desktop account linking, hashed tokens, retention and revoke', () => {
+    const text = privacyText();
+
+    expect(text).toContain('Desktop-Kontoverknüpfung');
+    expect(text).toContain('account:read');
+    expect(text).toContain('SHA-256-Hash');
+    expect(text).toContain('keine Klartext-Tokens');
+    expect(text).toContain('safeStorage');
+    expect(text).toContain('basic_text');
+    expect(text).toContain('30 Tage');
+    expect(text).toContain('90 Tage');
+    expect(text).toContain('60 Sekunden');
+    expect(text).toContain('15 Minuten');
+    expect(text).toContain('/account/security');
+    expect(text).toContain('Kaskaden');
+    expect(text).not.toContain('Client-Secret');
+  });
+
+  it('describes notifications and advertising consistently with the implementation', () => {
+    const text = privacyText();
+
+    expect(text).toContain('Benachrichtigungen');
+    expect(text).toContain('In-App-Benachrichtigungen');
+    expect(text).toContain('als übersprungen vermerkt');
+    expect(text).toContain('90 Tagen');
+    expect(text).toContain('Werbung und Sponsoring');
+    expect(text).toContain('Impressionen und Klicks');
+    expect(text).toContain('keine personalisierte Werbung');
+    expect(text).toContain('keine Werbe- oder Nutzungsprofile');
+    expect(text).toContain('ohne automatische Löschung');
+    expect(text).not.toContain('keine Werbedienste');
+    expect(text).not.toContain('keine Newsletter');
+  });
+
   it('renders the data categories as a table with purpose, data, basis, retention and recipients', () => {
     const { operator } = getLegalDetails(COMPLETE_ENV);
     const table = privacySections(operator)[0]?.table;
@@ -218,7 +276,7 @@ describe('Impressum and terms wording', () => {
       .flatMap((section) => section.paragraphs)
       .join(' ');
 
-    expect(text).toContain('Nutzer, Entwickler und Administratoren');
+    expect(text).toContain('Nutzer, Entwickler, Administratoren und Systemadministratoren');
     for (const internal of ['SYSTEM_ADMIN', 'USER', 'ADMIN']) {
       expect(text).not.toContain(internal);
     }
@@ -269,6 +327,7 @@ describe('legal configuration helpers', () => {
     expect(BUILTIN_LEGAL_DOCUMENT_IDS.NUTZUNGSBEDINGUNGEN).toBe(
       'builtin:nutzungsbedingungen:1',
     );
-    expect(BUILTIN_LEGAL_DOCUMENT_IDS.DATENSCHUTZ).toBe('builtin:datenschutz:1');
+    // Version 2 accompanies the expanded privacy text (reauth cookie, desktop linking, notifications, advertising).
+    expect(BUILTIN_LEGAL_DOCUMENT_IDS.DATENSCHUTZ).toBe('builtin:datenschutz:2');
   });
 });

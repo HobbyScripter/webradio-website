@@ -26,6 +26,7 @@ import {
 import { isAccountAccessible } from './roles';
 import { notifySafely } from './notifications/service';
 import { recordPrivilegedActionDenied } from './audit-log';
+import { revokeAllDesktopInTransaction } from './desktop/revocation';
 export * from './account-service';
 
 export const SUSPENSION_REASON_MIN_LENGTH = 10;
@@ -172,6 +173,11 @@ async function suspendAccountInternal(input: SuspensionInput): Promise<{
 
     // Immediate effect: no session of the account may stay usable.
     await tx.orm.public.Session.where({ userId: target.id }).deleteAll();
+    const desktop = await revokeAllDesktopInTransaction(
+      tx,
+      target.id,
+      'account_suspended',
+    );
 
     await tx.orm.public.AuditLog.create({
       userId: actor.id,
@@ -180,6 +186,8 @@ async function suspendAccountInternal(input: SuspensionInput): Promise<{
         targetUserId: target.id,
         permanent: suspendedUntil === null,
         suspendedUntil: suspendedUntil ? suspendedUntil.toString() : null,
+        desktopSessionsRevoked: desktop.sessionsRevoked,
+        desktopDevicesRevoked: desktop.devicesRevoked,
       }),
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,

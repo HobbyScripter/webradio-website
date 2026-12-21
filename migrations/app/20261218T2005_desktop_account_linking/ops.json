@@ -1,0 +1,1445 @@
+[
+  {
+    "id": "table.DesktopAuthRequest",
+    "label": "Create table \"DesktopAuthRequest\"",
+    "summary": "Creates table \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DesktopAuthRequest\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DesktopAuthRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DesktopAuthRequest\"",
+        "sql": "CREATE TABLE \"public\".\"DesktopAuthRequest\" (\n  \"appVersion\" text,\n  \"approvedAt\" timestamptz,\n  \"clientId\" text NOT NULL,\n  \"codeChallenge\" text NOT NULL,\n  \"codeChallengeMethod\" text DEFAULT 'S256' NOT NULL,\n  \"codeConsumedAt\" timestamptz,\n  \"codeExpiresAt\" timestamptz,\n  \"codeHash\" text,\n  \"createdAt\" timestamptz NOT NULL,\n  \"deviceName\" text NOT NULL,\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"platform\" text,\n  \"redirectUri\" text NOT NULL,\n  \"scope\" text NOT NULL,\n  \"stateHash\" text NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"userId\" text NOT NULL,\n  \"webSessionId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"DesktopAuthRequest_status_check_2e17e11e\" CHECK (\"status\" IN ('PENDING', 'APPROVED', 'DENIED', 'EXPIRED', 'CONSUMED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DesktopAuthRequest\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DesktopAuthRequest\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DesktopClient",
+    "label": "Create table \"DesktopClient\"",
+    "summary": "Creates table \"DesktopClient\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DesktopClient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DesktopClient\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopClient\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DesktopClient\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DesktopClient\"",
+        "sql": "CREATE TABLE \"public\".\"DesktopClient\" (\n  \"allowedScopes\" text[] NOT NULL,\n  \"clientId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"minAppVersion\" text,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"DesktopClient_allowedScopes_elem_not_null_161e9a52\" CHECK (array_position(\"allowedScopes\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DesktopClient\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopClient\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DesktopClient\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DesktopDevice",
+    "label": "Create table \"DesktopDevice\"",
+    "summary": "Creates table \"DesktopDevice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DesktopDevice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DesktopDevice\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DesktopDevice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DesktopDevice\"",
+        "sql": "CREATE TABLE \"public\".\"DesktopDevice\" (\n  \"appVersion\" text,\n  \"createdAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"lastRefreshedAt\" timestamptz,\n  \"lastSeenAt\" timestamptz,\n  \"name\" text NOT NULL,\n  \"platform\" text,\n  \"revokedAt\" timestamptz,\n  \"revokedReason\" text,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DesktopDevice\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DesktopDevice\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DesktopSession",
+    "label": "Create table \"DesktopSession\"",
+    "summary": "Creates table \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DesktopSession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DesktopSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DesktopSession\"",
+        "sql": "CREATE TABLE \"public\".\"DesktopSession\" (\n  \"absoluteExpiresAt\" timestamptz NOT NULL,\n  \"accessTokenExpiresAt\" timestamptz NOT NULL,\n  \"accessTokenHash\" text NOT NULL,\n  \"clientId\" text NOT NULL,\n  \"createdAt\" timestamptz NOT NULL,\n  \"deviceId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"idleExpiresAt\" timestamptz NOT NULL,\n  \"lastRefreshedAt\" timestamptz,\n  \"lastUsedAt\" timestamptz,\n  \"refreshTokenHash\" text NOT NULL,\n  \"revokedAt\" timestamptz,\n  \"revokedReason\" text,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DesktopSession\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DesktopSession\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.DesktopAuthRequest.DesktopAuthRequest_codeHash_key",
+    "label": "Add unique constraint on \"DesktopAuthRequest\" (codeHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DesktopAuthRequest_codeHash_key",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DesktopAuthRequest_codeHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopAuthRequest_codeHash_key",
+          "public",
+          "\"public\".\"DesktopAuthRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DesktopAuthRequest_codeHash_key\" on \"DesktopAuthRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DesktopAuthRequest_codeHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopAuthRequest\" ADD CONSTRAINT \"DesktopAuthRequest_codeHash_key\" UNIQUE (\"codeHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DesktopAuthRequest_codeHash_key\" exists on (codeHash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DesktopAuthRequest_codeHash_key",
+          "public",
+          "\"public\".\"DesktopAuthRequest\"",
+          "u",
+          "[\"codeHash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DesktopClient.DesktopClient_clientId_key",
+    "label": "Add unique constraint on \"DesktopClient\" (clientId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DesktopClient_clientId_key",
+        "table": "DesktopClient"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DesktopClient_clientId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopClient_clientId_key",
+          "public",
+          "\"public\".\"DesktopClient\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DesktopClient_clientId_key\" on \"DesktopClient\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DesktopClient_clientId_key\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopClient\" ADD CONSTRAINT \"DesktopClient_clientId_key\" UNIQUE (\"clientId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DesktopClient_clientId_key\" exists on (clientId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DesktopClient_clientId_key",
+          "public",
+          "\"public\".\"DesktopClient\"",
+          "u",
+          "[\"clientId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DesktopSession.DesktopSession_accessTokenHash_key",
+    "label": "Add unique constraint on \"DesktopSession\" (accessTokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DesktopSession_accessTokenHash_key",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DesktopSession_accessTokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopSession_accessTokenHash_key",
+          "public",
+          "\"public\".\"DesktopSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DesktopSession_accessTokenHash_key\" on \"DesktopSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DesktopSession_accessTokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopSession\" ADD CONSTRAINT \"DesktopSession_accessTokenHash_key\" UNIQUE (\"accessTokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DesktopSession_accessTokenHash_key\" exists on (accessTokenHash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DesktopSession_accessTokenHash_key",
+          "public",
+          "\"public\".\"DesktopSession\"",
+          "u",
+          "[\"accessTokenHash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DesktopSession.DesktopSession_refreshTokenHash_key",
+    "label": "Add unique constraint on \"DesktopSession\" (refreshTokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DesktopSession_refreshTokenHash_key",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DesktopSession_refreshTokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopSession_refreshTokenHash_key",
+          "public",
+          "\"public\".\"DesktopSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DesktopSession_refreshTokenHash_key\" on \"DesktopSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DesktopSession_refreshTokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopSession\" ADD CONSTRAINT \"DesktopSession_refreshTokenHash_key\" UNIQUE (\"refreshTokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DesktopSession_refreshTokenHash_key\" exists on (refreshTokenHash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DesktopSession_refreshTokenHash_key",
+          "public",
+          "\"public\".\"DesktopSession\"",
+          "u",
+          "[\"refreshTokenHash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopAuthRequest.DesktopAuthRequest_clientId_idx_153a9a49",
+    "label": "Create index \"DesktopAuthRequest_clientId_idx_153a9a49\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopAuthRequest_clientId_idx_153a9a49",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopAuthRequest_clientId_idx_153a9a49\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_clientId_idx_153a9a49\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopAuthRequest_clientId_idx_153a9a49\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopAuthRequest_clientId_idx_153a9a49\"",
+        "sql": "CREATE INDEX \"DesktopAuthRequest_clientId_idx_153a9a49\" ON \"public\".\"DesktopAuthRequest\" (\"clientId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopAuthRequest_clientId_idx_153a9a49\" exists on \"DesktopAuthRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_clientId_idx_153a9a49\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopAuthRequest\"",
+          "btree",
+          "[\"clientId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopAuthRequest.DesktopAuthRequest_clientId_status_idx_a85608f5",
+    "label": "Create index \"DesktopAuthRequest_clientId_status_idx_a85608f5\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopAuthRequest_clientId_status_idx_a85608f5",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopAuthRequest_clientId_status_idx_a85608f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_clientId_status_idx_a85608f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopAuthRequest_clientId_status_idx_a85608f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopAuthRequest_clientId_status_idx_a85608f5\"",
+        "sql": "CREATE INDEX \"DesktopAuthRequest_clientId_status_idx_a85608f5\" ON \"public\".\"DesktopAuthRequest\" (\"clientId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopAuthRequest_clientId_status_idx_a85608f5\" exists on \"DesktopAuthRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_clientId_status_idx_a85608f5\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopAuthRequest\"",
+          "btree",
+          "[\"clientId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopAuthRequest.DesktopAuthRequest_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"DesktopAuthRequest_expiresAt_idx_6b6b8c10\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopAuthRequest_expiresAt_idx_6b6b8c10",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopAuthRequest_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopAuthRequest_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopAuthRequest_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"DesktopAuthRequest_expiresAt_idx_6b6b8c10\" ON \"public\".\"DesktopAuthRequest\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopAuthRequest_expiresAt_idx_6b6b8c10\" exists on \"DesktopAuthRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopAuthRequest\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopAuthRequest.DesktopAuthRequest_userId_idx_a489d58a",
+    "label": "Create index \"DesktopAuthRequest_userId_idx_a489d58a\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopAuthRequest_userId_idx_a489d58a",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopAuthRequest_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopAuthRequest_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopAuthRequest_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"DesktopAuthRequest_userId_idx_a489d58a\" ON \"public\".\"DesktopAuthRequest\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopAuthRequest_userId_idx_a489d58a\" exists on \"DesktopAuthRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopAuthRequest\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopAuthRequest.DesktopAuthRequest_userId_status_idx_e4a128ba",
+    "label": "Create index \"DesktopAuthRequest_userId_status_idx_e4a128ba\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopAuthRequest_userId_status_idx_e4a128ba",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopAuthRequest_userId_status_idx_e4a128ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_userId_status_idx_e4a128ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopAuthRequest_userId_status_idx_e4a128ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopAuthRequest_userId_status_idx_e4a128ba\"",
+        "sql": "CREATE INDEX \"DesktopAuthRequest_userId_status_idx_e4a128ba\" ON \"public\".\"DesktopAuthRequest\" (\"userId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopAuthRequest_userId_status_idx_e4a128ba\" exists on \"DesktopAuthRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopAuthRequest_userId_status_idx_e4a128ba\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopAuthRequest\"",
+          "btree",
+          "[\"userId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopDevice.DesktopDevice_userId_createdAt_idx_f726f04a",
+    "label": "Create index \"DesktopDevice_userId_createdAt_idx_f726f04a\" on \"DesktopDevice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopDevice_userId_createdAt_idx_f726f04a",
+        "table": "DesktopDevice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopDevice_userId_createdAt_idx_f726f04a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice_userId_createdAt_idx_f726f04a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopDevice_userId_createdAt_idx_f726f04a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopDevice_userId_createdAt_idx_f726f04a\"",
+        "sql": "CREATE INDEX \"DesktopDevice_userId_createdAt_idx_f726f04a\" ON \"public\".\"DesktopDevice\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopDevice_userId_createdAt_idx_f726f04a\" exists on \"DesktopDevice\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice_userId_createdAt_idx_f726f04a\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopDevice\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopDevice.DesktopDevice_userId_idx_a489d58a",
+    "label": "Create index \"DesktopDevice_userId_idx_a489d58a\" on \"DesktopDevice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopDevice_userId_idx_a489d58a",
+        "table": "DesktopDevice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopDevice_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopDevice_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopDevice_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"DesktopDevice_userId_idx_a489d58a\" ON \"public\".\"DesktopDevice\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopDevice_userId_idx_a489d58a\" exists on \"DesktopDevice\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopDevice\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopDevice.DesktopDevice_userId_revokedAt_idx_eae4cbef",
+    "label": "Create index \"DesktopDevice_userId_revokedAt_idx_eae4cbef\" on \"DesktopDevice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopDevice_userId_revokedAt_idx_eae4cbef",
+        "table": "DesktopDevice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopDevice_userId_revokedAt_idx_eae4cbef\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice_userId_revokedAt_idx_eae4cbef\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopDevice_userId_revokedAt_idx_eae4cbef\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopDevice_userId_revokedAt_idx_eae4cbef\"",
+        "sql": "CREATE INDEX \"DesktopDevice_userId_revokedAt_idx_eae4cbef\" ON \"public\".\"DesktopDevice\" (\"userId\", \"revokedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopDevice_userId_revokedAt_idx_eae4cbef\" exists on \"DesktopDevice\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopDevice_userId_revokedAt_idx_eae4cbef\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopDevice\"",
+          "btree",
+          "[\"userId\",\"revokedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_absoluteExpiresAt_idx_1b08abe9",
+    "label": "Create index \"DesktopSession_absoluteExpiresAt_idx_1b08abe9\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_absoluteExpiresAt_idx_1b08abe9",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_absoluteExpiresAt_idx_1b08abe9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_absoluteExpiresAt_idx_1b08abe9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_absoluteExpiresAt_idx_1b08abe9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_absoluteExpiresAt_idx_1b08abe9\"",
+        "sql": "CREATE INDEX \"DesktopSession_absoluteExpiresAt_idx_1b08abe9\" ON \"public\".\"DesktopSession\" (\"absoluteExpiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_absoluteExpiresAt_idx_1b08abe9\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_absoluteExpiresAt_idx_1b08abe9\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"absoluteExpiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_accessTokenExpiresAt_idx_48e8d710",
+    "label": "Create index \"DesktopSession_accessTokenExpiresAt_idx_48e8d710\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_accessTokenExpiresAt_idx_48e8d710",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_accessTokenExpiresAt_idx_48e8d710\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_accessTokenExpiresAt_idx_48e8d710\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_accessTokenExpiresAt_idx_48e8d710\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_accessTokenExpiresAt_idx_48e8d710\"",
+        "sql": "CREATE INDEX \"DesktopSession_accessTokenExpiresAt_idx_48e8d710\" ON \"public\".\"DesktopSession\" (\"accessTokenExpiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_accessTokenExpiresAt_idx_48e8d710\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_accessTokenExpiresAt_idx_48e8d710\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"accessTokenExpiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_clientId_idx_153a9a49",
+    "label": "Create index \"DesktopSession_clientId_idx_153a9a49\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_clientId_idx_153a9a49",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_clientId_idx_153a9a49\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_clientId_idx_153a9a49\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_clientId_idx_153a9a49\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_clientId_idx_153a9a49\"",
+        "sql": "CREATE INDEX \"DesktopSession_clientId_idx_153a9a49\" ON \"public\".\"DesktopSession\" (\"clientId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_clientId_idx_153a9a49\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_clientId_idx_153a9a49\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"clientId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_deviceId_idx_a7d461e8",
+    "label": "Create index \"DesktopSession_deviceId_idx_a7d461e8\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_deviceId_idx_a7d461e8",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_deviceId_idx_a7d461e8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_deviceId_idx_a7d461e8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_deviceId_idx_a7d461e8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_deviceId_idx_a7d461e8\"",
+        "sql": "CREATE INDEX \"DesktopSession_deviceId_idx_a7d461e8\" ON \"public\".\"DesktopSession\" (\"deviceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_deviceId_idx_a7d461e8\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_deviceId_idx_a7d461e8\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"deviceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_idleExpiresAt_idx_b6e96886",
+    "label": "Create index \"DesktopSession_idleExpiresAt_idx_b6e96886\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_idleExpiresAt_idx_b6e96886",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_idleExpiresAt_idx_b6e96886\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_idleExpiresAt_idx_b6e96886\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_idleExpiresAt_idx_b6e96886\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_idleExpiresAt_idx_b6e96886\"",
+        "sql": "CREATE INDEX \"DesktopSession_idleExpiresAt_idx_b6e96886\" ON \"public\".\"DesktopSession\" (\"idleExpiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_idleExpiresAt_idx_b6e96886\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_idleExpiresAt_idx_b6e96886\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"idleExpiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_userId_idx_a489d58a",
+    "label": "Create index \"DesktopSession_userId_idx_a489d58a\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_userId_idx_a489d58a",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"DesktopSession_userId_idx_a489d58a\" ON \"public\".\"DesktopSession\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_userId_idx_a489d58a\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DesktopSession.DesktopSession_userId_revokedAt_idx_eae4cbef",
+    "label": "Create index \"DesktopSession_userId_revokedAt_idx_eae4cbef\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DesktopSession_userId_revokedAt_idx_eae4cbef",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DesktopSession_userId_revokedAt_idx_eae4cbef\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_userId_revokedAt_idx_eae4cbef\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DesktopSession_userId_revokedAt_idx_eae4cbef\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DesktopSession_userId_revokedAt_idx_eae4cbef\"",
+        "sql": "CREATE INDEX \"DesktopSession_userId_revokedAt_idx_eae4cbef\" ON \"public\".\"DesktopSession\" (\"userId\", \"revokedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DesktopSession_userId_revokedAt_idx_eae4cbef\" exists on \"DesktopSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DesktopSession_userId_revokedAt_idx_eae4cbef\"",
+          "i",
+          "I",
+          "\"public\".\"DesktopSession\"",
+          "btree",
+          "[\"userId\",\"revokedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DesktopAuthRequest.DesktopAuthRequest_clientId_fkey",
+    "label": "Add foreign key \"DesktopAuthRequest_clientId_fkey\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DesktopAuthRequest_clientId_fkey",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DesktopAuthRequest_clientId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopAuthRequest_clientId_fkey",
+          "public",
+          "\"public\".\"DesktopAuthRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DesktopAuthRequest_clientId_fkey\" on \"DesktopAuthRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DesktopAuthRequest_clientId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopAuthRequest\"\nADD CONSTRAINT \"DesktopAuthRequest_clientId_fkey\"\nFOREIGN KEY (\"clientId\")\nREFERENCES \"public\".\"DesktopClient\" (\"clientId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DesktopAuthRequest_clientId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DesktopAuthRequest_clientId_fkey",
+          "public",
+          "\"public\".\"DesktopAuthRequest\"",
+          "f",
+          "[\"clientId\"]",
+          "\"public\".\"DesktopClient\"",
+          "[\"clientId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DesktopAuthRequest.DesktopAuthRequest_userId_fkey",
+    "label": "Add foreign key \"DesktopAuthRequest_userId_fkey\" on \"DesktopAuthRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DesktopAuthRequest_userId_fkey",
+        "table": "DesktopAuthRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DesktopAuthRequest_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopAuthRequest_userId_fkey",
+          "public",
+          "\"public\".\"DesktopAuthRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DesktopAuthRequest_userId_fkey\" on \"DesktopAuthRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DesktopAuthRequest_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopAuthRequest\"\nADD CONSTRAINT \"DesktopAuthRequest_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DesktopAuthRequest_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DesktopAuthRequest_userId_fkey",
+          "public",
+          "\"public\".\"DesktopAuthRequest\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DesktopDevice.DesktopDevice_userId_fkey",
+    "label": "Add foreign key \"DesktopDevice_userId_fkey\" on \"DesktopDevice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DesktopDevice_userId_fkey",
+        "table": "DesktopDevice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DesktopDevice_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopDevice_userId_fkey",
+          "public",
+          "\"public\".\"DesktopDevice\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DesktopDevice_userId_fkey\" on \"DesktopDevice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DesktopDevice_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopDevice\"\nADD CONSTRAINT \"DesktopDevice_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DesktopDevice_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DesktopDevice_userId_fkey",
+          "public",
+          "\"public\".\"DesktopDevice\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DesktopSession.DesktopSession_deviceId_fkey",
+    "label": "Add foreign key \"DesktopSession_deviceId_fkey\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DesktopSession_deviceId_fkey",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DesktopSession_deviceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopSession_deviceId_fkey",
+          "public",
+          "\"public\".\"DesktopSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DesktopSession_deviceId_fkey\" on \"DesktopSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DesktopSession_deviceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopSession\"\nADD CONSTRAINT \"DesktopSession_deviceId_fkey\"\nFOREIGN KEY (\"deviceId\")\nREFERENCES \"public\".\"DesktopDevice\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DesktopSession_deviceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DesktopSession_deviceId_fkey",
+          "public",
+          "\"public\".\"DesktopSession\"",
+          "f",
+          "[\"deviceId\"]",
+          "\"public\".\"DesktopDevice\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DesktopSession.DesktopSession_userId_fkey",
+    "label": "Add foreign key \"DesktopSession_userId_fkey\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DesktopSession_userId_fkey",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DesktopSession_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopSession_userId_fkey",
+          "public",
+          "\"public\".\"DesktopSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DesktopSession_userId_fkey\" on \"DesktopSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DesktopSession_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopSession\"\nADD CONSTRAINT \"DesktopSession_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DesktopSession_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DesktopSession_userId_fkey",
+          "public",
+          "\"public\".\"DesktopSession\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DesktopSession.DesktopSession_clientId_fkey",
+    "label": "Add foreign key \"DesktopSession_clientId_fkey\" on \"DesktopSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DesktopSession_clientId_fkey",
+        "table": "DesktopSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DesktopSession_clientId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DesktopSession_clientId_fkey",
+          "public",
+          "\"public\".\"DesktopSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DesktopSession_clientId_fkey\" on \"DesktopSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DesktopSession_clientId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DesktopSession\"\nADD CONSTRAINT \"DesktopSession_clientId_fkey\"\nFOREIGN KEY (\"clientId\")\nREFERENCES \"public\".\"DesktopClient\" (\"clientId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DesktopSession_clientId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DesktopSession_clientId_fkey",
+          "public",
+          "\"public\".\"DesktopSession\"",
+          "f",
+          "[\"clientId\"]",
+          "\"public\".\"DesktopClient\"",
+          "[\"clientId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.DesktopClient.webradioDesktop",
+    "label": "Seed WebRadio Desktop client",
+    "summary": "Adds the public desktop client with the minimal account:read scope idempotently",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DesktopClient"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "insert public desktop client when missing",
+        "sql": "INSERT INTO \"public\".\"DesktopClient\" (\"id\", \"clientId\", \"name\", \"allowedScopes\", \"minAppVersion\", \"isActive\", \"createdAt\", \"updatedAt\")\nVALUES (gen_random_uuid()::text, 'webradio-desktop', 'WebRadio Desktop', ARRAY['account:read']::text[], NULL, true, now(), now())\nON CONFLICT (\"clientId\") DO NOTHING",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  }
+]

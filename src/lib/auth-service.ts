@@ -210,6 +210,15 @@ export function hashSessionToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+/**
+ * Generate a fresh hashed session credential for in-place rotation. The raw
+ * token is discarded; rotating the stored hash invalidates server-side reauth
+ * bindings without changing the browser's database session id.
+ */
+export function generateSessionTokenHash(): string {
+  return hashSessionToken(generateSessionToken());
+}
+
 function isExpired(expiresAt: Temporal.Instant): boolean {
   return Temporal.Instant.compare(expiresAt, Temporal.Now.instant()) <= 0;
 }
