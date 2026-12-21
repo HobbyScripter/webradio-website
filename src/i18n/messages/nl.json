@@ -162,7 +162,7 @@
       "callbackLabel": "Terugkeeradres",
       "scopeTitle": "Gevraagde toestemming",
       "scopeReadDescription": "mag je weergavenaam, rol en de apparaatgegevens van deze koppeling lezen. Geen toegang tot e-mail, wachtwoord, beheer of andere accountgegevens.",
-      "securityNote": "Er worden geen beheerdersrechten overgedragen. Je kunt deze koppeling altijd verbreken via Account → Beveiliging.",
+      "securityNote": "Er worden geen beheerdersrechten overgedragen. Je kunt deze koppeling altijd verbreken via Account → Profiel.",
       "passwordLabel": "Wachtwoordbevestiging",
       "passwordPlaceholder": "Je WebRadio-wachtwoord",
       "reauthHint": "Om veiligheidsredenen moet je je wachtwoord opnieuw invoeren. Het wordt alleen op de website verwerkt en nooit naar de app gestuurd.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Te veel pogingen. Wacht even.",
       "errorReauthRequired": "Bevestig je wachtwoord opnieuw en probeer het nog eens.",
       "errorInvalidPassword": "Het wachtwoord is onjuist.",
-      "errorDeviceLimit": "Je hebt al het maximale aantal actieve desktop-apparaten gekoppeld. Verbreek eerst een apparaat via Account → Beveiliging.",
+      "errorDeviceLimit": "Je hebt al het maximale aantal actieve desktop-apparaten gekoppeld. Verbreek eerst een apparaat via Account → Profiel.",
       "errorState": "Het koppelverzoek is ongeldig of verlopen. Start de koppeling opnieuw in de app.",
       "errorNetwork": "De website is momenteel niet bereikbaar. Controleer je verbinding en probeer het opnieuw."
     },
     "devices": {
       "title": "Gekoppelde desktop-apparaten",
       "description": "Deze apparaten zijn met je WebRadio-account verbonden. Verbreek apparaten die je niet meer gebruikt.",
-      "empty": "Geen desktop-apparaten gekoppeld.",
+      "empty": "Je hebt nog geen desktop-apparaten aan je WebRadio-account gekoppeld.",
       "allRevoke": "Alle verbreken",
       "allRevokeConfirm": "Wil je echt alle desktop-apparaten verbreken? De apps worden direct afgemeld.",
       "revoke": "Verbreken",
@@ -219,7 +219,18 @@
       "sessionsTitle": "Sessies",
       "sessionCreated": "Aangemaakt",
       "sessionLastUsed": "Laatst gebruikt",
-      "sessionsEmpty": "Geen sessies beschikbaar."
+      "sessionsEmpty": "Geen sessies beschikbaar.",
+      "emptyHint": "Zo koppel je een apparaat:",
+      "emptyHintSteps": "Open de WebRadio-desktopapp, kies in de instellingen voor accountkoppeling en bevestig de aanvraag in je browser. Daarna verschijnt het apparaat hier.",
+      "limitActiveLabel": "Actieve apparaten",
+      "limitMaxLabel": "Maximaal aantal actieve apparaten",
+      "limitReached": "De apparaatlimiet is bereikt. Je hebt {max} actieve desktop-apparaten gekoppeld. Verbreek een apparaat voordat je een nieuw koppelt.",
+      "revokeConfirmTitle": "Desktop-apparaat verbreken?",
+      "revokeConfirmDevice": "Wil je “{device}” echt verbreken? De app wordt direct afgemeld.",
+      "revokeConfirmAction": "Apparaat verbreken",
+      "allRevokeConfirmTitle": "Alle desktop-apparaten verbreken?",
+      "allRevokeConfirmAction": "Alle apparaten verbreken",
+      "historyTitle": "Eerdere apparaten"
     }
   },
   "auth": {

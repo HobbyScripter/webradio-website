@@ -162,7 +162,7 @@
       "callbackLabel": "Return address",
       "scopeTitle": "Requested permission",
       "scopeReadDescription": "may read your display name, role and the device information of this link. No access to email, password, administration or other account data.",
-      "securityNote": "No administrator rights are transferred. You can disconnect this link at any time under Account → Security.",
+      "securityNote": "No administrator rights are transferred. You can disconnect this link at any time under Account → Profile.",
       "passwordLabel": "Password confirmation",
       "passwordPlaceholder": "Your WebRadio password",
       "reauthHint": "For security reasons you must enter your password again. It is processed only on the website and never sent to the app.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Too many attempts. Please wait a moment.",
       "errorReauthRequired": "Please confirm your password again and retry.",
       "errorInvalidPassword": "The password is incorrect.",
-      "errorDeviceLimit": "You have already linked the maximum number of active desktop devices. Disconnect a device under Account → Security first.",
+      "errorDeviceLimit": "You have already linked the maximum number of active desktop devices. Disconnect a device under Account → Profile first.",
       "errorState": "The linking request is invalid or has expired. Please restart linking in the app.",
       "errorNetwork": "The website is currently unreachable. Please check your connection and try again."
     },
     "devices": {
       "title": "Linked desktop devices",
       "description": "These devices are connected to your WebRadio account. Disconnect devices you no longer use.",
-      "empty": "No desktop devices linked.",
+      "empty": "You have not linked any desktop devices to your WebRadio account yet.",
       "allRevoke": "Disconnect all",
       "allRevokeConfirm": "Really disconnect all desktop devices? The apps will be signed out immediately.",
       "revoke": "Disconnect",
@@ -219,7 +219,18 @@
       "sessionsTitle": "Sessions",
       "sessionCreated": "Created",
       "sessionLastUsed": "Last used",
-      "sessionsEmpty": "No sessions available."
+      "sessionsEmpty": "No sessions available.",
+      "emptyHint": "How to link a device:",
+      "emptyHintSteps": "Open the WebRadio desktop app, choose account linking in its settings and confirm the request in your browser. The device will then appear here.",
+      "limitActiveLabel": "Active devices",
+      "limitMaxLabel": "Maximum active devices",
+      "limitReached": "You have reached the device limit. You have linked {max} active desktop devices. Disconnect a device before you link a new one.",
+      "revokeConfirmTitle": "Disconnect desktop device?",
+      "revokeConfirmDevice": "Really disconnect “{device}”? The app will be signed out immediately.",
+      "revokeConfirmAction": "Disconnect device",
+      "allRevokeConfirmTitle": "Disconnect all desktop devices?",
+      "allRevokeConfirmAction": "Disconnect all devices",
+      "historyTitle": "Previous devices"
     }
   },
   "auth": {

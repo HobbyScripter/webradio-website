@@ -286,6 +286,88 @@ describe('desktop device management routes', () => {
     const listed = await devicesGet();
     expect(listed.status).toBe(200);
     expect(mockList).toHaveBeenCalledWith(USER.id);
+    expect(listed.headers.get('cache-control')).toBe('no-store');
+    await expect(listed.json()).resolves.toEqual({ devices: [], maxActiveDevices: 10 });
+  });
+
+  it('revokes a single device for the session user and returns the result', async () => {
+    mockRevoke.mockResolvedValue({ success: true, alreadyRevoked: false, sessionsRevoked: 1 });
+    const response = await deviceDelete(
+      new Request('http://localhost/api/account/desktop/devices/device-1', {
+        method: 'DELETE',
+        headers: { origin: 'http://localhost', host: 'localhost' },
+      }),
+      { params: Promise.resolve({ deviceId: 'device-1' }) },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(mockRequireUser).toHaveBeenCalled();
+    expect(mockLimits).toHaveBeenCalledWith([
+      { scope: 'desktopDevicesWrite', identifier: USER.id },
+    ]);
+    expect(mockRevoke).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: USER.id, deviceId: 'device-1' }),
+    );
+    await expect(response.json()).resolves.toEqual({
+      success: true,
+      alreadyRevoked: false,
+      sessionsRevoked: 1,
+    });
+  });
+
+  it('rejects invalid or oversized device ids with 404 before calling the service', async () => {
+    for (const deviceId of ['', 'x'.repeat(81)]) {
+      const response = await deviceDelete(
+        new Request(`http://localhost/api/account/desktop/devices/${deviceId || 'empty'}`, {
+          method: 'DELETE',
+          headers: { origin: 'http://localhost', host: 'localhost' },
+        }),
+        { params: Promise.resolve({ deviceId }) },
+      );
+      expect(response.status).toBe(404);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      await expect(response.json()).resolves.toMatchObject({ error: 'not_found' });
+    }
+    expect(mockRevoke).not.toHaveBeenCalled();
+  });
+
+  it('rejects cross-origin single-device deletion before authentication', async () => {
+    const response = await deviceDelete(
+      new Request('http://localhost/api/account/desktop/devices/device-1', {
+        method: 'DELETE',
+        headers: { origin: 'http://evil.test', host: 'localhost' },
+      }),
+      { params: Promise.resolve({ deviceId: 'device-1' }) },
+    );
+    expect(response.status).toBe(403);
+    expect(mockRequireUser).not.toHaveBeenCalled();
+    expect(mockRevoke).not.toHaveBeenCalled();
+  });
+
+  it('requires an authenticated session for single-device deletion', async () => {
+    mockRequireUser.mockRejectedValueOnce(
+      new AuthError('Anmeldung erforderlich.', 401, 'unauthorized'),
+    );
+    const response = await deviceDelete(
+      new Request('http://localhost/api/account/desktop/devices/device-1', {
+        method: 'DELETE',
+        headers: { origin: 'http://localhost', host: 'localhost' },
+      }),
+      { params: Promise.resolve({ deviceId: 'device-1' }) },
+    );
+    expect(response.status).toBe(401);
+    expect(mockRevoke).not.toHaveBeenCalled();
+  });
+
+  it('returns a generic 500 without leaking internals when listing fails', async () => {
+    mockList.mockRejectedValueOnce(new Error('relation "DesktopDevice" does not exist'));
+    const response = await devicesGet();
+    expect(response.status).toBe(500);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const body = await response.json();
+    expect(body).toMatchObject({ error: 'INTERNAL_ERROR' });
+    expect(JSON.stringify(body)).not.toContain('DesktopDevice');
+    expect(body).not.toHaveProperty('stack');
   });
 
   it('returns 404 for a foreign device without leaking details', async () => {

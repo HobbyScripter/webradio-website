@@ -162,7 +162,7 @@
       "callbackLabel": "Adres powrotny",
       "scopeTitle": "Żądane uprawnienie",
       "scopeReadDescription": "może odczytać wyświetlaną nazwę, rolę i informacje o urządzeniu z tego połączenia. Brak dostępu do e-maila, hasła, administracji ani innych danych konta.",
-      "securityNote": "Nie są przekazywane uprawnienia administratora. Możesz rozłączyć to połączenie w każdej chwili w Konto → Bezpieczeństwo.",
+      "securityNote": "Nie są przekazywane uprawnienia administratora. Możesz rozłączyć to połączenie w każdej chwili w Konto → Profil.",
       "passwordLabel": "Potwierdzenie hasła",
       "passwordPlaceholder": "Twoje hasło WebRadio",
       "reauthHint": "Ze względów bezpieczeństwa musisz ponownie wpisać hasło. Jest ono przetwarzane wyłącznie na stronie i nigdy nie trafia do aplikacji.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Zbyt wiele prób. Poczekaj chwilę.",
       "errorReauthRequired": "Potwierdź ponownie hasło i spróbuj jeszcze raz.",
       "errorInvalidPassword": "Hasło jest nieprawidłowe.",
-      "errorDeviceLimit": "Połączono już maksymalną liczbę aktywnych urządzeń desktopowych. Najpierw rozłącz jedno urządzenie w Konto → Bezpieczeństwo.",
+      "errorDeviceLimit": "Połączono już maksymalną liczbę aktywnych urządzeń desktopowych. Najpierw rozłącz jedno urządzenie w Konto → Profil.",
       "errorState": "Żądanie połączenia jest nieprawidłowe lub wygasło. Ponownie rozpocznij łączenie w aplikacji.",
       "errorNetwork": "Strona jest chwilowo niedostępna. Sprawdź połączenie i spróbuj ponownie."
     },
     "devices": {
       "title": "Połączone urządzenia desktopowe",
       "description": "Te urządzenia są połączone z Twoim kontem WebRadio. Rozłącz urządzenia, których już nie używasz.",
-      "empty": "Brak połączonych urządzeń desktopowych.",
+      "empty": "Nie połączono jeszcze żadnych urządzeń desktopowych z Twoim kontem WebRadio.",
       "allRevoke": "Rozłącz wszystkie",
       "allRevokeConfirm": "Na pewno rozłączyć wszystkie urządzenia desktopowe? Aplikacje zostaną natychmiast wylogowane.",
       "revoke": "Rozłącz",
@@ -219,7 +219,18 @@
       "sessionsTitle": "Sesje",
       "sessionCreated": "Utworzono",
       "sessionLastUsed": "Ostatnie użycie",
-      "sessionsEmpty": "Brak dostępnych sesji."
+      "sessionsEmpty": "Brak dostępnych sesji.",
+      "emptyHint": "Jak połączyć urządzenie:",
+      "emptyHintSteps": "Otwórz aplikację desktopową WebRadio, wybierz w ustawieniach połączenie konta i potwierdź żądanie w przeglądarce. Urządzenie pojawi się wtedy tutaj.",
+      "limitActiveLabel": "Aktywne urządzenia",
+      "limitMaxLabel": "Maksymalna liczba aktywnych urządzeń",
+      "limitReached": "Osiągnięto limit urządzeń. Połączono {max} aktywnych urządzeń desktopowych. Rozłącz jedno urządzenie, zanim połączysz nowe.",
+      "revokeConfirmTitle": "Rozłączyć urządzenie desktopowe?",
+      "revokeConfirmDevice": "Na pewno rozłączyć „{device}“? Aplikacja zostanie natychmiast wylogowana.",
+      "revokeConfirmAction": "Rozłącz urządzenie",
+      "allRevokeConfirmTitle": "Rozłączyć wszystkie urządzenia desktopowe?",
+      "allRevokeConfirmAction": "Rozłącz wszystkie urządzenia",
+      "historyTitle": "Wcześniejsze urządzenia"
     }
   },
   "auth": {

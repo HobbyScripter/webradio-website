@@ -198,6 +198,15 @@ async function waitForPage() {
   await screen.findByRole('heading', { name: 'Passwort ändern' });
 }
 
+function confirmRevokeDialog(kind: 'device' | 'all' = 'device') {
+  const dialog = screen.getByRole('dialog');
+  fireEvent.click(
+    within(dialog).getByRole('button', {
+      name: kind === 'all' ? 'Alle Geräte trennen' : 'Gerät trennen',
+    }),
+  );
+}
+
 describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
   it('zeigt einen eigenen Ladezustand statt einer leeren Liste', async () => {
     const pendingDevices = deferred<Response>();
@@ -207,7 +216,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     await waitForPage();
 
     expect(await screen.findByText('Desktop-Geräte werden geladen …')).toBeInTheDocument();
-    expect(screen.queryByText('Keine Desktop-Geräte verknüpft.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).not.toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
 
     await act(async () => {
@@ -235,7 +244,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
         'Der Server konnte die Anfrage nicht verarbeiten. Bitte versuche es später erneut.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Keine Desktop-Geräte verknüpft.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).not.toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
@@ -278,7 +287,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     await waitForPage();
 
     expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(screen.queryByText('Keine Desktop-Geräte verknüpft.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).not.toBeInTheDocument();
   });
 
   it('behandelt eine unlesbare Antwort als Ladefehler', async () => {
@@ -292,7 +301,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
         'Die Desktop-Geräte konnten nicht geladen werden. Bitte versuche es erneut.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Keine Desktop-Geräte verknüpft.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).not.toBeInTheDocument();
   });
 
   it('deaktiviert während des Einzelwiderrufs die Buttons und verhindert Doppelklicks', async () => {
@@ -310,15 +319,23 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     expect(await screen.findByText('Büro-PC')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Trennen' }));
+    const dialog = screen.getByRole('dialog', { name: 'Desktop-Gerät trennen?' });
+    expect(
+      within(dialog).getByText(
+        'Möchtest du „Büro-PC“ wirklich trennen? Die App wird sofort abgemeldet.',
+      ),
+    ).toBeInTheDocument();
+    expect(deleteCalls).toBe(0);
+    expect(confirmMock).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gerät trennen' }));
 
     await waitFor(() => expect(deleteCalls).toBe(1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const pendingButton = await screen.findByRole('button', { name: 'Wird getrennt …' });
     expect(pendingButton).toBeDisabled();
     expect(pendingButton).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Alle trennen' })).toBeDisabled();
-    expect(confirmMock).toHaveBeenCalledWith(
-      'Möchtest du dieses Desktop-Gerät wirklich trennen? Die App wird sofort abgemeldet.',
-    );
 
     fireEvent.click(pendingButton);
     fireEvent.click(pendingButton);
@@ -332,7 +349,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     });
 
     expect(await screen.findByText('Desktop-Gerät wurde getrennt.')).toBeInTheDocument();
-    expect(await screen.findByText('Keine Desktop-Geräte verknüpft.')).toBeInTheDocument();
+    expect(await screen.findByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Wird getrennt …' })).not.toBeInTheDocument();
     expect(requests.filter((request) => request.method === 'DELETE')).toHaveLength(1);
@@ -352,6 +369,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     expect(await screen.findByText('Büro-PC')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Trennen' }));
+    confirmRevokeDialog();
 
     expect(await screen.findByText('Das Desktop-Gerät wurde nicht gefunden.')).toBeInTheDocument();
     const retryButton = screen.getByRole('button', { name: 'Trennen' });
@@ -362,10 +380,11 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     mode = 'already';
     devices = [];
     fireEvent.click(retryButton);
+    confirmRevokeDialog();
 
     expect(await screen.findByText('Die Verknüpfung war bereits getrennt.')).toBeInTheDocument();
     expect(screen.queryByText('Das Desktop-Gerät wurde nicht gefunden.')).not.toBeInTheDocument();
-    expect(await screen.findByText('Keine Desktop-Geräte verknüpft.')).toBeInTheDocument();
+    expect(await screen.findByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).toBeInTheDocument();
   });
 
   it.each([
@@ -390,6 +409,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     await screen.findByText('Büro-PC');
 
     fireEvent.click(screen.getByRole('button', { name: 'Trennen' }));
+    confirmRevokeDialog();
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Trennen' })).toBeEnabled();
@@ -415,6 +435,11 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     expect(screen.getByText('PC Zwei')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Alle trennen' }));
+    expect(
+      screen.getByRole('dialog', { name: 'Alle Desktop-Geräte trennen?' }),
+    ).toBeInTheDocument();
+    expect(allCalls).toBe(0);
+    confirmRevokeDialog('all');
 
     await waitFor(() => expect(allCalls).toBe(1));
     const pendingAll = await screen.findByRole('button', { name: 'Werden getrennt …' });
@@ -435,7 +460,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     });
 
     expect(await screen.findByText('Alle Desktop-Geräte wurden getrennt.')).toBeInTheDocument();
-    expect(await screen.findByText('Keine Desktop-Geräte verknüpft.')).toBeInTheDocument();
+    expect(await screen.findByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).toBeInTheDocument();
     expect(requests.filter((request) => request.method === 'DELETE')).toHaveLength(1);
   });
 
@@ -448,6 +473,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     await screen.findByText('Büro-PC');
 
     fireEvent.click(screen.getByRole('button', { name: 'Alle trennen' }));
+    confirmRevokeDialog('all');
 
     expect(
       await screen.findByText('Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.'),
@@ -473,6 +499,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     await screen.findByText('Büro-PC');
 
     fireEvent.click(screen.getByRole('button', { name: 'Trennen' }));
+    confirmRevokeDialog();
 
     expect(await screen.findByText('Desktop-Gerät wurde getrennt.')).toBeInTheDocument();
     expect(
@@ -481,7 +508,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
-    expect(screen.queryByText('Keine Desktop-Geräte verknüpft.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).not.toBeInTheDocument();
   });
 
   it('lässt eine ältere, verspätete Antwort keinen neueren Zustand überschreiben', async () => {
@@ -534,14 +561,14 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     await act(async () => {
       freshReload.resolve(apiResponse(200, { devices: [] }));
     });
-    expect(await screen.findByText('Keine Desktop-Geräte verknüpft.')).toBeInTheDocument();
+    expect(await screen.findByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).toBeInTheDocument();
 
     await act(async () => {
       staleReload.resolve(apiResponse(200, { devices: [deviceFixture({ name: 'Alter PC' })] }));
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Keine Desktop-Geräte verknüpft.')).toBeInTheDocument();
+      expect(screen.getByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).toBeInTheDocument();
     });
     expect(screen.queryByText('Alter PC')).not.toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();

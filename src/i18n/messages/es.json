@@ -162,7 +162,7 @@
       "callbackLabel": "Dirección de retorno",
       "scopeTitle": "Permiso solicitado",
       "scopeReadDescription": "puede leer tu nombre visible, tu rol y los datos del dispositivo de esta vinculación. Sin acceso al correo, contraseña, administración ni otros datos de la cuenta.",
-      "securityNote": "No se transfieren derechos de administrador. Puedes desconectar esta vinculación en cualquier momento en Cuenta → Seguridad.",
+      "securityNote": "No se transfieren derechos de administrador. Puedes desconectar esta vinculación en cualquier momento en Cuenta → Perfil.",
       "passwordLabel": "Confirmación de contraseña",
       "passwordPlaceholder": "Tu contraseña de WebRadio",
       "reauthHint": "Por motivos de seguridad debes introducir tu contraseña de nuevo. Solo se procesa en el sitio web y nunca se envía a la app.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Demasiados intentos. Espera un momento.",
       "errorReauthRequired": "Confirma tu contraseña de nuevo e inténtalo otra vez.",
       "errorInvalidPassword": "La contraseña no es correcta.",
-      "errorDeviceLimit": "Ya has vinculado el número máximo de dispositivos de escritorio activos. Desconecta primero un dispositivo en Cuenta → Seguridad.",
+      "errorDeviceLimit": "Ya has vinculado el número máximo de dispositivos de escritorio activos. Desconecta primero un dispositivo en Cuenta → Perfil.",
       "errorState": "La solicitud de vinculación no es válida o ha caducado. Reinicia la vinculación en la app.",
       "errorNetwork": "El sitio web no está disponible en este momento. Comprueba tu conexión e inténtalo de nuevo."
     },
     "devices": {
       "title": "Dispositivos de escritorio vinculados",
       "description": "Estos dispositivos están conectados a tu cuenta de WebRadio. Desconecta los dispositivos que ya no uses.",
-      "empty": "No hay dispositivos de escritorio vinculados.",
+      "empty": "Todavía no has vinculado ningún dispositivo de escritorio con tu cuenta de WebRadio.",
       "allRevoke": "Desconectar todos",
       "allRevokeConfirm": "¿Seguro que quieres desconectar todos los dispositivos de escritorio? Las apps se cerrarán sesión inmediatamente.",
       "revoke": "Desconectar",
@@ -219,7 +219,18 @@
       "sessionsTitle": "Sesiones",
       "sessionCreated": "Creada",
       "sessionLastUsed": "Último uso",
-      "sessionsEmpty": "No hay sesiones disponibles."
+      "sessionsEmpty": "No hay sesiones disponibles.",
+      "emptyHint": "Así vinculas un dispositivo:",
+      "emptyHintSteps": "Abre la app de escritorio WebRadio, elige la vinculación de cuenta en los ajustes y confirma la solicitud en tu navegador. Después, el dispositivo aparecerá aquí.",
+      "limitActiveLabel": "Dispositivos activos",
+      "limitMaxLabel": "Número máximo de dispositivos activos",
+      "limitReached": "Se ha alcanzado el límite de dispositivos. Tienes {max} dispositivos de escritorio activos vinculados. Desconecta un dispositivo antes de vincular uno nuevo.",
+      "revokeConfirmTitle": "¿Desconectar dispositivo de escritorio?",
+      "revokeConfirmDevice": "¿Seguro que quieres desconectar «{device}»? La app cerrará la sesión inmediatamente.",
+      "revokeConfirmAction": "Desconectar dispositivo",
+      "allRevokeConfirmTitle": "¿Desconectar todos los dispositivos de escritorio?",
+      "allRevokeConfirmAction": "Desconectar todos los dispositivos",
+      "historyTitle": "Dispositivos anteriores"
     }
   },
   "auth": {

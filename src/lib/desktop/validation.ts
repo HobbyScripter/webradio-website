@@ -15,7 +15,7 @@ export const REFRESH_IDLE_DAYS = 30;
 export const REFRESH_ABSOLUTE_DAYS = 90;
 export const AUTH_REQUEST_TTL_MINUTES = 10;
 export const AUTH_CODE_TTL_SECONDS = 60;
-export const MAX_ACTIVE_DEVICES = 10;
+export { MAX_ACTIVE_DEVICES } from './limits';
 
 export const ACCESS_TOKEN_PREFIX = 'wbr_da_';
 export const REFRESH_TOKEN_PREFIX = 'wbr_dr_';

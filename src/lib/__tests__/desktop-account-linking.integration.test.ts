@@ -14,6 +14,7 @@ import {
 import {
   DESKTOP_CLIENT_ID,
   DESKTOP_SCOPE,
+  MAX_ACTIVE_DEVICES,
   computePkceChallenge,
   generateOpaqueSecret,
   hashDesktopToken,
@@ -530,6 +531,90 @@ describe('token lifecycle', () => {
     });
     const audits = await db.orm.public.AuditLog.where({ userId: other.user.id }).all();
     expect(audits.some((entry) => entry.action === 'DESKTOP_ALL_DEVICES_REVOKED')).toBe(true);
+  });
+
+  it('enforces the device limit at approval and allows a new link after revocation', async () => {
+    const fixture = await createUser();
+    const linked: Array<Awaited<ReturnType<typeof linkAccount>>> = [];
+    for (let index = 0; index < MAX_ACTIVE_DEVICES; index += 1) {
+      linked.push(await linkAccount(fixture, { deviceName: `Limit-PC ${index + 1}` }));
+    }
+    expect(
+      (await listDesktopDevices(fixture.user.id)).filter((device) => device.status === 'active'),
+    ).toHaveLength(MAX_ACTIVE_DEVICES);
+
+    const eleventh = await beginLink(fixture, { deviceName: 'Limit-PC 11' });
+    await expect(
+      decideDesktopAuthRequest({
+        requestId: eleventh.request.id,
+        state: eleventh.state,
+        decision: 'approve',
+        userId: fixture.user.id,
+        webSessionId: fixture.webSession.id,
+        hasFreshReauth: true,
+        authLevel: 'password',
+      }),
+    ).rejects.toMatchObject({ statusCode: 409, code: 'device_limit_reached' });
+
+    const rejected = await db.orm.public.DesktopAuthRequest.first({ id: eleventh.request.id });
+    expect(rejected?.status).toBe('PENDING');
+    expect(rejected?.codeHash).toBeNull();
+
+    const revoked = await revokeDesktopDevice({
+      userId: fixture.user.id,
+      deviceId: linked[0].deviceId,
+    });
+    expect(revoked).toMatchObject({ success: true, sessionsRevoked: 1 });
+
+    const approved = await approve(fixture, eleventh);
+    const tokens = await exchangeDesktopAuthorizationCode({
+      code: approved.code,
+      clientId: DESKTOP_CLIENT_ID,
+      redirectUri: eleventh.redirectUri,
+      codeVerifier: eleventh.verifier,
+      appVersion: '1.0.8',
+    });
+    expect(tokens.deviceId).toBeTruthy();
+
+    const devices = await listDesktopDevices(fixture.user.id);
+    expect(devices).toHaveLength(MAX_ACTIVE_DEVICES + 1);
+    expect(devices.filter((device) => device.status === 'active')).toHaveLength(MAX_ACTIVE_DEVICES);
+  });
+
+  it('enforces the device limit again during the token exchange', async () => {
+    const fixture = await createUser();
+    for (let index = 0; index < MAX_ACTIVE_DEVICES - 1; index += 1) {
+      await linkAccount(fixture, { deviceName: `Race-PC ${index + 1}` });
+    }
+    const first = await beginLink(fixture, { deviceName: 'Race-PC A' });
+    const second = await beginLink(fixture, { deviceName: 'Race-PC B' });
+    const firstApproval = await approve(fixture, first);
+    const secondApproval = await approve(fixture, second);
+
+    await exchangeDesktopAuthorizationCode({
+      code: firstApproval.code,
+      clientId: DESKTOP_CLIENT_ID,
+      redirectUri: first.redirectUri,
+      codeVerifier: first.verifier,
+      appVersion: '1.0.8',
+    });
+
+    await revokeRejects(
+      exchangeDesktopAuthorizationCode({
+        code: secondApproval.code,
+        clientId: DESKTOP_CLIENT_ID,
+        redirectUri: second.redirectUri,
+        codeVerifier: second.verifier,
+        appVersion: '1.0.8',
+      }),
+      'device_limit_reached',
+    );
+
+    const devices = await listDesktopDevices(fixture.user.id);
+    expect(devices).toHaveLength(MAX_ACTIVE_DEVICES);
+    expect(devices.filter((device) => device.status === 'active')).toHaveLength(MAX_ACTIVE_DEVICES);
+    const secondRow = await db.orm.public.DesktopAuthRequest.first({ id: second.request.id });
+    expect(secondRow?.status).toBe('APPROVED');
   });
 
   it('revokes a session by access or refresh token idempotently without leaking existence', async () => {

@@ -162,7 +162,7 @@
       "callbackLabel": "Adresse de retour",
       "scopeTitle": "Autorisation demandée",
       "scopeReadDescription": "peut lire votre nom d’affichage, votre rôle et les informations d’appareil de cette liaison. Aucun accès à l’e-mail, au mot de passe, à l’administration ou à d’autres données du compte.",
-      "securityNote": "Aucun droit d’administration n’est transféré. Vous pouvez dissocier cette liaison à tout moment via Compte → Sécurité.",
+      "securityNote": "Aucun droit d’administration n’est transféré. Vous pouvez dissocier cette liaison à tout moment via Compte → Profil.",
       "passwordLabel": "Confirmation du mot de passe",
       "passwordPlaceholder": "Votre mot de passe WebRadio",
       "reauthHint": "Pour des raisons de sécurité, vous devez saisir votre mot de passe à nouveau. Il est traité uniquement sur le site et n’est jamais envoyé à l’application.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Trop de tentatives. Veuillez patienter un instant.",
       "errorReauthRequired": "Veuillez confirmer votre mot de passe à nouveau et réessayer.",
       "errorInvalidPassword": "Le mot de passe est incorrect.",
-      "errorDeviceLimit": "Vous avez déjà associé le nombre maximal d’appareils de bureau actifs. Dissociez d’abord un appareil via Compte → Sécurité.",
+      "errorDeviceLimit": "Vous avez déjà associé le nombre maximal d’appareils de bureau actifs. Dissociez d’abord un appareil via Compte → Profil.",
       "errorState": "La demande de liaison est invalide ou expirée. Veuillez relancer la liaison dans l’application.",
       "errorNetwork": "Le site est actuellement inaccessible. Vérifiez votre connexion et réessayez."
     },
     "devices": {
       "title": "Appareils de bureau associés",
       "description": "Ces appareils sont connectés à votre compte WebRadio. Dissociez les appareils que vous n’utilisez plus.",
-      "empty": "Aucun appareil de bureau associé.",
+      "empty": "Vous n’avez pas encore associé d’appareil de bureau à votre compte WebRadio.",
       "allRevoke": "Tout dissocier",
       "allRevokeConfirm": "Voulez-vous vraiment dissocier tous les appareils de bureau ? Les applications seront déconnectées immédiatement.",
       "revoke": "Dissocier",
@@ -219,7 +219,18 @@
       "sessionsTitle": "Sessions",
       "sessionCreated": "Créée",
       "sessionLastUsed": "Dernière utilisation",
-      "sessionsEmpty": "Aucune session disponible."
+      "sessionsEmpty": "Aucune session disponible.",
+      "emptyHint": "Pour associer un appareil :",
+      "emptyHintSteps": "Ouvrez l’application de bureau WebRadio, choisissez l’association de compte dans les paramètres et confirmez la demande dans votre navigateur. L’appareil apparaîtra ensuite ici.",
+      "limitActiveLabel": "Appareils actifs",
+      "limitMaxLabel": "Nombre maximal d’appareils actifs",
+      "limitReached": "La limite d’appareils est atteinte. Vous avez associé {max} appareils de bureau actifs. Dissociez un appareil avant d’en associer un nouveau.",
+      "revokeConfirmTitle": "Dissocier l’appareil de bureau ?",
+      "revokeConfirmDevice": "Voulez-vous vraiment dissocier « {device} » ? L’application sera déconnectée immédiatement.",
+      "revokeConfirmAction": "Dissocier l’appareil",
+      "allRevokeConfirmTitle": "Dissocier tous les appareils de bureau ?",
+      "allRevokeConfirmAction": "Dissocier tous les appareils",
+      "historyTitle": "Appareils précédents"
     }
   },
   "auth": {

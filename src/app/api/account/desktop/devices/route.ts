@@ -6,6 +6,7 @@ import {
   revokeAllDesktopDevices,
 } from '@/lib/desktop/service';
 import { desktopRequestMeta } from '@/lib/desktop/http';
+import { MAX_ACTIVE_DEVICES } from '@/lib/desktop/limits';
 
 export async function GET() {
   try {
@@ -17,7 +18,7 @@ export async function GET() {
       return limited;
     }
     const devices = await listDesktopDevices(user.id);
-    return noStoreJson({ devices });
+    return noStoreJson({ devices, maxActiveDevices: MAX_ACTIVE_DEVICES });
   } catch (error) {
     return errorResponse('api:account:desktop:devices:get', error);
   }
