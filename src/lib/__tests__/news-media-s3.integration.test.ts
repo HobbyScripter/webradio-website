@@ -142,7 +142,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  if (!enabled) return;
+  if (!enabled) {
+    await db.close();
+    return;
+  }
 
   if (articleId) {
     await db.orm.public.News.where({ id: articleId }).delete().catch(() => undefined);
@@ -161,6 +164,7 @@ afterAll(async () => {
       process.env[key] = value;
     }
   }
+  await db.close();
 });
 
 describeS3('S3-compatible media storage', () => {

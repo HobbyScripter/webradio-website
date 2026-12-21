@@ -72,6 +72,10 @@ async function createUser(input: {
   return user.id;
 }
 
+afterAll(async () => {
+  await db.close();
+});
+
 beforeAll(async () => {
   ensureTestDatabase();
 
