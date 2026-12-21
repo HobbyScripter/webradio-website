@@ -24,6 +24,7 @@ import {
   logServerError,
 } from './auth-service';
 import { getClientIp } from './rate-limit';
+import { clearReauthCookie } from './reauth';
 import type { Role } from './validations';
 
 // Extend NextAuth types to include the role and the linked database session
@@ -256,6 +257,13 @@ export const authOptions: NextAuthOptions = {
         } catch (error) {
           logServerError('next-auth:signOut', error);
         }
+      }
+      try {
+        await clearReauthCookie();
+      } catch (error) {
+        // The reauth proof is bound to the deleted session; clearing the cookie
+        // is defense in depth and must never block logout.
+        logServerError('next-auth:signOut:reauth', error);
       }
     },
   },

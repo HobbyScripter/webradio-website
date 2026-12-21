@@ -12,9 +12,11 @@
  * is present, the texts below are rendered.
  *
  * Every statement about processing is derived from this application's code:
- * session cookie, database session row, audit log, hashed rate-limit counters,
- * abuse reports and the (currently paused) transactional e-mail path. There is
- * no analytics, no tracking, no consent banner and no cookie settings page.
+ * session and reauth cookies, database session rows, audit log, hashed
+ * rate-limit counters, abuse reports, desktop account linking, in-app
+ * notifications, advertising/sponsoring enquiries, anonymous aggregate
+ * analytics and the gated transactional e-mail path. There is no personalized
+ * advertising, no tracking and no consent banner.
  *
  * Nothing here is legal advice. The texts describe the verified technical state
  * of the application and must be reviewed by a qualified person together with
@@ -182,6 +184,9 @@ export type LegalSection = {
 export const SESSION_COOKIE_NAME = 'next-auth.session-token';
 export const SESSION_COOKIE_NAME_SECURE = '__Secure-next-auth.session-token';
 
+/** Short-lived HMAC proof for fresh password confirmation (desktop linking). */
+export const REAUTH_COOKIE_NAME = 'webradio-reauth';
+
 /**
  * Transactional e-mail is only delivered when delivery is switched on and a
  * provider plus sender are configured — the same gate `src/lib/email.ts`
@@ -207,7 +212,7 @@ export function isMailDeliveryConfigured(
  */
 export const BUILTIN_LEGAL_DOCUMENT_IDS = {
   IMPRESSUM: 'builtin:impressum:1',
-  DATENSCHUTZ: 'builtin:datenschutz:1',
+  DATENSCHUTZ: 'builtin:datenschutz:2',
   NUTZUNGSBEDINGUNGEN: 'builtin:nutzungsbedingungen:1',
 } as const;
 
@@ -278,7 +283,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     rows: [
       [
         'Konto bereitstellen und anmelden',
-        'E-Mail-Adresse, Anzeigename, nicht umkehrbarer Prüfwert des Passworts, Rolle des Kontos, Zeitstempel',
+        'E-Mail-Adresse, Anzeigename, nicht umkehrbarer Prüfwert des Passworts, Rolle des Kontos, Zeitstempel, Nachweis der Zustimmung zu Rechtstexten',
         'Art. 6 Abs. 1 lit. b DSGVO',
         'bis zur Löschung des Kontos',
         sharedRecipients,
@@ -291,8 +296,15 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         sharedRecipients,
       ],
       [
+        'Frische Bestätigung für sensible Aktionen',
+        'Sitzungs- und Benutzerkennung, Zeitstempel, HMAC-signierter Nachweis im Cookie webradio-reauth',
+        'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
+        '10 Minuten; Löschung bei Passwortänderung, Sitzungswiderruf und Abmeldung',
+        sharedRecipients,
+      ],
+      [
         'Sicherheitsvorfälle nachvollziehen',
-        'Zeitpunkt, Vorgang, beteiligtes Konto, IP-Adresse, Browserkennung',
+        'Zeitpunkt, Vorgang, beteiligtes Konto, IP-Adresse, Browserkennung; bei Desktop-Verknüpfung Geräte- und Sitzungskennung, Gerätename, Plattform und Ergebnis, niemals Tokens, Codes oder Passwörter',
         'Art. 6 Abs. 1 lit. f DSGVO',
         operator.retentionAuditLogs,
         sharedRecipients,
@@ -305,10 +317,24 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         operator.databaseProvider,
       ],
       [
+        'Desktop-App verknüpfen und angemeldet halten',
+        'Gerätename, Plattform, App-Version, Geräte- und Sitzungskennung, Zeitstempel, Berechtigungsumfang account:read, Sitzungsstatus; Autorisierungscodes und Tokens ausschließlich als SHA-256-Hash, keine Klartext-Tokens',
+        'Art. 6 Abs. 1 lit. b DSGVO; Art. 6 Abs. 1 lit. f für Sicherheitsmaßnahmen (technische Einordnung)',
+        'Autorisierungsanfrage 10 Minuten, Code 60 Sekunden, Access-Token 15 Minuten, Refresh-Token 30 Tage inaktiv / 90 Tage absolut; Bereinigung abgelaufener Anfragen und 30 Tage nach Widerruf oder Ablauf von Geräten; Löschung mit dem Konto',
+        sharedRecipients,
+      ],
+      [
         'Meldungen zu Kataloginhalten bearbeiten',
         'meldendes Konto, gemeldetes Ziel, Grund, Beschreibung',
         'Art. 6 Abs. 1 lit. f DSGVO',
         operator.retentionAuditLogs,
+        sharedRecipients,
+      ],
+      [
+        'Benachrichtigungen im Konto bereitstellen',
+        'Benachrichtigungskategorie, Inhalt und Vorlage, Parameter, Link, Lese- und Archivstatus, Zeitstempel, Zustellstatus und Kanalpräferenzen',
+        'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
+        '90 Tage für aktive und archivierte Benachrichtigungen; Präferenzen bis zur Löschung des Kontos',
         sharedRecipients,
       ],
       [
@@ -318,12 +344,19 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         '90 Tage für granulare Tagesaggregate',
         operator.databaseProvider ?? 'Datenbankanbieter',
       ],
+      [
+        'Werbung und Sponsoring bewerben und messen',
+        'Unternehmens- und Kontaktdaten, Ansprechpartner, E-Mail, Telefon, Website, gewünschtes Format und Platzierung, Zeitraum, Budget, Nachricht; aggregierte Impressionen und Klicks je Tag, Kampagne und Platzierung ohne IP-Adresse, Cookies oder Profil',
+        'Art. 6 Abs. 1 lit. b DSGVO für Bewerbungen, Art. 6 Abs. 1 lit. f für aggregierte Reichweitenmessung (technische Einordnung)',
+        'Bewerbungsdaten bis zur abschließenden Bearbeitung, derzeit ohne automatische Löschung; Werbeaggregate ohne automatische Löschung',
+        sharedRecipients,
+      ],
       ...(mailConfigured
         ? [
             [
-              'Bestätigungs- und Passwort-Reset-E-Mails zustellen',
-              'E-Mail-Adresse, einmalig gültiger Link, Zeitpunkt',
-              'Art. 6 Abs. 1 lit. b DSGVO',
+              'Bestätigungs-, Passwort-Reset-, Kontakt- und Benachrichtigungs-E-Mails zustellen',
+              'E-Mail-Adresse, Name, Inhalt der Nachricht, einmalig gültiger Link, Zeitpunkt',
+              'Art. 6 Abs. 1 lit. b DSGVO; für Betriebsalarme Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung)',
               'bis zum Ablauf oder zur Verwendung des Links',
               operator.mailProvider,
             ],
@@ -336,7 +369,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: 'Kurzfassung',
       paragraphs: [
-        'Diese Website verarbeitet nur Daten, die für Konto, Anmeldung, Katalog, Missbrauchsschutz und eine anonyme Reichweitenmessung erforderlich sind. Es gibt keine Werbedienste, keine Profile und keine Weitergabe zu Werbezwecken. Die Reichweitenmessung arbeitet ohne Cookies, ohne IP-Speicherung und ohne Kennungen.',
+        'Diese Website verarbeitet Daten für Konto, Anmeldung, Katalog, sichere Desktop-Verknüpfung, Benachrichtigungen, Missbrauchsschutz, Werbe- und Sponsoringanfragen sowie eine anonyme Reichweiten- und Werbeplatzmessung. Es gibt keine personalisierte Werbung, keine Werbe- oder Nutzungsprofile, keine Weitergabe von Nutzungsdaten an Werbenetzwerke und keine Tracking-Cookies. Technisch notwendige Cookies werden für Anmeldung und erneute Bestätigung eingesetzt; Reichweiten- und Werbeplatzmessung arbeiten ohne Cookies, ohne IP-Speicherung und ohne geräteübergreifende Kennungen.',
       ],
       table: categories,
     },
@@ -365,15 +398,17 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: '4. Sitzung und Cookie',
       paragraphs: [
-        `Für die Anmeldung setzt die Website ein technisch notwendiges Cookie mit dem Namen \`${SESSION_COOKIE_NAME}\`, unter HTTPS \`${SESSION_COOKIE_NAME_SECURE}\`. Es ist für Skripte unlesbar (HttpOnly), wird nur bei same-site Anfragen gesendet (SameSite=Lax) und ist unter HTTPS verschlüsselt übertragen (Secure).`,
-        'Der Inhalt ist eine verschlüsselte Sitzungskennung, die auf einen Datensatz in der Datenbank verweist. Weitere Cookies werden nicht gesetzt; insbesondere keine Analyse-, Marketing- oder Tracking-Cookies. Eine Einwilligung ist für dieses Cookie nicht erforderlich, weil es für die Anmeldung unentbehrlich ist.',
+        `Für die Anmeldung setzt die Website ein technisch notwendiges Sitzungscookie mit dem Namen \`${SESSION_COOKIE_NAME}\`, unter HTTPS \`${SESSION_COOKIE_NAME_SECURE}\`. Es ist für Skripte unlesbar (HttpOnly), wird nur bei same-site Anfragen gesendet (SameSite=Lax) und ist unter HTTPS verschlüsselt übertragen (Secure).`,
+        'Der Inhalt ist eine verschlüsselte Sitzungskennung, die auf einen Datensatz in der Datenbank verweist. NextAuth setzt außerdem technisch notwendige Schutz-Cookies für CSRF-Schutz und Rücksprungadresse.',
+        `Für sensible Aktionen wie die Freigabe einer Desktop-Verknüpfung setzt die Website nach erneuter Passwortbestätigung das technisch notwendige Cookie \`${REAUTH_COOKIE_NAME}\` (10 Minuten; HttpOnly, SameSite=Lax, Secure unter HTTPS). Es enthält einen HMAC-signierten Nachweis, der an die aktuelle Web-Sitzung und das Benutzerkonto gebunden ist und serverseitig zusätzlich an den aktuellen Sitzungsnachweis gebunden wird. Bei Passwortänderung, Widerruf der Web-Sitzung und Abmeldung wird das Cookie gelöscht; ein zuvor ausgestellter Nachweis wird serverseitig ungültig, auch wenn er kopiert wurde, und spätestens nach Ablauf der 10 Minuten ungültig.`,
+        'Weitere Cookies, insbesondere Analyse-, Marketing- oder Tracking-Cookies, werden nicht gesetzt. Eine Einwilligung ist für die genannten technisch notwendigen Cookies nicht vorgesehen, weil sie für Anmeldung, Sitzungsschutz und sichere Bestätigung unentbehrlich sind.',
         `Die Sitzung endet nach 30 Tagen, beim Abmelden oder wenn sie beendet wird. ${operator.retentionSessions}`,
       ],
     },
     {
       heading: '5. Sicherheitsprotokoll',
       paragraphs: [
-        'Sicherheitsrelevante Vorgänge werden mit Zeitpunkt, Vorgang, beteiligtem Konto, IP-Adresse und Browserkennung protokolliert. Dazu gehören Registrierung, Anmeldung, Passwort- und Rollenänderungen, Moderationsentscheidungen, Meldungen und Kontosperren. Das Protokoll dient dem Nachweis und der Nachvollziehbarkeit von Entscheidungen.',
+        'Sicherheitsrelevante Vorgänge werden mit Zeitpunkt, Vorgang, beteiligtem Konto, IP-Adresse und Browserkennung protokolliert. Dazu gehören Registrierung, Anmeldung, Passwort- und Rollenänderungen, erneute Passwortbestätigungen, Moderationsentscheidungen, Meldungen, Kontosperren sowie bei der Desktop-Verknüpfung Anfrage, Freigabe, Ablehnung, Verknüpfung, Widerruf und erkannte Token-Wiederverwendung. Das Protokoll dient dem Nachweis und der Nachvollziehbarkeit von Entscheidungen. Zugangs-, Autorisierungs- und Refresh-Tokens, Codes, PKCE-Verifier, State-Werte und Passwörter werden nicht in Audit-Details gespeichert.',
         `Speicherdauer: ${operator.retentionAuditLogs}`,
       ],
     },
@@ -388,10 +423,10 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       heading: '7. E-Mail-Versand',
       paragraphs: mailConfigured
         ? [
-            `Bestätigungs- und Passwort-Reset-E-Mails werden über ${operator.mailProvider} an die bei der Registrierung angegebene Adresse versendet. Die Links sind zeitlich begrenzt und nur einmal verwendbar; gespeichert wird nur ein nicht umkehrbarer Prüfwert des Links.`,
+            `Bestätigungs-, Passwort-Reset-, Kontakt-, Senderbenachrichtigungs- und Betriebsalarm-E-Mails werden über ${operator.mailProvider} versendet. Die Links sind zeitlich begrenzt und nur einmal verwendbar; gespeichert wird nur ein nicht umkehrbarer Prüfwert des Links. E-Mail-Adressen und Nachrichteninhalte werden nur für den konkreten Versand verarbeitet.`,
           ]
         : [
-            'Der Versand von Bestätigungs- und Passwort-Reset-E-Mails ist derzeit nicht eingerichtet. Es werden daher keine solchen E-Mails versendet und keine Adressen an einen Zustelldienst übergeben.',
+            'Der E-Mail-Versand ist derzeit nicht eingerichtet. Es werden daher keine Bestätigungs-, Passwort-Reset-, Kontakt- oder Benachrichtigungs-E-Mails versendet und keine Adressen an einen Zustelldienst übergeben.',
           ],
     },
     {
@@ -405,24 +440,51 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       paragraphs: [
         'Die Website zählt Seitenaufrufe und Download-Anfragen anonym und aggregiert. Gespeichert werden ausschließlich Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand. IP-Adressen, Cookies, vollständige User-Agents, Query-Strings und personenbezogene Kennungen werden nicht gespeichert.',
         'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
-        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet.',
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
       ],
     },
     {
-      heading: '10. Empfänger',
+      heading: '10. Desktop-Kontoverknüpfung',
+      paragraphs: [
+        'Die Desktop-App WebRadio kann über den Systembrowser mit einem WebRadio-Konto verknüpft werden (Authorization Code mit PKCE S256 und Loopback-Rückleitung an 127.0.0.1). Die Freigabe erfordert eine Anmeldung auf der Website und eine erneute Bestätigung mit dem Passwort. Die App erhält niemals das Passwort und keinen Zugriff auf E-Mail-Adresse, Rollen- oder Administrationsrechte; der Berechtigungsumfang ist auf account:read beschränkt und liefert Anzeigename, Rolle, Geräteinformationen und Sitzungszeitpunkte.',
+        'Verarbeitet werden Gerätename, Plattform, App-Version, Geräte- und Sitzungskennung, Zeitstempel, Sitzungsstatus und Berechtigungsumfang. Autorisierungscodes, State-Werte, Access-Tokens und Refresh-Tokens werden in der Datenbank ausschließlich als SHA-256-Hash gespeichert; Klartext-Tokens, Codes, Verifier, States und Passwörter werden weder in Audit-Details noch in Protokollen abgelegt. Der State-Wert wird gehasht, die PKCE-Challenge dient der Prüfung des einmaligen Codes.',
+        'Die Desktop-App speichert Access- und Refresh-Token ausschließlich verschlüsselt über den Schlüsseldienst des Betriebssystems (Electron safeStorage). Ist kein sicherer Schlüsseldienst verfügbar oder nutzt Linux nur basic_text, legt die App keine Klartextdatei an; Tokens bleiben dann nur im Speicher der laufenden Sitzung. Die Tokens verlassen den Hauptprozess der App nicht und werden nicht an den Renderer weitergegeben.',
+        'Speicherdauern: Autorisierungsanfragen laufen nach 10 Minuten ab, Autorisierungscodes nach 60 Sekunden, Access-Tokens nach 15 Minuten; Refresh-Tokens gelten 30 Tage bei Inaktivität und höchstens 90 Tage absolut. Abgelaufene Autorisierungsanfragen werden nach Ablauf bereinigt; widerrufene oder abgelaufene Geräte werden nach 30 Tagen entfernt. Bei Löschung des Kontos entfernt die Datenbank Anfragen, Geräte und Sitzungen über Kaskaden. Audit-Einträge unterliegen der oben genannten Aufbewahrungsdauer für das Sicherheitsprotokoll.',
+        'Die Verknüpfung kann jederzeit unter /account/security oder in der App getrennt werden; der Widerruf beendet die zugehörigen Sitzungen sofort. Passwortänderung, Passwort-Reset, Sitzungswiderruf und Kontosperrung widerrufen Desktop-Sitzungen ebenfalls. Rechtsgrundlage ist die Bereitstellung der Verknüpfung nach Art. 6 Abs. 1 lit. b DSGVO sowie das berechtigte Interesse an Sicherheit und Missbrauchsschutz nach Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung).',
+      ],
+    },
+    {
+      heading: '11. Benachrichtigungen',
+      paragraphs: [
+        'Für angemeldete Konten speichert die Website Benachrichtigungen in einem persönlichen Postfach. Dazu gehören Kategorie, Vorlage und Inhalt, Parameter, ein interner Link, Lese- und Archivstatus, Zeitstempel, Zustellstatus sowie die gewählten Kanalpräferenzen. Pflichtbenachrichtigungen zu Sicherheit und Konto können nicht abbestellt werden; optionale Kategorien und die Einstellungen für Nachrichtenkategorien sind im Konto änderbar.',
+        'Aktive und archivierte Benachrichtigungen werden nach 90 Tagen gelöscht; die Bereinigung läuft über den dafür vorgesehenen Wartungslauf. Kanalpräferenzen bleiben bis zur Löschung des Kontos gespeichert. Es gibt keinen Newsletter und keine Werbe-Benachrichtigungen.',
+        'Als Zustellkanäle sind derzeit ausschließlich In-App-Benachrichtigungen verfügbar. Vorbereitete externe Kanäle (E-Mail, Desktop, Discord, Push) sind nicht aktiv; entsprechende Zustellungen werden als übersprungen vermerkt und nicht versendet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO für kontobezogene Hinweise und Art. 6 Abs. 1 lit. f DSGVO für Sicherheits- und Systemhinweise (technische Einordnung).',
+      ],
+    },
+    {
+      heading: '12. Werbung und Sponsoring',
+      paragraphs: [
+        'Die Website bietet Werbe- und Sponsoringplätze an. Über das Bewerbungsformular übermittelte Unternehmens- und Kontaktdaten (Unternehmen, Ansprechpartner, E-Mail-Adresse, optional Telefon, Website, gewünschtes Format und Platzierung, Zeitraum, Budget und Nachricht) werden ausschließlich zur Prüfung und Bearbeitung der Anfrage sowie zur Vorbereitung einer möglichen Zusammenarbeit verwendet. Eine automatische Löschfrist für Bewerbungsdaten ist derzeit nicht implementiert; die Daten bleiben bis zur abschließenden Bearbeitung gespeichert. Partner- und Sponsorenangaben werden nur nach Freigabe öffentlich dargestellt.',
+        'Werbeplätze werden manuell freigegeben und nicht anhand personenbezogener Merkmale ausgewählt. Soweit Werbeplätze ausgeliefert werden, werden Impressionen und Klicks ausschließlich tagesweise je Kampagne und Platzierung summiert; dabei werden keine IP-Adressen, Cookies, Browserkennungen oder Nutzerprofile gespeichert und keine Daten an Werbenetzwerke übermittelt.',
+        'Rechtsgrundlage für die Bearbeitung von Bewerbungen ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) und für die aggregierte Reichweitenmessung Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Erfolgsmessung); die endgültige rechtliche Bewertung erfolgt durch den Verantwortlichen.',
+      ],
+    },
+    {
+      heading: '13. Empfänger',
       paragraphs: [
         `Empfänger der Daten sind ausschließlich die genannten Dienstleister (${operator.hostingProvider}, ${operator.databaseProvider}${mailConfigured ? `, ${operator.mailProvider}` : ''}) sowie Stellen, an die eine gesetzliche Pflicht zur Weitergabe besteht. Andere Empfänger gibt es nicht.`,
       ],
     },
     {
-      heading: '11. Rechte der betroffenen Personen',
+      heading: '14. Rechte der betroffenen Personen',
       paragraphs: [
         `Betroffene Personen haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Anfragen richten sich an ${operator.email}.`,
+        'Desktop-Verknüpfungen können jederzeit unter /account/security widerrufen werden; Benachrichtigungseinstellungen lassen sich im Konto ändern, technisch notwendige Cookies im Browser verwalten.',
         `Beschwerden können bei der zuständigen Aufsichtsbehörde erhoben werden: ${operator.supervisoryAuthority}.`,
       ],
     },
     {
-      heading: '12. Stand',
+      heading: '15. Stand',
       paragraphs: [
         'Diese Erklärung beschreibt die Datenverarbeitung der derzeit betriebenen Website. Änderungen an der Anwendung werden in dieser Erklärung nachgeführt.',
       ],
@@ -448,7 +510,7 @@ export function termsSections(operator: OperatorDetails): LegalSection[] {
       heading: '2. Konto',
       paragraphs: [
         'Für Entwicklerfunktionen und Meldungen ist ein Konto erforderlich. Zugangsdaten sind geheim zu halten. Ein Konto darf nicht automatisiert oder missbräuchlich angelegt werden.',
-        'Es gibt drei Rollen: Nutzer, Entwickler und Administratoren. Eine Registrierung vergibt immer nur die Rolle „Nutzer“; Entwicklerrechte werden über einen Antrag vergeben, Administratorenrechte ausschließlich durch die Betreiber.',
+        'Es gibt vier Rollen: Nutzer, Entwickler, Administratoren und Systemadministratoren. Eine Registrierung vergibt immer nur die Rolle „Nutzer“; Entwicklerrechte werden über einen Antrag vergeben, Administratorenrechte und Systemadministratorenrechte ausschließlich durch die Betreiber.',
         'Ein Anspruch auf ein Konto oder auf besondere Rechte besteht nicht.',
       ],
     },

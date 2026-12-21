@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'8a2e5add292b2fd8351606c01308cddc7cb596b8b060986390929ee6e8aaab92'>;
+  StorageHashBase<'cc5b2ad5e684fd04da445a39fa94079e55458e5739caf1ec25ad570dc29bb523'>;
 export type ExecutionHash =
-  ExecutionHashBase<'fd2a54ac6db541ea915c2784ad0c245c2ff01aedb4e2433473032e1f8bc07e9b'>;
+  ExecutionHashBase<'fb73b84ca37db05273a989973a824e5346f21c0a9cd269429806647608c1f60a'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -399,6 +399,12 @@ type FieldTypeOverrides = {
         readonly type: {
           readonly output: 'INTERNAL' | 'EXTERNAL';
           readonly input: 'INTERNAL' | 'EXTERNAL';
+        };
+      };
+      readonly DesktopAuthRequest: {
+        readonly status: {
+          readonly output: 'PENDING' | 'APPROVED' | 'DENIED' | 'EXPIRED' | 'CONSUMED';
+          readonly input: 'PENDING' | 'APPROVED' | 'DENIED' | 'EXPIRED' | 'CONSUMED';
         };
       };
       readonly DeveloperApplication: {
@@ -852,6 +858,12 @@ type ColumnTypeOverrides = {
       readonly type: {
         readonly output: 'INTERNAL' | 'EXTERNAL';
         readonly input: 'INTERNAL' | 'EXTERNAL';
+      };
+    };
+    readonly DesktopAuthRequest: {
+      readonly status: {
+        readonly output: 'PENDING' | 'APPROVED' | 'DENIED' | 'EXPIRED' | 'CONSUMED';
+        readonly input: 'PENDING' | 'APPROVED' | 'DENIED' | 'EXPIRED' | 'CONSUMED';
       };
     };
     readonly DeveloperApplication: {
@@ -1381,6 +1393,78 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['DataSource']['updatedAt'];
     websiteUrl: FieldOutputTypes['public']['DataSource']['websiteUrl'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_DesktopAuthRequest = {
+    appVersion: FieldOutputTypes['public']['DesktopAuthRequest']['appVersion'];
+    approvedAt: FieldOutputTypes['public']['DesktopAuthRequest']['approvedAt'];
+    clientId: FieldOutputTypes['public']['DesktopAuthRequest']['clientId'];
+    codeChallenge: FieldOutputTypes['public']['DesktopAuthRequest']['codeChallenge'];
+    codeChallengeMethod: FieldOutputTypes['public']['DesktopAuthRequest']['codeChallengeMethod'];
+    codeConsumedAt: FieldOutputTypes['public']['DesktopAuthRequest']['codeConsumedAt'];
+    codeExpiresAt: FieldOutputTypes['public']['DesktopAuthRequest']['codeExpiresAt'];
+    codeHash: FieldOutputTypes['public']['DesktopAuthRequest']['codeHash'];
+    createdAt: FieldOutputTypes['public']['DesktopAuthRequest']['createdAt'];
+    deviceName: FieldOutputTypes['public']['DesktopAuthRequest']['deviceName'];
+    expiresAt: FieldOutputTypes['public']['DesktopAuthRequest']['expiresAt'];
+    id: FieldOutputTypes['public']['DesktopAuthRequest']['id'];
+    platform: FieldOutputTypes['public']['DesktopAuthRequest']['platform'];
+    redirectUri: FieldOutputTypes['public']['DesktopAuthRequest']['redirectUri'];
+    scope: FieldOutputTypes['public']['DesktopAuthRequest']['scope'];
+    stateHash: FieldOutputTypes['public']['DesktopAuthRequest']['stateHash'];
+    status: FieldOutputTypes['public']['DesktopAuthRequest']['status'];
+    userId: FieldOutputTypes['public']['DesktopAuthRequest']['userId'];
+    webSessionId: FieldOutputTypes['public']['DesktopAuthRequest']['webSessionId'];
+    client: public_DesktopClient;
+    user: public_User;
+    readonly [RelationKeys]?: 'client' | 'user';
+  };
+  export type public_DesktopClient = {
+    allowedScopes: FieldOutputTypes['public']['DesktopClient']['allowedScopes'];
+    clientId: FieldOutputTypes['public']['DesktopClient']['clientId'];
+    createdAt: FieldOutputTypes['public']['DesktopClient']['createdAt'];
+    id: FieldOutputTypes['public']['DesktopClient']['id'];
+    isActive: FieldOutputTypes['public']['DesktopClient']['isActive'];
+    minAppVersion: FieldOutputTypes['public']['DesktopClient']['minAppVersion'];
+    name: FieldOutputTypes['public']['DesktopClient']['name'];
+    updatedAt: FieldOutputTypes['public']['DesktopClient']['updatedAt'];
+    authRequests: public_DesktopAuthRequest[];
+    sessions: public_DesktopSession[];
+    readonly [RelationKeys]?: 'authRequests' | 'sessions';
+  };
+  export type public_DesktopDevice = {
+    appVersion: FieldOutputTypes['public']['DesktopDevice']['appVersion'];
+    createdAt: FieldOutputTypes['public']['DesktopDevice']['createdAt'];
+    id: FieldOutputTypes['public']['DesktopDevice']['id'];
+    lastRefreshedAt: FieldOutputTypes['public']['DesktopDevice']['lastRefreshedAt'];
+    lastSeenAt: FieldOutputTypes['public']['DesktopDevice']['lastSeenAt'];
+    name: FieldOutputTypes['public']['DesktopDevice']['name'];
+    platform: FieldOutputTypes['public']['DesktopDevice']['platform'];
+    revokedAt: FieldOutputTypes['public']['DesktopDevice']['revokedAt'];
+    revokedReason: FieldOutputTypes['public']['DesktopDevice']['revokedReason'];
+    userId: FieldOutputTypes['public']['DesktopDevice']['userId'];
+    sessions: public_DesktopSession[];
+    user: public_User;
+    readonly [RelationKeys]?: 'sessions' | 'user';
+  };
+  export type public_DesktopSession = {
+    absoluteExpiresAt: FieldOutputTypes['public']['DesktopSession']['absoluteExpiresAt'];
+    accessTokenExpiresAt: FieldOutputTypes['public']['DesktopSession']['accessTokenExpiresAt'];
+    accessTokenHash: FieldOutputTypes['public']['DesktopSession']['accessTokenHash'];
+    clientId: FieldOutputTypes['public']['DesktopSession']['clientId'];
+    createdAt: FieldOutputTypes['public']['DesktopSession']['createdAt'];
+    deviceId: FieldOutputTypes['public']['DesktopSession']['deviceId'];
+    id: FieldOutputTypes['public']['DesktopSession']['id'];
+    idleExpiresAt: FieldOutputTypes['public']['DesktopSession']['idleExpiresAt'];
+    lastRefreshedAt: FieldOutputTypes['public']['DesktopSession']['lastRefreshedAt'];
+    lastUsedAt: FieldOutputTypes['public']['DesktopSession']['lastUsedAt'];
+    refreshTokenHash: FieldOutputTypes['public']['DesktopSession']['refreshTokenHash'];
+    revokedAt: FieldOutputTypes['public']['DesktopSession']['revokedAt'];
+    revokedReason: FieldOutputTypes['public']['DesktopSession']['revokedReason'];
+    userId: FieldOutputTypes['public']['DesktopSession']['userId'];
+    client: public_DesktopClient;
+    device: public_DesktopDevice;
+    user: public_User;
+    readonly [RelationKeys]?: 'client' | 'device' | 'user';
   };
   export type public_DeveloperApplication = {
     createdAt: FieldOutputTypes['public']['DeveloperApplication']['createdAt'];
@@ -2139,6 +2223,9 @@ export namespace Models {
     applicationDecisions: public_DeveloperApplication[];
     auditLogs: public_AuditLog[];
     authTokens: public_AuthToken[];
+    desktopAuthRequests: public_DesktopAuthRequest[];
+    desktopDevices: public_DesktopDevice[];
+    desktopSessions: public_DesktopSession[];
     developerApplications: public_DeveloperApplication[];
     developerProfile: public_DeveloperProfile | null;
     newsArticles: public_News[];
@@ -2157,6 +2244,9 @@ export namespace Models {
       | 'applicationDecisions'
       | 'auditLogs'
       | 'authTokens'
+      | 'desktopAuthRequests'
+      | 'desktopDevices'
+      | 'desktopSessions'
       | 'developerApplications'
       | 'developerProfile'
       | 'newsArticles'
@@ -2245,6 +2335,10 @@ export declare const models: {
     CustomLink: Models.public_CustomLink;
     CustomLinkLabel: Models.public_CustomLinkLabel;
     DataSource: Models.public_DataSource;
+    DesktopAuthRequest: Models.public_DesktopAuthRequest;
+    DesktopClient: Models.public_DesktopClient;
+    DesktopDevice: Models.public_DesktopDevice;
+    DesktopSession: Models.public_DesktopSession;
     DeveloperApplication: Models.public_DeveloperApplication;
     DeveloperProfile: Models.public_DeveloperProfile;
     DownloadSyncLog: Models.public_DownloadSyncLog;
@@ -3924,6 +4018,527 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly DesktopAuthRequest: {
+              columns: {
+                readonly appVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly approvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly clientId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly codeChallenge: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly codeChallengeMethod: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'S256'>;
+                  };
+                  readonly many: false;
+                };
+                readonly codeConsumedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly codeExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly codeHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deviceName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly redirectUri: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly scope: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stateHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly webSessionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['codeHash'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'DesktopAuthRequest_clientId_idx_153a9a49';
+                  readonly prefix: 'DesktopAuthRequest_clientId_idx';
+                  readonly columns: readonly ['clientId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopAuthRequest_clientId_status_idx_a85608f5';
+                  readonly prefix: 'DesktopAuthRequest_clientId_status_idx';
+                  readonly columns: readonly ['clientId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopAuthRequest_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'DesktopAuthRequest_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopAuthRequest_userId_idx_a489d58a';
+                  readonly prefix: 'DesktopAuthRequest_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopAuthRequest_userId_status_idx_e4a128ba';
+                  readonly prefix: 'DesktopAuthRequest_userId_status_idx';
+                  readonly columns: readonly ['userId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopAuthRequest';
+                    readonly columns: readonly ['clientId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopClient';
+                    readonly columns: readonly ['clientId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopAuthRequest';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DesktopClient: {
+              columns: {
+                readonly allowedScopes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly clientId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly minAppVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['clientId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly DesktopDevice: {
+              columns: {
+                readonly appVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastRefreshedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastSeenAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly revokedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly revokedReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DesktopDevice_userId_createdAt_idx_f726f04a';
+                  readonly prefix: 'DesktopDevice_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopDevice_userId_idx_a489d58a';
+                  readonly prefix: 'DesktopDevice_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopDevice_userId_revokedAt_idx_eae4cbef';
+                  readonly prefix: 'DesktopDevice_userId_revokedAt_idx';
+                  readonly columns: readonly ['userId', 'revokedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopDevice';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DesktopSession: {
+              columns: {
+                readonly absoluteExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly accessTokenExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly accessTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly clientId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deviceId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly idleExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastRefreshedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastUsedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly refreshTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly revokedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly revokedReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['accessTokenHash'] },
+                { readonly columns: readonly ['refreshTokenHash'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'DesktopSession_absoluteExpiresAt_idx_1b08abe9';
+                  readonly prefix: 'DesktopSession_absoluteExpiresAt_idx';
+                  readonly columns: readonly ['absoluteExpiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopSession_accessTokenExpiresAt_idx_48e8d710';
+                  readonly prefix: 'DesktopSession_accessTokenExpiresAt_idx';
+                  readonly columns: readonly ['accessTokenExpiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopSession_clientId_idx_153a9a49';
+                  readonly prefix: 'DesktopSession_clientId_idx';
+                  readonly columns: readonly ['clientId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopSession_deviceId_idx_a7d461e8';
+                  readonly prefix: 'DesktopSession_deviceId_idx';
+                  readonly columns: readonly ['deviceId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopSession_idleExpiresAt_idx_b6e96886';
+                  readonly prefix: 'DesktopSession_idleExpiresAt_idx';
+                  readonly columns: readonly ['idleExpiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopSession_userId_idx_a489d58a';
+                  readonly prefix: 'DesktopSession_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DesktopSession_userId_revokedAt_idx_eae4cbef';
+                  readonly prefix: 'DesktopSession_userId_revokedAt_idx';
+                  readonly columns: readonly ['userId', 'revokedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopSession';
+                    readonly columns: readonly ['deviceId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopDevice';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopSession';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopSession';
+                    readonly columns: readonly ['clientId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DesktopClient';
+                    readonly columns: readonly ['clientId'];
+                  };
+                },
+              ];
             };
             readonly DeveloperApplication: {
               columns: {
@@ -9610,6 +10225,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['INTERNAL', 'EXTERNAL'];
             };
+            readonly DesktopAuthStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'APPROVED', 'DENIED', 'EXPIRED', 'CONSUMED'];
+            };
             readonly DeveloperApplicationStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN'];
@@ -9840,6 +10459,22 @@ type ContractBase = Omit<
     readonly DataSource: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DataSource';
+    };
+    readonly DesktopAuthRequest: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DesktopAuthRequest';
+    };
+    readonly DesktopClient: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DesktopClient';
+    };
+    readonly DesktopDevice: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DesktopDevice';
+    };
+    readonly DesktopSession: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DesktopSession';
     };
     readonly DeveloperApplication: {
       readonly namespace: 'public' & NamespaceId;
@@ -11341,6 +11976,460 @@ type ContractBase = Omit<
                 readonly termsOfUse: { readonly column: 'termsOfUse' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly websiteUrl: { readonly column: 'websiteUrl' };
+              };
+            };
+          };
+          readonly DesktopAuthRequest: {
+            readonly fields: {
+              readonly appVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly codeChallenge: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly codeChallengeMethod: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly codeConsumedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly codeExpiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly codeHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly deviceName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly platform: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly redirectUri: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly scope: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stateHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly webSessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopClient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DesktopAuthRequest';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appVersion: { readonly column: 'appVersion' };
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly clientId: { readonly column: 'clientId' };
+                readonly codeChallenge: { readonly column: 'codeChallenge' };
+                readonly codeChallengeMethod: { readonly column: 'codeChallengeMethod' };
+                readonly codeConsumedAt: { readonly column: 'codeConsumedAt' };
+                readonly codeExpiresAt: { readonly column: 'codeExpiresAt' };
+                readonly codeHash: { readonly column: 'codeHash' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deviceName: { readonly column: 'deviceName' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly platform: { readonly column: 'platform' };
+                readonly redirectUri: { readonly column: 'redirectUri' };
+                readonly scope: { readonly column: 'scope' };
+                readonly stateHash: { readonly column: 'stateHash' };
+                readonly status: { readonly column: 'status' };
+                readonly userId: { readonly column: 'userId' };
+                readonly webSessionId: { readonly column: 'webSessionId' };
+              };
+            };
+          };
+          readonly DesktopClient: {
+            readonly fields: {
+              readonly allowedScopes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly minAppVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly authRequests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopAuthRequest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopSession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DesktopClient';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly allowedScopes: { readonly column: 'allowedScopes' };
+                readonly clientId: { readonly column: 'clientId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly minAppVersion: { readonly column: 'minAppVersion' };
+                readonly name: { readonly column: 'name' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly DesktopDevice: {
+            readonly fields: {
+              readonly appVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastRefreshedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly lastSeenAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly platform: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly revokedReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopSession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['deviceId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DesktopDevice';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appVersion: { readonly column: 'appVersion' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly lastRefreshedAt: { readonly column: 'lastRefreshedAt' };
+                readonly lastSeenAt: { readonly column: 'lastSeenAt' };
+                readonly name: { readonly column: 'name' };
+                readonly platform: { readonly column: 'platform' };
+                readonly revokedAt: { readonly column: 'revokedAt' };
+                readonly revokedReason: { readonly column: 'revokedReason' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly DesktopSession: {
+            readonly fields: {
+              readonly absoluteExpiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly accessTokenExpiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly accessTokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly deviceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly idleExpiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly lastRefreshedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly lastUsedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly refreshTokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly revokedReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopClient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+              readonly device: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopDevice';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['deviceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DesktopSession';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly absoluteExpiresAt: { readonly column: 'absoluteExpiresAt' };
+                readonly accessTokenExpiresAt: { readonly column: 'accessTokenExpiresAt' };
+                readonly accessTokenHash: { readonly column: 'accessTokenHash' };
+                readonly clientId: { readonly column: 'clientId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deviceId: { readonly column: 'deviceId' };
+                readonly id: { readonly column: 'id' };
+                readonly idleExpiresAt: { readonly column: 'idleExpiresAt' };
+                readonly lastRefreshedAt: { readonly column: 'lastRefreshedAt' };
+                readonly lastUsedAt: { readonly column: 'lastUsedAt' };
+                readonly refreshTokenHash: { readonly column: 'refreshTokenHash' };
+                readonly revokedAt: { readonly column: 'revokedAt' };
+                readonly revokedReason: { readonly column: 'revokedReason' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -15667,6 +16756,39 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly desktopAuthRequests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopAuthRequest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly desktopDevices: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopDevice';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly desktopSessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DesktopSession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly developerApplications: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -16247,6 +17369,16 @@ type ContractBase = Omit<
               { readonly name: 'EXTERNAL'; readonly value: 'EXTERNAL' },
             ];
           };
+          readonly DesktopAuthStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'DENIED'; readonly value: 'DENIED' },
+              { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
+              { readonly name: 'CONSUMED'; readonly value: 'CONSUMED' },
+            ];
+          };
           readonly DeveloperApplicationStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -16581,6 +17713,13 @@ type ContractBase = Omit<
           readonly CustomLinkType: readonly [
             { readonly name: 'INTERNAL'; readonly value: 'INTERNAL' },
             { readonly name: 'EXTERNAL'; readonly value: 'EXTERNAL' },
+          ];
+          readonly DesktopAuthStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'DENIED'; readonly value: 'DENIED' },
+            { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
+            { readonly name: 'CONSUMED'; readonly value: 'CONSUMED' },
           ];
           readonly DeveloperApplicationStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
@@ -17137,6 +18276,79 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'DataSource';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopAuthRequest';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopAuthRequest';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopClient';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopClient';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopClient';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopDevice';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopDevice';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopSession';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DesktopSession';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

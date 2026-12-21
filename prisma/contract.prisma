@@ -58,6 +58,9 @@ model User {
   notifications    Notification[]
   notificationPreferences NotificationPreference[]
   newsCategoryNotificationPreferences NewsCategoryNotificationPreference[]
+  desktopAuthRequests DesktopAuthRequest[]
+  desktopDevices   DesktopDevice[]
+  desktopSessions  DesktopSession[]
 
   @@index([email])
   @@index([role])
@@ -1882,6 +1885,116 @@ model NotificationPreference {
 
   @@unique([userId, category, channel])
   @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Desktop account linking (Phase 6)
+// ---------------------------------------------------------------------------
+
+enum DesktopAuthStatus {
+  PENDING
+  APPROVED
+  DENIED
+  EXPIRED
+  CONSUMED
+}
+
+// Public desktop client (no client secret). One row per client/channel;
+// loopback redirect rules are enforced in code and limited to 127.0.0.1.
+model DesktopClient {
+  id            String   @id @onCreate(uuid(7))
+  clientId      String   @unique
+  name          String
+  allowedScopes String[]
+  minAppVersion String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @onCreate(now())
+  updatedAt     DateTime @onCreate(now()) @onUpdate(now())
+
+  authRequests DesktopAuthRequest[]
+  sessions     DesktopSession[]
+}
+
+// Short-lived consent transaction. The browser session confirms it; approval
+// creates a one-time code (only its SHA-256 hash is stored).
+model DesktopAuthRequest {
+  id                   String            @id @onCreate(uuid(7))
+  clientId             String
+  userId               String
+  webSessionId         String
+  stateHash            String
+  redirectUri          String
+  scope                String
+  codeChallenge        String
+  codeChallengeMethod  String            @default("S256")
+  deviceName           String
+  platform             String?
+  appVersion           String?
+  status               DesktopAuthStatus @default(PENDING)
+  codeHash             String?           @unique
+  codeExpiresAt        DateTime?
+  codeConsumedAt       DateTime?
+  expiresAt            DateTime
+  createdAt            DateTime          @onCreate(now())
+  approvedAt           DateTime?
+
+  client DesktopClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([clientId, status])
+  @@index([expiresAt])
+}
+
+// A linked desktop installation. No hardware fingerprint and no persistent IP;
+// only display metadata needed for the account security page.
+model DesktopDevice {
+  id             String    @id @onCreate(uuid(7))
+  userId         String
+  name           String
+  platform       String?
+  appVersion     String?
+  createdAt      DateTime  @onCreate(now())
+  lastSeenAt     DateTime?
+  lastRefreshedAt DateTime?
+  revokedAt      DateTime?
+  revokedReason  String?
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions DesktopSession[]
+
+  @@index([userId, revokedAt])
+  @@index([userId, createdAt])
+}
+
+// One linked authorization per device. Access and refresh tokens are opaque;
+// only their SHA-256 hashes are stored. Revocation takes effect immediately
+// because every API call checks this row live.
+model DesktopSession {
+  id                   String    @id @onCreate(uuid(7))
+  deviceId             String
+  userId               String
+  clientId             String
+  accessTokenHash      String    @unique
+  accessTokenExpiresAt DateTime
+  refreshTokenHash     String    @unique
+  idleExpiresAt        DateTime
+  absoluteExpiresAt    DateTime
+  createdAt            DateTime  @onCreate(now())
+  lastUsedAt           DateTime?
+  lastRefreshedAt      DateTime?
+  revokedAt            DateTime?
+  revokedReason        String?
+
+  device DesktopDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client DesktopClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([deviceId])
+  @@index([accessTokenExpiresAt])
+  @@index([idleExpiresAt])
+  @@index([absoluteExpiresAt])
 }
 
 model DataSource {

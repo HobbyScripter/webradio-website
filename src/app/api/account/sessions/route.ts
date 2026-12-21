@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { and, not } from '@prisma/orm-postgres/orm-client';
-import { logServerError } from '@/lib/auth-service';
+import { generateSessionTokenHash, logServerError } from '@/lib/auth-service';
+import { revokeAllDesktopInTransaction } from '@/lib/desktop/revocation';
+import { clearReauthCookie } from '@/lib/reauth';
 
 // GET all sessions for current user
 export async function GET() {
@@ -53,23 +55,37 @@ export async function DELETE() {
     const currentSessionId = session.session.id;
     const userId = session.user.id;
 
-    // Delete all sessions except current
-    await db.orm.public.Session.where((s) =>
-      and(s.userId.eq(userId), not(s.id.eq(currentSessionId))),
-    ).delete();
-
-    // Create audit log
-    try {
-      await db.orm.public.AuditLog.create({
+    // Delete all other web sessions and revoke every desktop session/device in
+    // one transaction. The current browser session stays signed in.
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Session.where((s) =>
+        and(s.userId.eq(userId), not(s.id.eq(currentSessionId))),
+      ).delete();
+      // Rotate the surviving current session's credential hash so a copied
+      // reauth proof for this browser session becomes invalid server-side.
+      await tx.orm.public.Session.where({ id: currentSessionId }).update({
+        token: generateSessionTokenHash(),
+      });
+      const desktop = await revokeAllDesktopInTransaction(
+        tx,
+        userId,
+        'all_web_sessions_revoked',
+      );
+      await tx.orm.public.AuditLog.create({
         userId: session.user.id,
         action: 'SESSIONS_REVOKED_ALL',
-        details: JSON.stringify({ exceptSessionId: currentSessionId }),
+        details: JSON.stringify({
+          exceptSessionId: currentSessionId,
+          desktopSessionsRevoked: desktop.sessionsRevoked,
+          desktopDevicesRevoked: desktop.devicesRevoked,
+        }),
         ipAddress: null,
         userAgent: null,
       });
-    } catch {
-      // Non-critical
-    }
+    });
+
+    // Revoking sessions also invalidates the browser's reauthentication proof.
+    await clearReauthCookie();
 
     return NextResponse.json(
       { success: true, message: 'All other sessions revoked successfully' },

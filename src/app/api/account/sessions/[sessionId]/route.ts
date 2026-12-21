@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
-import { logServerError } from '@/lib/auth-service';
+import { generateSessionTokenHash, logServerError } from '@/lib/auth-service';
+import { clearReauthCookie } from '@/lib/reauth';
 
 // DELETE a specific session
 export async function DELETE(
@@ -37,8 +38,15 @@ export async function DELETE(
       );
     }
 
-    // Delete the session
-    await db.orm.public.Session.where({ id: sessionId }).delete();
+    // Delete the target session and rotate the surviving current session's
+    // credential hash atomically so a copied reauth proof becomes invalid
+    // server-side as well.
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Session.where({ id: sessionId }).delete();
+      await tx.orm.public.Session.where({ id: currentSessionId }).update({
+        token: generateSessionTokenHash(),
+      });
+    });
 
     // Create audit log
     try {
@@ -52,6 +60,9 @@ export async function DELETE(
     } catch {
       // Non-critical
     }
+
+    // Revoking a session also invalidates the browser's reauthentication proof.
+    await clearReauthCookie();
 
     return NextResponse.json(
       { success: true, message: 'Session revoked successfully' },
