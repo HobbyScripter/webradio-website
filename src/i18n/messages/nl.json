@@ -206,6 +206,7 @@
       "errorRevoke": "Het desktop-apparaat kon niet worden verbroken.",
       "errorRevokeAll": "De desktop-apparaten konden niet worden verbroken.",
       "loading": "Desktop-apparaten worden geladen …",
+      "refreshing": "Apparatenlijst wordt bijgewerkt …",
       "loadError": "De desktop-apparaten konden niet worden geladen. Probeer het opnieuw.",
       "retry": "Opnieuw proberen",
       "allRevoking": "Worden verbroken …",

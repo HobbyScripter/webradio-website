@@ -206,6 +206,7 @@
       "errorRevoke": "Das Desktop-Gerät konnte nicht getrennt werden.",
       "errorRevokeAll": "Die Desktop-Geräte konnten nicht getrennt werden.",
       "loading": "Desktop-Geräte werden geladen …",
+      "refreshing": "Geräteliste wird aktualisiert …",
       "loadError": "Die Desktop-Geräte konnten nicht geladen werden. Bitte versuche es erneut.",
       "retry": "Erneut versuchen",
       "allRevoking": "Werden getrennt …",

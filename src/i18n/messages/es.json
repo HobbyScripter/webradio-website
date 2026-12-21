@@ -206,6 +206,7 @@
       "errorRevoke": "No se pudo desconectar el dispositivo de escritorio.",
       "errorRevokeAll": "No se pudieron desconectar los dispositivos de escritorio.",
       "loading": "Cargando dispositivos de escritorio …",
+      "refreshing": "Actualizando la lista de dispositivos …",
       "loadError": "No se pudieron cargar los dispositivos de escritorio. Inténtalo de nuevo.",
       "retry": "Reintentar",
       "allRevoking": "Desconectando …",

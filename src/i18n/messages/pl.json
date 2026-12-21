@@ -206,6 +206,7 @@
       "errorRevoke": "Nie udało się rozłączyć urządzenia desktopowego.",
       "errorRevokeAll": "Nie udało się rozłączyć urządzeń desktopowych.",
       "loading": "Ładowanie urządzeń desktopowych …",
+      "refreshing": "Odświeżanie listy urządzeń …",
       "loadError": "Nie udało się wczytać urządzeń desktopowych. Spróbuj ponownie.",
       "retry": "Spróbuj ponownie",
       "allRevoking": "Rozłączanie …",

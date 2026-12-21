@@ -206,6 +206,7 @@
       "errorRevoke": "Impossibile scollegare il dispositivo desktop.",
       "errorRevokeAll": "Impossibile scollegare i dispositivi desktop.",
       "loading": "Caricamento dei dispositivi desktop …",
+      "refreshing": "Aggiornamento dell’elenco dei dispositivi …",
       "loadError": "Impossibile caricare i dispositivi desktop. Riprova.",
       "retry": "Riprova",
       "allRevoking": "Scollegamento …",

@@ -336,6 +336,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     expect(pendingButton).toBeDisabled();
     expect(pendingButton).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Alle trennen' })).toBeDisabled();
+    expect(screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' })).toHaveFocus();
 
     fireEvent.click(pendingButton);
     fireEvent.click(pendingButton);
@@ -352,6 +353,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     expect(await screen.findByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Wird getrennt …' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' })).toHaveFocus();
     expect(requests.filter((request) => request.method === 'DELETE')).toHaveLength(1);
   });
 
@@ -448,6 +450,7 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     for (const button of screen.getAllByRole('button', { name: 'Trennen' })) {
       expect(button).toBeDisabled();
     }
+    expect(screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' })).toHaveFocus();
 
     fireEvent.click(pendingAll);
     expect(allCalls).toBe(1);
@@ -509,6 +512,48 @@ describe('Desktop-Geräteverwaltung auf der Sicherheitsseite', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
     expect(screen.queryByText('Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeEnabled();
+  });
+
+  it('führt den Fokus auf die Überschrift, wenn eine Aktualisierung die fokussierte Gerätezeile entfernt', async () => {
+    let devices = [deviceFixture()];
+    getDevicesHandler = () => apiResponse(200, { devices });
+    sessionList = [
+      {
+        id: 'web-1',
+        ipAddress: '127.0.0.1',
+        userAgent: 'Test Browser',
+        createdAt: CREATED,
+        isCurrent: true,
+      },
+      {
+        id: 'web-2',
+        ipAddress: '127.0.0.2',
+        userAgent: 'Anderer Browser',
+        createdAt: CREATED,
+        isCurrent: false,
+      },
+    ];
+
+    renderPage();
+    await waitForPage();
+    await screen.findByText('Büro-PC');
+
+    const trigger = screen.getByRole('button', { name: 'Trennen' });
+    trigger.focus();
+    expect(trigger).toHaveFocus();
+
+    devices = [];
+    fireEvent.click(screen.getByRole('button', { name: 'Alle beenden' }));
+
+    expect(
+      await screen.findByText(
+        'Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' })).toHaveFocus();
   });
 
   it('lässt eine ältere, verspätete Antwort keinen neueren Zustand überschreiben', async () => {

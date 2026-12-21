@@ -626,6 +626,260 @@ describe('Desktop-Geräteverwaltung in den Profileinstellungen', () => {
     expect(requests.filter((request) => request.method === 'DELETE')).toHaveLength(1);
   });
 
+  it('hält die Geräteliste während der Aktualisierung und führt den Fokus nach dem Einzelwiderruf auf die Überschrift', async () => {
+    let currentDevices = [deviceFixture()];
+    const refreshRequest = deferred<Response>();
+    let deviceGets = 0;
+    getDevicesHandler = () => {
+      deviceGets += 1;
+      return deviceGets === 1
+        ? apiResponse(200, { devices: currentDevices, maxActiveDevices: 10 })
+        : refreshRequest.promise;
+    };
+    deleteDeviceHandler = () =>
+      apiResponse(200, { success: true, alreadyRevoked: false, sessionsRevoked: 1 });
+
+    renderPage();
+    await waitForDevices();
+    await screen.findByText('Büro-PC');
+
+    const trigger = screen.getByRole('button', { name: 'Trennen' });
+    trigger.focus();
+    expect(trigger).toHaveFocus();
+    fireEvent.click(trigger);
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Abbrechen' }),
+    ).toHaveFocus();
+    confirmRevokeDialog();
+
+    expect(await screen.findByText('Desktop-Gerät wurde getrennt.')).toBeInTheDocument();
+    await waitFor(() => expect(deviceGets).toBe(2));
+
+    const heading = screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' });
+    expect(heading).toHaveFocus();
+    expect(heading).toHaveAttribute('tabindex', '-1');
+
+    // Während der Aktualisierung bleibt die Liste im DOM und bedienbar.
+    expect(screen.getByText('Büro-PC')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Trennen' })).toBeEnabled();
+    const refreshStatus = screen.getByText('Geräteliste wird aktualisiert …');
+    const refreshStatusRegion = refreshStatus.closest('[role="status"]');
+    expect(refreshStatusRegion).not.toBeNull();
+    expect(refreshStatusRegion).toHaveAttribute('aria-live', 'polite');
+    const busyRegion = heading.closest('section')!.querySelector('[aria-busy="true"]');
+    expect(busyRegion).not.toBeNull();
+    expect(within(busyRegion as HTMLElement).getByText('Büro-PC')).toBeInTheDocument();
+    expect(
+      screen.getByText('Desktop-Gerät wurde getrennt.').closest('[role="status"]'),
+    ).not.toBeNull();
+
+    currentDevices = [
+      deviceFixture({
+        status: 'revoked',
+        revokedAt: '2026-12-02T12:35:00.000Z',
+        sessions: [],
+      }),
+    ];
+    await act(async () => {
+      refreshRequest.resolve(apiResponse(200, { devices: currentDevices, maxActiveDevices: 10 }));
+    });
+
+    expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument();
+    expect(screen.getByText('Frühere Geräte')).toBeInTheDocument();
+    expect(screen.queryByText('Geräteliste wird aktualisiert …')).not.toBeInTheDocument();
+    expect(heading.closest('section')!.querySelector('[aria-busy="true"]')).toBeNull();
+    expect(heading).toHaveFocus();
+    expect(screen.getByText('Büro-PC')).toBeInTheDocument();
+  });
+
+  it('führt den Fokus nach dem Widerruf aller Geräte auf die Überschrift und hält die Liste bis zum Ende der Aktualisierung', async () => {
+    const refreshRequest = deferred<Response>();
+    let deviceGets = 0;
+    getDevicesHandler = () => {
+      deviceGets += 1;
+      return deviceGets === 1
+        ? apiResponse(200, {
+            devices: [
+              deviceFixture({ id: 'device-1', name: 'PC Eins' }),
+              deviceFixture({ id: 'device-2', name: 'PC Zwei' }),
+            ],
+            maxActiveDevices: 10,
+          })
+        : refreshRequest.promise;
+    };
+    deleteAllHandler = () =>
+      apiResponse(200, { success: true, sessionsRevoked: 2, devicesRevoked: 2 });
+
+    renderPage();
+    await waitForDevices();
+    expect(await screen.findByText('PC Eins')).toBeInTheDocument();
+
+    const allButton = screen.getByRole('button', { name: 'Alle trennen' });
+    allButton.focus();
+    fireEvent.click(allButton);
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Abbrechen' }),
+    ).toHaveFocus();
+    confirmRevokeDialog('all');
+
+    expect(await screen.findByText('Alle Desktop-Geräte wurden getrennt.')).toBeInTheDocument();
+    await waitFor(() => expect(deviceGets).toBe(2));
+
+    const heading = screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' });
+    expect(heading).toHaveFocus();
+    expect(screen.getByText('Geräteliste wird aktualisiert …')).toBeInTheDocument();
+    expect(screen.getByText('PC Eins')).toBeInTheDocument();
+    expect(screen.getByText('PC Zwei')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Alle trennen' })).toBeEnabled();
+
+    await act(async () => {
+      refreshRequest.resolve(apiResponse(200, { devices: [], maxActiveDevices: 10 }));
+    });
+
+    expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument();
+    expect(screen.queryByText('PC Eins')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Alle trennen' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Geräteliste wird aktualisiert …')).not.toBeInTheDocument();
+    expect(heading).toHaveFocus();
+  });
+
+  it('behält Fokus und Bedienbarkeit, wenn die Aktualisierung nach dem Widerruf fehlschlägt', async () => {
+    const refreshRequest = deferred<Response>();
+    let deviceGets = 0;
+    getDevicesHandler = () => {
+      deviceGets += 1;
+      if (deviceGets === 1) {
+        return apiResponse(200, { devices: [deviceFixture()], maxActiveDevices: 10 });
+      }
+      if (deviceGets === 2) return refreshRequest.promise;
+      return apiResponse(200, { devices: [deviceFixture()], maxActiveDevices: 10 });
+    };
+    deleteDeviceHandler = () =>
+      apiResponse(200, { success: true, alreadyRevoked: false, sessionsRevoked: 1 });
+
+    renderPage();
+    await waitForDevices();
+    await screen.findByText('Büro-PC');
+
+    clickRevokeDevice();
+    confirmRevokeDialog();
+
+    expect(await screen.findByText('Desktop-Gerät wurde getrennt.')).toBeInTheDocument();
+    await waitFor(() => expect(deviceGets).toBe(2));
+    const heading = screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' });
+    expect(heading).toHaveFocus();
+    expect(screen.getByText('Geräteliste wird aktualisiert …')).toBeInTheDocument();
+    expect(screen.getByText('Büro-PC')).toBeInTheDocument();
+
+    await act(async () => {
+      refreshRequest.resolve(apiResponse(500, { error: 'INTERNAL_ERROR' }));
+    });
+
+    const errorMessage =
+      'Der Server konnte die Anfrage nicht verarbeiten. Bitte versuche es später erneut.';
+    expect(await screen.findByText(errorMessage)).toBeInTheDocument();
+    expect(heading).toHaveFocus();
+    expect(screen.queryByText('Büro-PC')).not.toBeInTheDocument();
+    expect(screen.queryByText('Geräteliste wird aktualisiert …')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(errorMessage);
+    expect(screen.getByText('Desktop-Gerät wurde getrennt.')).toBeInTheDocument();
+
+    const retryButton = screen.getByRole('button', { name: 'Erneut versuchen' });
+    expect(retryButton).toBeEnabled();
+    retryButton.focus();
+    expect(retryButton).toHaveFocus();
+    fireEvent.click(retryButton);
+
+    // Der Retry entfernt die Fehlermeldung; der Fokus bleibt auf der Überschrift.
+    expect(heading).toHaveFocus();
+    expect(await screen.findByText('Büro-PC')).toBeInTheDocument();
+    expect(heading).toHaveFocus();
+    expect(deviceGets).toBe(3);
+  });
+
+  it('stellt den Dialogfokus per Escape und Abbrechen wieder her und hält die Tastaturbedienung stabil', async () => {
+    let currentDevices = [deviceFixture()];
+    getDevicesHandler = () =>
+      apiResponse(200, { devices: currentDevices, maxActiveDevices: 10 });
+
+    renderPage();
+    await waitForDevices();
+    await screen.findByText('Büro-PC');
+
+    const trigger = screen.getByRole('button', { name: 'Trennen' });
+    trigger.focus();
+    expect(trigger).toHaveFocus();
+    fireEvent.click(trigger);
+
+    let dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Abbrechen' })).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    dialog = screen.getByRole('dialog');
+    const cancelButton = within(dialog).getByRole('button', { name: 'Abbrechen' });
+    const confirmButton = within(dialog).getByRole('button', { name: 'Gerät trennen' });
+    expect(cancelButton).toHaveFocus();
+    confirmButton.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(cancelButton).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(confirmButton).toHaveFocus();
+
+    fireEvent.click(cancelButton);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+
+    currentDevices = [
+      deviceFixture({
+        status: 'revoked',
+        revokedAt: '2026-12-02T12:35:00.000Z',
+        sessions: [],
+      }),
+    ];
+    trigger.focus();
+    fireEvent.click(trigger);
+    dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gerät trennen' }));
+
+    expect(await screen.findByText('Desktop-Gerät wurde getrennt.')).toBeInTheDocument();
+    expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' })).toHaveFocus();
+  });
+
+  it('hält den Fokus nach einem fehlgeschlagenen Widerruf auf der Überschrift und gibt die Aktion wieder frei', async () => {
+    getDevicesHandler = () =>
+      apiResponse(200, { devices: [deviceFixture()], maxActiveDevices: 10 });
+    deleteDeviceHandler = () => apiResponse(500, { error: 'INTERNAL_ERROR' });
+
+    renderPage();
+    await waitForDevices();
+    await screen.findByText('Büro-PC');
+
+    const trigger = screen.getByRole('button', { name: 'Trennen' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    confirmRevokeDialog();
+
+    expect(
+      await screen.findByText(
+        'Der Server konnte die Anfrage nicht verarbeiten. Bitte versuche es später erneut.',
+      ),
+    ).toBeInTheDocument();
+    const heading = screen.getByRole('heading', { name: 'Verknüpfte Desktop-Geräte' });
+    expect(heading).toHaveFocus();
+
+    const enabledTrigger = screen.getByRole('button', { name: 'Trennen' });
+    expect(enabledTrigger).toBeEnabled();
+    enabledTrigger.focus();
+    expect(enabledTrigger).toHaveFocus();
+    fireEvent.click(enabledTrigger);
+    expect(screen.getByRole('dialog', { name: 'Desktop-Gerät trennen?' })).toBeInTheDocument();
+  });
+
   it('zeigt einen eigenen Ladezustand für die Geräte', async () => {
     const pendingDevices = deferred<Response>();
     getDevicesHandler = () => pendingDevices.promise;

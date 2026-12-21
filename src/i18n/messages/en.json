@@ -206,6 +206,7 @@
       "errorRevoke": "The desktop device could not be disconnected.",
       "errorRevokeAll": "The desktop devices could not be disconnected.",
       "loading": "Loading desktop devices …",
+      "refreshing": "Refreshing device list …",
       "loadError": "The desktop devices could not be loaded. Please try again.",
       "retry": "Try again",
       "allRevoking": "Disconnecting …",

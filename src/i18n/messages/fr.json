@@ -206,6 +206,7 @@
       "errorRevoke": "L’appareil de bureau n’a pas pu être dissocié.",
       "errorRevokeAll": "Les appareils de bureau n’ont pas pu être dissociés.",
       "loading": "Chargement des appareils de bureau …",
+      "refreshing": "Actualisation de la liste des appareils …",
       "loadError": "Les appareils de bureau n’ont pas pu être chargés. Veuillez réessayer.",
       "retry": "Réessayer",
       "allRevoking": "Dissociation …",
