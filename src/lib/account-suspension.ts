@@ -25,6 +25,7 @@ import {
 } from './auth-service';
 import { isAccountAccessible } from './roles';
 import { notifySafely } from './notifications/service';
+import { recordPrivilegedActionDenied } from './audit-log';
 export * from './account-service';
 
 export const SUSPENSION_REASON_MIN_LENGTH = 10;
@@ -94,7 +95,7 @@ function normalizeReason(reason: string): string {
  * All checks run under the privileged row lock, so two concurrent requests can
  * not both pass them.
  */
-export async function suspendAccount(input: SuspensionInput): Promise<{
+async function suspendAccountInternal(input: SuspensionInput): Promise<{
   id: string;
   suspendedUntil: Temporal.Instant | null;
 }> {
@@ -126,10 +127,13 @@ export async function suspendAccount(input: SuspensionInput): Promise<{
     }
 
     if (target.role === 'SYSTEM_ADMIN') {
-      const systemAdmins = privileged.filter(
-        (user) => user.role === 'SYSTEM_ADMIN',
+      const remainingActiveSystemAdmins = privileged.filter(
+        (user) =>
+          user.id !== target.id &&
+          user.role === 'SYSTEM_ADMIN' &&
+          isAccountAccessible(user.status, user.suspendedUntil),
       );
-      if (systemAdmins.length <= 1) {
+      if (remainingActiveSystemAdmins.length === 0) {
         throw new AuthError(
           'Der letzte Systemadministrator kann nicht gesperrt werden.',
           409,
@@ -139,8 +143,13 @@ export async function suspendAccount(input: SuspensionInput): Promise<{
     }
 
     if (target.role === 'ADMIN') {
-      const admins = privileged.filter((user) => user.role === 'ADMIN');
-      if (admins.length <= 1) {
+      const remainingActiveAdmins = privileged.filter(
+        (user) =>
+          user.id !== target.id &&
+          user.role === 'ADMIN' &&
+          isAccountAccessible(user.status, user.suspendedUntil),
+      );
+      if (remainingActiveAdmins.length === 0) {
         throw new AuthError(
           'Der letzte Administrator kann nicht gesperrt werden.',
           409,
@@ -188,11 +197,40 @@ export async function suspendAccount(input: SuspensionInput): Promise<{
   return result;
 }
 
+export async function suspendAccount(input: SuspensionInput): Promise<{
+  id: string;
+  suspendedUntil: Temporal.Instant | null;
+}> {
+  try {
+    return await suspendAccountInternal(input);
+  } catch (error) {
+    if (
+      error instanceof ForbiddenError ||
+      (error instanceof AuthError &&
+        ['SELF_SUSPENSION_FORBIDDEN', 'LAST_SYSTEM_ADMIN', 'LAST_ADMIN', 'ACCOUNT_SUSPENDED'].includes(
+          error.code,
+        ))
+    ) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'ACCOUNT_SUSPENSION_DENIED',
+        resourceType: 'account_suspension',
+        requestedAction: 'suspend_account',
+        reason: error.code,
+        targetId: input.targetUserId,
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
+}
+
 /**
  * Lift a suspension. Sessions revoked at suspension time are **not** restored:
  * the account has to sign in again, which is the point of the revocation.
  */
-export async function liftSuspension(input: {
+async function liftSuspensionInternal(input: {
   actorId: string;
   targetUserId: string;
   reason: string;
@@ -255,4 +293,30 @@ export async function liftSuspension(input: {
     dedupeKey: `account:suspension_lifted:${result.id}:${Temporal.Now.instant().epochMilliseconds}`,
   }, 'account.suspension.notify');
   return result;
+}
+
+export async function liftSuspension(input: {
+  actorId: string;
+  targetUserId: string;
+  reason: string;
+  ipAddress?: string;
+  userAgent?: string;
+}): Promise<{ id: string }> {
+  try {
+    return await liftSuspensionInternal(input);
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'ACCOUNT_SUSPENSION_LIFT_DENIED',
+        resourceType: 'account_suspension',
+        requestedAction: 'lift_account_suspension',
+        reason: error.code,
+        targetId: input.targetUserId,
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 }

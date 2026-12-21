@@ -31,6 +31,8 @@ import {
   type PermissionKey,
   type PermissionOverride,
 } from './permissions';
+import { isAccountAccessible } from './roles';
+import { recordPrivilegedActionDenied } from './audit-log';
 import type { Role } from './validations';
 
 type OrmClient = typeof db.orm;
@@ -147,6 +149,15 @@ export async function assertPermission(
   permission: PermissionKey,
 ): Promise<void> {
   if (!(await hasPermission(user, permission))) {
+    await recordPrivilegedActionDenied({
+      actorId: user.id,
+      action: 'PERMISSION_DENIED',
+      resourceType: permission.split('.')[0] || 'permission',
+      requestedAction: `permission:${permission}`,
+      reason: 'missing_permission',
+      permissionKey: permission,
+      extra: { actorRole: user.role },
+    });
     throw new ForbiddenError(
       'Zugriff verweigert. Die erforderliche Berechtigung fehlt.',
     );
@@ -160,6 +171,15 @@ export async function assertAnyPermission(
 ): Promise<void> {
   const effective = await getEffectivePermissions(user);
   if (!permissions.some((permission) => hasPermissionKey(effective, permission))) {
+    await recordPrivilegedActionDenied({
+      actorId: user.id,
+      action: 'PERMISSION_DENIED',
+      resourceType: permissions[0]?.split('.')[0] || 'permission',
+      requestedAction: `any_permission:${permissions.join(',')}`,
+      reason: 'missing_permission',
+      permissionKey: permissions.join(','),
+      extra: { actorRole: user.role, requiredPermissions: permissions },
+    });
     throw new ForbiddenError(
       'Zugriff verweigert. Die erforderliche Berechtigung fehlt.',
     );
@@ -237,6 +257,11 @@ async function requireVerifiedActor(
       'Berechtigungsänderungen erfordern eine verifizierte E-Mail-Adresse.',
     );
   }
+  if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+    throw new ForbiddenError(
+      'Ein gesperrtes Konto kann keine Berechtigungen ändern.',
+    );
+  }
   return {
     id: actor.id,
     role: actor.role as Role,
@@ -269,7 +294,7 @@ export type PermissionChangeResult = {
  * changed by a SYSTEM_ADMIN. A normal ADMIN can manage non-protected
  * permissions, but never SYSTEM_ADMIN accounts.
  */
-export async function setRolePermission(
+async function setRolePermissionInternal(
   input: SetRolePermissionInput,
 ): Promise<PermissionChangeResult> {
   const permissionKey = requirePermissionKey(input.permissionKey);
@@ -349,6 +374,30 @@ export async function setRolePermission(
   });
 }
 
+export async function setRolePermission(
+  input: SetRolePermissionInput,
+): Promise<PermissionChangeResult> {
+  try {
+    return await setRolePermissionInternal(input);
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'ROLE_PERMISSION_CHANGE_DENIED',
+        resourceType: 'role_permission',
+        requestedAction: 'set_role_permission',
+        reason: error.code,
+        targetRole: input.role,
+        permissionKey: input.permissionKey,
+        extra: { granted: input.granted },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
+}
+
 export type SetUserPermissionOverrideInput = {
   actorId: string;
   targetUserId: string;
@@ -364,7 +413,7 @@ export type SetUserPermissionOverrideInput = {
  * Users can never change their own permissions. Overrides cannot target
  * SYSTEM_ADMIN accounts; protected permissions require a SYSTEM_ADMIN actor.
  */
-export async function setUserPermissionOverride(
+async function setUserPermissionOverrideInternal(
   input: SetUserPermissionOverrideInput,
 ): Promise<PermissionChangeResult> {
   const permissionKey = requirePermissionKey(input.permissionKey);
@@ -485,4 +534,28 @@ export async function setUserPermissionOverride(
       effect: input.effect,
     };
   });
+}
+
+export async function setUserPermissionOverride(
+  input: SetUserPermissionOverrideInput,
+): Promise<PermissionChangeResult> {
+  try {
+    return await setUserPermissionOverrideInternal(input);
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'USER_PERMISSION_CHANGE_DENIED',
+        resourceType: 'user_permission',
+        requestedAction: 'set_user_permission_override',
+        reason: error.code,
+        targetId: input.targetUserId,
+        permissionKey: input.permissionKey,
+        extra: { effect: input.effect },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 }

@@ -205,9 +205,29 @@
     "navThemes": "Themes",
     "navSubmissions": "Submissions",
     "navProfile": "My profile",
+    "navApi": "API",
+    "navDiagnostics": "Diagnostics",
+    "navReleases": "Releases",
+    "navSystemInfo": "System info",
     "navDocs": "Documentation",
     "profileCreate": "Create developer profile",
     "profileCreateHint": "Create a profile to submit plugins and themes"
+  },
+  "systemAdmin": {
+    "area": "System administration",
+    "protectedArea": "Protected area",
+    "criticalOperations": "Critical operations",
+    "nav": "System admin navigation",
+    "navHeading": "System administration",
+    "navMenuLabel": "System admin menu",
+    "navOverview": "Overview",
+    "navRoles": "Role management",
+    "navPermissions": "Permissions",
+    "navSecurity": "Security",
+    "navAudit": "Audit log",
+    "navConfiguration": "Configuration",
+    "navInfrastructure": "Infrastructure",
+    "navAdmin": "Normal administration"
   },
   "admin": {
     "area": "Administration area",
@@ -232,6 +252,7 @@
     "navGithub": "GitHub integration",
     "navAudit": "Audit log",
     "navTranslations": "Translations",
+    "navSystemAdmin": "System administration",
     "translationsTitle": "Translations",
     "translationsSubtitle": "Translation status of the interface and of dynamic content.",
     "translationsInterface": "Interface strings",
@@ -347,6 +368,7 @@
     },
     "navRadioStations": "Station directory",
     "navDataSources": "Data sources",
+    "navRoles": "Roles & permissions",
     "navNotifications": "Notifications"
   },
   "errors": {

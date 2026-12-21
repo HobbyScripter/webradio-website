@@ -205,9 +205,29 @@
     "navThemes": "Themes",
     "navSubmissions": "Einreichungen",
     "navProfile": "Mein Profil",
+    "navApi": "API",
+    "navDiagnostics": "Diagnose",
+    "navReleases": "Releases",
+    "navSystemInfo": "System-Info",
     "navDocs": "Dokumentation",
     "profileCreate": "Entwicklerprofil erstellen",
     "profileCreateHint": "Erstelle ein Profil, um Plugins und Themes einzureichen"
+  },
+  "systemAdmin": {
+    "area": "Systemverwaltung",
+    "protectedArea": "Geschützter Bereich",
+    "criticalOperations": "Kritische Operationen",
+    "nav": "Systemadmin-Navigation",
+    "navHeading": "Systemverwaltung",
+    "navMenuLabel": "Systemadmin-Menü",
+    "navOverview": "Übersicht",
+    "navRoles": "Rollenverwaltung",
+    "navPermissions": "Berechtigungen",
+    "navSecurity": "Sicherheit",
+    "navAudit": "Audit-Protokoll",
+    "navConfiguration": "Konfiguration",
+    "navInfrastructure": "Infrastruktur",
+    "navAdmin": "Normale Administration"
   },
   "admin": {
     "area": "Administrationsbereich",
@@ -232,6 +252,7 @@
     "navGithub": "GitHub-Integration",
     "navAudit": "Audit-Protokoll",
     "navTranslations": "Übersetzungen",
+    "navSystemAdmin": "Systemadministration",
     "translationsTitle": "Übersetzungen",
     "translationsSubtitle": "Übersetzungsstatus der Oberfläche und der dynamischen Inhalte.",
     "translationsInterface": "Oberflächentexte",
@@ -347,6 +368,7 @@
     },
     "navRadioStations": "Senderverzeichnis",
     "navDataSources": "Datenquellen",
+    "navRoles": "Rollen & Rechte",
     "navNotifications": "Benachrichtigungen"
   },
   "errors": {

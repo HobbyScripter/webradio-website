@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const admin = await requireAdminSession();
+    const admin = await requireAdminSession('roles.assign');
 
     const limited = await enforceRateLimits([
       { scope: 'adminUserWrite', identifier: admin.id },

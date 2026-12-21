@@ -15,8 +15,8 @@ jest.mock('next/server', () => ({
   connection: async () => undefined,
 }));
 
-jest.mock('@/lib/auth-middleware', () => ({
-  requireAdmin: jest.fn(),
+jest.mock('@/lib/server-auth', () => ({
+  requireAdminSession: jest.fn(),
 }));
 
 jest.mock('@/lib/custom-links/service', () => {
@@ -33,7 +33,7 @@ jest.mock('@/lib/custom-links/service', () => {
   };
 });
 
-import { requireAdmin } from '@/lib/auth-middleware';
+import { requireAdminSession } from '@/lib/server-auth';
 import {
   CustomLinkError,
   CustomLinkService,
@@ -47,7 +47,7 @@ import {
   POST as adminPost,
 } from '@/app/api/admin/custom-links/route';
 
-const requireAdminMock = jest.mocked(requireAdmin);
+const requireAdminMock = jest.mocked(requireAdminSession);
 const publicReaderMock = jest.mocked(getPublicCustomLinks);
 const listMock = jest.mocked(CustomLinkService.getCustomLinks);
 const createMock = jest.mocked(CustomLinkService.createCustomLink);
@@ -142,7 +142,7 @@ describe('admin custom link route', () => {
   });
 
   it('creates a link and attributes it to the signed-in admin', async () => {
-    requireAdminMock.mockResolvedValue({ user: { id: 'admin-1' } } as never);
+    requireAdminMock.mockResolvedValue({ id: 'admin-1', role: 'ADMIN' } as never);
     createMock.mockResolvedValue({ id: 'link-1' } as never);
 
     const response = await adminPost(
@@ -157,7 +157,7 @@ describe('admin custom link route', () => {
   });
 
   it('does not trust extra fields in a manipulated body', async () => {
-    requireAdminMock.mockResolvedValue({ user: { id: 'admin-1' } } as never);
+    requireAdminMock.mockResolvedValue({ id: 'admin-1', role: 'ADMIN' } as never);
     createMock.mockResolvedValue({ id: 'link-1' } as never);
 
     const manipulated = { ...VALID_BODY, id: 'forced-id', createdBy: 'someone-else', isActive: true };

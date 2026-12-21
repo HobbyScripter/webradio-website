@@ -205,9 +205,29 @@
     "navThemes": "Thema's",
     "navSubmissions": "Inzendingen",
     "navProfile": "Mijn profiel",
+    "navApi": "API",
+    "navDiagnostics": "Diagnose",
+    "navReleases": "Releases",
+    "navSystemInfo": "Systeeminformatie",
     "navDocs": "Documentatie",
     "profileCreate": "Ontwikkelaarsprofiel aanmaken",
     "profileCreateHint": "Maak een profiel aan om plug-ins en thema's in te dienen"
+  },
+  "systemAdmin": {
+    "area": "Systeembeheer",
+    "protectedArea": "Beveiligd gedeelte",
+    "criticalOperations": "Kritieke bewerkingen",
+    "nav": "Systeembeheernavigatie",
+    "navHeading": "Systeembeheer",
+    "navMenuLabel": "Systeembeheermenu",
+    "navOverview": "Overzicht",
+    "navRoles": "Rollenbeheer",
+    "navPermissions": "Machtigingen",
+    "navSecurity": "Beveiliging",
+    "navAudit": "Auditlogboek",
+    "navConfiguration": "Configuratie",
+    "navInfrastructure": "Infrastructuur",
+    "navAdmin": "Normaal beheer"
   },
   "admin": {
     "area": "Beheergedeelte",
@@ -232,6 +252,7 @@
     "navGithub": "GitHub-integratie",
     "navAudit": "Auditlogboek",
     "navTranslations": "Vertalingen",
+    "navSystemAdmin": "Systeembeheer",
     "translationsTitle": "Vertalingen",
     "translationsSubtitle": "Vertaalstatus van de interface en van dynamische inhoud.",
     "translationsInterface": "Interfacetypen",
@@ -347,6 +368,7 @@
     },
     "navRadioStations": "Zenderoverzicht",
     "navDataSources": "Bronnen",
+    "navRoles": "Rollen & rechten",
     "navNotifications": "Meldingen"
   },
   "errors": {

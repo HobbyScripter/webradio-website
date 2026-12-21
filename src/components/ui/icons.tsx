@@ -391,3 +391,49 @@ export function SettingsIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function CpuIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <rect x="9" y="9" width="6" height="6" />
+      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
+    </Icon>
+  );
+}
+
+export function BugIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 4c1.5 0 2.5 1 2.5 2.5v1c1.5.5 2.5 2 2.5 3.5s-1 3-2.5 3.5v1c0 1.5-1 2.5-2.5 2.5s-2.5-1-2.5-2.5v-1c-1.5-.5-2.5-2-2.5-3.5s1-3 2.5-3.5v-1c0-1.5 1-2.5 2.5-2.5" />
+      <path d="M7 9h10M12 4v3M8 6l-2-2M16 6l2-2M6 12H3M18 12h3M8 16l-2 2M16 16l2 2" />
+    </Icon>
+  );
+}
+
+export function TagIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 2H5a2 2 0 0 0-2 2v5l7 7 7-7-5-7Z" />
+      <circle cx="7" cy="7" r="1" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 9v6M12 16.5v.5" />
+    </Icon>
+  );
+}
+
+export function AlertTriangleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m10.5 2.5 7.5 13H3l7.5-13Z" />
+      <path d="M12 9v4M12 14.5v.5" />
+    </Icon>
+  );
+}

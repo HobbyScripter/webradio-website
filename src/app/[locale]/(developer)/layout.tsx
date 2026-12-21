@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getServerAuthSession } from '@/lib/server-auth';
-import { hasRole } from '@/lib/roles';
+import { isDeveloperOrSystemAdmin } from '@/lib/roles';
 import { db } from '@/lib/db';
 import Header from '@/components/public/Header';
 import Footer from '@/components/public/Footer';
@@ -20,6 +20,10 @@ import {
   BookIcon,
   ChevronRightIcon,
   HomeIcon,
+  CpuIcon,
+  BugIcon,
+  TagIcon,
+  InfoIcon,
 } from '@/components/ui/icons';
 
 type LayoutProps = {
@@ -53,7 +57,8 @@ export default async function DeveloperLayout({ children, params }: LayoutProps)
 
   // A signed-in user without the role gets an actionable explanation instead of
   // a dead end: developer access is a separate, admin-approved permission.
-  if (!hasRole(session.user.role, 'DEVELOPER')) {
+  // Only DEVELOPER and SYSTEM_ADMIN may access the Developer Dashboard.
+  if (!isDeveloperOrSystemAdmin(session.user.role)) {
     return (
       <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
         <Header locale={locale} />
@@ -100,6 +105,10 @@ export default async function DeveloperLayout({ children, params }: LayoutProps)
       icon: <CalendarIcon className="h-5 w-5" />,
     },
     { label: t('developer.navProfile'), href: '/developer/profile', icon: <UserIcon className="h-5 w-5" /> },
+    { label: t('developer.navApi'), href: '/developer/api', icon: <CpuIcon className="h-5 w-5" /> },
+    { label: t('developer.navDiagnostics'), href: '/developer/diagnostics', icon: <BugIcon className="h-5 w-5" /> },
+    { label: t('developer.navReleases'), href: '/developer/releases', icon: <TagIcon className="h-5 w-5" /> },
+    { label: t('developer.navSystemInfo'), href: '/developer/system-info', icon: <InfoIcon className="h-5 w-5" /> },
     { label: t('developer.navDocs'), href: '/docs#website-katalog', icon: <BookIcon className="h-5 w-5" /> },
   ];
 

@@ -4,7 +4,7 @@ import { errorResponse } from '@/lib/api-response';
 
 export async function GET() {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.view');
 
     return NextResponse.json({
       status: 'authenticated',

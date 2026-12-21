@@ -15,7 +15,7 @@ const querySchema = z.object({
 /** GET /api/admin/users — searchable, paginated, no secrets. */
 export async function GET(request: Request) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('users.view');
 
     const url = new URL(request.url);
     const parsed = querySchema.safeParse({

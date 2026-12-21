@@ -4,6 +4,7 @@ import { getAnalyticsSyncData } from '@/lib/analytics/queries';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { formatDateTime } from '@/lib/format';
 import { Card, Empty, ErrorPanel, SimpleTable, formatNumber } from '../_ui';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
   title: 'Analytics – Synchronisierung',
@@ -21,6 +22,7 @@ function toneFor(status: string): BadgeTone {
 }
 
 export default async function SyncPage() {
+  await requireAdminSession();
   await connection();
   let data;
   try {

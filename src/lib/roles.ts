@@ -37,6 +37,39 @@ export function hasRole(userRole: Role, requiredRole: Role): boolean {
   return ROLE_RANK[userRole] >= ROLE_RANK[requiredRole];
 }
 
+/** True when `userRole` is exactly equal to `requiredRole` (no hierarchy). */
+export function hasExactRole(userRole: Role, requiredRole: Role): boolean {
+  return userRole === requiredRole;
+}
+
+/** True when `userRole` is DEVELOPER or SYSTEM_ADMIN (Developer Dashboard access). */
+export function isDeveloperOrSystemAdmin(userRole: Role): boolean {
+  return userRole === 'DEVELOPER' || userRole === 'SYSTEM_ADMIN';
+}
+
+export type DashboardArea = 'admin' | 'system-admin' | 'developer';
+
+/**
+ * Central dashboard access matrix (single source of truth):
+ *
+ * | Role         | admin | system-admin | developer |
+ * | ------------ | ----- | ------------ | --------- |
+ * | USER         | no    | no           | no        |
+ * | DEVELOPER    | no    | no           | yes       |
+ * | ADMIN        | yes   | no           | no        |
+ * | SYSTEM_ADMIN | yes   | yes          | yes       |
+ */
+export function canAccessDashboard(role: Role, area: DashboardArea): boolean {
+  switch (area) {
+    case 'admin':
+      return role === 'ADMIN' || role === 'SYSTEM_ADMIN';
+    case 'system-admin':
+      return role === 'SYSTEM_ADMIN';
+    case 'developer':
+      return isDeveloperOrSystemAdmin(role);
+  }
+}
+
 /** The role hierarchy as an ordered list, highest privilege last. */
 export const ROLE_ORDER: readonly Role[] = ['USER', 'DEVELOPER', 'ADMIN', 'SYSTEM_ADMIN'];
 
@@ -94,6 +127,8 @@ export type AccountNavItem = {
   icon: AccountNavIcon;
   /** Minimum role that sees this entry. USER entries are visible to everyone. */
   requiredRole: Role;
+  /** When set, overrides the hierarchical `requiredRole` check with an exact allowlist. */
+  allowedRoles?: readonly Role[];
 };
 
 /**
@@ -156,6 +191,7 @@ export const ACCOUNT_NAV_ITEMS: readonly AccountNavItem[] = [
     href: '/developer',
     icon: 'code',
     requiredRole: 'DEVELOPER',
+    allowedRoles: ['DEVELOPER', 'SYSTEM_ADMIN'],
   },
   {
     key: 'admin',
@@ -179,5 +215,9 @@ export const ACCOUNT_NAV_ITEMS: readonly AccountNavItem[] = [
  */
 export function getAccountNavItems(role: Role | null | undefined): AccountNavItem[] {
   const effective: Role = role && role in ROLE_RANK ? role : 'USER';
-  return ACCOUNT_NAV_ITEMS.filter((item) => hasRole(effective, item.requiredRole));
+  return ACCOUNT_NAV_ITEMS.filter((item) =>
+    item.allowedRoles
+      ? item.allowedRoles.includes(effective)
+      : hasRole(effective, item.requiredRole),
+  );
 }

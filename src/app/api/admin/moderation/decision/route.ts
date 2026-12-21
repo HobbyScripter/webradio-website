@@ -14,7 +14,7 @@ import { revalidateCatalogue } from '@/lib/revalidate';
  * rejected with 409.
  */
 export async function POST(request: Request) {
-  const authorized = await authorizeAdminMutation(request, 'moderationDecision');
+  const authorized = await authorizeAdminMutation(request, 'moderationDecision', 'moderation.decide');
   if ('response' in authorized) {
     return authorized.response;
   }

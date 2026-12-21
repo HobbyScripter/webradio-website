@@ -1,4 +1,11 @@
-import { getAccountNavItems, hasRole, ROLE_LABEL_KEYS, ROLE_ORDER } from '../roles';
+import {
+  canAccessDashboard,
+  getAccountNavItems,
+  hasRole,
+  isDeveloperOrSystemAdmin,
+  ROLE_LABEL_KEYS,
+  ROLE_ORDER,
+} from '../roles';
 
 describe('role hierarchy', () => {
   it('orders USER < DEVELOPER < ADMIN < SYSTEM_ADMIN', () => {
@@ -18,6 +25,29 @@ describe('role hierarchy', () => {
     for (const role of ROLE_ORDER) {
       expect(ROLE_LABEL_KEYS[role]).toMatch(/^roles\./);
     }
+  });
+
+  it('enforces the exact dashboard access matrix', () => {
+    expect(canAccessDashboard('USER', 'admin')).toBe(false);
+    expect(canAccessDashboard('USER', 'system-admin')).toBe(false);
+    expect(canAccessDashboard('USER', 'developer')).toBe(false);
+
+    expect(canAccessDashboard('DEVELOPER', 'admin')).toBe(false);
+    expect(canAccessDashboard('DEVELOPER', 'system-admin')).toBe(false);
+    expect(canAccessDashboard('DEVELOPER', 'developer')).toBe(true);
+
+    expect(canAccessDashboard('ADMIN', 'admin')).toBe(true);
+    expect(canAccessDashboard('ADMIN', 'system-admin')).toBe(false);
+    expect(canAccessDashboard('ADMIN', 'developer')).toBe(false);
+
+    expect(canAccessDashboard('SYSTEM_ADMIN', 'admin')).toBe(true);
+    expect(canAccessDashboard('SYSTEM_ADMIN', 'system-admin')).toBe(true);
+    expect(canAccessDashboard('SYSTEM_ADMIN', 'developer')).toBe(true);
+
+    expect(isDeveloperOrSystemAdmin('USER')).toBe(false);
+    expect(isDeveloperOrSystemAdmin('DEVELOPER')).toBe(true);
+    expect(isDeveloperOrSystemAdmin('ADMIN')).toBe(false);
+    expect(isDeveloperOrSystemAdmin('SYSTEM_ADMIN')).toBe(true);
   });
 });
 
@@ -47,9 +77,9 @@ describe('account navigation', () => {
     expect(keys).not.toContain('system-admin');
   });
 
-  it('adds the admin dashboard for ADMIN but not system administration', () => {
+  it('adds only the admin dashboard for ADMIN (not developer or system administration)', () => {
     const keys = getAccountNavItems('ADMIN').map((item) => item.key);
-    expect(keys).toContain('developer');
+    expect(keys).not.toContain('developer');
     expect(keys).toContain('admin');
     expect(keys).not.toContain('system-admin');
   });

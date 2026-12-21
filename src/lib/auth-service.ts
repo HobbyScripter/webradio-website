@@ -24,6 +24,7 @@ import { hasRole, isAccountAccessible } from './roles';
 import type { AssignableRole, Role, RegisterInput } from './validations';
 import { getPublishedLegalDocument, recordLegalConsent } from './legal-document-service';
 import { BUILTIN_LEGAL_DOCUMENT_IDS } from './legal';
+import { recordPrivilegedActionDenied } from './audit-log';
 
 // Re-exported so every existing server-side import keeps one hierarchy.
 export { hasRole } from './roles';
@@ -537,7 +538,24 @@ export async function lockPrivilegedUsers(
 export async function changeUserRole(
   input: RoleChangeInput,
 ): Promise<{ id: string; email: string; role: Role; previousRole: Role }> {
-  return db.transaction((tx) => applyRoleChangeInTransaction(tx, input));
+  try {
+    return await db.transaction((tx) => applyRoleChangeInTransaction(tx, input));
+  } catch (error) {
+    if (error instanceof ForbiddenError || (error instanceof AuthError && error.code !== 'VALIDATION_ERROR' && error.code !== 'NOT_FOUND')) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'ROLE_CHANGE_DENIED',
+        resourceType: 'user_role',
+        requestedAction: 'change_user_role',
+        reason: error.code,
+        targetId: input.targetUserId,
+        extra: { requestedRole: input.newRole },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 }
 
 /**
@@ -571,6 +589,13 @@ export async function applyRoleChangeInTransaction(
       throw new ForbiddenError(
         'Administrator actions require a verified e-mail address.',
       );
+    }
+
+    // A suspension revokes the actor's sessions. An already running request
+    // must not keep acting after the suspension committed, otherwise it could
+    // demote the last remaining SYSTEM_ADMIN and leave no usable account.
+    if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+      throw new ForbiddenError('Ein gesperrtes Konto kann keine Rollen ändern.');
     }
 
     const target =
@@ -638,10 +663,13 @@ export async function applyRoleChangeInTransaction(
     }
 
     if (previousRole === 'SYSTEM_ADMIN') {
-      const systemAdmins = privileged.filter(
-        (user) => user.role === 'SYSTEM_ADMIN',
+      const remainingActiveSystemAdmins = privileged.filter(
+        (user) =>
+          user.id !== target.id &&
+          user.role === 'SYSTEM_ADMIN' &&
+          isAccountAccessible(user.status, user.suspendedUntil),
       );
-      if (systemAdmins.length <= 1) {
+      if (remainingActiveSystemAdmins.length === 0) {
         throw new AuthError(
           'Der letzte Systemadministrator kann nicht herabgestuft werden.',
           409,
@@ -651,8 +679,13 @@ export async function applyRoleChangeInTransaction(
     }
 
     if (previousRole === 'ADMIN' && input.newRole !== 'ADMIN') {
-      const admins = privileged.filter((user) => user.role === 'ADMIN');
-      if (admins.length <= 1) {
+      const remainingActiveAdmins = privileged.filter(
+        (user) =>
+          user.id !== target.id &&
+          user.role === 'ADMIN' &&
+          isAccountAccessible(user.status, user.suspendedUntil),
+      );
+      if (remainingActiveAdmins.length === 0) {
         throw new AuthError(
           'The last administrator cannot be demoted.',
           409,

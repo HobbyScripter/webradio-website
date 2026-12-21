@@ -8,12 +8,15 @@
 import { GET, POST } from '../admin/analytics/sync/route';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { runAnalyticsSync } from '@/lib/analytics/sync';
+import { assertPermission } from '@/lib/permission-service';
 
 jest.mock('@/lib/analytics/sync', () => ({ runAnalyticsSync: jest.fn() }));
 jest.mock('@/lib/server-auth', () => ({ getServerAuthSession: jest.fn() }));
+jest.mock('@/lib/permission-service', () => ({ assertPermission: jest.fn() }));
 
 const runMock = runAnalyticsSync as jest.MockedFunction<typeof runAnalyticsSync>;
 const sessionMock = getServerAuthSession as jest.MockedFunction<typeof getServerAuthSession>;
+const permissionMock = assertPermission as jest.MockedFunction<typeof assertPermission>;
 
 const ORIGINAL_SECRET = process.env['CRON_SECRET'];
 
@@ -47,6 +50,8 @@ beforeEach(() => {
   });
   sessionMock.mockReset();
   sessionMock.mockResolvedValue(null);
+  permissionMock.mockReset();
+  permissionMock.mockResolvedValue(undefined);
 });
 
 afterAll(() => {
@@ -82,6 +87,7 @@ describe('/api/admin/analytics/sync', () => {
   });
 
   it('rejects a non-admin session', async () => {
+    permissionMock.mockRejectedValue(new Error('Forbidden'));
     sessionMock.mockResolvedValue({
       user: {
         id: 'user-1',
