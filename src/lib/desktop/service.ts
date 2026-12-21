@@ -40,6 +40,7 @@ import {
   revokeAllDesktopForUser,
 } from '@/lib/desktop/revocation';
 import type { DesktopRevocationReason, DesktopTx } from '@/lib/desktop/revocation';
+import type { DesktopDeviceView } from '@/lib/desktop/types';
 
 type AuditMeta = { ipAddress?: string | null; userAgent?: string | null };
 
@@ -854,26 +855,7 @@ export async function revokeDesktopTokenByValue(
   });
 }
 
-export type DesktopDeviceView = {
-  id: string;
-  name: string;
-  platform: string | null;
-  appVersion: string | null;
-  createdAt: string | null;
-  lastSeenAt: string | null;
-  lastRefreshedAt: string | null;
-  revokedAt: string | null;
-  revokedReason: string | null;
-  status: 'active' | 'revoked' | 'expired';
-  sessions: Array<{
-    id: string;
-    createdAt: string | null;
-    lastUsedAt: string | null;
-    revokedAt: string | null;
-    revokedReason: string | null;
-    status: 'active' | 'revoked' | 'expired';
-  }>;
-};
+export type { DesktopDeviceView } from '@/lib/desktop/types';
 
 export async function listDesktopDevices(userId: string): Promise<DesktopDeviceView[]> {
   // Read-only: cleanup runs exclusively through the cron/schedule endpoints.

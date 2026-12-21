@@ -8,6 +8,7 @@ import { Container, SectionHeading } from '@/components/ui/layout';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { UserIcon, CheckIcon, AlertIcon, ArrowLeftIcon } from '@/components/ui/icons';
 import { accountErrorMessage } from '@/lib/account-messages';
+import LinkedDesktopDevices from '@/components/account/LinkedDesktopDevices';
 
 type ProfileFormData = {
   name: string;
@@ -23,6 +24,7 @@ export default function AccountProfilePage() {
     currentPassword: '',
   });
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -54,6 +56,7 @@ export default function AccountProfilePage() {
           currentPassword: '',
         });
         setEmailVerified(data.profile.emailVerified);
+        setAuthorized(true);
       } catch {
         router.push('/auth/login?callbackUrl=/account/profile');
       } finally {
@@ -120,7 +123,7 @@ export default function AccountProfilePage() {
     }
   };
 
-  if (loading) {
+  if (loading || !authorized) {
     return (
       <Container className="py-12">
         <div className="text-center text-zinc-500 text-sm">Profil wird geladen...</div>
@@ -273,6 +276,9 @@ export default function AccountProfilePage() {
           </Button>
         </div>
       </form>
+
+      {/* Linked desktop devices */}
+      <LinkedDesktopDevices />
 
       {/* Info Section */}
       <div className="rounded-xl bg-zinc-900/40 border border-zinc-800 p-6 mt-8">

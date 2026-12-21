@@ -162,7 +162,7 @@
       "callbackLabel": "Rückleitung",
       "scopeTitle": "Angeforderte Berechtigung",
       "scopeReadDescription": "darf deinen Anzeigenamen, deine Rolle und die Geräteinformationen dieser Verknüpfung lesen. Kein Zugriff auf E-Mail, Passwort, Administration oder andere Kontodaten.",
-      "securityNote": "Es werden keine Administrationsrechte übertragen. Du kannst diese Verknüpfung jederzeit unter Konto → Sicherheit trennen.",
+      "securityNote": "Es werden keine Administrationsrechte übertragen. Du kannst diese Verknüpfung jederzeit unter Konto → Profil trennen.",
       "passwordLabel": "Passwort zur Bestätigung",
       "passwordPlaceholder": "Dein WebRadio-Passwort",
       "reauthHint": "Aus Sicherheitsgründen musst du dein Passwort erneut eingeben. Es wird nur auf der Website verarbeitet und nie an die App gesendet.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Zu viele Versuche. Bitte warte einen Moment.",
       "errorReauthRequired": "Bitte bestätige dein Passwort erneut und versuche es noch einmal.",
       "errorInvalidPassword": "Das Passwort ist nicht korrekt.",
-      "errorDeviceLimit": "Du hast bereits die maximale Anzahl aktiver Desktop-Geräte verknüpft. Trenne zuerst ein Gerät unter Konto → Sicherheit.",
+      "errorDeviceLimit": "Du hast bereits die maximale Anzahl aktiver Desktop-Geräte verknüpft. Trenne zuerst ein Gerät unter Konto → Profil.",
       "errorState": "Die Verknüpfungsanfrage ist ungültig oder abgelaufen. Bitte starte die Verknüpfung in der App erneut.",
       "errorNetwork": "Die Website ist gerade nicht erreichbar. Bitte prüfe deine Verbindung und versuche es erneut."
     },
     "devices": {
       "title": "Verknüpfte Desktop-Geräte",
       "description": "Diese Geräte sind mit deinem WebRadio-Konto verbunden. Trenne Geräte, die du nicht mehr verwendest.",
-      "empty": "Keine Desktop-Geräte verknüpft.",
+      "empty": "Du hast noch keine Desktop-Geräte mit deinem WebRadio-Konto verknüpft.",
       "allRevoke": "Alle trennen",
       "allRevokeConfirm": "Möchtest du wirklich alle Desktop-Geräte trennen? Die Apps werden sofort abgemeldet.",
       "revoke": "Trennen",
@@ -206,6 +206,7 @@
       "errorRevoke": "Das Desktop-Gerät konnte nicht getrennt werden.",
       "errorRevokeAll": "Die Desktop-Geräte konnten nicht getrennt werden.",
       "loading": "Desktop-Geräte werden geladen …",
+      "refreshing": "Geräteliste wird aktualisiert …",
       "loadError": "Die Desktop-Geräte konnten nicht geladen werden. Bitte versuche es erneut.",
       "retry": "Erneut versuchen",
       "allRevoking": "Werden getrennt …",
@@ -219,7 +220,18 @@
       "sessionsTitle": "Sitzungen",
       "sessionCreated": "Erstellt",
       "sessionLastUsed": "Letzte Nutzung",
-      "sessionsEmpty": "Keine Sitzungen vorhanden."
+      "sessionsEmpty": "Keine Sitzungen vorhanden.",
+      "emptyHint": "So verknüpfst du ein Gerät:",
+      "emptyHintSteps": "Öffne die WebRadio-Desktop-App, wähle dort in den Einstellungen die Kontoverknüpfung und bestätige die Anfrage im Browser. Danach erscheint das Gerät hier.",
+      "limitActiveLabel": "Aktive Geräte",
+      "limitMaxLabel": "Maximale Anzahl aktiver Geräte",
+      "limitReached": "Das Geräte-Limit ist erreicht. Du hast {max} aktive Desktop-Geräte verknüpft. Trenne ein Gerät, bevor du ein neues verknüpfst.",
+      "revokeConfirmTitle": "Desktop-Gerät trennen?",
+      "revokeConfirmDevice": "Möchtest du „{device}“ wirklich trennen? Die App wird sofort abgemeldet.",
+      "revokeConfirmAction": "Gerät trennen",
+      "allRevokeConfirmTitle": "Alle Desktop-Geräte trennen?",
+      "allRevokeConfirmAction": "Alle Geräte trennen",
+      "historyTitle": "Frühere Geräte"
     }
   },
   "auth": {

@@ -162,7 +162,7 @@
       "callbackLabel": "Indirizzo di ritorno",
       "scopeTitle": "Autorizzazione richiesta",
       "scopeReadDescription": "può leggere il tuo nome visualizzato, il ruolo e i dati del dispositivo di questo collegamento. Nessun accesso a e-mail, password, amministrazione o altri dati dell’account.",
-      "securityNote": "Non vengono trasferiti diritti di amministratore. Puoi scollegare questo collegamento in qualsiasi momento in Account → Sicurezza.",
+      "securityNote": "Non vengono trasferiti diritti di amministratore. Puoi scollegare questo collegamento in qualsiasi momento in Account → Profilo.",
       "passwordLabel": "Conferma password",
       "passwordPlaceholder": "La tua password WebRadio",
       "reauthHint": "Per motivi di sicurezza devi inserire di nuovo la password. Viene elaborata solo sul sito web e mai inviata all’app.",
@@ -179,14 +179,14 @@
       "errorRateLimited": "Troppi tentativi. Attendi un momento.",
       "errorReauthRequired": "Conferma di nuovo la password e riprova.",
       "errorInvalidPassword": "La password non è corretta.",
-      "errorDeviceLimit": "Hai già collegato il numero massimo di dispositivi desktop attivi. Scollega prima un dispositivo in Account → Sicurezza.",
+      "errorDeviceLimit": "Hai già collegato il numero massimo di dispositivi desktop attivi. Scollega prima un dispositivo in Account → Profilo.",
       "errorState": "La richiesta di collegamento non è valida o è scaduta. Riavvia il collegamento nell’app.",
       "errorNetwork": "Il sito web non è raggiungibile. Controlla la connessione e riprova."
     },
     "devices": {
       "title": "Dispositivi desktop collegati",
       "description": "Questi dispositivi sono collegati al tuo account WebRadio. Scollega i dispositivi che non utilizzi più.",
-      "empty": "Nessun dispositivo desktop collegato.",
+      "empty": "Non hai ancora collegato nessun dispositivo desktop al tuo account WebRadio.",
       "allRevoke": "Scollega tutti",
       "allRevokeConfirm": "Scollegare davvero tutti i dispositivi desktop? Le app verranno disconnesse immediatamente.",
       "revoke": "Scollega",
@@ -206,6 +206,7 @@
       "errorRevoke": "Impossibile scollegare il dispositivo desktop.",
       "errorRevokeAll": "Impossibile scollegare i dispositivi desktop.",
       "loading": "Caricamento dei dispositivi desktop …",
+      "refreshing": "Aggiornamento dell’elenco dei dispositivi …",
       "loadError": "Impossibile caricare i dispositivi desktop. Riprova.",
       "retry": "Riprova",
       "allRevoking": "Scollegamento …",
@@ -219,7 +220,18 @@
       "sessionsTitle": "Sessioni",
       "sessionCreated": "Creata",
       "sessionLastUsed": "Ultimo utilizzo",
-      "sessionsEmpty": "Nessuna sessione disponibile."
+      "sessionsEmpty": "Nessuna sessione disponibile.",
+      "emptyHint": "Come collegare un dispositivo:",
+      "emptyHintSteps": "Apri l’app desktop WebRadio, scegli il collegamento dell’account nelle impostazioni e conferma la richiesta nel browser. Il dispositivo apparirà poi qui.",
+      "limitActiveLabel": "Dispositivi attivi",
+      "limitMaxLabel": "Numero massimo di dispositivi attivi",
+      "limitReached": "Hai raggiunto il limite di dispositivi. Hai collegato {max} dispositivi desktop attivi. Scollega un dispositivo prima di collegarne uno nuovo.",
+      "revokeConfirmTitle": "Scollegare il dispositivo desktop?",
+      "revokeConfirmDevice": "Scollegare davvero «{device}»? L’app verrà disconnessa immediatamente.",
+      "revokeConfirmAction": "Scollega dispositivo",
+      "allRevokeConfirmTitle": "Scollegare tutti i dispositivi desktop?",
+      "allRevokeConfirmAction": "Scollega tutti i dispositivi",
+      "historyTitle": "Dispositivi precedenti"
     }
   },
   "auth": {
