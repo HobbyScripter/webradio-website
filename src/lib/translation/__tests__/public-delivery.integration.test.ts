@@ -185,6 +185,7 @@ afterAll(async () => {
   if (ids.draft) await db.orm.public.News.where({ id: ids.draft }).delete();
   if (ids.partner) await db.orm.public.Partner.where({ id: ids.partner }).delete();
   if (ids.legal) await db.orm.public.LegalDocument.where({ id: ids.legal }).delete();
+  await db.close();
 });
 
 describe('B1 — public delivery', () => {

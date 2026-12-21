@@ -91,6 +91,7 @@ afterAll(async () => {
   for (const id of userIds) {
     await db.orm.public.User.where({ id }).delete().catch(() => undefined);
   }
+  await db.close();
 });
 
 describe('news media', () => {

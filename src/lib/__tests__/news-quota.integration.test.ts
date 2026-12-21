@@ -115,6 +115,7 @@ afterAll(async () => {
   if (root) {
     await rm(root, { recursive: true, force: true });
   }
+  await db.close();
 });
 
 describe('news storage quota enforcement', () => {

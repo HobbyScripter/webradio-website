@@ -192,6 +192,7 @@ afterAll(async () => {
   if (createdUserIds.length > 0) {
     await db.orm.public.User.where((user) => user.id.in(createdUserIds)).deleteAll();
   }
+  await db.close();
 });
 
 describe('desktop linking flow', () => {
