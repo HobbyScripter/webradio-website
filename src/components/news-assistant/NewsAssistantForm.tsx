@@ -318,12 +318,15 @@ export default function NewsAssistantForm({
   const [formAlert, setFormAlert] = useState<FormAlert | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
+  const allowLeaveRef = useRef(false);
+  const historyGuardRef = useRef(false);
 
   const [loading, setLoading] = useState(false);
   const [generatedPrompt, setGeneratedPrompt] = useState<string | null>(null);
   const [editedPrompt, setEditedPrompt] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback>(null);
+  const promptEdited = generatedPrompt !== null && editedPrompt !== generatedPrompt;
 
   const [templates, setTemplates] = useState<NewsAssistantTemplate[]>([]);
   const [templateName, setTemplateName] = useState('');
@@ -362,12 +365,84 @@ export default function NewsAssistantForm({
   useEffect(() => {
     if (!isDirty) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (allowLeaveRef.current) return;
       event.preventDefault();
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleDocumentClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest('a[href]');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.target && anchor.target !== '_self') return;
+      if (anchor.hasAttribute('download')) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+      let url: URL;
+      try {
+        url = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (
+        url.hash &&
+        url.pathname === window.location.pathname &&
+        url.search === window.location.search
+      ) {
+        return;
+      }
+      if (!window.confirm(t('newsAssistant.form.leaveConfirm'))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener('click', handleDocumentClick, true);
+    return () => document.removeEventListener('click', handleDocumentClick, true);
+  }, [isDirty, t]);
+
+  useEffect(() => {
+    if (!isDirty) {
+      historyGuardRef.current = false;
+      return;
+    }
+    if (!historyGuardRef.current) {
+      historyGuardRef.current = true;
+      window.history.pushState(window.history.state, '', window.location.href);
+    }
+    const guardState = window.history.state;
+    const handlePopState = (event: PopStateEvent) => {
+      if (allowLeaveRef.current) return;
+      if (window.confirm(t('newsAssistant.form.leaveConfirm'))) {
+        allowLeaveRef.current = true;
+        window.history.back();
+        window.setTimeout(() => {
+          allowLeaveRef.current = false;
+        }, 1000);
+      } else {
+        window.history.pushState(guardState, '', window.location.href);
+        event.stopImmediatePropagation();
+      }
+    };
+    window.addEventListener('popstate', handlePopState, true);
+    return () => window.removeEventListener('popstate', handlePopState, true);
+  }, [isDirty, t]);
 
   useEffect(() => {
     if (!copyFeedback) return;
@@ -452,6 +527,9 @@ export default function NewsAssistantForm({
     if (loading) return;
     const valid = validate();
     if (!valid) return;
+    if (promptEdited && !window.confirm(t('newsAssistant.form.regenerateConfirm'))) {
+      return;
+    }
 
     setLoading(true);
     setCopyFeedback(null);
@@ -511,11 +589,6 @@ export default function NewsAssistantForm({
     } finally {
       setLoading(false);
     }
-  }
-
-  function confirmDiscard(): boolean {
-    if (!isDirty) return true;
-    return window.confirm(t('newsAssistant.form.leaveConfirm'));
   }
 
   function handleReset() {
@@ -628,16 +701,12 @@ export default function NewsAssistantForm({
   }
 
   const hasPrompt = generatedPrompt !== null;
-  const promptEdited = generatedPrompt !== null && editedPrompt !== generatedPrompt;
 
   return (
     <div className="min-w-0 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/admin/news"
-          onClick={(event) => {
-            if (!confirmDiscard()) event.preventDefault();
-          }}
           className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-zinc-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
         >
           <ArrowLeftIcon className="h-4 w-4" />
@@ -645,9 +714,6 @@ export default function NewsAssistantForm({
         </Link>
         <Link
           href="/admin/news/create"
-          onClick={(event) => {
-            if (!confirmDiscard()) event.preventDefault();
-          }}
           className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-zinc-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
         >
           {t('newsAssistant.editorLink')}
@@ -1441,9 +1507,6 @@ export default function NewsAssistantForm({
             </p>
             <Link
               href="/admin/news/create"
-              onClick={(event) => {
-                if (!confirmDiscard()) event.preventDefault();
-              }}
               className={`${SECONDARY_BUTTON} w-full sm:w-auto`}
             >
               {t('newsAssistant.editorLink')}

@@ -984,7 +984,8 @@
       "generating": "Prompt wordt gemaakt…",
       "reset": "Invoer wissen",
       "resetConfirm": "Alle invoer wissen en de gemaakte prompt weggooien?",
-      "leaveConfirm": "Je hebt niet-opgeslagen invoer. De pagina toch verlaten?"
+      "leaveConfirm": "Je hebt niet-opgeslagen invoer. De pagina toch verlaten?",
+      "regenerateConfirm": "Je bewerkte prompt gaat verloren als je opnieuw genereert. Wil je doorgaan?"
     },
     "templates": {
       "summary": "Mijn promptsjablonen (lokaal)",

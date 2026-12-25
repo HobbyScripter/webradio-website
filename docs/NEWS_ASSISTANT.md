@@ -34,11 +34,14 @@ Redaktion.
    lassen. Anschließend das Ergebnis prüfen und manuell in den bestehenden
    News-Editor (`/admin/news/create`) übernehmen. Der Assistent befüllt den
    Editor nicht automatisch und speichert keine News.
-6. Vor dem Verlassen der Seite bei ungespeicherten Eingaben fragt der Browser
-   nach; das Zurücksetzen und Laden von Vorlagen werden bestätigt.
+6. Bei ungespeicherten Eingaben fragt die Oberfläche vor dem Verlassen nach –
+   bei Links innerhalb der Verwaltung, bei der Browser-Zurück-Navigation und
+   beim Schließen oder Neuladen des Tabs. Auch das Zurücksetzen, das Laden von
+   Vorlagen und das erneute Generieren über einen bearbeiteten Prompt werden
+   bestätigt.
 
-Lokale Prompt-Vorlagen können optional unter **Meine Prompt-Vorlagen
-(lokale)** gespeichert werden. Sie liegen ausschließlich im `localStorage` des
+Lokale Prompt-Vorlagen können optional unter **Eigene Prompt-Vorlagen
+(lokal)** gespeichert werden. Sie liegen ausschließlich im `localStorage` des
 Browsers unter `webradio-news-assistant-templates:<userId>`, sind auf 20
 Einträge begrenzt und werden beim Laden erneut validiert und gekappt. Es gibt
 dafür keine Datenbanktabelle und keine Serverübertragung.
@@ -203,8 +206,9 @@ werden separat gewählt und im Prompt vorgegeben.
 - `src/components/__tests__/news-assistant.test.tsx`: Validierung und Fokus,
   Ladezustand, alle optionalen Felder, SEO aus, Zielsprachen, keine
   Kategorien, API-Fehler, Vorschau, Bearbeiten, Kopieren inkl. Fallback und
-  Fehler, Zurücksetzen mit Bestätigung, Schutz vor ungespeichertem Verlassen,
-  Vorlagen speichern/laden/löschen/Limit/Speicherfehler, englische UI,
+  Fehler, Zurücksetzen mit Bestätigung, Schutz vor ungespeichertem Verlassen
+  (Links, Browser-Zurück, `beforeunload`), Bestätigung beim Überschreiben eines
+  bearbeiteten Prompts, Vorlagen speichern/laden/löschen/Limit/Speicherfehler, englische UI,
   Labels und Live-Regionen.
 - `src/i18n/__tests__/news-assistant-messages.test.ts`: jeder im neuen Code
   referenzierte `newsAssistant.*`-Key ist in allen sieben Katalogen

@@ -984,7 +984,8 @@
       "generating": "Creazione del prompt…",
       "reset": "Reimposta dati",
       "resetConfirm": "Reimpostare tutti i dati e scartare il prompt generato?",
-      "leaveConfirm": "Hai dati non salvati. Uscire comunque dalla pagina?"
+      "leaveConfirm": "Hai dati non salvati. Uscire comunque dalla pagina?",
+      "regenerateConfirm": "Il prompt modificato andrà perso se generi di nuovo. Vuoi continuare?"
     },
     "templates": {
       "summary": "I miei modelli di prompt (locali)",

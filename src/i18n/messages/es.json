@@ -984,7 +984,8 @@
       "generating": "Creando prompt…",
       "reset": "Restablecer datos",
       "resetConfirm": "¿Restablecer todos los datos y descartar el prompt generado?",
-      "leaveConfirm": "Tienes datos sin guardar. ¿Salir de la página de todos modos?"
+      "leaveConfirm": "Tienes datos sin guardar. ¿Salir de la página de todos modos?",
+      "regenerateConfirm": "Tu prompt editado se perderá si vuelves a generar. ¿Quieres continuar?"
     },
     "templates": {
       "summary": "Mis plantillas de prompt (locales)",

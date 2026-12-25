@@ -984,7 +984,8 @@
       "generating": "Prompt wird erstellt …",
       "reset": "Eingaben zurücksetzen",
       "resetConfirm": "Alle Eingaben zurücksetzen und den generierten Prompt verwerfen?",
-      "leaveConfirm": "Du hast nicht gespeicherte Eingaben. Seite trotzdem verlassen?"
+      "leaveConfirm": "Du hast nicht gespeicherte Eingaben. Seite trotzdem verlassen?",
+      "regenerateConfirm": "Der bearbeitete Prompt geht beim erneuten Generieren verloren. Möchtest du fortfahren?"
     },
     "templates": {
       "summary": "Eigene Prompt-Vorlagen (lokal)",

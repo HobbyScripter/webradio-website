@@ -984,7 +984,8 @@
       "generating": "Création du prompt…",
       "reset": "Réinitialiser la saisie",
       "resetConfirm": "Réinitialiser toutes les saisies et supprimer le prompt généré ?",
-      "leaveConfirm": "Vous avez des saisies non enregistrées. Quitter la page quand même ?"
+      "leaveConfirm": "Vous avez des saisies non enregistrées. Quitter la page quand même ?",
+      "regenerateConfirm": "Votre prompt modifié sera perdu si vous générez à nouveau. Voulez-vous continuer ?"
     },
     "templates": {
       "summary": "Mes modèles de prompt (locaux)",

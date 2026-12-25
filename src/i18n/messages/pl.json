@@ -984,7 +984,8 @@
       "generating": "Tworzenie promptu…",
       "reset": "Wyczyść dane",
       "resetConfirm": "Wyczyścić wszystkie dane i odrzucić wygenerowany prompt?",
-      "leaveConfirm": "Masz niezapisane dane. Czy mimo to opuścić stronę?"
+      "leaveConfirm": "Masz niezapisane dane. Czy mimo to opuścić stronę?",
+      "regenerateConfirm": "Edytowany prompt zostanie utracony po ponownym wygenerowaniu. Czy chcesz kontynuować?"
     },
     "templates": {
       "summary": "Moje szablony promptów (lokalne)",

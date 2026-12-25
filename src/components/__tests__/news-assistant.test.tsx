@@ -459,6 +459,28 @@ describe('NewsAssistantForm – preview, copy, edit and reset', () => {
     expect(await screen.findByText(tDe('newsAssistant.prompt.copyError'))).toBeInTheDocument();
   });
 
+  it('asks before overwriting an edited prompt on regenerate and keeps the edit on cancel', async () => {
+    await generate();
+    fireEvent.click(screen.getByRole('button', { name: tDe('newsAssistant.prompt.edit') }));
+    fireEvent.change(screen.getByLabelText(tDe('newsAssistant.prompt.editLabel')), {
+      target: { value: 'Meine bearbeitete Version' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: tDe('newsAssistant.prompt.finishEdit') }));
+    const confirmMock = jest.mocked(window.confirm);
+
+    fetchMock.mockResolvedValueOnce(respond({ prompt: '# NEU' }));
+    confirmMock.mockReturnValueOnce(false);
+    submit();
+    expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.regenerateConfirm'));
+    expect(screen.getByText('Meine bearbeitete Version')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    confirmMock.mockReturnValueOnce(true);
+    submit();
+    expect(await screen.findByText('# NEU')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('asks before resetting dirty input and clears everything after confirmation', async () => {
     fetchMock.mockResolvedValueOnce(respond({ prompt: PROMPT }));
     renderForm();
@@ -509,6 +531,39 @@ describe('NewsAssistantForm – unsaved input protection', () => {
     const result = fireEvent.click(backLink);
     expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.leaveConfirm'));
     expect(result).toBe(false);
+  });
+
+  it('guards in-app links outside the form and browser history navigation while dirty', () => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel'))), {
+      target: { value: 'Entwurf' },
+    });
+    const confirmMock = jest.mocked(window.confirm);
+
+    const adminLink = document.createElement('a');
+    adminLink.href = '/admin';
+    adminLink.textContent = 'Dashboard';
+    document.body.appendChild(adminLink);
+    confirmMock.mockReturnValueOnce(false);
+    const blocked = fireEvent.click(adminLink);
+    expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.leaveConfirm'));
+    expect(blocked).toBe(false);
+    adminLink.remove();
+
+    const externalLink = document.createElement('a');
+    externalLink.href = 'https://example.com/';
+    externalLink.textContent = 'Extern';
+    externalLink.addEventListener('click', (event) => event.preventDefault());
+    document.body.appendChild(externalLink);
+    fireEvent.click(externalLink);
+    expect(confirmMock).toHaveBeenCalledTimes(1);
+    externalLink.remove();
+
+    const pushStateSpy = jest.spyOn(window.history, 'pushState');
+    confirmMock.mockReturnValueOnce(false);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.leaveConfirm'));
+    expect(pushStateSpy).toHaveBeenCalled();
   });
 });
 

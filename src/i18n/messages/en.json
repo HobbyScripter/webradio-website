@@ -984,7 +984,8 @@
       "generating": "Creating prompt…",
       "reset": "Reset input",
       "resetConfirm": "Reset all input and discard the generated prompt?",
-      "leaveConfirm": "You have unsaved input. Leave the page anyway?"
+      "leaveConfirm": "You have unsaved input. Leave the page anyway?",
+      "regenerateConfirm": "Your edited prompt will be lost if you generate a new one. Do you want to continue?"
     },
     "templates": {
       "summary": "My prompt templates (local)",
