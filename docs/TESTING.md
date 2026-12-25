@@ -82,6 +82,16 @@ Preview- oder Produktionsdatenbank wird vorher abgebrochen.
   Pageview-Filter (DNT/GPC/Bots/Pfade), Retention, Sync-Orchestrator
   (Sperren, Retries, Quellenstatus), Admin-Seiten mit getrennten GitHub- und
   Website-Zahlen sowie Leer-/Fehlerzuständen, Sync-Endpunkt-Berechtigungen
+- KI-News-Assistent: Zod-Eingabevertrag (minimal/alle optionalen Felder,
+  Grenzen, unbekannte Felder, sichere Quellen-URLs), zentrale
+  Redaktionsregeln, Prompt-Builder (15 Abschnitte, SEO an/aus, Zielsprachen,
+  Sonderzeichen/XSS als Text, lange Prompts), lokale Vorlagen-Helfer,
+  API-Route (200, 400 mit i18n-Keys ohne Wertleck, 401/403, Cross-Origin vor
+  Auth, 429, entfernte Veröffentlichungsfelder, kein GET), serverseitiger
+  Seiten-Guard `news.create` mit lokalisierten Metadaten, UI-Formular
+  (Validierung, Ladezustand, optionale Felder, Vorschau, Bearbeiten,
+  Kopieren/Fallback, Zurücksetzen, Verlassen-Schutz, Vorlagen, englische UI,
+  Labels/Live-Regionen) und i18n-Vollständigkeit aller sieben Sprachen
 
 ### Echte PostgreSQL-Integration
 
@@ -143,6 +153,26 @@ Die GitHub-Tests sind vollständig gemockt. Sie benötigen weder Netzwerk noch
 GitHub-Zugangsdaten und schreiben nie in das Upstream-Repository. Ein echter
 GitHub-Liveabruf ist kein Bestandteil der Testsuite; die Release-Seite wird
 beim lokalen Build/Start gegen die öffentliche API geprüft.
+
+## 5.1 KI-News-Assistent
+
+Der KI-News-Assistent benötigt weder Datenbank noch externe Dienste. Seine
+Tests laufen vollständig im Unit-/Component-Lauf mit:
+
+```bash
+npm test -- --runTestsByPath \
+  src/lib/news-assistant/__tests__/prompt.test.ts \
+  src/app/api/__tests__/news-assistant-route.test.ts \
+  src/app/__tests__/news-assistant-page.test.tsx \
+  src/i18n/__tests__/news-assistant-messages.test.ts \
+  src/components/__tests__/news-assistant.test.tsx
+```
+
+Abgedeckt sind Prompt-Generierung, Redaktionsregeln, lokale Browser-Vorlagen,
+API-Autorisierung (401/403/429/Cross-Origin/Validierung ohne Wertleck),
+serverseitiger Seiten-Guard, UI-Verhalten und i18n-Konsistenz. Details stehen
+in [`NEWS_ASSISTANT.md`](NEWS_ASSISTANT.md). Ein automatischer Browser-/E2E-Lauf
+für das Formular ist wie beim übrigen Projekt nicht vorhanden.
 
 ## 6. Nicht vorhanden / offen
 

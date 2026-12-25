@@ -158,7 +158,11 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
       </div>
 
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <DashboardBreadcrumbs rootLabel={t('admin.navHeading')} rootHref="/admin" />
+        <DashboardBreadcrumbs
+          rootLabel={t('admin.navHeading')}
+          rootHref="/admin"
+          segmentLabels={{ assistant: t('newsAssistant.breadcrumb') }}
+        />
         <div className="flex flex-col gap-8 lg:flex-row">
           <DashboardNav
             items={adminNavItems}

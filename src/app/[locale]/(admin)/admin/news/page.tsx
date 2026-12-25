@@ -3,6 +3,10 @@ import Link from '@/i18n/navigation';
 import { requireAdminSession } from '@/lib/server-auth';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { listAdminNews } from '@/lib/news-service';
+import { getEffectivePermissions } from '@/lib/permission-service';
+import { hasPermissionKey } from '@/lib/permissions';
+import { DEFAULT_LOCALE, parseLocale, type Locale } from '@/i18n/config';
+import { createServerI18n } from '@/i18n/server';
 import { ButtonLink } from '@/components/ui/button';
 import DangerActionForm from '@/components/dashboard/DangerActionForm';
 import { deleteNewsAction } from '@/app/[locale]/(admin)/admin/actions';
@@ -50,10 +54,15 @@ const STATUS_BADGES: Record<NewsFilter, { label: string; className: string }> = 
 
 async function NewsContent({
   searchParams,
+  locale,
 }: {
   searchParams: Promise<{ search?: string; status?: string; page?: string; [key: string]: string | undefined }>;
+  locale: Locale;
 }) {
-  await requireAdminSession();
+  const user = await requireAdminSession();
+  const effective = await getEffectivePermissions(user);
+  const canUseNewsAssistant = hasPermissionKey(effective, 'news.create');
+  const { t } = createServerI18n(locale);
   const query = await searchParams;
   const status: NewsFilter | 'all' = (FILTERS as readonly string[]).includes(query.status ?? '')
     ? (query.status as NewsFilter)
@@ -103,6 +112,17 @@ async function NewsContent({
             <ImageIcon className="h-4 w-4" />
             Bilder
           </ButtonLink>
+          {canUseNewsAssistant ? (
+            <ButtonLink
+              href="/admin/news/assistant"
+              size="sm"
+              variant="secondary"
+              className="inline-flex items-center gap-2"
+            >
+              <NewsIcon className="h-4 w-4" />
+              {t('newsAssistant.navLabel')}
+            </ButtonLink>
+          ) : null}
           <ButtonLink href="/admin/news/create" size="sm" className="inline-flex items-center gap-2">
             <PlusIcon className="h-4 w-4" />
             Neuer Artikel
@@ -338,16 +358,19 @@ async function NewsContent({
   );
 }
 
-export default function AdminNewsPage({
+export default async function AdminNewsPage({
   searchParams,
+  params,
 }: {
   searchParams: Promise<{ search?: string; status?: string; page?: string; [key: string]: string | undefined }>;
+  params: Promise<{ locale: string }>;
 }) {
+  const locale = parseLocale((await params).locale) ?? DEFAULT_LOCALE;
   return (
     <Suspense
       fallback={<div className="py-12 text-center text-sm text-zinc-500">News werden geladen...</div>}
     >
-      <NewsContent searchParams={searchParams} />
+      <NewsContent searchParams={searchParams} locale={locale} />
     </Suspense>
   );
 }

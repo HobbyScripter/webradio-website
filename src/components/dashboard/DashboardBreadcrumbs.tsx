@@ -30,7 +30,10 @@ const SEGMENT_LABELS: Record<string, string> = {
 
 const HIDDEN_SEGMENTS = new Set(['versions']);
 
-function labelFor(segment: string): string {
+function labelFor(segment: string, labels?: Record<string, string>): string {
+  if (labels?.[segment]) {
+    return labels[segment];
+  }
   if (SEGMENT_LABELS[segment]) {
     return SEGMENT_LABELS[segment];
   }
@@ -51,9 +54,11 @@ function labelFor(segment: string): string {
 export default function DashboardBreadcrumbs({
   rootLabel,
   rootHref,
+  segmentLabels,
 }: {
   rootLabel: string;
   rootHref: string;
+  segmentLabels?: Record<string, string>;
 }) {
   const pathname = usePathname() ?? rootHref;
   const relative = pathname.startsWith(rootHref)
@@ -70,7 +75,7 @@ export default function DashboardBreadcrumbs({
     if (HIDDEN_SEGMENTS.has(segment)) {
       continue;
     }
-    trail.push({ label: labelFor(segment), href: accumulated });
+    trail.push({ label: labelFor(segment, segmentLabels), href: accumulated });
   }
 
   return (
