@@ -90,8 +90,10 @@ Preview- oder Produktionsdatenbank wird vorher abgebrochen.
   Auth, 429, entfernte Veröffentlichungsfelder, kein GET), serverseitiger
   Seiten-Guard `news.create` mit lokalisierten Metadaten, UI-Formular
   (Validierung, Ladezustand, optionale Felder, Vorschau, Bearbeiten,
-  Kopieren/Fallback, Zurücksetzen, Verlassen-Schutz, Vorlagen, englische UI,
-  Labels/Live-Regionen) und i18n-Vollständigkeit aller sieben Sprachen
+  Kopieren/Fallback, Zurücksetzen, Verlassen-Schutz für interne Links sowie
+  Browser-Zurück/-Vorwärts mit Abbruch und Bestätigung ohne doppelte
+  History-Einträge, Vorlagen, englische UI, Labels/Live-Regionen) und
+  i18n-Vollständigkeit aller sieben Sprachen
 
 ### Echte PostgreSQL-Integration
 

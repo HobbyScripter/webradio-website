@@ -511,6 +511,64 @@ describe('NewsAssistantForm – preview, copy, edit and reset', () => {
 });
 
 describe('NewsAssistantForm – unsaved input protection', () => {
+  type NavigationIndexMock = { currentEntry: { index: number } };
+  const ASSISTANT_STATE = { __NA: true, tree: 'assistant' };
+  const NEWS_STATE = { __NA: true, tree: 'news' };
+  const ADMIN_STATE = { __NA: true, tree: 'admin' };
+  const CREATE_STATE = { __NA: true, tree: 'create' };
+  const popstateCleanups: Array<() => void> = [];
+
+  function setLocation(url: string, state: unknown = null): void {
+    window.history.replaceState(state, '', url);
+  }
+
+  function installNavigationIndex(index: number): NavigationIndexMock {
+    const navigation: NavigationIndexMock = { currentEntry: { index } };
+    Object.defineProperty(window, 'navigation', {
+      value: navigation,
+      configurable: true,
+    });
+    return navigation;
+  }
+
+  function traverseTo(
+    navigation: NavigationIndexMock,
+    index: number,
+    url: string,
+    state: unknown,
+  ): PopStateEvent {
+    navigation.currentEntry.index = index;
+    setLocation(url, state);
+    const event = new PopStateEvent('popstate', { state });
+    window.dispatchEvent(event);
+    return event;
+  }
+
+  function installHistoryGoMock(
+    navigation: NavigationIndexMock,
+    restoreUrl: string,
+    restoreState: unknown,
+  ): jest.SpyInstance {
+    return jest.spyOn(window.history, 'go').mockImplementation((delta?: number) => {
+      navigation.currentEntry.index += delta ?? 0;
+      setLocation(restoreUrl, restoreState);
+      window.dispatchEvent(new PopStateEvent('popstate', { state: restoreState }));
+    });
+  }
+
+  function addNextPopstateListener(): jest.Mock {
+    const listener = jest.fn();
+    window.addEventListener('popstate', listener);
+    popstateCleanups.push(() => window.removeEventListener('popstate', listener));
+    return listener;
+  }
+
+  afterEach(() => {
+    for (const cleanup of popstateCleanups.splice(0)) cleanup();
+    Reflect.deleteProperty(window, 'navigation');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('prevents unload while input is dirty and asks before following navigation links', () => {
     renderForm();
 
@@ -533,7 +591,7 @@ describe('NewsAssistantForm – unsaved input protection', () => {
     expect(result).toBe(false);
   });
 
-  it('guards in-app links outside the form and browser history navigation while dirty', () => {
+  it('guards in-app links outside the form without prompting for external links', () => {
     renderForm();
     fireEvent.change(screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel'))), {
       target: { value: 'Entwurf' },
@@ -559,11 +617,219 @@ describe('NewsAssistantForm – unsaved input protection', () => {
     expect(confirmMock).toHaveBeenCalledTimes(1);
     externalLink.remove();
 
+    const allowedLink = document.createElement('a');
+    allowedLink.href = '/admin/news';
+    allowedLink.textContent = 'News';
+    const followed = jest.fn((event: Event) => event.preventDefault());
+    allowedLink.addEventListener('click', followed);
+    document.body.appendChild(allowedLink);
+    confirmMock.mockReturnValueOnce(true);
+    fireEvent.click(allowedLink);
+    expect(confirmMock).toHaveBeenCalledTimes(2);
+    expect(followed).toHaveBeenCalledTimes(1);
+    allowedLink.remove();
+  });
+
+  it('cancels Browser Back without extra history entries and lets the triggered Back through after confirmation', () => {
+    setLocation('/de/admin/news/assistant', ASSISTANT_STATE);
+    const navigation = installNavigationIndex(2);
+    renderForm();
+    const nextRouter = addNextPopstateListener();
     const pushStateSpy = jest.spyOn(window.history, 'pushState');
+    const backSpy = jest.spyOn(window.history, 'back');
+    const forwardSpy = jest.spyOn(window.history, 'forward');
+    const goMock = installHistoryGoMock(
+      navigation,
+      '/de/admin/news/assistant',
+      ASSISTANT_STATE,
+    );
+    const confirmMock = jest.mocked(window.confirm);
+    const topic = screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel')));
+    fireEvent.change(topic, { target: { value: 'Entwurf' } });
+
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(navigation.currentEntry.index).toBe(2);
+
+    // Back across multiple entries (index 2 -> 0) is cancelled and restored.
     confirmMock.mockReturnValueOnce(false);
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    traverseTo(navigation, 0, '/de/admin', ADMIN_STATE);
     expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.leaveConfirm'));
-    expect(pushStateSpy).toHaveBeenCalled();
+    expect(nextRouter).not.toHaveBeenCalled();
+    expect(goMock).toHaveBeenCalledTimes(1);
+    expect(goMock).toHaveBeenCalledWith(2);
+    expect(navigation.currentEntry.index).toBe(2);
+    expect(window.location.pathname).toBe('/de/admin/news/assistant');
+    expect(topic).toHaveValue('Entwurf');
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(forwardSpy).not.toHaveBeenCalled();
+
+    // The same Back is triggered again and confirmed: it propagates unchanged.
+    const timeoutSpy = jest.spyOn(window, 'setTimeout');
+    confirmMock.mockReturnValueOnce(true);
+    traverseTo(navigation, 1, '/de/admin/news', NEWS_STATE);
+    expect(confirmMock).toHaveBeenLastCalledWith(tDe('newsAssistant.form.leaveConfirm'));
+    expect(nextRouter).toHaveBeenCalledTimes(1);
+    expect(nextRouter.mock.calls[0]?.[0]).toMatchObject({ state: NEWS_STATE });
+    expect(goMock).toHaveBeenCalledTimes(1);
+    expect(navigation.currentEntry.index).toBe(1);
+    expect(window.location.pathname).toBe('/de/admin/news');
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(forwardSpy).not.toHaveBeenCalled();
+
+    // A reload triggered by Next.js right after confirmation must not ask again.
+    const unloadWhileConfirmed = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unloadWhileConfirmed);
+    expect(unloadWhileConfirmed.defaultPrevented).toBe(false);
+
+    // After the confirmation window expires without leaving, the guard re-arms.
+    const resetCall = timeoutSpy.mock.calls
+      .filter(([, delay]) => delay === 1000)
+      .pop();
+    expect(resetCall).toBeDefined();
+    act(() => {
+      (resetCall?.[0] as () => void)();
+    });
+    const unloadAfterReset = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unloadAfterReset);
+    expect(unloadAfterReset.defaultPrevented).toBe(true);
+
+    confirmMock.mockReturnValueOnce(false);
+    traverseTo(navigation, 0, '/de/admin', ADMIN_STATE);
+    expect(confirmMock).toHaveBeenCalledTimes(3);
+    expect(nextRouter).toHaveBeenCalledTimes(1);
+    expect(goMock).toHaveBeenCalledTimes(2);
+    expect(goMock).toHaveBeenLastCalledWith(2);
+    expect(window.location.pathname).toBe('/de/admin/news/assistant');
+  });
+
+  it('cancels Browser Forward by restoring its index and confirms Forward without a further jump', () => {
+    setLocation('/de/admin/news/assistant', ASSISTANT_STATE);
+    const navigation = installNavigationIndex(1);
+    renderForm();
+    const nextRouter = addNextPopstateListener();
+    const pushStateSpy = jest.spyOn(window.history, 'pushState');
+    const backSpy = jest.spyOn(window.history, 'back');
+    const forwardSpy = jest.spyOn(window.history, 'forward');
+    const goMock = installHistoryGoMock(
+      navigation,
+      '/de/admin/news/assistant',
+      ASSISTANT_STATE,
+    );
+    const confirmMock = jest.mocked(window.confirm);
+    const topic = screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel')));
+    fireEvent.change(topic, { target: { value: 'Entwurf' } });
+
+    confirmMock.mockReturnValueOnce(false);
+    traverseTo(navigation, 2, '/de/admin/news/create', CREATE_STATE);
+    expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.leaveConfirm'));
+    expect(nextRouter).not.toHaveBeenCalled();
+    expect(goMock).toHaveBeenCalledTimes(1);
+    expect(goMock).toHaveBeenCalledWith(-1);
+    expect(navigation.currentEntry.index).toBe(1);
+    expect(window.location.pathname).toBe('/de/admin/news/assistant');
+    expect(topic).toHaveValue('Entwurf');
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(forwardSpy).not.toHaveBeenCalled();
+
+    confirmMock.mockReturnValueOnce(true);
+    traverseTo(navigation, 2, '/de/admin/news/create', CREATE_STATE);
+    expect(nextRouter).toHaveBeenCalledTimes(1);
+    expect(nextRouter.mock.calls[0]?.[0]).toMatchObject({ state: CREATE_STATE });
+    expect(goMock).toHaveBeenCalledTimes(1);
+    expect(navigation.currentEntry.index).toBe(2);
+    expect(window.location.pathname).toBe('/de/admin/news/create');
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(forwardSpy).not.toHaveBeenCalled();
+  });
+
+  it('ignores same-page hash traversal while dirty and keeps the history index in sync', () => {
+    setLocation('/de/admin/news/assistant', ASSISTANT_STATE);
+    const navigation = installNavigationIndex(2);
+    renderForm();
+    const nextRouter = addNextPopstateListener();
+    const confirmMock = jest.mocked(window.confirm);
+    const topic = screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel')));
+    fireEvent.change(topic, { target: { value: 'Entwurf' } });
+
+    traverseTo(navigation, 3, '/de/admin/news/assistant#prompt', ASSISTANT_STATE);
+    expect(confirmMock).not.toHaveBeenCalled();
+    expect(nextRouter).toHaveBeenCalledTimes(1);
+
+    confirmMock.mockReturnValueOnce(false);
+    const goMock = installHistoryGoMock(
+      navigation,
+      '/de/admin/news/assistant',
+      ASSISTANT_STATE,
+    );
+    traverseTo(navigation, 1, '/de/admin/news', NEWS_STATE);
+    expect(goMock).toHaveBeenCalledWith(2);
+    expect(navigation.currentEntry.index).toBe(3);
+    expect(topic).toHaveValue('Entwurf');
+  });
+
+  it('restores the hash URL and state in the fallback after same-page traversal', () => {
+    const HASH_STATE = { __NA: true, tree: 'assistant', hash: true };
+    setLocation('/de/admin/news/assistant', ASSISTANT_STATE);
+    const navigation = installNavigationIndex(2);
+    renderForm();
+    const nextRouter = addNextPopstateListener();
+    const pushStateSpy = jest.spyOn(window.history, 'pushState');
+    const confirmMock = jest.mocked(window.confirm);
+    const topic = screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel')));
+    fireEvent.change(topic, { target: { value: 'Entwurf' } });
+
+    traverseTo(navigation, 3, '/de/admin/news/assistant#prompt', HASH_STATE);
+    expect(confirmMock).not.toHaveBeenCalled();
+    expect(nextRouter).toHaveBeenCalledTimes(1);
+
+    Reflect.deleteProperty(window, 'navigation');
+    confirmMock.mockReturnValueOnce(false);
+    setLocation('/de/admin/news', NEWS_STATE);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: NEWS_STATE }));
+
+    expect(confirmMock).toHaveBeenCalledTimes(1);
+    expect(nextRouter).toHaveBeenCalledTimes(1);
+    expect(pushStateSpy).toHaveBeenCalledWith(
+      HASH_STATE,
+      '',
+      'http://localhost/de/admin/news/assistant#prompt',
+    );
+    expect(window.location.pathname + window.location.hash).toBe(
+      '/de/admin/news/assistant#prompt',
+    );
+    expect(topic).toHaveValue('Entwurf');
+  });
+
+  it('falls back to restoring the protected URL without history.back when the Navigation API is unavailable', () => {
+    setLocation('/de/admin/news/assistant', ASSISTANT_STATE);
+    renderForm();
+    const nextRouter = addNextPopstateListener();
+    const pushStateSpy = jest.spyOn(window.history, 'pushState');
+    const backSpy = jest.spyOn(window.history, 'back');
+    const forwardSpy = jest.spyOn(window.history, 'forward');
+    const confirmMock = jest.mocked(window.confirm);
+    const topic = screen.getByLabelText(labelRegex(tDe('newsAssistant.form.topicLabel')));
+    fireEvent.change(topic, { target: { value: 'Entwurf' } });
+
+    confirmMock.mockReturnValueOnce(false);
+    setLocation('/de/admin/news', NEWS_STATE);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: NEWS_STATE }));
+
+    expect(confirmMock).toHaveBeenCalledWith(tDe('newsAssistant.form.leaveConfirm'));
+    expect(nextRouter).not.toHaveBeenCalled();
+    expect(pushStateSpy).toHaveBeenCalledWith(
+      ASSISTANT_STATE,
+      '',
+      'http://localhost/de/admin/news/assistant',
+    );
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(forwardSpy).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe('/de/admin/news/assistant');
+    expect(topic).toHaveValue('Entwurf');
   });
 });
 

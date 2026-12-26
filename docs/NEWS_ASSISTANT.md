@@ -1,6 +1,6 @@
 # KI-News-Assistent
 
-Stand: 25. Dezember 2026 · Status: umgesetzt (Prompt-Erstellung, ohne KI-API)
+Stand: 26. Dezember 2026 · Status: umgesetzt (Prompt-Erstellung, ohne KI-API)
 
 ## 1. Zweck
 
@@ -35,8 +35,14 @@ Redaktion.
    News-Editor (`/admin/news/create`) übernehmen. Der Assistent befüllt den
    Editor nicht automatisch und speichert keine News.
 6. Bei ungespeicherten Eingaben fragt die Oberfläche vor dem Verlassen nach –
-   bei Links innerhalb der Verwaltung, bei der Browser-Zurück-Navigation und
-   beim Schließen oder Neuladen des Tabs. Auch das Zurücksetzen, das Laden von
+   bei Links innerhalb der Verwaltung, bei der Browser-Zurück- und
+   Vorwärts-Navigation und beim Schließen oder Neuladen des Tabs. Bei Abbruch
+   bleiben die Eingaben erhalten und der Verlauf wird auf den exakten Eintrag
+   zurückgesetzt; bei Bestätigung wird genau die bereits ausgelöste Navigation
+   zugelassen. Mit der Navigation API (moderne Browser) werden dabei keine
+   zusätzlichen History-Einträge angelegt. Ohne Navigation API stellt ein
+   Fallback die geschützte URL per `pushState` wieder her und kann dabei einen
+   zusätzlichen Verlaufseintrag anlegen. Auch das Zurücksetzen, das Laden von
    Vorlagen und das erneute Generieren über einen bearbeiteten Prompt werden
    bestätigt.
 
@@ -57,6 +63,7 @@ dafür keine Datenbanktabelle und keine Serverübertragung.
 | API | `src/app/api/admin/news/assistant/route.ts` | `POST`, Autorisierung, Same-Origin, Rate-Limit, Validierung, Prompt-Antwort |
 | Seite | `src/app/[locale]/(admin)/admin/news/assistant/page.tsx` | serverseitiger Guard `news.create`, aktive Kategorien, Metadaten |
 | Formular | `src/components/news-assistant/NewsAssistantForm.tsx` | responsive Eingabeoberfläche, Vorschau, Kopieren, Bearbeiten, Vorlagen |
+| Verlassen-Schutz | `src/lib/news-assistant/history-guard.ts`, `src/instrumentation-client.ts` | früh registrierter Popstate-Guard; stellt bei Abbruch den exakten Index wieder her (Fallback ohne Navigation API: `pushState`) und lässt bestätigte Navigationen unverändert an Next.js durch |
 
 Der Prompt ist ein deutsches redaktionelles Arbeitsdokument und enthält in
 dieser Reihenfolge:
@@ -207,13 +214,36 @@ werden separat gewählt und im Prompt vorgegeben.
   Ladezustand, alle optionalen Felder, SEO aus, Zielsprachen, keine
   Kategorien, API-Fehler, Vorschau, Bearbeiten, Kopieren inkl. Fallback und
   Fehler, Zurücksetzen mit Bestätigung, Schutz vor ungespeichertem Verlassen
-  (Links, Browser-Zurück, `beforeunload`), Bestätigung beim Überschreiben eines
-  bearbeiteten Prompts, Vorlagen speichern/laden/löschen/Limit/Speicherfehler, englische UI,
-  Labels und Live-Regionen.
+  (Links, Browser-Zurück und -Vorwärts inklusive mehrerer Verlaufseinträge,
+  Abbruch/Bestätigung, `beforeunload`, Fallback ohne Navigation API),
+  Bestätigung beim Überschreiben eines bearbeiteten Prompts, Vorlagen
+  speichern/laden/löschen/Limit/Speicherfehler, englische UI, Labels und
+  Live-Regionen.
 - `src/i18n/__tests__/news-assistant-messages.test.ts`: jeder im neuen Code
   referenzierte `newsAssistant.*`-Key ist in allen sieben Katalogen
   vorhanden, vollständig und platzhaltergleich; keine hartcodierten deutschen
   Texte im Formular.
+
+### Manuelle Browserprüfung (26. Dezember 2026)
+
+Geprüft im lokalen Chromium (mit Navigation API) gegen den Dev-Server mit
+isolierter Test-Datenbank und SPA-Navigation von `/admin/news` zum Assistenten:
+
+- **Browser-Zurück mit mehreren Verlaufseinträgen:** Bei Abbruch bleibt die
+  Seite mit allen Eingaben erhalten; der Verlauf wird auf den exakten Index
+  zurückgesetzt und die Eintragsliste bleibt unverändert. Bei Bestätigung wird
+  genau der ausgelöste Eintrag angesteuert (kein zusätzlicher Sprung).
+- **Browser-Vorwärts:** Vom Assistenten zum News-Editor mit vorhandenem
+  Vorwärtseintrag; Abbruch stellt Index und Eingaben wieder her, Bestätigung
+  öffnet genau den Vorwärtseintrag.
+- **Interne Links:** „Zurück zur News-Verwaltung“ bleibt bei Abbruch auf der
+  Seite; bei Bestätigung erfolgt die normale Next.js-Navigation.
+- **Verlassen/Reload:** Der `beforeunload`-Schutz ist bei ungespeicherten
+  Eingaben aktiv; ein Navigationsversuch wurde durch den nativen Browserdialog
+  abgebrochen. Der Bestätigungspfad setzt keine zusätzlichen History-Einträge.
+- **Gegenprobe:** Die Eintragsliste (`Navigation API`) und `history.length`
+  blieben über Dirty-Zustand, Abbruch und Wiederholung unverändert; der
+  Popstate-Guard läuft vor dem Next.js-Listener.
 
 ## 11. Geplante spätere Ausbaustufen
 

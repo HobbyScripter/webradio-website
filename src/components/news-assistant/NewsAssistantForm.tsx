@@ -24,6 +24,10 @@ import {
   TrashIcon,
 } from '@/components/ui/icons';
 import {
+  activateNewsAssistantHistoryGuard,
+  isNewsAssistantLeaveConfirmed,
+} from '@/lib/news-assistant/history-guard';
+import {
   NEWS_ASSISTANT_LIMITS,
   NEWS_ASSISTANT_VALIDATION_KEYS,
   defaultNewsAssistantValues,
@@ -318,8 +322,6 @@ export default function NewsAssistantForm({
   const [formAlert, setFormAlert] = useState<FormAlert | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
-  const allowLeaveRef = useRef(false);
-  const historyGuardRef = useRef(false);
 
   const [loading, setLoading] = useState(false);
   const [generatedPrompt, setGeneratedPrompt] = useState<string | null>(null);
@@ -365,7 +367,7 @@ export default function NewsAssistantForm({
   useEffect(() => {
     if (!isDirty) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (allowLeaveRef.current) return;
+      if (isNewsAssistantLeaveConfirmed()) return;
       event.preventDefault();
       event.returnValue = '';
     };
@@ -418,30 +420,10 @@ export default function NewsAssistantForm({
   }, [isDirty, t]);
 
   useEffect(() => {
-    if (!isDirty) {
-      historyGuardRef.current = false;
-      return;
-    }
-    if (!historyGuardRef.current) {
-      historyGuardRef.current = true;
-      window.history.pushState(window.history.state, '', window.location.href);
-    }
-    const guardState = window.history.state;
-    const handlePopState = (event: PopStateEvent) => {
-      if (allowLeaveRef.current) return;
-      if (window.confirm(t('newsAssistant.form.leaveConfirm'))) {
-        allowLeaveRef.current = true;
-        window.history.back();
-        window.setTimeout(() => {
-          allowLeaveRef.current = false;
-        }, 1000);
-      } else {
-        window.history.pushState(guardState, '', window.location.href);
-        event.stopImmediatePropagation();
-      }
-    };
-    window.addEventListener('popstate', handlePopState, true);
-    return () => window.removeEventListener('popstate', handlePopState, true);
+    if (!isDirty) return;
+    return activateNewsAssistantHistoryGuard({
+      confirmLeave: () => window.confirm(t('newsAssistant.form.leaveConfirm')),
+    });
   }, [isDirty, t]);
 
   useEffect(() => {
