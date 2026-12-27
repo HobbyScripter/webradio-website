@@ -71,7 +71,7 @@ const assertPermissionMock = assertPermission as jest.Mock;
 function patchRequest(url: string, body: unknown) {
   return new NextRequest(url, {
     method: 'PATCH',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
     body: JSON.stringify(body),
   });
 }
@@ -79,7 +79,7 @@ function patchRequest(url: string, body: unknown) {
 function postRequest(url: string, body: unknown) {
   return new NextRequest(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
     body: JSON.stringify(body),
   });
 }
@@ -98,6 +98,52 @@ describe('authorization', () => {
     );
     expect((await partnersGET()).status).toBe(401);
     expect((await sourcesGET()).status).toBe(401);
+  });
+
+  it('rejects cookie mutations without an Origin header before session lookup', async () => {
+    const headers = { 'content-type': 'application/json', host: 'localhost' };
+    const raw = (url: string, method: string, body: unknown) =>
+      new NextRequest(url, { method, headers, body: JSON.stringify(body) });
+
+    expect(
+      (
+        await PATCH(
+          raw('http://localhost/api/admin/radio-stations', 'PATCH', {
+            stationId: 's1',
+            action: 'APPROVE',
+          }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await partnersPATCH(
+          raw('http://localhost/api/admin/radio-stations/partners', 'PATCH', {
+            partnerId: 'p1',
+            status: 'ACTIVE',
+          }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await sourcesPOST(
+          raw('http://localhost/api/admin/data-sources', 'POST', { name: 'Quelle' }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await sourcesPATCH(
+          raw('http://localhost/api/admin/data-sources', 'PATCH', { id: 'd1', name: 'Neu' }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(session).not.toHaveBeenCalled();
+    expect(service.moderateStation).not.toHaveBeenCalled();
+    expect(partners.setPartnerStatus).not.toHaveBeenCalled();
+    expect(sources.createSource).not.toHaveBeenCalled();
+    expect(sources.updateSource).not.toHaveBeenCalled();
   });
 
   it('answers 403 for an authenticated non-admin', async () => {

@@ -20,6 +20,7 @@ import {
   revokeDatabaseSession,
   revokeDatabaseSessionById,
   changeUserRole,
+  applyRoleChangeInTransaction,
   hashSessionToken,
   hasRole,
   assertRole,
@@ -34,9 +35,12 @@ import {
 import {
   SYSTEM_ADMIN_BOOTSTRAP_CONFIRM,
   SYSTEM_ADMIN_RECOVERY_CONFIRM,
+  applySystemAdminRecoveryInTransaction,
   recoverSystemAdmin,
 } from '../system-admin';
+import { createTestReauthProof } from '../../test-support/reauth';
 import { db } from '../db';
+import { suspendAccount } from '../account-suspension';
 import {
   cleanupExpiredRateLimits,
   consumeRateLimit,
@@ -194,6 +198,9 @@ beforeAll(async () => {
   // which keeps every message inside `.local-db/outbox/`.
   process.env['EMAIL_DELIVERY_ENABLED'] = 'true';
   // Disposable `_test` database: start from a clean slate.
+  await db.orm.public.DesktopSession.where({}).deleteAll();
+  await db.orm.public.DesktopAuthRequest.where({}).deleteAll();
+  await db.orm.public.DesktopDevice.where({}).deleteAll();
   await db.orm.public.Session.where({}).deleteAll();
   await db.orm.public.AuditLog.where({}).deleteAll();
   await db.orm.public.User.where({}).deleteAll();
@@ -415,6 +422,9 @@ afterAll(async () => {
     await db.orm.public.DeveloperProfile.where({ id: catalogProfileId }).delete();
   }
 
+  await db.orm.public.DesktopSession.where({}).deleteAll();
+  await db.orm.public.DesktopAuthRequest.where({}).deleteAll();
+  await db.orm.public.DesktopDevice.where({}).deleteAll();
   await db.orm.public.Session.where({}).deleteAll();
   await db.orm.public.AuthToken.where({}).deleteAll();
   await db.orm.public.RateLimitBucket.where({}).deleteAll();
@@ -631,6 +641,44 @@ describe('4. Database session lifecycle', () => {
   });
 });
 
+let fixtureCounter = 0;
+
+async function createVerifiedUser(label: string) {
+  fixtureCounter += 1;
+  const created = await registerUser({
+    acceptedTerms: true,
+    acceptedPrivacy: true,
+    email: `${label}_${fixtureCounter}_${RUN}@webradio.test`,
+    password: PASSWORD,
+    confirmPassword: PASSWORD,
+  });
+  await db.orm.public.User.where({ id: created.id }).update({
+    emailVerified: Temporal.Now.instant(),
+  });
+  return { id: created.id, email: created.email };
+}
+
+async function addDesktopFixtures(userId: string) {
+  const stamp = `${RUN}_${fixtureCounter}_${Math.random().toString(36).slice(2, 8)}`;
+  const device = await db.orm.public.DesktopDevice.create({
+    userId,
+    name: `Test Device ${stamp}`,
+    platform: 'win32',
+  });
+  const now = Temporal.Now.instant();
+  const session = await db.orm.public.DesktopSession.create({
+    deviceId: device.id,
+    userId,
+    clientId: 'webradio-desktop',
+    accessTokenHash: `access_${stamp}`,
+    refreshTokenHash: `refresh_${stamp}`,
+    accessTokenExpiresAt: now.add({ hours: 1 }),
+    idleExpiresAt: now.add({ hours: 24 }),
+    absoluteExpiresAt: now.add({ hours: 24 * 7 }),
+  });
+  return { deviceId: device.id, sessionId: session.id };
+}
+
 describe('5. Roles, permissions and admin actions', () => {
   it('reads roles from PostgreSQL, not from the token payload', async () => {
     const developer = await db.orm.public.User.first({ id: developerId });
@@ -662,47 +710,66 @@ describe('5. Roles, permissions and admin actions', () => {
     expect(target?.role).toBe('USER');
   });
 
-  it('keeps ADMIN verification-bound but allows the documented DEVELOPER exception', async () => {
-    const target = await db.orm.public.User.first({ id: regularUserId });
-    expect(target?.emailVerified).toBeNull();
+  it('blocks ADMIN from granting ADMIN and keeps the documented DEVELOPER exception for unverified users', async () => {
+    const unverified = await createVerifiedUser('unverified-developer');
+    await db.orm.public.User.where({ id: unverified.id }).update({ emailVerified: null });
+    const { proof } = await createTestReauthProof(adminId);
 
-    // ADMIN still requires a verified address: that rule did not change.
     await expect(
-      changeUserRole({ actorId: adminId, targetUserId: regularUserId, newRole: 'ADMIN' }),
-    ).rejects.toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+      changeUserRole({
+        actorId: adminId,
+        targetUserId: unverified.id,
+        newRole: 'ADMIN',
+        reauth: proof,
+      }),
+    ).rejects.toMatchObject({ code: 'PRIVILEGED_ROLE' });
 
-    const unchanged = await db.orm.public.User.first({ id: regularUserId });
-    expect(unchanged?.role).toBe('USER');
-
-    // DEVELOPER is the single, documented exception while transactional e-mail
-    // is paused. It is granted only through this central server-side path and
-    // gets its own audit entry.
     const granted = await changeUserRole({
       actorId: adminId,
-      targetUserId: regularUserId,
+      targetUserId: unverified.id,
       newRole: 'DEVELOPER',
+      reauth: proof,
     });
     expect(granted.role).toBe('DEVELOPER');
 
     const exceptionAudit = await db.orm.public.AuditLog.where({
+      userId: adminId,
       action: 'DEVELOPER_GRANTED_UNVERIFIED_EMAIL',
     }).all();
     expect(exceptionAudit).toHaveLength(1);
-    expect(exceptionAudit[0]?.userId).toBe(adminId);
+    expect(JSON.parse(exceptionAudit[0]!.details!)).toMatchObject({
+      targetUserId: unverified.id,
+      actorRole: 'ADMIN',
+    });
+  });
 
-    // Reset to the state the following tests expect.
-    await db.orm.public.User.where({ id: regularUserId }).update({ role: 'USER' });
-    await db.orm.public.AuditLog.where({ action: 'ADMIN_ROLE_CHANGED' }).deleteAll();
-    await db.orm.public.AuditLog.where({
-      action: 'DEVELOPER_GRANTED_UNVERIFIED_EMAIL',
-    }).deleteAll();
+  it('requires a fresh reauthentication proof bound to the acting session for role changes', async () => {
+    const foreign = await createTestReauthProof(developerId);
+    await expect(
+      changeUserRole({
+        actorId: adminId,
+        targetUserId: regularUserId,
+        newRole: 'DEVELOPER',
+      }),
+    ).rejects.toMatchObject({ code: 'REAUTH_REQUIRED' });
+    await expect(
+      changeUserRole({
+        actorId: adminId,
+        targetUserId: regularUserId,
+        newRole: 'DEVELOPER',
+        reauth: foreign.proof,
+      }),
+    ).rejects.toMatchObject({ code: 'REAUTH_REQUIRED' });
+    expect((await db.orm.public.User.first({ id: regularUserId }))?.role).toBe('USER');
   });
 
   it('lets an ADMIN change a role and records an audit log entry', async () => {
+    const { proof } = await createTestReauthProof(adminId);
     const updated = await changeUserRole({
       actorId: adminId,
       targetUserId: regularUserId,
       newRole: 'DEVELOPER',
+      reauth: proof,
       ipAddress: '127.0.0.1',
       userAgent: 'jest',
     });
@@ -716,14 +783,89 @@ describe('5. Roles, permissions and admin actions', () => {
     const audits = await db.orm.public.AuditLog.where({
       action: 'ADMIN_ROLE_CHANGED',
     }).all();
-    expect(audits).toHaveLength(1);
-    expect(audits[0]?.userId).toBe(adminId);
-    expect(JSON.parse(audits[0]!.details!)).toEqual({
+    const targetAudits = audits.filter((audit) => {
+      const details = JSON.parse(audit.details ?? '{}');
+      return details.targetUserId === regularUserId;
+    });
+    expect(targetAudits).toHaveLength(1);
+    expect(targetAudits[0]?.userId).toBe(adminId);
+    expect(JSON.parse(targetAudits[0]!.details!)).toMatchObject({
       targetUserId: regularUserId,
       actorRole: 'ADMIN',
       previousRole: 'USER',
       newRole: 'DEVELOPER',
+      reauthVerified: true,
+      sessionsRevoked: 0,
     });
+  });
+
+  it('revokes every database session and desktop session of the target in the same transaction', async () => {
+    const target = await createVerifiedUser('role-revoke-target');
+    const dbSession = await createDatabaseSession(target.id);
+    const desktop = await addDesktopFixtures(target.id);
+    const { proof } = await createTestReauthProof(adminId);
+
+    const updated = await changeUserRole({
+      actorId: adminId,
+      targetUserId: target.id,
+      newRole: 'DEVELOPER',
+      reauth: proof,
+    });
+    expect(updated.role).toBe('DEVELOPER');
+
+    expect(await validateDatabaseSession(dbSession.token)).toBeNull();
+    const desktopSession = await db.orm.public.DesktopSession.first({ id: desktop.sessionId });
+    expect(desktopSession?.revokedAt).not.toBeNull();
+    expect(desktopSession?.revokedReason).toBe('role_changed');
+    const desktopDevice = await db.orm.public.DesktopDevice.first({ id: desktop.deviceId });
+    expect(desktopDevice?.revokedAt).not.toBeNull();
+    expect(desktopDevice?.revokedReason).toBe('role_changed');
+
+    const audit = await db.orm.public.AuditLog.where({
+      userId: adminId,
+      action: 'ADMIN_ROLE_CHANGED',
+    }).all();
+    const latest = audit[audit.length - 1]!;
+    expect(JSON.parse(latest.details!)).toMatchObject({
+      targetUserId: target.id,
+      sessionsRevoked: 1,
+      desktopSessionsRevoked: 1,
+      desktopDevicesRevoked: 1,
+      reauthVerified: true,
+    });
+  });
+
+  it('rolls back role change, revocation and audit together when a late error occurs', async () => {
+    const target = await createVerifiedUser('role-rollback-target');
+    const dbSession = await createDatabaseSession(target.id);
+    const desktop = await addDesktopFixtures(target.id);
+    const { proof } = await createTestReauthProof(adminId);
+    const auditBefore = await db.orm.public.AuditLog.where({
+      action: 'ADMIN_ROLE_CHANGED',
+    }).all();
+
+    await expect(
+      db.transaction(async (tx) => {
+        await applyRoleChangeInTransaction(tx, {
+          actorId: adminId,
+          targetUserId: target.id,
+          newRole: 'DEVELOPER',
+          reauth: proof,
+        });
+        throw new Error('forced rollback after role change');
+      }),
+    ).rejects.toThrow('forced rollback after role change');
+
+    expect((await db.orm.public.User.first({ id: target.id }))?.role).toBe('USER');
+    expect(await validateDatabaseSession(dbSession.token)).not.toBeNull();
+    const desktopSession = await db.orm.public.DesktopSession.first({ id: desktop.sessionId });
+    expect(desktopSession?.revokedAt).toBeNull();
+    const desktopDevice = await db.orm.public.DesktopDevice.first({ id: desktop.deviceId });
+    expect(desktopDevice?.revokedAt).toBeNull();
+    const auditAfter = await db.orm.public.AuditLog.where({
+      action: 'ADMIN_ROLE_CHANGED',
+    }).all();
+    expect(auditAfter).toHaveLength(auditBefore.length);
   });
 
   it('blocks self-demotion of an administrator', async () => {
@@ -758,10 +900,10 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
     expect(await countSystemAdmins()).toBe(0);
   });
 
-  it('promotes an existing, verified account through the CLI', async () => {
+  it('promotes an existing, verified account through the CLI and revokes its stale sessions', async () => {
     const candidate = await registerUser({
-        acceptedTerms: true,
-        acceptedPrivacy: true,
+      acceptedTerms: true,
+      acceptedPrivacy: true,
       email: `promote_${RUN}@webradio.test`,
       password: SYSTEM_ADMIN_PASSWORD,
       confirmPassword: SYSTEM_ADMIN_PASSWORD,
@@ -770,6 +912,8 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
     await db.orm.public.User.where({ id: promotedId }).update({
       emailVerified: Temporal.Now.instant(),
     });
+    const dbSession = await createDatabaseSession(promotedId);
+    const desktop = await addDesktopFixtures(promotedId);
 
     const result = await runSystemAdminBootstrap({
       SYSTEM_ADMIN_BOOTSTRAP_CONFIRM,
@@ -780,6 +924,12 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
     expect(result.code).toBe(0);
     const promoted = await db.orm.public.User.first({ id: promotedId });
     expect(promoted?.role).toBe('SYSTEM_ADMIN');
+    expect(await validateDatabaseSession(dbSession.token)).toBeNull();
+    const desktopSession = await db.orm.public.DesktopSession.first({ id: desktop.sessionId });
+    expect(desktopSession?.revokedAt).not.toBeNull();
+    expect(desktopSession?.revokedReason).toBe('system_admin_bootstrapped');
+    const desktopDevice = await db.orm.public.DesktopDevice.first({ id: desktop.deviceId });
+    expect(desktopDevice?.revokedReason).toBe('system_admin_bootstrapped');
 
     const audit = await db.orm.public.AuditLog.where({
       userId: promotedId,
@@ -790,6 +940,9 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
       method: 'promoted-existing',
       previousRole: 'USER',
       promotedExistingUser: true,
+      sessionsRevoked: 1,
+      desktopSessionsRevoked: 1,
+      desktopDevicesRevoked: 1,
     });
 
     // Reset the fixture to exercise the create path below; this is direct test
@@ -844,11 +997,47 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
     expect(await validateDatabaseSession(session.token)).toBeNull();
   });
 
-  it('requires the recovery confirmation and only adds an account', async () => {
+  it('lets a SYSTEM_ADMIN manage ADMIN accounts while normal ADMIN cannot touch SYSTEM_ADMIN', async () => {
+    const target = await createVerifiedUser('sysadmin-managed-admin');
+    const systemProof = (await createTestReauthProof(systemAdminId)).proof;
+    const adminProof = (await createTestReauthProof(adminId)).proof;
+
+    const promoted = await changeUserRole({
+      actorId: systemAdminId,
+      targetUserId: target.id,
+      newRole: 'ADMIN',
+      reauth: systemProof,
+    });
+    expect(promoted.role).toBe('ADMIN');
+    expect((await db.orm.public.User.first({ id: target.id }))?.role).toBe('ADMIN');
+
+    // ADMIN cannot touch a SYSTEM_ADMIN account, neither role nor suspension.
+    await expect(
+      changeUserRole({
+        actorId: adminId,
+        targetUserId: systemAdminId,
+        newRole: 'ADMIN',
+        reauth: adminProof,
+      }),
+    ).rejects.toMatchObject({ code: 'SYSTEM_ADMIN_IMMUTABLE' });
+    expect((await db.orm.public.User.first({ id: systemAdminId }))?.role).toBe('SYSTEM_ADMIN');
+
+    const demoted = await changeUserRole({
+      actorId: systemAdminId,
+      targetUserId: target.id,
+      newRole: 'USER',
+      reauth: systemProof,
+    });
+    expect(demoted.role).toBe('USER');
+    expect((await db.orm.public.User.first({ id: target.id }))?.role).toBe('USER');
+  });
+
+  it('requires the recovery confirmation and transfers control atomically with all sessions revoked', async () => {
+    const RECOVERY_EMAIL = `recovery_${RUN}@webradio.test`;
     const second = await registerUser({
-        acceptedTerms: true,
-        acceptedPrivacy: true,
-      email: `recovery_${RUN}@webradio.test`,
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      email: RECOVERY_EMAIL,
       password: SYSTEM_ADMIN_PASSWORD,
       confirmPassword: SYSTEM_ADMIN_PASSWORD,
     });
@@ -857,97 +1046,249 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
       emailVerified: Temporal.Now.instant(),
     });
 
-    await expect(
-      recoverSystemAdmin({
+    const sourceDbSession = await createDatabaseSession(systemAdminId);
+    const targetDbSession = await createDatabaseSession(secondSystemAdminId);
+    const sourceDesktop = await addDesktopFixtures(systemAdminId);
+    const targetDesktop = await addDesktopFixtures(secondSystemAdminId);
+
+    const wrongPhrase = 'WRONG_PHRASE_NEVER_IN_ERRORS_9f3a';
+    let errorMessage = '';
+    try {
+      await recoverSystemAdmin({
+        fromUserId: systemAdminId,
+        fromEmail: SYSTEM_ADMIN_EMAIL,
         targetUserId: secondSystemAdminId,
-        targetEmail: second.email,
-        confirmation: 'WRONG',
-      }),
-    ).rejects.toMatchObject({ code: 'INVALID_CONFIRMATION' });
+        targetEmail: RECOVERY_EMAIL,
+        confirmation: wrongPhrase,
+      });
+    } catch (error) {
+      errorMessage = (error as Error).message;
+      expect(error).toMatchObject({ code: 'INVALID_CONFIRMATION' });
+    }
+    expect(errorMessage).not.toBe('');
+    expect(errorMessage).not.toContain(wrongPhrase);
+    expect(errorMessage).not.toContain(SYSTEM_ADMIN_RECOVERY_CONFIRM);
+    expect(await countSystemAdmins()).toBe(1);
+    expect((await db.orm.public.User.first({ id: systemAdminId }))?.role).toBe('SYSTEM_ADMIN');
+    expect(await validateDatabaseSession(sourceDbSession.token)).not.toBeNull();
+    expect(await validateDatabaseSession(targetDbSession.token)).not.toBeNull();
 
     const recovered = await recoverSystemAdmin({
+      fromUserId: systemAdminId,
+      fromEmail: SYSTEM_ADMIN_EMAIL,
       targetUserId: secondSystemAdminId,
-      targetEmail: second.email,
+      targetEmail: RECOVERY_EMAIL,
+      demoteTo: 'ADMIN',
       confirmation: SYSTEM_ADMIN_RECOVERY_CONFIRM,
     });
-    expect(recovered.alreadySystemAdmin).toBe(false);
-    expect(await countSystemAdmins()).toBe(2);
 
-    const audit = await db.orm.public.AuditLog.where({
+    expect(recovered.from).toMatchObject({
+      id: systemAdminId,
+      previousRole: 'SYSTEM_ADMIN',
+      newRole: 'ADMIN',
+    });
+    expect(recovered.to).toMatchObject({
+      id: secondSystemAdminId,
+      previousRole: 'USER',
+      newRole: 'SYSTEM_ADMIN',
+    });
+    expect(recovered.revoked.fromSessionsRevoked).toBeGreaterThanOrEqual(1);
+    expect(recovered.revoked.targetSessionsRevoked).toBeGreaterThanOrEqual(1);
+    expect(recovered.revoked.fromDesktopSessionsRevoked).toBe(1);
+    expect(recovered.revoked.targetDesktopSessionsRevoked).toBe(1);
+    expect(recovered.revoked.fromDesktopDevicesRevoked).toBe(1);
+    expect(recovered.revoked.targetDesktopDevicesRevoked).toBe(1);
+
+    expect(await countSystemAdmins()).toBe(1);
+    expect((await db.orm.public.User.first({ id: systemAdminId }))?.role).toBe('ADMIN');
+    expect((await db.orm.public.User.first({ id: secondSystemAdminId }))?.role).toBe(
+      'SYSTEM_ADMIN',
+    );
+    expect(await validateDatabaseSession(sourceDbSession.token)).toBeNull();
+    expect(await validateDatabaseSession(targetDbSession.token)).toBeNull();
+
+    for (const fixture of [sourceDesktop, targetDesktop]) {
+      const desktopSession = await db.orm.public.DesktopSession.first({ id: fixture.sessionId });
+      expect(desktopSession?.revokedAt).not.toBeNull();
+      expect(desktopSession?.revokedReason).toBe('system_admin_recovery');
+      const desktopDevice = await db.orm.public.DesktopDevice.first({ id: fixture.deviceId });
+      expect(desktopDevice?.revokedAt).not.toBeNull();
+      expect(desktopDevice?.revokedReason).toBe('system_admin_recovery');
+    }
+
+    const demotedAudit = await db.orm.public.AuditLog.where({
+      userId: systemAdminId,
+      action: 'SYSTEM_ADMIN_RECOVERY_DEMOTED',
+    }).all();
+    expect(demotedAudit).toHaveLength(1);
+    expect(demotedAudit[0]!.details ?? '').not.toContain(SYSTEM_ADMIN_RECOVERY_CONFIRM);
+    expect(JSON.parse(demotedAudit[0]!.details!)).toMatchObject({
+      trigger: 'recovery_transfer',
+      operatorSupplied: true,
+      targetUserId: systemAdminId,
+      previousRole: 'SYSTEM_ADMIN',
+      newRole: 'ADMIN',
+      replacedByUserId: secondSystemAdminId,
+    });
+
+    const recoveredAudit = await db.orm.public.AuditLog.where({
       userId: secondSystemAdminId,
       action: 'SYSTEM_ADMIN_RECOVERED',
     }).all();
-    expect(audit).toHaveLength(1);
-  });
-
-  it('blocks a normal ADMIN from touching a SYSTEM_ADMIN account', async () => {
-    await expect(
-      changeUserRole({
-        actorId: adminId,
-        targetUserId: systemAdminId,
-        newRole: 'ADMIN',
-      }),
-    ).rejects.toThrow(ForbiddenError);
-
-    const unchanged = await db.orm.public.User.first({ id: systemAdminId });
-    expect(unchanged?.role).toBe('SYSTEM_ADMIN');
-  });
-
-  it('lets one SYSTEM_ADMIN demote another but protects the last one', async () => {
-    const demoted = await changeUserRole({
-      actorId: systemAdminId,
+    expect(recoveredAudit).toHaveLength(1);
+    expect(recoveredAudit[0]!.details ?? '').not.toContain(SYSTEM_ADMIN_RECOVERY_CONFIRM);
+    expect(JSON.parse(recoveredAudit[0]!.details!)).toMatchObject({
+      trigger: 'recovery_transfer',
+      operatorSupplied: true,
       targetUserId: secondSystemAdminId,
-      newRole: 'ADMIN',
+      previousRole: 'USER',
+      newRole: 'SYSTEM_ADMIN',
+      demotedFromUserId: systemAdminId,
     });
-    expect(demoted.previousRole).toBe('SYSTEM_ADMIN');
-    expect(demoted.role).toBe('ADMIN');
-    expect(await countSystemAdmins()).toBe(1);
+  });
+
+  it('rolls back the whole recovery transfer when a late error occurs', async () => {
+    const activeSystemAdminId = secondSystemAdminId;
+    const target = await createVerifiedUser('recovery-rollback-target');
+    const targetDbSession = await createDatabaseSession(target.id);
+    const targetDesktop = await addDesktopFixtures(target.id);
 
     await expect(
-      changeUserRole({
-        actorId: systemAdminId,
-        targetUserId: systemAdminId,
-        newRole: 'ADMIN',
+      db.transaction(async (tx) => {
+        await applySystemAdminRecoveryInTransaction(tx, {
+          fromUserId: activeSystemAdminId,
+          fromEmail: `recovery_${RUN}@webradio.test`,
+          targetUserId: target.id,
+          targetEmail: target.email,
+          demoteTo: 'USER',
+        });
+        throw new Error('forced rollback after recovery transfer');
       }),
-    ).rejects.toMatchObject({ code: SELF_DEMOTION_CODE });
+    ).rejects.toThrow('forced rollback after recovery transfer');
 
-    const remaining = await db.orm.public.User.first({ id: systemAdminId });
-    expect(remaining?.role).toBe('SYSTEM_ADMIN');
     expect(await countSystemAdmins()).toBe(1);
+    expect((await db.orm.public.User.first({ id: activeSystemAdminId }))?.role).toBe(
+      'SYSTEM_ADMIN',
+    );
+    expect((await db.orm.public.User.first({ id: target.id }))?.role).toBe('USER');
+    expect(await validateDatabaseSession(targetDbSession.token)).not.toBeNull();
+    const desktopSession = await db.orm.public.DesktopSession.first({
+      id: targetDesktop.sessionId,
+    });
+    expect(desktopSession?.revokedAt).toBeNull();
+    const audits = await db.orm.public.AuditLog.where({
+      userId: target.id,
+      action: 'SYSTEM_ADMIN_RECOVERED',
+    }).all();
+    expect(audits).toHaveLength(0);
   });
 
-  it('serialises reciprocal role changes and never leaves zero SYSTEM_ADMINs', async () => {
-    await recoverSystemAdmin({
-      targetUserId: secondSystemAdminId,
-      targetEmail: `recovery_${RUN}@webradio.test`,
-      confirmation: SYSTEM_ADMIN_RECOVERY_CONFIRM,
-    });
+  it('allows multiple SYSTEM_ADMIN accounts and serialises concurrent recovery transfers', async () => {
+    const multiSys = await createVerifiedUser('multi-system-admin');
+    await db.orm.public.User.where({ id: multiSys.id }).update({ role: 'SYSTEM_ADMIN' });
     expect(await countSystemAdmins()).toBe(2);
 
+    const targetA = await createVerifiedUser('recovery-race-a');
+    const targetB = await createVerifiedUser('recovery-race-b');
+    const sourceSession = await createDatabaseSession(secondSystemAdminId);
+
     const results = await Promise.allSettled([
-      changeUserRole({
-        actorId: systemAdminId,
-        targetUserId: secondSystemAdminId,
-        newRole: 'ADMIN',
+      recoverSystemAdmin({
+        fromUserId: secondSystemAdminId,
+        fromEmail: `recovery_${RUN}@webradio.test`,
+        targetUserId: targetA.id,
+        targetEmail: targetA.email,
+        demoteTo: 'USER',
+        confirmation: SYSTEM_ADMIN_RECOVERY_CONFIRM,
       }),
-      changeUserRole({
-        actorId: secondSystemAdminId,
-        targetUserId: systemAdminId,
-        newRole: 'ADMIN',
+      recoverSystemAdmin({
+        fromUserId: secondSystemAdminId,
+        fromEmail: `recovery_${RUN}@webradio.test`,
+        targetUserId: targetB.id,
+        targetEmail: targetB.email,
+        demoteTo: 'USER',
+        confirmation: SYSTEM_ADMIN_RECOVERY_CONFIRM,
       }),
     ]);
 
-    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
-    expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
-    expect(await countSystemAdmins()).toBe(1);
+    const fulfilled = results.filter((result) => result.status === 'fulfilled');
+    const rejected = results.filter((result) => result.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({
+      code: 'SOURCE_NOT_SYSTEM_ADMIN',
+    });
+
+    // One source is demoted, one target is promoted, the independent second
+    // SYSTEM_ADMIN remains untouched: the total never drops or grows.
+    expect(await countSystemAdmins()).toBe(2);
+    expect((await db.orm.public.User.first({ id: secondSystemAdminId }))?.role).toBe('USER');
+    expect((await db.orm.public.User.first({ id: multiSys.id }))?.role).toBe('SYSTEM_ADMIN');
+    expect(await validateDatabaseSession(sourceSession.token)).toBeNull();
+    const roles = [
+      (await db.orm.public.User.first({ id: targetA.id }))?.role,
+      (await db.orm.public.User.first({ id: targetB.id }))?.role,
+    ].sort();
+    expect(roles).toEqual(['SYSTEM_ADMIN', 'USER']);
+    const audits = await db.orm.public.AuditLog.where({
+      action: 'SYSTEM_ADMIN_RECOVERED',
+    }).all();
+    const raceAudits = audits.filter(
+      (audit) => audit.userId === targetA.id || audit.userId === targetB.id,
+    );
+    expect(raceAudits).toHaveLength(1);
+  });
+
+  it('still allows suspending one SYSTEM_ADMIN when another remains and protects the last', async () => {
+    const systemAdmins = (await db.orm.public.User.where({ role: 'SYSTEM_ADMIN' }).all()).filter(
+      (user) => user.status === 'ACTIVE',
+    );
+    expect(systemAdmins.length).toBe(2);
+    const actor = systemAdmins[0]!;
+    const target = systemAdmins[1]!;
+
+    const suspended = await suspendAccount({
+      actorId: actor.id,
+      targetUserId: target.id,
+      reason: 'Sperre eines von zwei Systemadministratoren.',
+    });
+    expect(suspended.id).toBe(target.id);
+    expect((await db.orm.public.User.first({ id: target.id }))?.status).toBe('SUSPENDED');
+    expect(await countSystemAdmins()).toBe(2);
+
+    const remaining = await db.orm.public.User.where({ role: 'SYSTEM_ADMIN' }).all();
+    const active = remaining.filter((user) => user.status === 'ACTIVE');
+    expect(active).toHaveLength(1);
+    expect(active[0]!.id).toBe(actor.id);
+
+    // The last active SYSTEM_ADMIN cannot be changed or suspended by an ADMIN.
+    const { proof } = await createTestReauthProof(adminId);
+    await expect(
+      changeUserRole({
+        actorId: adminId,
+        targetUserId: actor.id,
+        newRole: 'ADMIN',
+        reauth: proof,
+      }),
+    ).rejects.toMatchObject({ code: 'SYSTEM_ADMIN_IMMUTABLE' });
+    await expect(
+      suspendAccount({
+        actorId: adminId,
+        targetUserId: actor.id,
+        reason: 'ADMIN versucht letzten Systemadmin zu sperren.',
+      }),
+    ).rejects.toMatchObject({ code: 'PRIVILEGED_TARGET' });
+    expect((await db.orm.public.User.first({ id: actor.id }))?.status).toBe('ACTIVE');
   });
 
   it('serialises two concurrent bootstraps so only one SYSTEM_ADMIN is created', async () => {
     // Test-fixture reset on the disposable database: remove the highest role
     // directly so the next bootstrap starts from zero SYSTEM_ADMINs. This is
     // not an application operation and never runs outside `_test`.
-    await db.orm.public.User.where({ id: systemAdminId }).update({ role: 'ADMIN' });
-    await db.orm.public.User.where({ id: secondSystemAdminId }).update({ role: 'ADMIN' });
+    const existing = await db.orm.public.User.where({ role: 'SYSTEM_ADMIN' }).all();
+    for (const user of existing) {
+      await db.orm.public.User.where({ id: user.id }).update({ role: 'ADMIN' });
+    }
     expect(await countSystemAdmins()).toBe(0);
 
     const results = await Promise.all([

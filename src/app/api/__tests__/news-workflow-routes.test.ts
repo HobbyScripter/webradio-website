@@ -134,7 +134,7 @@ function params(id: string) {
 function jsonRequest(path: string, method: string, body: unknown): Request {
   return new Request(`http://localhost${path}`, {
     method,
-    headers: { 'content-type': 'application/json', host: 'localhost' },
+    headers: { origin: 'http://localhost:3000',  'content-type': 'application/json', host: 'localhost'  },
     body: JSON.stringify(body),
   });
 }

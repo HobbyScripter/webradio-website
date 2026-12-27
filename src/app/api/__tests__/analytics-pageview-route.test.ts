@@ -28,7 +28,7 @@ function request(
     method: 'POST',
     headers: {
       host: 'localhost',
-      origin: 'http://localhost',
+      origin: 'http://localhost:3000',
       'content-type': 'application/json',
       ...(options.headers ?? {}),
     },
@@ -65,7 +65,7 @@ describe('POST /api/analytics/pageview', () => {
 
   it('does not count bots', async () => {
     const response = await POST(
-      request({ path: '/' }, { headers: { 'user-agent': 'Googlebot/2.1' } }),
+      request({ path: '/' }, { headers: { origin: 'http://localhost:3000',  'user-agent': 'Googlebot/2.1'  } }),
     );
 
     expect(response.status).toBe(204);

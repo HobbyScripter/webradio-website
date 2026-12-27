@@ -98,7 +98,7 @@ function jsonRequest(path: string, body: unknown, headers: Record<string, string
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      origin: 'http://localhost',
+      origin: 'http://localhost:3000',
       host: 'localhost',
       ...headers,
     },
@@ -111,7 +111,7 @@ beforeEach(() => {
   mockRequireUser.mockResolvedValue(USER);
   mockLimits.mockResolvedValue(null);
   mockReauth.mockResolvedValue({ valid: false, reason: 'missing' });
-  process.env.NEXTAUTH_URL = 'http://localhost';
+  process.env.NEXTAUTH_URL = 'http://localhost:3000';
 });
 
 describe('POST /api/account/desktop/authorize', () => {
@@ -125,6 +125,19 @@ describe('POST /api/account/desktop/authorize', () => {
     );
     expect(response.status).toBe(403);
     expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(mockDecide).not.toHaveBeenCalled();
+  });
+
+  it('rejects a request without an Origin header before touching session or service', async () => {
+    const response = await authorizePost(
+      new Request('http://localhost/api/account/desktop/authorize', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', host: 'localhost' },
+        body: JSON.stringify({ requestId: 'r1', state: 's', decision: 'approve' }),
+      }) as never,
+    );
+    expect(response.status).toBe(403);
+    expect(mockRequireUser).not.toHaveBeenCalled();
     expect(mockDecide).not.toHaveBeenCalled();
   });
 
@@ -214,12 +227,24 @@ describe('desktop device management routes', () => {
     expect(mockList).toHaveBeenCalledWith(USER.id);
   });
 
+  it('rejects device deletion without an Origin header', async () => {
+    const response = await deviceDelete(
+      new Request('http://localhost/api/account/desktop/devices/foreign', {
+        method: 'DELETE',
+        headers: { host: 'localhost' },
+      }),
+      { params: Promise.resolve({ deviceId: 'foreign' }) },
+    );
+    expect(response.status).toBe(403);
+    expect(mockRevoke).not.toHaveBeenCalled();
+  });
+
   it('returns 404 for a foreign device without leaking details', async () => {
     mockRevoke.mockRejectedValue(new AuthError('Gerät nicht gefunden.', 404, 'not_found'));
     const response = await deviceDelete(
       new Request('http://localhost/api/account/desktop/devices/foreign', {
         method: 'DELETE',
-        headers: { origin: 'http://localhost', host: 'localhost' },
+        headers: { origin: 'http://localhost:3000', host: 'localhost' },
       }),
       { params: Promise.resolve({ deviceId: 'foreign' }) },
     );
@@ -243,7 +268,7 @@ describe('OAuth token endpoint input handling', () => {
     const wrongType = await tokenPost(
       new Request('http://localhost/api/v1/desktop/token', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { origin: 'http://localhost:3000',  'content-type': 'application/json'  },
         body: '{}',
       }),
     );
@@ -253,7 +278,7 @@ describe('OAuth token endpoint input handling', () => {
     const duplicate = await tokenPost(
       new Request('http://localhost/api/v1/desktop/token', {
         method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        headers: { origin: 'http://localhost:3000',  'content-type': 'application/x-www-form-urlencoded'  },
         body: 'grant_type=authorization_code&grant_type=refresh_token',
       }),
     );
@@ -263,7 +288,7 @@ describe('OAuth token endpoint input handling', () => {
     const unsupported = await tokenPost(
       new Request('http://localhost/api/v1/desktop/token', {
         method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        headers: { origin: 'http://localhost:3000',  'content-type': 'application/x-www-form-urlencoded'  },
         body: 'grant_type=password&client_id=webradio-desktop',
       }),
     );
@@ -276,7 +301,7 @@ describe('OAuth token endpoint input handling', () => {
     const response = await revokePost(
       new Request('http://localhost/api/v1/desktop/revoke', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { origin: 'http://localhost:3000',  'content-type': 'application/json'  },
         body: JSON.stringify({ token: 'not-a-token' }),
       }),
     );

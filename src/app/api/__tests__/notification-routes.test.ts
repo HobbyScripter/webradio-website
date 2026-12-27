@@ -206,11 +206,23 @@ describe('unread counter and read mutations', () => {
     expect(mockReadAll).not.toHaveBeenCalled();
   });
 
+  it('rejects a mutation without an Origin header before touching the session', async () => {
+    const response = await readAllRoute(
+      new NextRequest('http://localhost/api/account/notifications/read-all', {
+        method: 'POST',
+        headers: { host: 'localhost' },
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(mockRequireUser).not.toHaveBeenCalled();
+    expect(mockReadAll).not.toHaveBeenCalled();
+  });
+
   it('returns the rate limit response when the limiter blocks', async () => {
     mockEnforce.mockResolvedValue(
       new Response(JSON.stringify({ error: 'RATE_LIMITED' }), {
         status: 429,
-        headers: { 'content-type': 'application/json' },
+        headers: { origin: 'http://localhost:3000',  'content-type': 'application/json'  },
       }) as never,
     );
     const response = await readAllRoute(

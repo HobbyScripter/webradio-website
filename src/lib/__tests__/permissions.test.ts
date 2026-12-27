@@ -6,10 +6,16 @@ import {
   PERMISSION_DEFINITIONS,
   PERMISSION_KEYS,
   PERMISSION_MODULES,
+  ROLE_ALLOWED_PERMISSIONS,
+  SYSTEM_ADMIN_ONLY_PERMISSIONS,
+  canActorChangeRolePermission,
+  canActorManageUserPermission,
   canActorModifyPermission,
   getPermissionDefinition,
   hasPermissionKey,
+  isPermissionAllowedForRole,
   isPermissionKey,
+  isSystemAdminOnlyPermission,
   isProtectedPermission,
   resolveEffectivePermissions,
 } from '../permissions';
@@ -32,8 +38,15 @@ describe('permission catalog', () => {
   });
 
   it('keeps every existing role capability through default bundles', () => {
-    // ADMIN keeps every catalog permission, DEVELOPER keeps its portal rights.
-    expect(DEFAULT_ROLE_PERMISSIONS.ADMIN).toEqual(PERMISSION_KEYS);
+    // ADMIN keeps every non-exclusive catalog permission.
+    expect(DEFAULT_ROLE_PERMISSIONS.ADMIN).toEqual(
+      PERMISSION_KEYS.filter((key) => !isSystemAdminOnlyPermission(key)),
+    );
+    for (const key of SYSTEM_ADMIN_ONLY_PERMISSIONS) {
+      expect(DEFAULT_ROLE_PERMISSIONS.ADMIN).not.toContain(key);
+    }
+    // system.audit.view stays available for ADMIN (read-only audit access).
+    expect(DEFAULT_ROLE_PERMISSIONS.ADMIN).toContain('system.audit.view');
     expect(DEFAULT_ROLE_PERMISSIONS.DEVELOPER).toEqual(
       expect.arrayContaining(['developer.view', 'developer.manage', 'developer.publish', 'store.view']),
     );
@@ -77,14 +90,55 @@ describe('resolveEffectivePermissions', () => {
   it('merges role bundle and active GRANT overrides', () => {
     const effective = resolveEffectivePermissions({
       role: 'USER',
-      rolePermissions: ['users.view'],
+      rolePermissions: ['news.view', 'users.view'],
       overrides: [
-        { key: 'news.view', effect: 'GRANT' },
-        { key: 'store.view', effect: 'GRANT', expiresAt: null },
+        { key: 'store.view', effect: 'GRANT' },
+        { key: 'users.manage', effect: 'GRANT', expiresAt: null },
       ],
       now: { epochMilliseconds: 1_000 },
     });
-    expect([...effective].sort()).toEqual(['news.view', 'store.view', 'users.view']);
+    expect([...effective].sort()).toEqual(['news.view', 'store.view']);
+    expect(hasPermissionKey(effective, 'users.view')).toBe(false);
+    expect(hasPermissionKey(effective, 'users.manage')).toBe(false);
+  });
+
+  it('filters forbidden legacy rows and overrides for USER and DEVELOPER', () => {
+    const user = resolveEffectivePermissions({
+      role: 'USER',
+      rolePermissions: ['users.view', 'roles.manage', 'system.audit.view', 'news.view'],
+      overrides: [
+        { key: 'users.suspend', effect: 'GRANT' },
+        { key: 'system.settings.manage', effect: 'GRANT' },
+        { key: 'heartbeat.manage', effect: 'GRANT' },
+      ],
+      now: { epochMilliseconds: 1_000 },
+    });
+    expect([...user]).toEqual(['news.view']);
+
+    const developer = resolveEffectivePermissions({
+      role: 'DEVELOPER',
+      rolePermissions: ['developer.view', 'analytics.view', 'roles.assign', 'moderation.decide'],
+      overrides: [{ key: 'discord.bot.manage', effect: 'GRANT' }],
+      now: { epochMilliseconds: 1_000 },
+    });
+    expect([...developer].sort()).toEqual(['developer.view']);
+  });
+
+  it('never gives ADMIN a SYSTEM_ADMIN-exclusive permission through bundle or override', () => {
+    const effective = resolveEffectivePermissions({
+      role: 'ADMIN',
+      rolePermissions: ['roles.manage', 'system.settings.manage', 'heartbeat.manage', 'discord.bot.manage', 'users.view', 'system.audit.view'],
+      overrides: [
+        { key: 'roles.manage', effect: 'GRANT' },
+        { key: 'heartbeat.manage', effect: 'GRANT' },
+      ],
+      now: { epochMilliseconds: 1_000 },
+    });
+    for (const key of SYSTEM_ADMIN_ONLY_PERMISSIONS) {
+      expect(hasPermissionKey(effective, key)).toBe(false);
+    }
+    expect(hasPermissionKey(effective, 'users.view')).toBe(true);
+    expect(hasPermissionKey(effective, 'system.audit.view')).toBe(true);
   });
 
   it('lets DENY win over role bundle and GRANT', () => {
@@ -134,5 +188,57 @@ describe('canActorModifyPermission', () => {
     expect(canActorModifyPermission('ADMIN', 'users.view')).toBe(true);
     expect(canActorModifyPermission('SYSTEM_ADMIN', 'roles.manage')).toBe(true);
     expect(canActorModifyPermission('USER', 'heartbeat.manage')).toBe(false);
+  });
+});
+
+describe('permission-management helpers', () => {
+  it('lets ADMIN manage only allowed non-protected permissions for USER/DEVELOPER that ADMIN holds itself', () => {
+    const adminPermissions = new Set(['users.view', 'news.view', 'developer.manage'] as const);
+    expect(canActorChangeRolePermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'DEVELOPER', permissionKey: 'news.view' })).toBe(true);
+    expect(canActorChangeRolePermission({ actorRole: 'ADMIN', actorPermissions: new Set(['news.view'] as const), targetRole: 'DEVELOPER', permissionKey: 'developer.manage' })).toBe(false);
+    expect(canActorChangeRolePermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'USER', permissionKey: 'developer.manage' })).toBe(false);
+    expect(canActorChangeRolePermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'ADMIN', permissionKey: 'news.view' })).toBe(false);
+    expect(canActorChangeRolePermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'SYSTEM_ADMIN', permissionKey: 'news.view' })).toBe(false);
+    expect(canActorChangeRolePermission({ actorRole: 'ADMIN', actorPermissions: new Set(['system.notifications.manage'] as const), targetRole: 'DEVELOPER', permissionKey: 'system.notifications.manage' })).toBe(false);
+  });
+
+  it('lets SYSTEM_ADMIN manage every allowed permission of non-SYSTEM_ADMIN roles', () => {
+    expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'users.view' })).toBe(true);
+    expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'roles.manage' })).toBe(false);
+    expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'heartbeat.manage' })).toBe(false);
+    expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'SYSTEM_ADMIN', permissionKey: 'news.view' })).toBe(false);
+  });
+
+  it('governs user overrides by target role, own permission and protection', () => {
+    const adminPermissions = new Set(['users.view', 'news.view'] as const);
+    expect(canActorManageUserPermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'USER', permissionKey: 'news.view', effect: 'GRANT' })).toBe(true);
+    expect(canActorManageUserPermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'ADMIN', permissionKey: 'news.view', effect: 'GRANT' })).toBe(false);
+    expect(canActorManageUserPermission({ actorRole: 'ADMIN', actorPermissions: adminPermissions, targetRole: 'SYSTEM_ADMIN', permissionKey: 'news.view', effect: 'DENY' })).toBe(false);
+    expect(canActorManageUserPermission({ actorRole: 'ADMIN', actorPermissions: new Set(['developer.manage'] as const), targetRole: 'USER', permissionKey: 'developer.manage', effect: 'GRANT' })).toBe(false);
+    expect(canActorManageUserPermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'roles.manage', effect: 'GRANT' })).toBe(false);
+    expect(canActorManageUserPermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'users.view', effect: 'GRANT' })).toBe(true);
+    expect(canActorManageUserPermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'heartbeat.manage', effect: 'GRANT' })).toBe(false);
+  });
+});
+
+describe('role allowlists', () => {
+  it('restricts USER and DEVELOPER to permitted modules and keeps system.audit.view read-only for ADMIN', () => {
+    for (const key of ROLE_ALLOWED_PERMISSIONS.USER) {
+      expect(key.startsWith('news.') || key === 'store.view').toBe(true);
+    }
+    for (const key of ROLE_ALLOWED_PERMISSIONS.DEVELOPER) {
+      expect(key.startsWith('developer.') || key.startsWith('news.') || key === 'store.view').toBe(true);
+    }
+    for (const key of ['users.view', 'users.suspend', 'roles.assign', 'roles.manage', 'analytics.view']) {
+      expect(isPermissionAllowedForRole('USER', key)).toBe(false);
+      expect(isPermissionAllowedForRole('DEVELOPER', key)).toBe(false);
+    }
+    for (const key of SYSTEM_ADMIN_ONLY_PERMISSIONS) {
+      expect(isSystemAdminOnlyPermission(key)).toBe(true);
+      expect(isPermissionAllowedForRole('ADMIN', key)).toBe(false);
+      expect(isPermissionAllowedForRole('SYSTEM_ADMIN', key)).toBe(true);
+    }
+    expect(isPermissionAllowedForRole('ADMIN', 'system.audit.view')).toBe(true);
+    expect(isPermissionAllowedForRole('ADMIN', 'users.view')).toBe(true);
   });
 });

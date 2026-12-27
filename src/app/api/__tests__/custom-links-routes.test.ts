@@ -65,7 +65,9 @@ const VALID_BODY = {
 };
 
 function request(url: string, init?: RequestInit) {
-  return new Request(url, init) as never;
+  const headers = new Headers(init?.headers);
+  if (!headers.has('origin')) headers.set('origin', 'http://localhost:3000');
+  return new Request(url, { ...init, headers }) as never;
 }
 
 beforeEach(() => {
@@ -127,6 +129,46 @@ describe('public custom link route', () => {
 });
 
 describe('admin custom link route', () => {
+  it('rejects cookie mutations without an Origin header before authorization', async () => {
+    const headers = { 'content-type': 'application/json', host: 'localhost' };
+    expect(
+      (
+        await adminPost(
+          new Request('http://localhost/api/admin/custom-links', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(VALID_BODY),
+          }) as never,
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await adminPatch(
+          new Request('http://localhost/api/admin/custom-links', {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ id: 'link-1', isActive: true }),
+          }) as never,
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await adminDelete(
+          new Request('http://localhost/api/admin/custom-links?id=link-1', {
+            method: 'DELETE',
+            headers: { host: 'localhost' },
+          }) as never,
+        )
+      ).status,
+    ).toBe(403);
+    expect(requireAdminMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
+    expect(deleteMock).not.toHaveBeenCalled();
+  });
+
   it('rejects unauthenticated reads and writes', async () => {
     requireAdminMock.mockRejectedValue(new Error('Unauthorized'));
 

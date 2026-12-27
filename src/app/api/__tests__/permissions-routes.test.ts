@@ -118,14 +118,25 @@ describe('/api/admin/roles', () => {
     const response = await patchRoles(request);
 
     expect(response.status).toBe(403);
-    expect(requirePermissionMock).not.toHaveBeenCalled();
+    expect(requireAnyMock).not.toHaveBeenCalled();
+    expect(setRoleMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects a mutation without an Origin header', async () => {
+    const request = new Request('http://localhost/api/admin/roles', {
+      method: 'PATCH',
+      headers: { host: 'localhost' },
+      body: JSON.stringify({ role: 'USER', permissionKey: 'news.view', granted: true, reason: 'Testgrund' }),
+    });
+    const response = await patchRoles(request);
+    expect(response.status).toBe(403);
     expect(setRoleMock).not.toHaveBeenCalled();
   });
 
   it('rejects a mutation without a reason', async () => {
     const request = new Request('http://localhost/api/admin/roles', {
       method: 'PATCH',
-      headers: { host: 'localhost' },
+      headers: { origin: 'http://localhost:3000',  host: 'localhost'  },
       body: JSON.stringify({
         role: 'USER',
         permissionKey: 'news.view',
@@ -143,7 +154,7 @@ describe('/api/admin/roles', () => {
   it('passes the verified actor to the service for allowed changes', async () => {
     const request = new Request('http://localhost/api/admin/roles', {
       method: 'PATCH',
-      headers: { host: 'localhost', 'user-agent': 'jest' },
+      headers: { origin: 'http://localhost:3000',  host: 'localhost', 'user-agent': 'jest'  },
       body: JSON.stringify({
         role: 'DEVELOPER',
         permissionKey: 'news.view',
@@ -155,7 +166,7 @@ describe('/api/admin/roles', () => {
     const response = await patchRoles(request);
 
     expect(response.status).toBe(200);
-    expect(requirePermissionMock).toHaveBeenCalledWith('roles.manage');
+    expect(requireAnyMock).toHaveBeenCalledWith(['roles.manage', 'roles.assign', 'roles.revoke']);
     expect(setRoleMock).toHaveBeenCalledWith(
       expect.objectContaining({
         actorId: 'admin-1',
@@ -170,7 +181,7 @@ describe('/api/admin/roles', () => {
   it('does not allow SYSTEM_ADMIN as editable bundle', async () => {
     const request = new Request('http://localhost/api/admin/roles', {
       method: 'PATCH',
-      headers: { host: 'localhost' },
+      headers: { origin: 'http://localhost:3000',  host: 'localhost'  },
       body: JSON.stringify({
         role: 'SYSTEM_ADMIN',
         permissionKey: 'news.view',
@@ -208,7 +219,7 @@ describe('/api/admin/users/[id]/permissions', () => {
   it('requires roles.assign for GRANT', async () => {
     const request = new Request('http://localhost/api/admin/users/user-1/permissions', {
       method: 'PUT',
-      headers: { host: 'localhost' },
+      headers: { origin: 'http://localhost:3000',  host: 'localhost'  },
       body: JSON.stringify({
         permissionKey: 'news.view',
         effect: 'GRANT',
@@ -234,7 +245,7 @@ describe('/api/admin/users/[id]/permissions', () => {
       requireAdminMock.mockClear();
       const request = new Request('http://localhost/api/admin/users/user-1/permissions', {
         method: 'PUT',
-        headers: { host: 'localhost' },
+        headers: { origin: 'http://localhost:3000',  host: 'localhost'  },
         body: JSON.stringify({ permissionKey: 'news.view', effect, reason: 'Entzug' }),
       });
 
@@ -262,7 +273,7 @@ describe('/api/admin/users/[id]/permissions', () => {
     setOverrideMock.mockRejectedValue(new ForbiddenError('Eigene Rechte gesperrt'));
     const request = new Request('http://localhost/api/admin/users/admin-1/permissions', {
       method: 'PUT',
-      headers: { host: 'localhost' },
+      headers: { origin: 'http://localhost:3000',  host: 'localhost'  },
       body: JSON.stringify({ permissionKey: 'news.view', effect: 'GRANT', reason: 'Selbst' }),
     });
 

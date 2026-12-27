@@ -164,7 +164,7 @@ function params(id: string) {
 function jsonRequest(path: string, method: string, body: unknown): Request {
   return new Request(`http://localhost${path}`, {
     method,
-    headers: { 'content-type': 'application/json', host: 'localhost' },
+    headers: { origin: 'http://localhost:3000',  'content-type': 'application/json', host: 'localhost'  },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
@@ -255,7 +255,7 @@ describe('developer API authorization', () => {
     const response = await createTheme(
       new Request('http://localhost/api/developer/themes', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', host: 'localhost' },
+        headers: { origin: 'http://localhost:3000',  'content-type': 'application/json', host: 'localhost'  },
         body: 'not json',
       }),
     );
@@ -436,7 +436,7 @@ describe('admin news API', () => {
 
     const response = await listNews(
       new Request('http://localhost/api/admin/news?status=all', {
-        headers: { host: 'localhost' },
+        headers: { origin: 'http://localhost:3000',  host: 'localhost'  },
       }),
     );
 
