@@ -24,9 +24,11 @@ import {
   NotFoundError,
 } from './auth-service';
 import { ConflictError } from './developer-catalog-service';
-import { hasRole } from './roles';
+import { isAccountAccessible } from './roles';
 import type { Role } from './validations';
 import type { CatalogKind } from './catalog-workflow';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey } from './permissions';
 
 export const TAKEDOWN_NOTES_MIN_LENGTH = 10;
 
@@ -131,9 +133,17 @@ export async function removeCatalogEntry(input: {
     if (!actor) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
     }
-    if (!hasRole(actor.role as Role, 'ADMIN')) {
+    if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+      throw new ForbiddenError('Ein gesperrtes Konto kann keine Inhalte entfernen.');
+    }
+    const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role as Role,
+    });
+    if (!hasPermissionKey(effective, 'moderation.decide')) {
       throw new ForbiddenError(
-        'Für das Entfernen von Inhalten ist die Administratorrolle erforderlich.',
+        'Für das Entfernen von Inhalten ist die Berechtigung „moderation.decide“ erforderlich.',
+        'MISSING_PERMISSION',
       );
     }
 

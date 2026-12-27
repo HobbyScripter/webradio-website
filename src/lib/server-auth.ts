@@ -196,3 +196,16 @@ export async function requireAdminSession(
   }
   return user;
 }
+
+/**
+ * Require the exact SYSTEM_ADMIN role AND a concrete granular permission from
+ * the database. Used by every /system-admin page so the role check alone is
+ * never the only server-side gate.
+ */
+export async function requireSystemAdminSession(
+  permission: PermissionKey,
+): Promise<ServerAuthUser> {
+  const user = await requireRoleSession('SYSTEM_ADMIN');
+  await assertPermission(user, permission);
+  return user;
+}

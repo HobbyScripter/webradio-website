@@ -6,10 +6,20 @@
  * Audit entries record the action, never a token, password or hash.
  */
 import { db } from './db';
-import { hashPassword, AuthError, ForbiddenError, NotFoundError, UnauthorizedError, hasRole } from './auth-service';
+import {
+  hashPassword,
+  AuthError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  lockPrivilegedUsers,
+} from './auth-service';
 import { isAccountAccessible } from './roles';
 import { notifySafely } from './notifications/service';
 import type { Role } from './validations';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
 import {
   consumeEmailVerificationToken,
   consumePasswordResetToken,
@@ -156,7 +166,7 @@ export async function verifyEmailWithToken(rawToken: string): Promise<boolean> {
  * token is issued or sent, no role is changed and no e-mail is delivered.
  * Re-verifying an already verified account is a no-op (idempotent).
  */
-export async function verifyUserEmailManually(input: {
+async function verifyUserEmailManuallyInternal(input: {
   actorId: string;
   targetUserId?: string;
   userId?: string;
@@ -174,12 +184,15 @@ export async function verifyUserEmailManually(input: {
   }
 
   return db.transaction(async (tx) => {
-    const actor = await tx.orm.public.User.first({ id: input.actorId });
+    const privileged = await lockPrivilegedUsers(tx);
+    const actor =
+      privileged.find((user) => user.id === input.actorId) ??
+      (await tx.orm.public.User.first({ id: input.actorId }));
     if (!actor) {
       throw new UnauthorizedError();
     }
-    if (!hasRole(actor.role as Role, 'ADMIN')) {
-      throw new ForbiddenError('Fuer diese Aktion ist die Administratorrolle erforderlich.');
+    if (actor.role !== 'ADMIN' && actor.role !== 'SYSTEM_ADMIN') {
+      throw new ForbiddenError('Fuer diese Aktion ist die Berechtigung users.verify_email erforderlich.', 'MISSING_PERMISSION');
     }
     // Manual verification is the one administrative action that must work while
     // transactional e-mail is paused: the operator accounts themselves are not
@@ -188,13 +201,32 @@ export async function verifyUserEmailManually(input: {
       throw new ForbiddenError('Ein gesperrtes Konto kann keine Konten verwalten.');
     }
 
-    const target = await tx.orm.public.User.first({ id: targetUserId });
+    const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role as Role,
+    });
+    if (!hasPermissionKey(actorPermissions, 'users.verify_email')) {
+      throw new ForbiddenError(
+        'Fuer diese Aktion ist die Berechtigung users.verify_email erforderlich.',
+        'MISSING_PERMISSION',
+      );
+    }
+
+    const target =
+      privileged.find((user) => user.id === targetUserId) ??
+      (await tx.orm.public.User.first({ id: targetUserId }));
     if (!target) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
     }
 
-    if (target.role === 'SYSTEM_ADMIN' && actor.role !== 'SYSTEM_ADMIN') {
-      throw new ForbiddenError('Nur ein Systemadministrator darf ein Systemadministrator-Konto aendern.');
+    if (
+      actor.role !== 'SYSTEM_ADMIN' &&
+      (target.role === 'ADMIN' || target.role === 'SYSTEM_ADMIN')
+    ) {
+      throw new ForbiddenError(
+        'Nur ein Systemadministrator darf die E-Mail-Verifikation privilegierter Konten aendern.',
+        'PRIVILEGED_TARGET',
+      );
     }
 
     const alreadyVerified = target.emailVerified !== null;
@@ -218,6 +250,7 @@ export async function verifyUserEmailManually(input: {
       details: JSON.stringify({
         targetUserId: target.id,
         actorRole: actor.role,
+        targetRole: target.role,
         verifiedAt: now.toString(),
       }),
       ipAddress: input.ipAddress ?? null,
@@ -231,6 +264,37 @@ export async function verifyUserEmailManually(input: {
       alreadyVerified: false,
     };
   });
+}
+
+export async function verifyUserEmailManually(input: {
+  actorId: string;
+  targetUserId?: string;
+  userId?: string;
+  ipAddress?: string;
+  userAgent?: string;
+}): Promise<{
+  id: string;
+  email: string;
+  emailVerified: Temporal.Instant;
+  alreadyVerified: boolean;
+}> {
+  try {
+    return await verifyUserEmailManuallyInternal(input);
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'EMAIL_VERIFICATION_DENIED',
+        resourceType: 'user_email_verification',
+        requestedAction: 'verify_user_email_manually',
+        reason: error.code,
+        targetId: (input.targetUserId ?? input.userId ?? '').trim() || undefined,
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 }
 
 // Aliases for compatibility with differently named callers/tests.

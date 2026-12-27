@@ -45,6 +45,12 @@ export type ReauthVerification =
         | 'auth_level';
     };
 
+/** Raw reauth proof supplied by an HTTP route or server action. */
+export type ReauthProof = {
+  sessionId?: string | null;
+  token?: string | null;
+};
+
 function getReauthSecret(): string {
   const secret = process.env['NEXTAUTH_SECRET']?.trim();
   if (secret) {
@@ -254,17 +260,45 @@ export async function clearReauthCookie(): Promise<void> {
   });
 }
 
-export async function getReauthVerification(expected: {
-  sessionId: string;
-  userId: string;
-  requiredAuthLevel?: ReauthAuthLevel;
-}): Promise<ReauthVerification> {
+/** Read the reauth cookie from a Request (route handlers). */
+export function readReauthTokenFromRequest(request: Request): string | null {
+  const cookieHeader = request.headers.get('cookie');
+  if (!cookieHeader) {
+    return null;
+  }
+  for (const part of cookieHeader.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0) {
+      continue;
+    }
+    if (part.slice(0, separator).trim() !== REAUTH_COOKIE_NAME) {
+      continue;
+    }
+    const raw = part.slice(separator + 1).trim();
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+  return null;
+}
+
+/** Read the reauth cookie in a server action / server component context. */
+export async function getReauthTokenFromCookies(): Promise<string | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(REAUTH_COOKIE_NAME)?.value;
+  return cookieStore.get(REAUTH_COOKIE_NAME)?.value ?? null;
+}
+
+function verifyProofAgainstSession(
+  token: string | null | undefined,
+  session: { userId: string; token: string; expiresAt: Temporal.Instant } | null,
+  expected: { sessionId: string; userId: string },
+  options: { requiredAuthLevel?: ReauthAuthLevel } = {},
+): ReauthVerification {
   if (!token) {
     return { valid: false, reason: 'missing' };
   }
-  const session = await db.orm.public.Session.first({ id: expected.sessionId });
   if (!session || !isCurrentSession(session, { userId: expected.userId })) {
     return { valid: false, reason: 'session_mismatch' };
   }
@@ -275,6 +309,48 @@ export async function getReauthVerification(expected: {
       userId: expected.userId,
       sessionBinding: computeReauthSessionBinding(session.token),
     },
-    { requiredAuthLevel: expected.requiredAuthLevel },
+    { requiredAuthLevel: options.requiredAuthLevel },
   );
+}
+
+/**
+ * Verify a raw reauth proof against a session row loaded by the caller. Used
+ * inside service transactions so a concurrent revocation rolls the whole
+ * critical change back.
+ */
+export function verifyReauthProofAgainstSession(
+  proof: ReauthProof | null | undefined,
+  session: { userId: string; token: string; expiresAt: Temporal.Instant } | null,
+  expected: { userId: string },
+  options: { requiredAuthLevel?: ReauthAuthLevel } = {},
+): ReauthVerification {
+  const sessionId = proof?.sessionId ?? '';
+  if (!sessionId) {
+    return { valid: false, reason: 'missing' };
+  }
+  return verifyProofAgainstSession(proof?.token, session, { sessionId, userId: expected.userId }, options);
+}
+
+/** Verify a raw reauth proof against the current database session. */
+export async function verifyReauthProofForSession(
+  token: string | null | undefined,
+  expected: { sessionId: string; userId: string; requiredAuthLevel?: ReauthAuthLevel },
+): Promise<ReauthVerification> {
+  if (!token) {
+    return { valid: false, reason: 'missing' };
+  }
+  const session = await db.orm.public.Session.first({ id: expected.sessionId });
+  return verifyProofAgainstSession(token, session, expected, {
+    requiredAuthLevel: expected.requiredAuthLevel,
+  });
+}
+
+export async function getReauthVerification(expected: {
+  sessionId: string;
+  userId: string;
+  requiredAuthLevel?: ReauthAuthLevel;
+}): Promise<ReauthVerification> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(REAUTH_COOKIE_NAME)?.value;
+  return verifyReauthProofForSession(token, expected);
 }

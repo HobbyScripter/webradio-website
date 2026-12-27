@@ -20,7 +20,9 @@ import { ConflictError as BaseConflictError } from './developer-catalog-service'
 import { applyTakedownInTransaction } from './catalog-moderation-service';
 import { suspendAccount } from './account-suspension';
 import { notifySafely } from './notifications/service';
-import { hasRole, isAccountAccessible } from './roles';
+import { isAccountAccessible } from './roles';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey } from './permissions';
 import type { Role } from './validations';
 
 export const REPORT_DETAILS_MAX_LENGTH = 2000;
@@ -275,11 +277,18 @@ async function resolveActingAdmin(tx: Transaction, actorId: string) {
   if (!actor) {
     throw new UnauthorizedError();
   }
-  if (!hasRole(actor.role as Role, 'ADMIN')) {
-    throw new ForbiddenError('Für Moderationsentscheidungen ist die Administratorrolle erforderlich.');
-  }
   if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
     throw new ForbiddenError('Ein gesperrtes Konto kann keine Meldungen bearbeiten.');
+  }
+  const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
+    id: actor.id,
+    role: actor.role as Role,
+  });
+  if (!hasPermissionKey(actorPermissions, 'reports.manage')) {
+    throw new ForbiddenError(
+      'Für Moderationsentscheidungen ist die Berechtigung „reports.manage“ erforderlich.',
+      'MISSING_PERMISSION',
+    );
   }
   return actor;
 }

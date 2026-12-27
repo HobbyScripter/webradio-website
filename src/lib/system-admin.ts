@@ -1,27 +1,34 @@
 /**
- * Audited SYSTEM_ADMIN provisioning.
+ * Audited SYSTEM_ADMIN provisioning and recovery.
  *
  * SYSTEM_ADMIN is the highest regular privilege level. It cannot be requested
  * over HTTP: `roleSchema` accepts it for reads, while `assignableRoleSchema`
  * deliberately excludes it. Only this module — called by the operator-only CLI
- * scripts — can create the role.
+ * scripts — can change it.
  *
- * The CLI has database credentials, so the database cannot verify a human. The
- * identity check is therefore explicit:
- *   - a new account is created with a password chosen by the operator,
- *   - an existing account is identified by immutable user id AND matching
- *     e-mail address,
- *   - an existing account must already have a verified e-mail address,
- *   - a human-readable confirmation phrase must be supplied.
+ * Phase 1B rules:
+ *   - bootstrap/promote only run while no SYSTEM_ADMIN exists,
+ *   - a normal promote revokes every database session and desktop session of
+ *     the promoted account inside the same transaction,
+ *   - recovery is a safe transfer: the old and the new SYSTEM_ADMIN are handled
+ *     in one transaction, the old account is demoted first, both accounts lose
+ *     all database and desktop sessions, and both steps are audited in that
+ *     transaction,
+ *   - role changes and revocations are atomic; any failure rolls everything
+ *     back,
+ *   - confirmation phrases are never written to audit logs, error messages or
+ *     CLI output.
  *
- * Every successful operation writes an AuditLog row in the same transaction.
+ * Every privileged path uses the shared privileged-user lock order (ADMIN and
+ * SYSTEM_ADMIN rows ordered by primary key) via `privileged-locks.ts`.
  */
 import bcryptjs from 'bcryptjs';
-import { or } from '@prisma/orm-postgres/orm-client';
 // The explicit extension keeps this module loadable by Node's type-stripping
 // ESM loader, which the operator CLI uses (Node does not resolve extensionless
 // relative imports in ESM).
 import { db } from './db.ts';
+import { lockPrivilegedUsers } from './privileged-locks.ts';
+import { revokeAllDesktopInTransaction } from './desktop/revocation-core.ts';
 import type { Role } from './validations';
 
 export const SYSTEM_ADMIN_BOOTSTRAP_CONFIRM = 'BOOTSTRAP_SYSTEM_ADMIN';
@@ -70,6 +77,7 @@ function assertStrongPassword(password: string, email: string): void {
 }
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type UserRow = Awaited<ReturnType<typeof db.orm.public.User.all>>[number];
 
 /**
  * Serialises every SYSTEM_ADMIN provisioning attempt.
@@ -77,7 +85,8 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * Locking privileged rows is not enough when the table has none yet: an empty
  * result locks nothing and two concurrent bootstraps could both create a
  * SYSTEM_ADMIN. This transaction-scoped advisory lock closes that gap; it is
- * released automatically on commit or rollback.
+ * released automatically on commit or rollback. The advisory lock is always
+ * taken before the privileged rows, matching the global lock order.
  */
 const SYSTEM_ADMIN_BOOTSTRAP_LOCK_KEY = 864201501;
 
@@ -89,19 +98,33 @@ async function lockBootstrap(tx: Transaction): Promise<void> {
   );
 }
 
-async function lockPrivilegedUsers(tx: Transaction): Promise<
-  Awaited<ReturnType<typeof db.orm.public.User.all>>
-> {
-  return tx.orm.public.User.where((user) =>
-    or(user.role.eq('ADMIN'), user.role.eq('SYSTEM_ADMIN')),
-  )
-    .forNoKeyUpdate()
-    .all();
+function isUsableAccount(user: UserRow, now: Temporal.Instant): boolean {
+  if (user.status === 'ACTIVE') {
+    return true;
+  }
+  return (
+    user.status === 'SUSPENDED' &&
+    user.suspendedUntil !== null &&
+    Temporal.Instant.compare(user.suspendedUntil, now) <= 0
+  );
+}
+
+async function revokeSessionsInTransaction(tx: Transaction, userId: string, reason: 'system_admin_bootstrapped' | 'system_admin_recovery') {
+  const sessions = await tx.orm.public.Session.where({ userId }).all();
+  if (sessions.length > 0) {
+    await tx.orm.public.Session.where({ userId }).deleteAll();
+  }
+  const desktop = await revokeAllDesktopInTransaction(tx, userId, reason);
+  return {
+    sessionsRevoked: sessions.length,
+    desktopSessionsRevoked: desktop.sessionsRevoked,
+    desktopDevicesRevoked: desktop.devicesRevoked,
+  };
 }
 
 /**
  * Create a brand-new SYSTEM_ADMIN account. Refuses once any SYSTEM_ADMIN
- * exists; use recovery explicitly to add another account.
+ * exists; use the recovery transfer explicitly to move control.
  */
 export async function bootstrapNewSystemAdmin(input: {
   email: string;
@@ -157,7 +180,13 @@ export async function bootstrapNewSystemAdmin(input: {
     await tx.orm.public.AuditLog.create({
       userId: created.id,
       action: 'SYSTEM_ADMIN_BOOTSTRAPPED',
-      details: JSON.stringify({ method: 'created', promotedExistingUser: false }),
+      details: JSON.stringify({
+        method: 'created',
+        promotedExistingUser: false,
+        targetUserId: created.id,
+        previousRole: 'USER',
+        newRole: 'SYSTEM_ADMIN',
+      }),
       ipAddress: null,
       userAgent: 'system-admin-bootstrap-cli',
     });
@@ -169,7 +198,9 @@ export async function bootstrapNewSystemAdmin(input: {
 /**
  * Promote an existing, already verified account to SYSTEM_ADMIN. This is the
  * normal bootstrap path when the operator already has an account. Refuses once
- * a SYSTEM_ADMIN exists.
+ * a SYSTEM_ADMIN exists. Every existing database session and desktop session of
+ * the promoted account is revoked in the same transaction, so stale sessions
+ * never survive the privilege escalation.
  */
 export async function promoteExistingSystemAdmin(input: {
   targetUserId: string;
@@ -187,7 +218,9 @@ export async function promoteExistingSystemAdmin(input: {
       );
     }
 
-    const target = await tx.orm.public.User.first({ id: input.targetUserId });
+    const target =
+      privileged.find((user) => user.id === input.targetUserId) ??
+      (await tx.orm.public.User.first({ id: input.targetUserId }));
     if (!target) {
       throw new SystemAdminBootstrapError(
         'TARGET_NOT_FOUND',
@@ -217,6 +250,7 @@ export async function promoteExistingSystemAdmin(input: {
     await tx.orm.public.User.where({ id: target.id }).update({
       role: 'SYSTEM_ADMIN',
     });
+    const revoked = await revokeSessionsInTransaction(tx, target.id, 'system_admin_bootstrapped');
 
     await tx.orm.public.AuditLog.create({
       userId: target.id,
@@ -225,7 +259,9 @@ export async function promoteExistingSystemAdmin(input: {
         method: 'promoted-existing',
         targetUserId: target.id,
         previousRole,
+        newRole: 'SYSTEM_ADMIN',
         promotedExistingUser: true,
+        ...revoked,
       }),
       ipAddress: null,
       userAgent: 'system-admin-bootstrap-cli',
@@ -235,73 +271,234 @@ export async function promoteExistingSystemAdmin(input: {
   });
 }
 
+export type SystemAdminRecoveryResult = {
+  from: {
+    id: string;
+    email: string;
+    previousRole: 'SYSTEM_ADMIN';
+    newRole: 'USER' | 'ADMIN';
+  };
+  to: {
+    id: string;
+    email: string;
+    previousRole: Role;
+    newRole: 'SYSTEM_ADMIN';
+  };
+  revoked: {
+    fromSessionsRevoked: number;
+    fromDesktopSessionsRevoked: number;
+    fromDesktopDevicesRevoked: number;
+    targetSessionsRevoked: number;
+    targetDesktopSessionsRevoked: number;
+    targetDesktopDevicesRevoked: number;
+  };
+};
+
 /**
- * Explicitly authorised recovery path for a locked-out operator.
+ * Explicitly authorised recovery as a safe SYSTEM_ADMIN transfer.
  *
- * It only adds an existing, verified account as another SYSTEM_ADMIN. It never
- * demotes, deletes or changes an existing system administrator, so a malicious
- * or mistaken recovery cannot remove the current control identity.
+ * One transaction:
+ *   - verifies the confirmation phrase, both accounts (immutable id + e-mail)
+ *     and the explicit roles: the source MUST be SYSTEM_ADMIN, the target MUST
+ *     NOT be SYSTEM_ADMIN,
+ *   - demotes the old SYSTEM_ADMIN first (to USER or ADMIN) and promotes the
+ *     target to SYSTEM_ADMIN,
+ *   - revokes every database session and desktop session of both accounts,
+ *   - writes the complete audit record (no confirmation phrase, no secrets).
+ *
+ * Any error rolls back role changes, revocations and audit rows together.
  */
-export async function recoverSystemAdmin(input: {
+export type SystemAdminRecoveryInput = {
+  fromUserId: string;
+  fromEmail: string;
   targetUserId: string;
   targetEmail: string;
-  confirmation: string;
-}): Promise<{ id: string; email: string; alreadySystemAdmin: boolean }> {
-  if (input.confirmation !== SYSTEM_ADMIN_RECOVERY_CONFIRM) {
+  demoteTo: 'USER' | 'ADMIN';
+};
+
+/**
+ * Transaction body of the recovery transfer. Exported so integration tests can
+ * wrap it in an outer transaction and force a late failure to prove that role
+ * changes, revocations and audit rows roll back together. Normal callers must
+ * use `recoverSystemAdmin`, which validates the confirmation phrase first.
+ */
+export async function applySystemAdminRecoveryInTransaction(
+  tx: Transaction,
+  input: SystemAdminRecoveryInput,
+): Promise<SystemAdminRecoveryResult> {
+  await lockBootstrap(tx);
+  const privileged = await lockPrivilegedUsers(tx);
+  const now = Temporal.Now.instant();
+
+  const from =
+    privileged.find((user) => user.id === input.fromUserId) ??
+    (await tx.orm.public.User.first({ id: input.fromUserId }));
+  if (!from) {
     throw new SystemAdminBootstrapError(
-      'INVALID_CONFIRMATION',
-      `Für den Recovery-Weg ist SYSTEM_ADMIN_RECOVERY_CONFIRM=${SYSTEM_ADMIN_RECOVERY_CONFIRM} erforderlich.`,
+      'SOURCE_NOT_FOUND',
+      'Das bisherige SYSTEM_ADMIN-Konto existiert nicht.',
+    );
+  }
+  if (from.email !== input.fromEmail) {
+    throw new SystemAdminBootstrapError(
+      'SOURCE_MISMATCH',
+      'User-ID und E-Mail-Adresse des bisherigen SYSTEM_ADMIN-Kontos gehören nicht zusammen.',
+    );
+  }
+  if (from.role !== 'SYSTEM_ADMIN') {
+    throw new SystemAdminBootstrapError(
+      'SOURCE_NOT_SYSTEM_ADMIN',
+      'Das bisherige Konto ist nicht (mehr) SYSTEM_ADMIN; der Transfer wurde abgebrochen.',
     );
   }
 
-  const email = normalizeEmail(input.targetEmail);
+  const target =
+    privileged.find((user) => user.id === input.targetUserId) ??
+    (await tx.orm.public.User.first({ id: input.targetUserId }));
+  if (!target) {
+    throw new SystemAdminBootstrapError(
+      'TARGET_NOT_FOUND',
+      'Das angegebene Zielkonto existiert nicht.',
+    );
+  }
+  if (target.email !== input.targetEmail) {
+    throw new SystemAdminBootstrapError(
+      'TARGET_MISMATCH',
+      'User-ID und E-Mail-Adresse gehören nicht zum selben Konto.',
+    );
+  }
+  if (target.emailVerified === null) {
+    throw new SystemAdminBootstrapError(
+      'EMAIL_NOT_VERIFIED',
+      'Das Zielkonto muss seine E-Mail-Adresse bestätigt haben.',
+    );
+  }
+  if (!isUsableAccount(target, now)) {
+    throw new SystemAdminBootstrapError(
+      'TARGET_NOT_ACTIVE',
+      'Das Zielkonto ist gesperrt und kann nicht zum SYSTEM_ADMIN werden.',
+    );
+  }
+  if (target.role === 'SYSTEM_ADMIN') {
+    throw new SystemAdminBootstrapError(
+      'TARGET_ALREADY_SYSTEM_ADMIN',
+      'Das Zielkonto ist bereits SYSTEM_ADMIN; der Transfer wurde abgebrochen.',
+    );
+  }
 
-  return db.transaction(async (tx) => {
-    await lockBootstrap(tx);
-    await lockPrivilegedUsers(tx);
+  // Demote the old SYSTEM_ADMIN first, then promote the new one, inside the
+  // same transaction. At no point are there two active SYSTEM_ADMIN sessions.
+  await tx.orm.public.User.where({ id: from.id }).update({ role: input.demoteTo });
+  const fromRevoked = await revokeSessionsInTransaction(tx, from.id, 'system_admin_recovery');
 
-    const target = await tx.orm.public.User.first({ id: input.targetUserId });
-    if (!target) {
-      throw new SystemAdminBootstrapError(
-        'TARGET_NOT_FOUND',
-        'Das angegebene Benutzerkonto existiert nicht.',
-      );
-    }
-    if (target.email !== email) {
-      throw new SystemAdminBootstrapError(
-        'TARGET_MISMATCH',
-        'User-ID und E-Mail-Adresse gehören nicht zum selben Konto.',
-      );
-    }
-    if (target.emailVerified === null) {
-      throw new SystemAdminBootstrapError(
-        'EMAIL_NOT_VERIFIED',
-        'Das Zielkonto muss seine E-Mail-Adresse bestätigt haben.',
-      );
-    }
-    if (target.role === 'SYSTEM_ADMIN') {
-      return { id: target.id, email: target.email, alreadySystemAdmin: true };
-    }
+  const targetPreviousRole = target.role as Role;
+  await tx.orm.public.User.where({ id: target.id }).update({ role: 'SYSTEM_ADMIN' });
+  const targetRevoked = await revokeSessionsInTransaction(tx, target.id, 'system_admin_recovery');
 
-    const previousRole = target.role as Role;
-    await tx.orm.public.User.where({ id: target.id }).update({
-      role: 'SYSTEM_ADMIN',
-    });
-
-    await tx.orm.public.AuditLog.create({
-      userId: target.id,
-      action: 'SYSTEM_ADMIN_RECOVERED',
-      details: JSON.stringify({
-        targetUserId: target.id,
-        previousRole,
-        addedWithoutRemovingExistingAdmins: true,
-      }),
-      ipAddress: null,
-      userAgent: 'system-admin-recovery-cli',
-    });
-
-    return { id: target.id, email: target.email, alreadySystemAdmin: false };
+  await tx.orm.public.AuditLog.create({
+    userId: from.id,
+    action: 'SYSTEM_ADMIN_RECOVERY_DEMOTED',
+    details: JSON.stringify({
+      trigger: 'recovery_transfer',
+      operatorSupplied: true,
+      targetUserId: from.id,
+      previousRole: 'SYSTEM_ADMIN',
+      newRole: input.demoteTo,
+      replacedByUserId: target.id,
+      ...fromRevoked,
+    }),
+    ipAddress: null,
+    userAgent: 'system-admin-recovery-cli',
   });
+
+  await tx.orm.public.AuditLog.create({
+    userId: target.id,
+    action: 'SYSTEM_ADMIN_RECOVERED',
+    details: JSON.stringify({
+      trigger: 'recovery_transfer',
+      operatorSupplied: true,
+      targetUserId: target.id,
+      previousRole: targetPreviousRole,
+      newRole: 'SYSTEM_ADMIN',
+      demotedFromUserId: from.id,
+      ...targetRevoked,
+    }),
+    ipAddress: null,
+    userAgent: 'system-admin-recovery-cli',
+  });
+
+  return {
+    from: {
+      id: from.id,
+      email: from.email,
+      previousRole: 'SYSTEM_ADMIN',
+      newRole: input.demoteTo,
+    },
+    to: {
+      id: target.id,
+      email: target.email,
+      previousRole: targetPreviousRole,
+      newRole: 'SYSTEM_ADMIN',
+    },
+    revoked: {
+      fromSessionsRevoked: fromRevoked.sessionsRevoked,
+      fromDesktopSessionsRevoked: fromRevoked.desktopSessionsRevoked,
+      fromDesktopDevicesRevoked: fromRevoked.desktopDevicesRevoked,
+      targetSessionsRevoked: targetRevoked.sessionsRevoked,
+      targetDesktopSessionsRevoked: targetRevoked.desktopSessionsRevoked,
+      targetDesktopDevicesRevoked: targetRevoked.desktopDevicesRevoked,
+    },
+  };
+
+}
+
+export async function recoverSystemAdmin(input: {
+  fromUserId: string;
+  fromEmail: string;
+  targetUserId: string;
+  targetEmail: string;
+  demoteTo?: 'USER' | 'ADMIN';
+  confirmation: string;
+}): Promise<SystemAdminRecoveryResult> {
+  if (input.confirmation !== SYSTEM_ADMIN_RECOVERY_CONFIRM) {
+    // Never echo the expected phrase (or the supplied value) in the error.
+    throw new SystemAdminBootstrapError(
+      'INVALID_CONFIRMATION',
+      'Die Bestätigungsphrase für den Recovery-Transfer ist ungültig.',
+    );
+  }
+
+  const fromEmail = normalizeEmail(input.fromEmail);
+  const targetEmail = normalizeEmail(input.targetEmail);
+  const demoteTo = input.demoteTo ?? 'USER';
+  if (demoteTo !== 'USER' && demoteTo !== 'ADMIN') {
+    throw new SystemAdminBootstrapError(
+      'INVALID_DEMOTE_ROLE',
+      'Die alte SYSTEM_ADMIN-Rolle kann nur zu USER oder ADMIN herabgestuft werden.',
+    );
+  }
+  if (!input.fromUserId || !input.targetUserId || !fromEmail || !targetEmail) {
+    throw new SystemAdminBootstrapError(
+      'MISSING_ARGUMENT',
+      'Alte und neue User-ID sowie E-Mail-Adresse müssen angegeben werden.',
+    );
+  }
+  if (input.fromUserId === input.targetUserId) {
+    throw new SystemAdminBootstrapError(
+      'SAME_ACCOUNT',
+      'Altes und neues SYSTEM_ADMIN-Konto müssen unterschiedlich sein.',
+    );
+  }
+
+  return db.transaction((tx) =>
+    applySystemAdminRecoveryInTransaction(tx, {
+      fromUserId: input.fromUserId,
+      fromEmail,
+      targetUserId: input.targetUserId,
+      targetEmail,
+      demoteTo,
+    }),
+  );
 }
 
 /** Number of SYSTEM_ADMIN accounts (safe for CLI output). */

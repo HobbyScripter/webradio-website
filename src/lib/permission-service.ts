@@ -18,24 +18,29 @@ import {
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
-  lockPrivilegedUsers,
 } from './auth-service';
+import { lockPrivilegedUsers } from './privileged-locks';
 import {
   PERMISSION_KEYS,
-  canActorModifyPermission,
+  canActorChangeRolePermission,
+  canActorManageUserPermission,
   getPermissionDefinition,
   hasPermissionKey,
+  isPermissionAllowedForRole,
   isPermissionKey,
-  resolveEffectivePermissions,
+  isProtectedPermission,
+  isSystemAdminOnlyPermission,
   type PermissionEffect,
   type PermissionKey,
-  type PermissionOverride,
 } from './permissions';
+import { getEffectivePermissions, getEffectivePermissionsWithOrm } from './permission-resolver';
+import { verifyReauthProofAgainstSession, type ReauthProof } from './reauth';
 import { isAccountAccessible } from './roles';
 import { recordPrivilegedActionDenied } from './audit-log';
 import type { Role } from './validations';
 
-type OrmClient = typeof db.orm;
+export { getEffectivePermissions, getEffectivePermissionsWithOrm } from './permission-resolver';
+
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export type PermissionActor = {
@@ -74,65 +79,6 @@ function requirePermissionKey(key: string): PermissionKey {
 
 function permissionKeyMap(rows: readonly { id: string; key: string }[]) {
   return new Map(rows.map((row) => [row.id, row.key as string]));
-}
-
-async function resolveEffectivePermissionsWith(
-  orm: OrmClient,
-  userId: string,
-  role: Role,
-  now: Temporal.Instant = Temporal.Now.instant(),
-): Promise<Set<PermissionKey>> {
-  if (role === 'SYSTEM_ADMIN') {
-    return new Set(PERMISSION_KEYS);
-  }
-
-  const permissions = await orm.public.Permission.all();
-  const keyById = permissionKeyMap(permissions);
-
-  const roleRows = await orm.public.RolePermission.where({ role }).all();
-  const rolePermissions: PermissionKey[] = [];
-  for (const row of roleRows) {
-    const key = keyById.get(row.permissionId);
-    if (key && isPermissionKey(key)) {
-      rolePermissions.push(key);
-    }
-  }
-
-  const overrideRows = await orm.public.UserPermissionOverride.where({ userId }).all();
-  const overrides: PermissionOverride[] = [];
-  for (const row of overrideRows) {
-    const key = keyById.get(row.permissionId);
-    if (key && isPermissionKey(key)) {
-      overrides.push({
-        key,
-        effect: row.effect as PermissionEffect,
-        expiresAt: row.expiresAt ?? null,
-      });
-    }
-  }
-
-  return resolveEffectivePermissions({
-    role,
-    rolePermissions,
-    overrides,
-    now,
-  });
-}
-
-/** Effective permissions using an explicit ORM/transaction client. */
-export async function getEffectivePermissionsWithOrm(
-  orm: OrmClient,
-  user: { id: string; role: Role },
-): Promise<Set<PermissionKey>> {
-  return resolveEffectivePermissionsWith(orm, user.id, user.role);
-}
-
-/** Effective permissions of a live user (from PostgreSQL). */
-export async function getEffectivePermissions(user: {
-  id: string;
-  role: Role;
-}): Promise<Set<PermissionKey>> {
-  return resolveEffectivePermissionsWith(db.orm, user.id, user.role);
 }
 
 export async function hasPermission(
@@ -202,7 +148,9 @@ export async function getPermissionMatrix(): Promise<PermissionMatrix> {
       .filter((row) => row.role === role)
       .map((row) => keyById.get(row.permissionId))
       .filter((key): key is string => Boolean(key))
-      .filter(isPermissionKey);
+      .filter(isPermissionKey)
+      // Role-forbidden legacy rows are never presented as active permissions.
+      .filter((key) => isPermissionAllowedForRole(role, key));
     matrix[role] = keys;
   }
   return matrix;
@@ -275,6 +223,7 @@ export type SetRolePermissionInput = {
   permissionKey: string;
   granted: boolean;
   reason: string;
+  reauth?: ReauthProof;
 } & PermissionChangeMeta;
 
 export type PermissionChangeResult = {
@@ -310,6 +259,7 @@ async function setRolePermissionInternal(
   if (input.role === 'SYSTEM_ADMIN') {
     throw new ForbiddenError(
       'Die Berechtigungen von Systemadministratoren sind unveränderlich.',
+      'SYSTEM_ADMIN_IMMUTABLE',
     );
   }
 
@@ -318,15 +268,63 @@ async function setRolePermissionInternal(
     await lockPrivilegedUsers(tx);
 
     const actor = await requireVerifiedActor(tx, input.actorId);
-    const actorPermissions = await resolveEffectivePermissionsWith(tx.orm, actor.id, actor.role);
-    if (!hasPermissionKey(actorPermissions, 'roles.manage')) {
-      throw new ForbiddenError(
-        'Für Änderungen an Berechtigungsbündeln ist die Berechtigung „roles.manage“ erforderlich.',
-      );
+    const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role,
+    });
+
+    if (actor.role === 'SYSTEM_ADMIN') {
+      if (!hasPermissionKey(actorPermissions, 'roles.manage')) {
+        throw new ForbiddenError(
+          'Für Änderungen an Berechtigungsbündeln ist die Berechtigung „roles.manage“ erforderlich.',
+          'MISSING_PERMISSION',
+        );
+      }
+    } else {
+      if (actor.role !== 'ADMIN' || input.role === 'ADMIN') {
+        throw new ForbiddenError(
+          'Nur ein Systemadministrator darf das Administrator-Bündel ändern.',
+          'PRIVILEGED_TARGET',
+        );
+      }
+      const required: PermissionKey = input.granted ? 'roles.assign' : 'roles.revoke';
+      if (!hasPermissionKey(actorPermissions, required)) {
+        throw new ForbiddenError(
+          `Für diese Änderung ist die Berechtigung „${required}“ erforderlich.`,
+          'MISSING_PERMISSION',
+        );
+      }
+      if (!isPermissionAllowedForRole(input.role, permissionKey)) {
+        throw new ForbiddenError(
+          'Diese Berechtigung ist für die Zielrolle nicht zulässig.',
+          'FORBIDDEN_PERMISSION',
+        );
+      }
+      if (isProtectedPermission(permissionKey) || isSystemAdminOnlyPermission(permissionKey)) {
+        throw new ForbiddenError(
+          'Geschützte Systemberechtigungen dürfen nur von Systemadministratoren geändert werden.',
+          'PROTECTED_PERMISSION',
+        );
+      }
+      if (
+        !canActorChangeRolePermission({
+          actorRole: actor.role,
+          actorPermissions,
+          targetRole: input.role,
+          permissionKey,
+        })
+      ) {
+        throw new ForbiddenError(
+          'Berechtigungen dürfen nur vergeben werden, wenn der eigene Account sie besitzt.',
+          'MISSING_PERMISSION',
+        );
+      }
     }
-    if (!canActorModifyPermission(actor.role, permissionKey)) {
+
+    if (!isPermissionAllowedForRole(input.role, permissionKey)) {
       throw new ForbiddenError(
-        'Geschützte Systemberechtigungen dürfen nur von Systemadministratoren geändert werden.',
+        'Diese Berechtigung ist für die Zielrolle nicht zulässig.',
+        'FORBIDDEN_PERMISSION',
       );
     }
 
@@ -347,6 +345,18 @@ async function setRolePermissionInternal(
       return { changed: false, role: input.role, permissionKey, granted: false };
     }
 
+    const reauthSession = input.reauth?.sessionId
+      ? await tx.orm.public.Session.first({ id: input.reauth.sessionId })
+      : null;
+    if (
+      !verifyReauthProofAgainstSession(input.reauth, reauthSession, { userId: actor.id }).valid
+    ) {
+      throw new ForbiddenError(
+        'Für Berechtigungsänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
+        'REAUTH_REQUIRED',
+      );
+    }
+
     if (input.granted) {
       await tx.orm.public.RolePermission.create({
         role: input.role,
@@ -361,10 +371,12 @@ async function setRolePermissionInternal(
       action: 'ROLE_PERMISSION_CHANGED',
       details: JSON.stringify({
         targetRole: input.role,
+        actorRole: actor.role,
         permissionKey,
         granted: input.granted,
         previousGranted: !input.granted,
         reason,
+        reauthVerified: true,
       }),
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,
@@ -405,6 +417,7 @@ export type SetUserPermissionOverrideInput = {
   effect: PermissionEffect | 'NONE';
   reason: string;
   expiresAt?: Temporal.Instant | null;
+  reauth?: ReauthProof;
 } & PermissionChangeMeta;
 
 /**
@@ -431,30 +444,66 @@ async function setUserPermissionOverrideInternal(
   }
 
   return db.transaction(async (tx) => {
-    await lockPrivilegedUsers(tx);
+    const privileged = await lockPrivilegedUsers(tx);
 
     const actor = await requireVerifiedActor(tx, input.actorId);
-    const actorPermissions = await resolveEffectivePermissionsWith(tx.orm, actor.id, actor.role);
+    const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role,
+    });
     const required: PermissionKey =
       input.effect === 'DENY' || input.effect === 'NONE' ? 'roles.revoke' : 'roles.assign';
     if (!hasPermissionKey(actorPermissions, required)) {
       throw new ForbiddenError(
         `Für diese Änderung ist die Berechtigung „${required}“ erforderlich.`,
-      );
-    }
-    if (!canActorModifyPermission(actor.role, permissionKey)) {
-      throw new ForbiddenError(
-        'Geschützte Systemberechtigungen dürfen nur von Systemadministratoren geändert werden.',
+        'MISSING_PERMISSION',
       );
     }
 
-    const target = await tx.orm.public.User.first({ id: input.targetUserId });
+    const target =
+      privileged.find((user) => user.id === input.targetUserId) ??
+      (await tx.orm.public.User.first({ id: input.targetUserId }));
     if (!target) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
     }
-    if (target.role === 'SYSTEM_ADMIN') {
+    const targetRole = target.role as Role;
+    if (targetRole === 'SYSTEM_ADMIN') {
       throw new ForbiddenError(
         'Berechtigungen von Systemadministratoren können nicht geändert werden.',
+        'SYSTEM_ADMIN_IMMUTABLE',
+      );
+    }
+    if (actor.role !== 'SYSTEM_ADMIN' && targetRole === 'ADMIN') {
+      throw new ForbiddenError(
+        'Nur ein Systemadministrator darf Berechtigungen von Administrator-Konten ändern.',
+        'PRIVILEGED_TARGET',
+      );
+    }
+
+    if (input.effect === 'GRANT' && !isPermissionAllowedForRole(targetRole, permissionKey)) {
+      throw new ForbiddenError(
+        'Diese Berechtigung ist für die Zielrolle nicht zulässig.',
+        'FORBIDDEN_PERMISSION',
+      );
+    }
+    if (
+      !canActorManageUserPermission({
+        actorRole: actor.role,
+        actorPermissions,
+        targetRole,
+        permissionKey,
+        effect: input.effect,
+      })
+    ) {
+      if (isProtectedPermission(permissionKey) || isSystemAdminOnlyPermission(permissionKey)) {
+        throw new ForbiddenError(
+          'Geschützte Systemberechtigungen dürfen nur von Systemadministratoren geändert werden.',
+          'PROTECTED_PERMISSION',
+        );
+      }
+      throw new ForbiddenError(
+        'Berechtigungen dürfen nur vergeben werden, wenn der eigene Account sie besitzt und sie für die Zielrolle zulässig sind.',
+        'MISSING_PERMISSION',
       );
     }
 
@@ -475,7 +524,6 @@ async function setUserPermissionOverrideInternal(
       if (!existing) {
         return { changed: false, targetUserId: target.id, permissionKey, effect: 'NONE' };
       }
-      await tx.orm.public.UserPermissionOverride.where({ id: existing.id }).delete();
     } else {
       const sameExpiry =
         (existing?.expiresAt ?? null) === null && expiresAt === null
@@ -492,24 +540,40 @@ async function setUserPermissionOverrideInternal(
           effect: input.effect,
         };
       }
+    }
 
+    const reauthSession = input.reauth?.sessionId
+      ? await tx.orm.public.Session.first({ id: input.reauth.sessionId })
+      : null;
+    if (
+      !verifyReauthProofAgainstSession(input.reauth, reauthSession, { userId: actor.id }).valid
+    ) {
+      throw new ForbiddenError(
+        'Für Berechtigungsänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
+        'REAUTH_REQUIRED',
+      );
+    }
+
+    if (input.effect === 'NONE') {
       if (existing) {
-        await tx.orm.public.UserPermissionOverride.where({ id: existing.id }).update({
-          effect: input.effect,
-          reason,
-          grantedById: actor.id,
-          expiresAt,
-        });
-      } else {
-        await tx.orm.public.UserPermissionOverride.create({
-          userId: target.id,
-          permissionId: permission.id,
-          effect: input.effect,
-          reason,
-          grantedById: actor.id,
-          expiresAt,
-        });
+        await tx.orm.public.UserPermissionOverride.where({ id: existing.id }).delete();
       }
+    } else if (existing) {
+      await tx.orm.public.UserPermissionOverride.where({ id: existing.id }).update({
+        effect: input.effect,
+        reason,
+        grantedById: actor.id,
+        expiresAt,
+      });
+    } else {
+      await tx.orm.public.UserPermissionOverride.create({
+        userId: target.id,
+        permissionId: permission.id,
+        effect: input.effect,
+        reason,
+        grantedById: actor.id,
+        expiresAt,
+      });
     }
 
     await tx.orm.public.AuditLog.create({
@@ -517,11 +581,14 @@ async function setUserPermissionOverrideInternal(
       action: 'USER_PERMISSION_CHANGED',
       details: JSON.stringify({
         targetUserId: target.id,
+        targetRole,
+        actorRole: actor.role,
         permissionKey,
         effect: input.effect,
         previousEffect,
         reason,
         expiresAt: expiresAt ? expiresAt.toString() : null,
+        reauthVerified: true,
       }),
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,

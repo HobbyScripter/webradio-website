@@ -169,14 +169,64 @@ export function isProtectedPermission(key: string): boolean {
   return PERMISSION_BY_KEY.get(key)?.protected === true;
 }
 
+/**
+ * Permissions that only SYSTEM_ADMIN may hold. They are filtered out of every
+ * other role's effective permission set, including role bundles and GRANT
+ * overrides. `system.audit.view` is deliberately NOT in this list: ADMIN may
+ * read the audit log.
+ */
+export const SYSTEM_ADMIN_ONLY_PERMISSIONS = [
+  'roles.manage',
+  'system.settings.manage',
+  'heartbeat.manage',
+  'discord.bot.manage',
+] as const satisfies readonly PermissionKey[];
+
+const SYSTEM_ADMIN_ONLY_SET = new Set<string>(SYSTEM_ADMIN_ONLY_PERMISSIONS);
+
+export function isSystemAdminOnlyPermission(key: string): boolean {
+  return SYSTEM_ADMIN_ONLY_SET.has(key);
+}
+
+function keysWhere(predicate: (key: PermissionKey) => boolean): PermissionKey[] {
+  return PERMISSION_KEYS.filter(predicate);
+}
+
+/**
+ * Role allowlist for permissions (Phase 1B binding model):
+ *   - SYSTEM_ADMIN: every permission (implicit, never editable),
+ *   - ADMIN: every catalog permission except the SYSTEM_ADMIN-exclusive four,
+ *   - DEVELOPER: only developer-portal permissions plus the store catalog view
+ *     and the news editorial workflow rights (content work, no user/system
+ *     administration),
+ *   - USER: only the news editorial workflow rights and the store catalog view.
+ *
+ * `resolveEffectivePermissions()` and every permission-change service use this
+ * allowlist, so legacy database rows can never activate a forbidden permission.
+ */
+export const ROLE_ALLOWED_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
+  USER: keysWhere((key) => key.startsWith('news.') || key === 'store.view'),
+  DEVELOPER: keysWhere(
+    (key) => key.startsWith('developer.') || key.startsWith('news.') || key === 'store.view',
+  ),
+  ADMIN: keysWhere((key) => !isSystemAdminOnlyPermission(key)),
+  SYSTEM_ADMIN: PERMISSION_KEYS,
+};
+
+export function isPermissionAllowedForRole(role: Role, key: string): boolean {
+  if (!isPermissionKey(key)) {
+    return false;
+  }
+  return ROLE_ALLOWED_PERMISSIONS[role].includes(key);
+}
+
 /** Role bundles granted by the migration and used as the default state. */
 export const DEFAULT_ROLE_PERMISSIONS: Record<Role, readonly PermissionKey[]> = {
   USER: [],
   DEVELOPER: ['developer.view', 'developer.manage', 'developer.publish', 'store.view'],
-  // The ADMIN bundle mirrors every capability an ADMIN had before granular
-  // permissions existed. Protected permissions can still only be changed by a
-  // SYSTEM_ADMIN.
-  ADMIN: PERMISSION_KEYS,
+  // ADMIN holds every non-exclusive catalog permission. The four
+  // SYSTEM_ADMIN-exclusive permissions are never part of the ADMIN bundle.
+  ADMIN: [...ROLE_ALLOWED_PERMISSIONS.ADMIN],
   // SYSTEM_ADMIN implicitly holds every permission; the list is returned for
   // display and completeness only.
   SYSTEM_ADMIN: PERMISSION_KEYS,
@@ -201,8 +251,11 @@ export type ResolvePermissionsInput = {
 /**
  * Pure resolution rule:
  *   SYSTEM_ADMIN -> every catalog permission (never lockout-able)
- *   otherwise    -> role bundle + active GRANT overrides - active DENY overrides
- * Expired overrides are ignored; a DENY wins over a GRANT.
+ *   otherwise    -> allowed role bundle + allowed active GRANT overrides
+ *                   - allowed active DENY overrides
+ * Role-forbidden permissions (including legacy rows and overrides) are filtered
+ * before and after merging, so no database row can activate them. Expired
+ * overrides are ignored; a DENY wins over a GRANT.
  */
 export function resolveEffectivePermissions(input: ResolvePermissionsInput): Set<PermissionKey> {
   if (input.role === 'SYSTEM_ADMIN') {
@@ -211,7 +264,7 @@ export function resolveEffectivePermissions(input: ResolvePermissionsInput): Set
 
   const result = new Set<PermissionKey>();
   for (const key of input.rolePermissions) {
-    if (isPermissionKey(key)) {
+    if (isPermissionKey(key) && isPermissionAllowedForRole(input.role, key)) {
       result.add(key);
     }
   }
@@ -221,6 +274,9 @@ export function resolveEffectivePermissions(input: ResolvePermissionsInput): Set
 
   for (const override of overrides) {
     if (!isPermissionKey(override.key)) {
+      continue;
+    }
+    if (!isPermissionAllowedForRole(input.role, override.key)) {
       continue;
     }
     if (override.expiresAt && override.expiresAt.epochMilliseconds <= nowMs) {
@@ -253,5 +309,82 @@ export function canActorModifyPermission(
   actorRole: Role,
   permissionKey: PermissionKey,
 ): boolean {
-  return !isProtectedPermission(permissionKey) || actorRole === 'SYSTEM_ADMIN';
+  if (actorRole === 'SYSTEM_ADMIN') {
+    return true;
+  }
+  if (actorRole !== 'ADMIN') {
+    return false;
+  }
+  return !isProtectedPermission(permissionKey) && !isSystemAdminOnlyPermission(permissionKey);
+}
+
+/**
+ * True when an actor may add or remove one permission in a role bundle.
+ *
+ * SYSTEM_ADMIN may manage USER, DEVELOPER and ADMIN bundles (never
+ * SYSTEM_ADMIN) within the target role's allowlist. ADMIN may manage only USER
+ * and DEVELOPER bundles, only permissions they hold themselves, only allowed
+ * for the target role, and never protected permissions.
+ */
+export function canActorChangeRolePermission(input: {
+  actorRole: Role;
+  actorPermissions: Iterable<PermissionKey>;
+  targetRole: Role;
+  permissionKey: PermissionKey;
+}): boolean {
+  if (input.targetRole === 'SYSTEM_ADMIN') {
+    return false;
+  }
+  if (!isPermissionAllowedForRole(input.targetRole, input.permissionKey)) {
+    return false;
+  }
+  if (input.actorRole === 'SYSTEM_ADMIN') {
+    return true;
+  }
+  if (input.actorRole !== 'ADMIN' || input.targetRole === 'ADMIN') {
+    return false;
+  }
+  if (
+    isProtectedPermission(input.permissionKey) ||
+    isSystemAdminOnlyPermission(input.permissionKey)
+  ) {
+    return false;
+  }
+  return hasPermissionKey(input.actorPermissions, input.permissionKey);
+}
+
+/**
+ * True when an actor may set a per-user override (GRANT / DENY / NONE).
+ *
+ * SYSTEM_ADMIN may manage every non-SYSTEM_ADMIN account; a GRANT must still be
+ * allowed for the target role. ADMIN may manage only USER and DEVELOPER
+ * accounts, only permissions they hold themselves, allowed for the target role
+ * and never protected permissions. ADMIN accounts are never editable by ADMIN.
+ */
+export function canActorManageUserPermission(input: {
+  actorRole: Role;
+  actorPermissions: Iterable<PermissionKey>;
+  targetRole: Role;
+  permissionKey: PermissionKey;
+  effect: 'GRANT' | 'DENY' | 'NONE';
+}): boolean {
+  if (input.targetRole === 'SYSTEM_ADMIN') {
+    return false;
+  }
+  if (input.actorRole === 'SYSTEM_ADMIN') {
+    return input.effect !== 'GRANT' || isPermissionAllowedForRole(input.targetRole, input.permissionKey);
+  }
+  if (input.actorRole !== 'ADMIN' || input.targetRole === 'ADMIN') {
+    return false;
+  }
+  if (!isPermissionAllowedForRole(input.targetRole, input.permissionKey)) {
+    return false;
+  }
+  if (
+    isProtectedPermission(input.permissionKey) ||
+    isSystemAdminOnlyPermission(input.permissionKey)
+  ) {
+    return false;
+  }
+  return hasPermissionKey(input.actorPermissions, input.permissionKey);
 }

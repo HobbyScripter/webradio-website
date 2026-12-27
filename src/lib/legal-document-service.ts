@@ -72,10 +72,19 @@ function toVersion(row: {
 
 async function requireAdminActor(tx: Transaction, actorId: string) {
   const auth = await import('./auth-service');
+  const { getEffectivePermissionsWithOrm } = await import('./permission-resolver');
+  const { hasPermissionKey } = await import('./permissions');
   const actor = await tx.orm.public.User.first({ id: actorId });
   if (!actor) throw new auth.NotFoundError('Benutzerkonto nicht gefunden.');
-  if (!auth.hasRole(actor.role as Role, 'ADMIN')) {
-    throw new auth.ForbiddenError('Für die Verwaltung rechtlicher Inhalte ist die Administratorrolle erforderlich.');
+  const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+    id: actor.id,
+    role: actor.role as Role,
+  });
+  if (!hasPermissionKey(effective, 'system.legal.manage')) {
+    throw new auth.ForbiddenError(
+      'Für die Verwaltung rechtlicher Inhalte ist die Berechtigung „system.legal.manage“ erforderlich.',
+      'MISSING_PERMISSION',
+    );
   }
   return actor;
 }
