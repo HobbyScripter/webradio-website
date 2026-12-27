@@ -23,6 +23,7 @@ import {
 import { notifySafely } from './notifications/service';
 import { getEffectivePermissionsWithOrm } from './permission-resolver';
 import { hasPermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
 import type { ReauthProof } from './reauth';
 import { hasRole, isAccountAccessible } from './roles';
 import type { Role } from './validations';
@@ -225,8 +226,9 @@ export async function decideDeveloperApplication(input: {
 }> {
   const notes = normalizeDecisionNotes(input.notes);
 
-  const result: { applicationId: string; status: 'APPROVED' | 'REJECTED'; grantedRole: boolean } =
-    await db.transaction(async (tx) => {
+  let result: { applicationId: string; status: 'APPROVED' | 'REJECTED'; grantedRole: boolean };
+  try {
+    result = await db.transaction(async (tx) => {
     await lockKey(tx, `developer-application:${input.applicationId}`);
 
     // Same lock and role checks as every other privileged admin action.
@@ -312,7 +314,7 @@ export async function decideDeveloperApplication(input: {
       reauth: input.reauth,
       ipAddress: input.ipAddress,
       userAgent: input.userAgent,
-    });
+    }, { privilegedUsers: privileged, actorPermissions });
 
     await tx.orm.public.DeveloperApplication.where({ id: application.id }).update({
       status: 'APPROVED',
@@ -333,7 +335,23 @@ export async function decideDeveloperApplication(input: {
     });
 
     return { applicationId: application.id, status: 'APPROVED', grantedRole: true };
-  });
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'DEVELOPER_APPLICATION_DECISION_DENIED',
+        resourceType: 'developer_application',
+        requestedAction: 'decide_developer_application',
+        reason: error.code,
+        targetId: input.applicationId,
+        extra: { decision: input.decision },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 
   try {
     const application = await db.orm.public.DeveloperApplication.first({

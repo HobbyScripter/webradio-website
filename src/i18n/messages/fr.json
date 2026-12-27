@@ -446,7 +446,20 @@
     "navRadioStations": "Annuaire des stations",
     "navDataSources": "Sources de données",
     "navRoles": "Rôles et permissions",
-    "navNotifications": "Notifications"
+    "navNotifications": "Notifications",
+    "reauth": {
+      "title": "Confirmation requise",
+      "description": "Les modifications critiques de rôles et de permissions nécessitent votre mot de passe. Cette confirmation vaut uniquement pour la session actuelle.",
+      "passwordLabel": "Mot de passe",
+      "submit": "Confirmer",
+      "submitting": "Confirmation…",
+      "statusMissing": "Aucune confirmation actuelle",
+      "statusVerified": "Confirmé jusqu’à {time}",
+      "success": "Confirmation réussie. Vous pouvez maintenant effectuer l’action.",
+      "errorInvalid": "Le mot de passe est incorrect.",
+      "errorRateLimited": "Trop de tentatives. Veuillez patienter.",
+      "errorGeneric": "La confirmation a échoué."
+    }
   },
   "errors": {
     "title": "Une erreur est survenue",

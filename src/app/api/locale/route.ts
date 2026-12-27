@@ -24,6 +24,7 @@ import {
 import { safeNextPath } from '@/i18n/safe-next';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { saveAccountLocale } from '@/lib/locale-preference';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
 function cookieOptions() {
   return {
@@ -56,6 +57,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const session = await getServerAuthSession();
     if (session?.user?.id) {
+      if (!isStrictSameOriginRequest(request)) {
+        return strictOriginErrorResponse();
+      }
       await saveAccountLocale(session.user.id, requested);
     }
   } catch {

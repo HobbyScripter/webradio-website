@@ -446,7 +446,20 @@
     "navRadioStations": "Station directory",
     "navDataSources": "Data sources",
     "navRoles": "Roles & permissions",
-    "navNotifications": "Notifications"
+    "navNotifications": "Notifications",
+    "reauth": {
+      "title": "Confirm your password",
+      "description": "Critical role and permission changes require your password. This confirmation applies only to the current session.",
+      "passwordLabel": "Password",
+      "submit": "Confirm",
+      "submitting": "Confirming…",
+      "statusMissing": "No current confirmation",
+      "statusVerified": "Confirmed until {time}",
+      "success": "Confirmation successful. You can now run the action.",
+      "errorInvalid": "The password is incorrect.",
+      "errorRateLimited": "Too many attempts. Please wait.",
+      "errorGeneric": "Confirmation failed."
+    }
   },
   "errors": {
     "title": "An error occurred",

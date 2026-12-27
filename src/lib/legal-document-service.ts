@@ -70,7 +70,7 @@ function toVersion(row: {
   };
 }
 
-async function requireAdminActor(tx: Transaction, actorId: string) {
+async function requireAdminActor(tx: Transaction, actorId: string, meta?: RequestMeta) {
   const auth = await import('./auth-service');
   const { getEffectivePermissionsWithOrm } = await import('./permission-resolver');
   const { hasPermissionKey } = await import('./permissions');
@@ -81,6 +81,17 @@ async function requireAdminActor(tx: Transaction, actorId: string) {
     role: actor.role as Role,
   });
   if (!hasPermissionKey(effective, 'system.legal.manage')) {
+    const { recordPrivilegedActionDenied } = await import('./audit-log');
+    await recordPrivilegedActionDenied({
+      actorId: actor.id,
+      action: 'LEGAL_DOCUMENT_CHANGE_DENIED',
+      resourceType: 'legal_document',
+      requestedAction: 'manage_legal_document',
+      reason: 'MISSING_PERMISSION',
+      permissionKey: 'system.legal.manage',
+      ipAddress: meta?.ipAddress ?? null,
+      userAgent: meta?.userAgent ?? null,
+    });
     throw new auth.ForbiddenError(
       'Für die Verwaltung rechtlicher Inhalte ist die Berechtigung „system.legal.manage“ erforderlich.',
       'MISSING_PERMISSION',
@@ -189,7 +200,7 @@ export async function createLegalDocumentDraft(input: {
   meta?: RequestMeta;
 }): Promise<LegalDocumentVersion> {
   return (await getDb()).transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+    await requireAdminActor(tx, input.actorId, input.meta);
     const existing = await tx.orm.public.LegalDocument.where({ type: input.type }).all();
     const versionNumber = maxVersion(existing as { versionNumber: number }[]) + 1;
     const created = await tx.orm.public.LegalDocument.create({
@@ -223,7 +234,7 @@ export async function updateLegalDocumentDraft(input: {
   meta?: RequestMeta;
 }): Promise<LegalDocumentVersion> {
   return (await getDb()).transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+    await requireAdminActor(tx, input.actorId, input.meta);
     const existing = await tx.orm.public.LegalDocument.first({ id: input.documentId });
     if (!existing) throw new (await import('./auth-service')).NotFoundError('Dokumentversion nicht gefunden.');
     if ((existing as { status: string }).status !== 'DRAFT') {
@@ -256,7 +267,7 @@ export async function publishLegalDocument(input: {
   meta?: RequestMeta;
 }): Promise<LegalDocumentVersion> {
   return (await getDb()).transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+    await requireAdminActor(tx, input.actorId, input.meta);
     let source: { id: string; type: LegalDocumentType; content: string; title: string | null; changeDescription: string | null; requiresConsent: boolean } | null = null;
 
     if (input.documentId) {
@@ -325,7 +336,7 @@ export async function restoreLegalDocumentVersion(input: {
   meta?: RequestMeta;
 }): Promise<LegalDocumentVersion> {
   return (await getDb()).transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+    await requireAdminActor(tx, input.actorId, input.meta);
     const existing = await tx.orm.public.LegalDocument.first({ id: input.versionId });
     if (!existing) throw new (await import('./auth-service')).NotFoundError('Dokumentversion nicht gefunden.');
     const e = existing as unknown as { type: LegalDocumentType; content: string; title: string | null; changeDescription: string | null; requiresConsent: boolean };
@@ -429,7 +440,7 @@ export async function markPrivacyRelevantChange(input: {
   meta?: RequestMeta;
 }): Promise<void> {
   await (await getDb()).transaction(async (tx) => {
-    await requireAdminActor(tx, input.actorId);
+    await requireAdminActor(tx, input.actorId, input.meta);
     await tx.orm.public.PrivacyImpactNote.create({
       area: input.area,
       description: input.description,

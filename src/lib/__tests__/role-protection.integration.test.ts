@@ -406,3 +406,59 @@ describe('audit logging of rejected privileged actions', () => {
     expect(logs[0]!.details ?? '').not.toContain(REASON);
   });
 });
+
+
+describe('no-op role changes still enforce permission and reauth', () => {
+  it('rejects an unchanged role without a fresh reauthentication and succeeds with one', async () => {
+    const adminId = await createUser('ADMIN', 'admin-noop');
+    const targetId = await createUser('USER', 'target-noop');
+
+    await expect(
+      changeUserRole({
+        actorId: adminId,
+        targetUserId: targetId,
+        newRole: 'USER',
+      }),
+    ).rejects.toMatchObject({ code: 'REAUTH_REQUIRED' });
+
+    const { proof } = await createTestReauthProof(adminId);
+    const unchanged = await changeUserRole({
+      actorId: adminId,
+      targetUserId: targetId,
+      newRole: 'USER',
+      reauth: proof,
+    });
+    expect(unchanged).toMatchObject({ id: targetId, role: 'USER', previousRole: 'USER' });
+    const changedLogs = await db.orm.public.AuditLog.where({ action: 'ADMIN_ROLE_CHANGED' }).all();
+    expect(changedLogs).toHaveLength(0);
+  });
+
+  it('rejects an unchanged role when the actor lacks the required concrete permission', async () => {
+    const adminId = await createUser('ADMIN', 'admin-noop-perm');
+    const targetId = await createUser('USER', 'target-noop-perm');
+    const permission = await db.orm.public.Permission.first({ key: 'roles.revoke' });
+    expect(permission).not.toBeNull();
+    const existing = await db.orm.public.RolePermission.where({
+      role: 'ADMIN',
+      permissionId: permission!.id,
+    }).first();
+    expect(existing).not.toBeNull();
+    await db.orm.public.RolePermission.where({ id: existing!.id }).delete();
+    try {
+      const { proof } = await createTestReauthProof(adminId);
+      await expect(
+        changeUserRole({
+          actorId: adminId,
+          targetUserId: targetId,
+          newRole: 'USER',
+          reauth: proof,
+        }),
+      ).rejects.toMatchObject({ code: 'MISSING_PERMISSION' });
+    } finally {
+      await db.orm.public.RolePermission.create({
+        role: 'ADMIN',
+        permissionId: permission!.id,
+      });
+    }
+  });
+});

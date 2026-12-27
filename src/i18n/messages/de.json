@@ -446,7 +446,20 @@
     "navRadioStations": "Senderverzeichnis",
     "navDataSources": "Datenquellen",
     "navRoles": "Rollen & Rechte",
-    "navNotifications": "Benachrichtigungen"
+    "navNotifications": "Benachrichtigungen",
+    "reauth": {
+      "title": "Erneute Bestätigung",
+      "description": "Für kritische Rollen- und Berechtigungsänderungen ist dein Passwort erforderlich. Die Bestätigung gilt nur für diese Sitzung.",
+      "passwordLabel": "Passwort",
+      "submit": "Bestätigen",
+      "submitting": "Wird bestätigt …",
+      "statusMissing": "Keine aktuelle Bestätigung",
+      "statusVerified": "Bestätigt bis {time}",
+      "success": "Bestätigung erfolgreich. Du kannst die Aktion jetzt ausführen.",
+      "errorInvalid": "Das Passwort ist nicht korrekt.",
+      "errorRateLimited": "Zu viele Versuche. Bitte warte kurz.",
+      "errorGeneric": "Die Bestätigung ist fehlgeschlagen."
+    }
   },
   "errors": {
     "title": "Ein Fehler ist aufgetreten",

@@ -23,6 +23,7 @@ import { notifySafely } from './notifications/service';
 import { isAccountAccessible } from './roles';
 import { getEffectivePermissionsWithOrm } from './permission-resolver';
 import { hasPermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
 import type { Role } from './validations';
 
 export const REPORT_DETAILS_MAX_LENGTH = 2000;
@@ -272,12 +273,26 @@ export async function countOpenReports(): Promise<number> {
   return rows.length;
 }
 
-async function resolveActingAdmin(tx: Transaction, actorId: string) {
+async function resolveActingAdmin(
+  tx: Transaction,
+  actorId: string,
+  meta?: { reportId?: string; ipAddress?: string; userAgent?: string },
+) {
   const actor = await tx.orm.public.User.first({ id: actorId });
   if (!actor) {
     throw new UnauthorizedError();
   }
   if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+    await recordPrivilegedActionDenied({
+      actorId,
+      action: 'REPORT_DECISION_DENIED',
+      resourceType: 'content_report',
+      requestedAction: 'decide_report',
+      reason: 'ACCOUNT_SUSPENDED',
+      targetId: meta?.reportId ?? null,
+      ipAddress: meta?.ipAddress ?? null,
+      userAgent: meta?.userAgent ?? null,
+    });
     throw new ForbiddenError('Ein gesperrtes Konto kann keine Meldungen bearbeiten.');
   }
   const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
@@ -285,6 +300,17 @@ async function resolveActingAdmin(tx: Transaction, actorId: string) {
     role: actor.role as Role,
   });
   if (!hasPermissionKey(actorPermissions, 'reports.manage')) {
+    await recordPrivilegedActionDenied({
+      actorId,
+      action: 'REPORT_DECISION_DENIED',
+      resourceType: 'content_report',
+      requestedAction: 'decide_report',
+      reason: 'MISSING_PERMISSION',
+      targetId: meta?.reportId ?? null,
+      permissionKey: 'reports.manage',
+      ipAddress: meta?.ipAddress ?? null,
+      userAgent: meta?.userAgent ?? null,
+    });
     throw new ForbiddenError(
       'Für Moderationsentscheidungen ist die Berechtigung „reports.manage“ erforderlich.',
       'MISSING_PERMISSION',
@@ -360,7 +386,7 @@ export async function dismissReport(input: {
   const notes = normalizeNotes(input.notes);
 
   const reporterId = await db.transaction(async (tx) => {
-    await resolveActingAdmin(tx, input.actorId);
+    await resolveActingAdmin(tx, input.actorId, { reportId: input.reportId, ipAddress: input.ipAddress, userAgent: input.userAgent });
     const report = await closeReport(tx, {
       reportId: input.reportId,
       actorId: input.actorId,
@@ -401,7 +427,7 @@ export async function removeReportedContent(input: {
   const notes = normalizeNotes(input.notes);
 
   const notice = await db.transaction(async (tx) => {
-    await resolveActingAdmin(tx, input.actorId);
+    await resolveActingAdmin(tx, input.actorId, { reportId: input.reportId, ipAddress: input.ipAddress, userAgent: input.userAgent });
 
     const report = await tx.orm.public.ContentReport.first({ id: input.reportId });
     if (!report) {
@@ -477,7 +503,7 @@ export async function warnReportedAccount(input: {
   const notes = normalizeNotes(input.notes);
 
   const notice = await db.transaction(async (tx) => {
-    await resolveActingAdmin(tx, input.actorId);
+    await resolveActingAdmin(tx, input.actorId, { reportId: input.reportId, ipAddress: input.ipAddress, userAgent: input.userAgent });
 
     const report = await tx.orm.public.ContentReport.first({ id: input.reportId });
     if (!report) {
@@ -655,7 +681,7 @@ export async function suspendReportedAccount(input: {
   });
 
   await db.transaction(async (tx) => {
-    await resolveActingAdmin(tx, input.actorId);
+    await resolveActingAdmin(tx, input.actorId, { reportId: input.reportId, ipAddress: input.ipAddress, userAgent: input.userAgent });
     await closeReport(tx, {
       reportId: report.id,
       actorId: input.actorId,

@@ -271,20 +271,28 @@ export function resolveEffectivePermissions(input: ResolvePermissionsInput): Set
 
   const nowMs = input.now?.epochMilliseconds ?? Date.now();
   const overrides = input.overrides ? Array.from(input.overrides) : [];
-
-  for (const override of overrides) {
+  const activeOverrides = overrides.filter((override) => {
     if (!isPermissionKey(override.key)) {
-      continue;
+      return false;
     }
     if (!isPermissionAllowedForRole(input.role, override.key)) {
-      continue;
+      return false;
     }
     if (override.expiresAt && override.expiresAt.epochMilliseconds <= nowMs) {
-      continue;
+      return false;
     }
+    return true;
+  });
+
+  // Apply every GRANT first and every DENY afterwards so a DENY always wins,
+  // independent of the order in which callers or rows supply the overrides.
+  for (const override of activeOverrides) {
     if (override.effect === 'GRANT') {
       result.add(override.key);
-    } else if (override.effect === 'DENY') {
+    }
+  }
+  for (const override of activeOverrides) {
+    if (override.effect === 'DENY') {
       result.delete(override.key);
     }
   }

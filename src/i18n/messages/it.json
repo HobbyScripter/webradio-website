@@ -446,7 +446,20 @@
     "navRadioStations": "Elenco delle stazioni",
     "navDataSources": "Fonti dati",
     "navRoles": "Ruoli e permessi",
-    "navNotifications": "Notifiche"
+    "navNotifications": "Notifiche",
+    "reauth": {
+      "title": "Conferma richiesta",
+      "description": "Le modifiche critiche a ruoli e permessi richiedono la password. Questa conferma vale solo per la sessione corrente.",
+      "passwordLabel": "Password",
+      "submit": "Conferma",
+      "submitting": "Conferma in corso…",
+      "statusMissing": "Nessuna conferma attuale",
+      "statusVerified": "Confermato fino alle {time}",
+      "success": "Conferma riuscita. Ora puoi eseguire l’azione.",
+      "errorInvalid": "La password non è corretta.",
+      "errorRateLimited": "Troppi tentativi. Attendi un momento.",
+      "errorGeneric": "Conferma non riuscita."
+    }
   },
   "errors": {
     "title": "Si è verificato un errore",

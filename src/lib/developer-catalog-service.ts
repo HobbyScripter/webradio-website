@@ -20,6 +20,7 @@ import {
 } from './auth-service';
 import { getEffectivePermissionsWithOrm } from './permission-resolver';
 import { hasPermissionKey, type PermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
 import {
   pluginCreateSchema,
   pluginVersionSchema,
@@ -854,26 +855,28 @@ export async function decideCatalogEntry(input: {
     );
   }
 
-  const result = await db.transaction(async (tx) => {
-    const actor = await tx.orm.public.User.first({ id: input.actorId });
-    if (!actor) {
-      throw new NotFoundError('Benutzerkonto nicht gefunden.');
-    }
-    if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
-      throw new ForbiddenError('Ein gesperrtes Konto kann keine Moderationsentscheidungen treffen.');
-    }
-    const effective = await getEffectivePermissionsWithOrm(tx.orm, {
-      id: actor.id,
-      role: actor.role as Role,
-    });
-    if (!hasPermissionKey(effective, 'moderation.decide')) {
-      throw new ForbiddenError(
-        'Für Moderationsentscheidungen ist die Berechtigung „moderation.decide“ erforderlich.',
-        'MISSING_PERMISSION',
-      );
-    }
+  let result: AdminDecisionResult;
+  try {
+    result = await db.transaction(async (tx) => {
+      const actor = await tx.orm.public.User.first({ id: input.actorId });
+      if (!actor) {
+        throw new NotFoundError('Benutzerkonto nicht gefunden.');
+      }
+      if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+        throw new ForbiddenError('Ein gesperrtes Konto kann keine Moderationsentscheidungen treffen.');
+      }
+      const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+        id: actor.id,
+        role: actor.role as Role,
+      });
+      if (!hasPermissionKey(effective, 'moderation.decide')) {
+        throw new ForbiddenError(
+          'Für Moderationsentscheidungen ist die Berechtigung „moderation.decide“ erforderlich.',
+          'MISSING_PERMISSION',
+        );
+      }
 
-    // Lock the row so two moderators cannot decide the same submission twice.
+      // Lock the row so two moderators cannot decide the same submission twice.
     const lockedRows =
       input.kind === 'PLUGIN'
         ? await tx.orm.public.Plugin.where({ id: input.entryId }).forNoKeyUpdate().all()
@@ -937,8 +940,25 @@ export async function decideCatalogEntry(input: {
       meta: { ipAddress: input.ipAddress, userAgent: input.userAgent },
     });
 
-    return { id: entry.id, status: outcome.status, isPublished: outcome.isPublished };
-  });
+      return { id: entry.id, status: outcome.status, isPublished: outcome.isPublished };
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'CATALOG_DECISION_DENIED',
+        resourceType: 'catalog_entry',
+        requestedAction: 'decide_catalog_entry',
+        reason: error.code,
+        targetId: input.entryId,
+        permissionKey: 'moderation.decide',
+        extra: { kind: input.kind, decision: input.decision },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 
   try {
     const entry =

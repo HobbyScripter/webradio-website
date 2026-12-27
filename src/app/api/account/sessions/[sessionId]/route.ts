@@ -3,6 +3,7 @@ import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { generateSessionTokenHash, logServerError } from '@/lib/auth-service';
 import { clearReauthCookie } from '@/lib/reauth';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
 // DELETE a specific session
 export async function DELETE(
@@ -10,6 +11,10 @@ export async function DELETE(
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const session = await getServerAuthSession();
     if (!session?.user) {
       return NextResponse.json(

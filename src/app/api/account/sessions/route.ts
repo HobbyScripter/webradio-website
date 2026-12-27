@@ -5,6 +5,7 @@ import { and, not } from '@prisma/orm-postgres/orm-client';
 import { generateSessionTokenHash, logServerError } from '@/lib/auth-service';
 import { revokeAllDesktopInTransaction } from '@/lib/desktop/revocation';
 import { clearReauthCookie } from '@/lib/reauth';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
 // GET all sessions for current user
 export async function GET() {
@@ -42,8 +43,12 @@ export async function GET() {
 }
 
 // DELETE all sessions except current one
-export async function DELETE() {
+export async function DELETE(request: Request) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const session = await getServerAuthSession();
     if (!session?.user) {
       return NextResponse.json(

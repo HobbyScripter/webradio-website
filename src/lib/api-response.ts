@@ -203,3 +203,11 @@ export function isStrictSameOriginRequest(request: Request): boolean {
   }
   return originUrl.host.toLowerCase() === host;
 }
+
+/** Standard 403 response for a rejected cross-origin mutation. */
+export function strictOriginErrorResponse(): NextResponse {
+  return noStoreJson(
+    { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
+    403,
+  );
+}

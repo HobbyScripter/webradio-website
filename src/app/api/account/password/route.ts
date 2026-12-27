@@ -16,6 +16,7 @@ import { and, not } from '@prisma/orm-postgres/orm-client';
 import { notifySafely } from '@/lib/notifications/service';
 import { revokeAllDesktopInTransaction } from '@/lib/desktop/revocation';
 import { clearReauthCookie } from '@/lib/reauth';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
 const changePasswordBodySchema = z.object({
   currentPassword: z.string().min(1, 'Bitte gib dein aktuelles Passwort ein.'),
@@ -24,6 +25,10 @@ const changePasswordBodySchema = z.object({
 
 export async function PUT(request: Request) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const session = await getServerAuthSession();
     if (!session?.user) {
       return NextResponse.json(

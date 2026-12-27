@@ -157,6 +157,19 @@ describe('resolveEffectivePermissions', () => {
     expect(hasPermissionKey(effective, 'store.view')).toBe(false);
   });
 
+  it('lets DENY win even when a GRANT is listed after it', () => {
+    const effective = resolveEffectivePermissions({
+      role: 'ADMIN',
+      rolePermissions: ['users.view'],
+      overrides: [
+        { key: 'users.view', effect: 'DENY' },
+        { key: 'users.view', effect: 'GRANT' },
+      ],
+      now: { epochMilliseconds: 1_000 },
+    });
+    expect(hasPermissionKey(effective, 'users.view')).toBe(false);
+  });
+
   it('ignores expired overrides (both GRANT and DENY)', () => {
     const effective = resolveEffectivePermissions({
       role: 'USER',

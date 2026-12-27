@@ -446,7 +446,20 @@
     "navRadioStations": "Zenderoverzicht",
     "navDataSources": "Bronnen",
     "navRoles": "Rollen & rechten",
-    "navNotifications": "Meldingen"
+    "navNotifications": "Meldingen",
+    "reauth": {
+      "title": "Bevestiging vereist",
+      "description": "Voor kritieke rol- en rechtenwijzigingen is je wachtwoord nodig. Deze bevestiging geldt alleen voor deze sessie.",
+      "passwordLabel": "Wachtwoord",
+      "submit": "Bevestigen",
+      "submitting": "Bezig met bevestigen…",
+      "statusMissing": "Geen actuele bevestiging",
+      "statusVerified": "Bevestigd tot {time}",
+      "success": "Bevestiging gelukt. Je kunt de actie nu uitvoeren.",
+      "errorInvalid": "Het wachtwoord is onjuist.",
+      "errorRateLimited": "Te veel pogingen. Wacht even.",
+      "errorGeneric": "Bevestiging mislukt."
+    }
   },
   "errors": {
     "title": "Er is een fout opgetreden",

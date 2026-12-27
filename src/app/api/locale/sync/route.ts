@@ -17,8 +17,12 @@ import {
 } from '@/i18n/config';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { getAccountLocale } from '@/lib/locale-preference';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
-export async function POST(): Promise<NextResponse> {
+export async function POST(request: Request): Promise<NextResponse> {
+  if (!isStrictSameOriginRequest(request)) {
+    return strictOriginErrorResponse();
+  }
   const session = await getServerAuthSession();
 
   if (!session?.user?.id) {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { verifyPassword } from '@/lib/auth-service';
-import { errorResponse } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 import { notifySafely } from '@/lib/notifications/service';
 
 const profileSchema = z.object({
@@ -54,6 +54,10 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const session = await getServerAuthSession();
     if (!session?.user) {
       return NextResponse.json(

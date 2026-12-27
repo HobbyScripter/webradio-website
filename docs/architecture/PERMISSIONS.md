@@ -256,3 +256,20 @@ Auflösung neutralisiert.
   (`requireAdminSession(key)`, `requirePermissionSession`,
   `requireDeveloperSession(key)`, `sessionHasPermission` in
   `src/lib/server-auth.ts`); eine reine Rollenprüfung genügt nicht mehr.
+  Client-Seiten unter `admin/advertising/*`, `admin/partners` und
+  `admin/settings/custom-links` werden durch server-seitige Section-Layouts
+  (`advertising.view`, `partners.view`, `system.custom_links.manage`) geschützt.
+- Für den Browser-Reauth-Fluss zeigt das Admin-Layout
+  `src/components/admin/AdminReauthPanel.tsx` auf jeder Admin-Seite ein
+  Passwort-Formular. Es prüft den Status über `GET /api/account/reauth`, setzt
+  über `POST /api/account/reauth` (same-origin) das HttpOnly-Reauth-Cookie und
+  zeigt Ablauf bzw. Fehler an. Kritische Admin-Aktionen nutzen dieses Cookie
+  über `getReauthTokenFromCookies()`; ohne gültige Bestätigung antworten sie mit
+  `REAUTH_REQUIRED`.
+- `resolveEffectivePermissions` wendet alle aktiven `GRANT`-Overrides vor allen
+  aktiven `DENY`-Overrides an; `DENY` gewinnt damit unabhängig von der
+  Reihenfolge der Eingabe. Auch ein No-op-Rollenwechsel prüft die konkrete
+  Berechtigung und das frische Reauth. Der veraltete JWT-Helfer
+  `src/lib/auth-middleware.ts` wurde entfernt; abgelehnte Aktionen in Report-,
+  Developer-, Katalog- und Rechtstext-Diensten schreiben standardisierte
+  `*_DENIED`-Audit-Einträge.

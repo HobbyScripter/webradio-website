@@ -446,7 +446,20 @@
     "navRadioStations": "Katalog stacji",
     "navDataSources": "Źródła danych",
     "navRoles": "Role i uprawnienia",
-    "navNotifications": "Powiadomienia"
+    "navNotifications": "Powiadomienia",
+    "reauth": {
+      "title": "Wymagane potwierdzenie",
+      "description": "Krytyczne zmiany ról i uprawnień wymagają podania hasła. Potwierdzenie dotyczy tylko bieżącej sesji.",
+      "passwordLabel": "Hasło",
+      "submit": "Potwierdź",
+      "submitting": "Potwierdzanie…",
+      "statusMissing": "Brak aktualnego potwierdzenia",
+      "statusVerified": "Potwierdzono do {time}",
+      "success": "Potwierdzenie udane. Możesz teraz wykonać działanie.",
+      "errorInvalid": "Hasło jest nieprawidłowe.",
+      "errorRateLimited": "Zbyt wiele prób. Poczekaj chwilę.",
+      "errorGeneric": "Potwierdzenie nie powiodło się."
+    }
   },
   "errors": {
     "title": "Wystąpił błąd",

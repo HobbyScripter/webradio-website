@@ -446,7 +446,20 @@
     "navRadioStations": "Directorio de emisoras",
     "navDataSources": "Fuentes de datos",
     "navRoles": "Roles y permisos",
-    "navNotifications": "Notificaciones"
+    "navNotifications": "Notificaciones",
+    "reauth": {
+      "title": "Confirmación requerida",
+      "description": "Los cambios críticos de roles y permisos requieren tu contraseña. Esta confirmación solo es válida para la sesión actual.",
+      "passwordLabel": "Contraseña",
+      "submit": "Confirmar",
+      "submitting": "Confirmando…",
+      "statusMissing": "Sin confirmación actual",
+      "statusVerified": "Confirmado hasta {time}",
+      "success": "Confirmación correcta. Ya puedes realizar la acción.",
+      "errorInvalid": "La contraseña no es correcta.",
+      "errorRateLimited": "Demasiados intentos. Espera un momento.",
+      "errorGeneric": "No se pudo confirmar."
+    }
   },
   "errors": {
     "title": "Se produjo un error",

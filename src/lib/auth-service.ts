@@ -578,15 +578,23 @@ export async function changeUserRole(
  * change the role in one commit. All authorization rules stay in this single
  * place — there is no second role-assignment path.
  */
+export type RoleChangeTransactionOptions = {
+  /** Already locked privileged rows; the caller must have locked them in this transaction. */
+  privilegedUsers?: Awaited<ReturnType<typeof lockPrivilegedUsers>>;
+  /** Already resolved actor permissions for the same transaction. */
+  actorPermissions?: Awaited<ReturnType<typeof getEffectivePermissionsWithOrm>>;
+};
+
 export async function applyRoleChangeInTransaction(
   tx: Transaction,
   input: RoleChangeInput,
+  options: RoleChangeTransactionOptions = {},
 ): Promise<{ id: string; email: string; role: Role; previousRole: Role }> {
   // Every role change first locks all privileged accounts in stable id order.
   // This serialises concurrent changes (including two administrators acting at
   // the same time) and makes the last-admin decision race-free. The actor is
   // always part of this set because no other role may change roles.
-  const privileged = await lockPrivilegedUsers(tx);
+  const privileged = options.privilegedUsers ?? (await lockPrivilegedUsers(tx));
 
   const actor = privileged.find((user) => user.id === input.actorId);
   if (!actor) {
@@ -610,10 +618,12 @@ export async function applyRoleChangeInTransaction(
   }
 
   const actorRole = actor.role as Role;
-  const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
-    id: actor.id,
-    role: actorRole,
-  });
+  const actorPermissions =
+    options.actorPermissions ??
+    (await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actorRole,
+    }));
 
   // The target is re-read inside the same transaction. Privileged targets are
   // already locked above; non-privileged targets are read after the privileged
@@ -683,15 +693,6 @@ export async function applyRoleChangeInTransaction(
     );
   }
 
-  if (previousRole === input.newRole) {
-    return {
-      id: target.id,
-      email: target.email,
-      role: previousRole,
-      previousRole,
-    };
-  }
-
   // Concrete permission check in the service, based on the direction of the
   // change and the actor's current effective permissions from the database.
   const requiredPermission: PermissionKey =
@@ -733,6 +734,17 @@ export async function applyRoleChangeInTransaction(
       'Für Rollenänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
       'REAUTH_REQUIRED',
     );
+  }
+
+  // A repeated request for the current role is a no-op, but only after the
+  // caller proved the permission and a fresh reauthentication above.
+  if (previousRole === input.newRole) {
+    return {
+      id: target.id,
+      email: target.email,
+      role: previousRole,
+      previousRole,
+    };
   }
 
   await tx.orm.public.User.where({ id: target.id }).update({ role: input.newRole });

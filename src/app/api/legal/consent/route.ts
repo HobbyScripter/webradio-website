@@ -2,9 +2,14 @@ import { NextResponse } from 'next/server';
 import { requireUserSession } from '@/lib/server-auth';
 import { getPublishedLegalDocument, recordLegalConsent } from '@/lib/legal-document-service';
 import { AuthError } from '@/lib/auth-service';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const user = await requireUserSession();
     const published = await getPublishedLegalDocument('NUTZUNGSBEDINGUNGEN');
     if (!published) {

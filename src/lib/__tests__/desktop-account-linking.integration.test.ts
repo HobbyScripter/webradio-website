@@ -671,7 +671,7 @@ describe('account security integration', () => {
     const response = await passwordPut(
       new Request('http://localhost/api/account/password', {
         method: 'PUT',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
         body: JSON.stringify({
           currentPassword: PASSWORD,
           newPassword: 'ChangedDesktop2026!',
@@ -725,7 +725,12 @@ describe('account security integration', () => {
       },
     });
 
-    const response = await sessionsDelete();
+    const response = await sessionsDelete(
+      new Request('http://localhost/api/account/sessions', {
+        method: 'DELETE',
+        headers: { origin: 'http://localhost:3000' },
+      }),
+    );
     expect(response.status).toBe(200);
     expect(mockClearReauthCookie).toHaveBeenCalledTimes(1);
     await expect(
@@ -772,6 +777,7 @@ describe('account security integration', () => {
     const response = await sessionDelete(
       new Request(`http://localhost/api/account/sessions/${otherWebSession.id}`, {
         method: 'DELETE',
+        headers: { origin: 'http://localhost:3000' },
       }),
       { params: Promise.resolve({ sessionId: otherWebSession.id }) },
     );
