@@ -132,13 +132,24 @@ describe('role bundles', () => {
     const target = { id: userId, role: 'USER' as Role };
     expect(await hasPermission(target, 'news.view')).toBe(true);
 
-    // Repeating the same state is a no-op without audit entry.
+    // Repeating the same state is a no-op without audit entry, but it still
+    // requires the fresh reauthentication.
+    await expect(
+      setRolePermission({
+        actorId: adminId,
+        role: 'USER',
+        permissionKey: 'news.view',
+        granted: true,
+        reason: 'Testfreigabe News',
+      }),
+    ).rejects.toMatchObject({ code: 'REAUTH_REQUIRED' });
     const repeat = await setRolePermission({
       actorId: adminId,
       role: 'USER',
       permissionKey: 'news.view',
       granted: true,
       reason: 'Testfreigabe News',
+      reauth: proof,
     });
     expect(repeat.changed).toBe(false);
     expect(await auditCount(adminId, 'ROLE_PERMISSION_CHANGED')).toBe(before + 1);
@@ -475,6 +486,27 @@ describe('user permission overrides', () => {
     });
     expect(remove.changed).toBe(true);
     expect(await listUserPermissionOverrides(userId)).toHaveLength(0);
+    expect(await auditCount(adminId, 'USER_PERMISSION_CHANGED')).toBe(before + 3);
+
+    // Repeating a removed override is a no-op only with fresh reauthentication.
+    await expect(
+      setUserPermissionOverride({
+        actorId: adminId,
+        targetUserId: userId,
+        permissionKey: 'news.view',
+        effect: 'NONE',
+        reason: 'Aufhebung',
+      }),
+    ).rejects.toMatchObject({ code: 'REAUTH_REQUIRED' });
+    const repeatRemove = await setUserPermissionOverride({
+      actorId: adminId,
+      targetUserId: userId,
+      permissionKey: 'news.view',
+      effect: 'NONE',
+      reason: 'Aufhebung',
+      reauth: proof,
+    });
+    expect(repeatRemove.changed).toBe(false);
     expect(await auditCount(adminId, 'USER_PERMISSION_CHANGED')).toBe(before + 3);
   });
 

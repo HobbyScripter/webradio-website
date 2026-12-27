@@ -9,6 +9,7 @@ import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
 import { localizeRecord } from './content-translations';
 import type { Role } from './validations';
 import { findLegalContentProblems } from './legal-template';
+import { isAccountAccessible } from './roles';
 
 async function getDb(): Promise<typeof DbModule.db> {
   const mod = await import('./db');
@@ -70,28 +71,51 @@ function toVersion(row: {
   };
 }
 
+async function recordLegalDenied(
+  actorId: string,
+  reason: string,
+  meta?: RequestMeta,
+  permissionKey?: string,
+) {
+  const { recordPrivilegedActionDenied } = await import('./audit-log');
+  await recordPrivilegedActionDenied({
+    actorId,
+    action: 'LEGAL_DOCUMENT_CHANGE_DENIED',
+    resourceType: 'legal_document',
+    requestedAction: 'manage_legal_document',
+    reason,
+    ...(permissionKey ? { permissionKey } : {}),
+    ipAddress: meta?.ipAddress ?? null,
+    userAgent: meta?.userAgent ?? null,
+  });
+}
+
 async function requireAdminActor(tx: Transaction, actorId: string, meta?: RequestMeta) {
   const auth = await import('./auth-service');
   const { getEffectivePermissionsWithOrm } = await import('./permission-resolver');
   const { hasPermissionKey } = await import('./permissions');
   const actor = await tx.orm.public.User.first({ id: actorId });
   if (!actor) throw new auth.NotFoundError('Benutzerkonto nicht gefunden.');
+  if (actor.emailVerified === null) {
+    await recordLegalDenied(actor.id, 'EMAIL_NOT_VERIFIED', meta);
+    throw new auth.ForbiddenError(
+      'Aktionen an rechtlichen Inhalten erfordern eine bestätigte E-Mail-Adresse.',
+      'EMAIL_NOT_VERIFIED',
+    );
+  }
+  if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+    await recordLegalDenied(actor.id, 'ACCOUNT_SUSPENDED', meta);
+    throw new auth.ForbiddenError(
+      'Ein gesperrtes Konto kann keine rechtlichen Inhalte verwalten.',
+      'ACCOUNT_SUSPENDED',
+    );
+  }
   const effective = await getEffectivePermissionsWithOrm(tx.orm, {
     id: actor.id,
     role: actor.role as Role,
   });
   if (!hasPermissionKey(effective, 'system.legal.manage')) {
-    const { recordPrivilegedActionDenied } = await import('./audit-log');
-    await recordPrivilegedActionDenied({
-      actorId: actor.id,
-      action: 'LEGAL_DOCUMENT_CHANGE_DENIED',
-      resourceType: 'legal_document',
-      requestedAction: 'manage_legal_document',
-      reason: 'MISSING_PERMISSION',
-      permissionKey: 'system.legal.manage',
-      ipAddress: meta?.ipAddress ?? null,
-      userAgent: meta?.userAgent ?? null,
-    });
+    await recordLegalDenied(actor.id, 'MISSING_PERMISSION', meta, 'system.legal.manage');
     throw new auth.ForbiddenError(
       'Für die Verwaltung rechtlicher Inhalte ist die Berechtigung „system.legal.manage“ erforderlich.',
       'MISSING_PERMISSION',

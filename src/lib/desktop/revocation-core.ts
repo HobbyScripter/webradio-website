@@ -34,7 +34,13 @@ export async function revokeAllDesktopInTransaction(
   userId: string,
   reason: DesktopRevocationReason,
   now: Temporal.Instant = Temporal.Now.instant(),
-): Promise<{ sessionsRevoked: number; devicesRevoked: number }> {
+): Promise<{
+  sessionsRevoked: number;
+  devicesRevoked: number;
+  authRequestsInvalidated: number;
+}> {
+  await tx.orm.public.User.where({ id: userId }).forNoKeyUpdate().all();
+
   const activeSessions = await tx.orm.public.DesktopSession.where({
     userId,
     revokedAt: null,
@@ -42,6 +48,14 @@ export async function revokeAllDesktopInTransaction(
   const activeDevices = await tx.orm.public.DesktopDevice.where({
     userId,
     revokedAt: null,
+  }).all();
+  const pendingRequests = await tx.orm.public.DesktopAuthRequest.where({
+    userId,
+    status: 'PENDING',
+  }).all();
+  const approvedRequests = await tx.orm.public.DesktopAuthRequest.where({
+    userId,
+    status: 'APPROVED',
   }).all();
 
   if (activeSessions.length > 0) {
@@ -57,8 +71,22 @@ export async function revokeAllDesktopInTransaction(
     }).updateAll({ revokedAt: now, revokedReason: reason });
   }
 
+  if (pendingRequests.length > 0) {
+    await tx.orm.public.DesktopAuthRequest.where({
+      userId,
+      status: 'PENDING',
+    }).updateAll({ status: 'DENIED' });
+  }
+  if (approvedRequests.length > 0) {
+    await tx.orm.public.DesktopAuthRequest.where({
+      userId,
+      status: 'APPROVED',
+    }).updateAll({ status: 'DENIED' });
+  }
+
   return {
     sessionsRevoked: activeSessions.length,
     devicesRevoked: activeDevices.length,
+    authRequestsInvalidated: pendingRequests.length + approvedRequests.length,
   };
 }

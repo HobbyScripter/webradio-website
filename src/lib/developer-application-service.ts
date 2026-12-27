@@ -337,7 +337,13 @@ export async function decideDeveloperApplication(input: {
     return { applicationId: application.id, status: 'APPROVED', grantedRole: true };
     });
   } catch (error) {
-    if (error instanceof ForbiddenError) {
+    if (
+      error instanceof ForbiddenError ||
+      (error instanceof AuthError &&
+        error.code !== 'VALIDATION_ERROR' &&
+        error.code !== 'NOT_FOUND' &&
+        error.code !== 'APPLICATION_ALREADY_DECIDED')
+    ) {
       await recordPrivilegedActionDenied({
         actorId: input.actorId,
         action: 'DEVELOPER_APPLICATION_DECISION_DENIED',

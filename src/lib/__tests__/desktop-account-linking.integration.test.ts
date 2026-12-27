@@ -10,7 +10,9 @@ import {
   createDatabaseSession,
   ensureTestDatabase,
   hashPassword,
+  changeUserRole,
 } from '@/lib/auth-service';
+import { createTestReauthProof } from '../../test-support/reauth';
 import {
   DESKTOP_CLIENT_ID,
   DESKTOP_SCOPE,
@@ -790,6 +792,137 @@ describe('account security integration', () => {
     await expect(
       getReauthVerification({ sessionId: fixture.webSession.id, userId: fixture.user.id }),
     ).resolves.toEqual({ valid: false, reason: 'session_binding_mismatch' });
+  });
+});
+
+describe('desktop approval code revocation', () => {
+  it('rejects a previously approved code after a role change', async () => {
+    const admin = await createUser('ADMIN');
+    const target = await createUser();
+    const link = await beginLink(target);
+    const { code } = await approve(target, link);
+    const { proof } = await createTestReauthProof(admin.user.id);
+
+    await changeUserRole({
+      actorId: admin.user.id,
+      targetUserId: target.user.id,
+      newRole: 'DEVELOPER',
+      reauth: proof,
+    });
+
+    const request = await db.orm.public.DesktopAuthRequest.first({ id: link.request.id });
+    expect(request?.status).toBe('DENIED');
+    await expect(
+      exchangeDesktopAuthorizationCode({
+        code,
+        clientId: DESKTOP_CLIENT_ID,
+        redirectUri: link.redirectUri,
+        codeVerifier: link.verifier,
+      }),
+    ).rejects.toMatchObject({ error: 'invalid_grant', reason: 'invalid_or_expired_code' });
+    expect(await db.orm.public.DesktopSession.where({ userId: target.user.id }).all()).toHaveLength(0);
+  });
+
+  it('rejects an approved code after the approving browser session was removed', async () => {
+    const fixture = await createUser();
+    const link = await beginLink(fixture);
+    const { code } = await approve(fixture, link);
+    await db.orm.public.Session.where({ id: fixture.webSession.id }).delete();
+
+    await expect(
+      exchangeDesktopAuthorizationCode({
+        code,
+        clientId: DESKTOP_CLIENT_ID,
+        redirectUri: link.redirectUri,
+        codeVerifier: link.verifier,
+      }),
+    ).rejects.toMatchObject({ error: 'invalid_grant', reason: 'approving_session_revoked' });
+  });
+
+  it('rejects an approved code after a password change keeps the current web session', async () => {
+    const fixture = await createUser();
+    const link = await beginLink(fixture);
+    const { code } = await approve(fixture, link);
+    useReauthCookie(await reauthTokenFor(fixture.webSession.id, fixture.user.id));
+    mockGetServerAuthSession.mockResolvedValue({
+      user: {
+        id: fixture.user.id,
+        email: fixture.user.email,
+        name: fixture.user.name,
+        role: 'USER',
+        sessionId: fixture.webSession.id,
+        emailVerified: null,
+      },
+      session: {
+        id: fixture.webSession.id,
+        expiresAt: Temporal.Now.instant().add({ hours: 1 }),
+      },
+    });
+
+    const response = await passwordPut(
+      new Request('http://localhost/api/account/password', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+        body: JSON.stringify({
+          currentPassword: PASSWORD,
+          newPassword: 'ChangedCode2026!',
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect((await db.orm.public.DesktopAuthRequest.first({ id: link.request.id }))?.status).toBe(
+      'DENIED',
+    );
+    await expect(
+      exchangeDesktopAuthorizationCode({
+        code,
+        clientId: DESKTOP_CLIENT_ID,
+        redirectUri: link.redirectUri,
+        codeVerifier: link.verifier,
+      }),
+    ).rejects.toMatchObject({ error: 'invalid_grant', reason: 'invalid_or_expired_code' });
+    expect(await db.orm.public.DesktopSession.where({ userId: fixture.user.id }).all()).toHaveLength(0);
+  });
+
+  it('rejects an approved code after all-other-session revocation', async () => {
+    const fixture = await createUser();
+    const link = await beginLink(fixture);
+    const { code } = await approve(fixture, link);
+    useReauthCookie(await reauthTokenFor(fixture.webSession.id, fixture.user.id));
+    mockGetServerAuthSession.mockResolvedValue({
+      user: {
+        id: fixture.user.id,
+        email: fixture.user.email,
+        name: fixture.user.name,
+        role: 'USER',
+        sessionId: fixture.webSession.id,
+        emailVerified: null,
+      },
+      session: {
+        id: fixture.webSession.id,
+        expiresAt: Temporal.Now.instant().add({ hours: 1 }),
+      },
+    });
+
+    const response = await sessionsDelete(
+      new Request('http://localhost/api/account/sessions', {
+        method: 'DELETE',
+        headers: { origin: 'http://localhost:3000' },
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect((await db.orm.public.DesktopAuthRequest.first({ id: link.request.id }))?.status).toBe(
+      'DENIED',
+    );
+    await expect(
+      exchangeDesktopAuthorizationCode({
+        code,
+        clientId: DESKTOP_CLIENT_ID,
+        redirectUri: link.redirectUri,
+        codeVerifier: link.verifier,
+      }),
+    ).rejects.toMatchObject({ error: 'invalid_grant', reason: 'invalid_or_expired_code' });
+    expect(await db.orm.public.DesktopSession.where({ userId: fixture.user.id }).all()).toHaveLength(0);
   });
 });
 

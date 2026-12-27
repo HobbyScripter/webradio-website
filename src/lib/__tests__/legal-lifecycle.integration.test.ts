@@ -59,7 +59,10 @@ beforeAll(async () => {
   });
   adminId = admin.id;
   // Fixture setup only: this suite needs an administrator to act as publisher.
-  await db.orm.public.User.where({ id: adminId }).update({ role: 'ADMIN' });
+  await db.orm.public.User.where({ id: adminId }).update({
+    role: 'ADMIN',
+    emailVerified: Temporal.Now.instant(),
+  });
 
   const member = await registerUser({
     acceptedTerms: true,

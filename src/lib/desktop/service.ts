@@ -38,6 +38,7 @@ import {
 import { evaluateDesktopStepUp, getDesktopMfaRequirement } from '@/lib/desktop/step-up';
 import {
   revokeAllDesktopForUser,
+  revokeAllDesktopInTransaction,
 } from '@/lib/desktop/revocation';
 import type { DesktopRevocationReason, DesktopTx } from '@/lib/desktop/revocation';
 
@@ -401,6 +402,10 @@ export async function exchangeDesktopAuthorizationCode(input: {
 
   try {
     const result = await db.transaction(async (tx) => {
+      const lockedUsers = await tx.orm.public.User.where({ id: initial.userId })
+        .forNoKeyUpdate()
+        .all();
+      const user = lockedUsers[0] ?? null;
       const row = await tx.orm.public.DesktopAuthRequest.where({ id: initial.id })
         .forUpdate()
         .first();
@@ -433,12 +438,19 @@ export async function exchangeDesktopAuthorizationCode(input: {
         throw new DesktopOAuthError('invalid_grant', 'pkce_mismatch', 400);
       }
 
-      const user = await tx.orm.public.User.first({ id: row.userId });
-      if (!user) {
+      if (!user || row.userId !== user.id) {
         throw new DesktopOAuthError('invalid_grant', 'account_not_found', 400);
       }
       if (!isAccountAccessible(user.status, user.suspendedUntil)) {
         throw new DesktopOAuthError('invalid_grant', 'account_suspended', 403);
+      }
+
+      const approvingSession = await tx.orm.public.Session.first({
+        id: row.webSessionId,
+        userId: user.id,
+      });
+      if (!approvingSession || isExpired(approvingSession.expiresAt, now)) {
+        throw new DesktopOAuthError('invalid_grant', 'approving_session_revoked', 400);
       }
 
       const mfaPolicy = await getDesktopMfaRequirement(user.id);
@@ -972,39 +984,25 @@ export async function revokeAllDesktopDevices(input: {
 }): Promise<{ success: true; sessionsRevoked: number; devicesRevoked: number }> {
   const now = Temporal.Now.instant();
   const result = await db.transaction(async (tx) => {
-    const activeSessions = await tx.orm.public.DesktopSession.where({
-      userId: input.userId,
-      revokedAt: null,
-    }).all();
-    const activeDevices = await tx.orm.public.DesktopDevice.where({
-      userId: input.userId,
-      revokedAt: null,
-    }).all();
-    if (activeSessions.length > 0) {
-      await tx.orm.public.DesktopSession.where({
-        userId: input.userId,
-        revokedAt: null,
-      }).updateAll({ revokedAt: now, revokedReason: 'all_devices_revoked' });
-    }
-    if (activeDevices.length > 0) {
-      await tx.orm.public.DesktopDevice.where({
-        userId: input.userId,
-        revokedAt: null,
-      }).updateAll({ revokedAt: now, revokedReason: 'all_devices_revoked' });
-    }
+    const revoked = await revokeAllDesktopInTransaction(
+      tx,
+      input.userId,
+      'all_devices_revoked',
+      now,
+    );
     await tx.orm.public.AuditLog.create({
       userId: input.userId,
       action: 'DESKTOP_ALL_DEVICES_REVOKED',
       details: JSON.stringify({
-        sessionsRevoked: activeSessions.length,
-        devicesRevoked: activeDevices.length,
+        sessionsRevoked: revoked.sessionsRevoked,
+        devicesRevoked: revoked.devicesRevoked,
         reason: 'all_devices_revoked',
         result: 'revoked',
       }),
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,
     });
-    return { sessionsRevoked: activeSessions.length, devicesRevoked: activeDevices.length };
+    return { sessionsRevoked: revoked.sessionsRevoked, devicesRevoked: revoked.devicesRevoked };
   });
   return { success: true, ...result };
 }
@@ -1013,7 +1011,7 @@ export async function revokeAllDesktopDevices(input: {
 export async function revokeAllDesktopSessionsForUser(
   userId: string,
   reason: DesktopRevocationReason,
-): Promise<{ sessionsRevoked: number; devicesRevoked: number }> {
+): Promise<{ sessionsRevoked: number; devicesRevoked: number; authRequestsInvalidated: number }> {
   return revokeAllDesktopForUser(userId, reason);
 }
 

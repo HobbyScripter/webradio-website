@@ -21,6 +21,6 @@ export async function revokeAllDesktopForUser(
   userId: string,
   reason: DesktopRevocationReason,
   now: Temporal.Instant = Temporal.Now.instant(),
-): Promise<{ sessionsRevoked: number; devicesRevoked: number }> {
+): Promise<{ sessionsRevoked: number; devicesRevoked: number; authRequestsInvalidated: number }> {
   return db.transaction((tx) => revokeAllDesktopInTransaction(tx, userId, reason, now));
 }

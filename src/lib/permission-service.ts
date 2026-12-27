@@ -338,13 +338,6 @@ async function setRolePermissionInternal(
       permissionId: permission.id,
     }).first();
 
-    if (input.granted && existing) {
-      return { changed: false, role: input.role, permissionKey, granted: true };
-    }
-    if (!input.granted && !existing) {
-      return { changed: false, role: input.role, permissionKey, granted: false };
-    }
-
     const reauthSession = input.reauth?.sessionId
       ? await tx.orm.public.Session.first({ id: input.reauth.sessionId })
       : null;
@@ -355,6 +348,13 @@ async function setRolePermissionInternal(
         'Für Berechtigungsänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
         'REAUTH_REQUIRED',
       );
+    }
+
+    if (input.granted && existing) {
+      return { changed: false, role: input.role, permissionKey, granted: true };
+    }
+    if (!input.granted && !existing) {
+      return { changed: false, role: input.role, permissionKey, granted: false };
     }
 
     if (input.granted) {
@@ -520,6 +520,18 @@ async function setUserPermissionOverrideInternal(
       ? (existing.effect as PermissionEffect)
       : null;
 
+    const reauthSession = input.reauth?.sessionId
+      ? await tx.orm.public.Session.first({ id: input.reauth.sessionId })
+      : null;
+    if (
+      !verifyReauthProofAgainstSession(input.reauth, reauthSession, { userId: actor.id }).valid
+    ) {
+      throw new ForbiddenError(
+        'Für Berechtigungsänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
+        'REAUTH_REQUIRED',
+      );
+    }
+
     if (input.effect === 'NONE') {
       if (!existing) {
         return { changed: false, targetUserId: target.id, permissionKey, effect: 'NONE' };
@@ -540,18 +552,6 @@ async function setUserPermissionOverrideInternal(
           effect: input.effect,
         };
       }
-    }
-
-    const reauthSession = input.reauth?.sessionId
-      ? await tx.orm.public.Session.first({ id: input.reauth.sessionId })
-      : null;
-    if (
-      !verifyReauthProofAgainstSession(input.reauth, reauthSession, { userId: actor.id }).valid
-    ) {
-      throw new ForbiddenError(
-        'Für Berechtigungsänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
-        'REAUTH_REQUIRED',
-      );
     }
 
     if (input.effect === 'NONE') {

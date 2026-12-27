@@ -248,10 +248,12 @@ Auflösung neutralisiert.
 - Privilegierte Sperren laufen über `lockPrivilegedUsers` in
   `src/lib/privileged-locks.ts` in stabiler ID-Reihenfolge (Login,
   Rollenwechsel, Recovery, Bootstrap).
-- Rollen-/Rechteänderungen und fehlgeschlagene privilegierte Aktionen werden in
-  derselben Transaktion auditiert; Audit-Einträge sind über die Anwendung nicht
-  änderbar oder löschbar. Bestätigungsphrasen, Tokens und Geheimnisse werden
-  nicht gespeichert.
+- Rollen-/Rechteänderungen und ihre Erfolgs-Audits laufen in derselben
+  Transaktion; abgelehnte privilegierte Aktionen schreiben `*_DENIED`-Audits
+  best-effort über die Audit-Hilfe, auch wenn die Fachtransaktion
+  zurückgerollt wird. Audit-Einträge sind über die Anwendung nicht änderbar
+  oder löschbar. Bestätigungsphrasen, Tokens und Geheimnisse werden nicht
+  gespeichert.
 - Seiten, Server Actions und API-Routen prüfen konkrete Berechtigungen
   (`requireAdminSession(key)`, `requirePermissionSession`,
   `requireDeveloperSession(key)`, `sessionHasPermission` in
@@ -268,8 +270,14 @@ Auflösung neutralisiert.
   `REAUTH_REQUIRED`.
 - `resolveEffectivePermissions` wendet alle aktiven `GRANT`-Overrides vor allen
   aktiven `DENY`-Overrides an; `DENY` gewinnt damit unabhängig von der
-  Reihenfolge der Eingabe. Auch ein No-op-Rollenwechsel prüft die konkrete
-  Berechtigung und das frische Reauth. Der veraltete JWT-Helfer
-  `src/lib/auth-middleware.ts` wurde entfernt; abgelehnte Aktionen in Report-,
-  Developer-, Katalog- und Rechtstext-Diensten schreiben standardisierte
-  `*_DENIED`-Audit-Einträge.
+  Reihenfolge der Eingabe. Auch No-op-Rollenwechsel und No-op-Rechteänderungen
+  prüfen die konkrete Berechtigung und das frische Reauth. Der veraltete
+  JWT-Helfer `src/lib/auth-middleware.ts` wurde entfernt; abgelehnte Aktionen in
+  Report-, Developer-, Katalog- und Rechtstext-Diensten schreiben
+  standardisierte `*_DENIED`-Audit-Einträge.
+- `revokeAllDesktopInTransaction` sperrt das Benutzerkonto und invalidiert
+  neben Desktop-Sitzungen/-Geräten auch offene (`PENDING`) und bereits
+  freigegebene (`APPROVED`) Verknüpfungsanfragen. Der Code-Tausch prüft unter
+  derselben Kontosperre zusätzlich, dass die freigebende Web-Sitzung noch
+  existiert und gültig ist; ein Widerruf kann daher keine neue Desktop-Sitzung
+  überholen.
