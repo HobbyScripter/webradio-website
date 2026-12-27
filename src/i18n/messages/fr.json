@@ -104,6 +104,9 @@
     "invalid": "Cette langue n'est pas prise en charge.",
     "autoDetected": "Détectée automatiquement"
   },
+  "docs": {
+    "languageHint": "(Allemand)"
+  },
   "account": {
     "navTitle": "Mon compte",
     "navMenuLabel": "Menu du compte",
@@ -147,6 +150,80 @@
     "loading": "Chargement des données du compte …",
     "navRadioStations": "Mes stations",
     "navNotifications": "Notifications"
+  },
+  "desktop": {
+    "authorize": {
+      "eyebrow": "Liaison de compte sécurisée",
+      "title": "Associer l’application de bureau à votre compte WebRadio ?",
+      "subtitle": "L’application souhaite accéder à votre compte WebRadio. Vérifiez les informations et confirmez avec votre mot de passe.",
+      "appLabel": "Application",
+      "deviceLabel": "Appareil",
+      "platformLabel": "Plateforme",
+      "appVersionLabel": "Version de l’application",
+      "durationLabel": "Liaison",
+      "durationValue": "Active jusqu’à 30 jours d’inactivité / max. 90 jours",
+      "callbackLabel": "Adresse de retour",
+      "scopeTitle": "Autorisation demandée",
+      "scopeReadDescription": "peut lire votre nom d’affichage, votre rôle et les informations d’appareil de cette liaison. Aucun accès à l’e-mail, au mot de passe, à l’administration ou à d’autres données du compte.",
+      "securityNote": "Aucun droit d’administration n’est transféré. Vous pouvez dissocier cette liaison à tout moment via Compte → Sécurité.",
+      "passwordLabel": "Confirmation du mot de passe",
+      "passwordPlaceholder": "Votre mot de passe WebRadio",
+      "reauthHint": "Pour des raisons de sécurité, vous devez saisir votre mot de passe à nouveau. Il est traité uniquement sur le site et n’est jamais envoyé à l’application.",
+      "approve": "Autoriser la liaison",
+      "approving": "Vérification …",
+      "deny": "Refuser",
+      "denying": "Refus …",
+      "invalidTitle": "Demande de liaison invalide",
+      "invalidBody": "La demande est incomplète, expirée ou ne provient pas d’une application de bureau valide. Fermez cette fenêtre et relancez la liaison depuis l’application.",
+      "expiredBody": "La demande de liaison a expiré. Fermez cette fenêtre et relancez la liaison depuis l’application.",
+      "rateLimitedTitle": "Trop de tentatives",
+      "rateLimitedBody": "Veuillez patienter un instant puis relancez la liaison.",
+      "errorGeneric": "La liaison n’a pas pu être terminée. Veuillez réessayer.",
+      "errorRateLimited": "Trop de tentatives. Veuillez patienter un instant.",
+      "errorReauthRequired": "Veuillez confirmer votre mot de passe à nouveau et réessayer.",
+      "errorInvalidPassword": "Le mot de passe est incorrect.",
+      "errorDeviceLimit": "Vous avez déjà associé le nombre maximal d’appareils de bureau actifs. Dissociez d’abord un appareil via Compte → Sécurité.",
+      "errorState": "La demande de liaison est invalide ou expirée. Veuillez relancer la liaison dans l’application.",
+      "errorNetwork": "Le site est actuellement inaccessible. Vérifiez votre connexion et réessayez."
+    },
+    "devices": {
+      "title": "Appareils de bureau associés",
+      "description": "Ces appareils sont connectés à votre compte WebRadio. Dissociez les appareils que vous n’utilisez plus.",
+      "empty": "Aucun appareil de bureau associé.",
+      "allRevoke": "Tout dissocier",
+      "allRevokeConfirm": "Voulez-vous vraiment dissocier tous les appareils de bureau ? Les applications seront déconnectées immédiatement.",
+      "revoke": "Dissocier",
+      "revokeConfirm": "Voulez-vous vraiment dissocier cet appareil de bureau ? L’application sera déconnectée immédiatement.",
+      "statusActive": "Actif",
+      "statusRevoked": "Dissocié",
+      "statusExpired": "Expiré",
+      "platformWin32": "Windows",
+      "platformLinux": "Linux",
+      "platformDarwin": "macOS",
+      "platformUnknown": "Plateforme inconnue",
+      "linkedSince": "Associé depuis",
+      "lastSeen": "Dernière activité",
+      "noActivity": "Aucune activité",
+      "successRevoke": "Appareil de bureau dissocié.",
+      "successRevokeAll": "Tous les appareils de bureau ont été dissociés.",
+      "errorRevoke": "L’appareil de bureau n’a pas pu être dissocié.",
+      "errorRevokeAll": "Les appareils de bureau n’ont pas pu être dissociés.",
+      "loading": "Chargement des appareils de bureau …",
+      "loadError": "Les appareils de bureau n’ont pas pu être chargés. Veuillez réessayer.",
+      "retry": "Réessayer",
+      "allRevoking": "Dissociation …",
+      "revoking": "Dissociation …",
+      "alreadyRevoked": "L’association était déjà dissociée.",
+      "errorNotFound": "L’appareil de bureau est introuvable.",
+      "errorUnauthorized": "Votre session a expiré. Veuillez vous reconnecter.",
+      "errorForbidden": "Cette action n’est pas autorisée.",
+      "errorRateLimited": "Trop de tentatives. Veuillez patienter un instant et réessayer.",
+      "errorServer": "Le serveur n’a pas pu traiter la demande. Veuillez réessayer plus tard.",
+      "sessionsTitle": "Sessions",
+      "sessionCreated": "Créée",
+      "sessionLastUsed": "Dernière utilisation",
+      "sessionsEmpty": "Aucune session disponible."
+    }
   },
   "auth": {
     "accountTitle": "Compte",
@@ -205,9 +282,29 @@
     "navThemes": "Thèmes",
     "navSubmissions": "Soumissions",
     "navProfile": "Mon profil",
+    "navApi": "API",
+    "navDiagnostics": "Diagnostic",
+    "navReleases": "Versions",
+    "navSystemInfo": "Infos système",
     "navDocs": "Documentation",
     "profileCreate": "Créer un profil développeur",
     "profileCreateHint": "Créez un profil pour soumettre des extensions et des thèmes"
+  },
+  "systemAdmin": {
+    "area": "Administration système",
+    "protectedArea": "Zone protégée",
+    "criticalOperations": "Opérations critiques",
+    "nav": "Navigation d'administration système",
+    "navHeading": "Administration système",
+    "navMenuLabel": "Menu d'administration système",
+    "navOverview": "Vue d'ensemble",
+    "navRoles": "Gestion des rôles",
+    "navPermissions": "Autorisations",
+    "navSecurity": "Sécurité",
+    "navAudit": "Journal d'audit",
+    "navConfiguration": "Configuration",
+    "navInfrastructure": "Infrastructure",
+    "navAdmin": "Administration standard"
   },
   "admin": {
     "area": "Espace d'administration",
@@ -232,6 +329,7 @@
     "navGithub": "Intégration GitHub",
     "navAudit": "Journal d'audit",
     "navTranslations": "Traductions",
+    "navSystemAdmin": "Administration système",
     "translationsTitle": "Traductions",
     "translationsSubtitle": "État des traductions de l'interface et des contenus dynamiques.",
     "translationsInterface": "Textes de l'interface",
@@ -347,6 +445,7 @@
     },
     "navRadioStations": "Annuaire des stations",
     "navDataSources": "Sources de données",
+    "navRoles": "Rôles et permissions",
     "navNotifications": "Notifications"
   },
   "errors": {
@@ -393,16 +492,20 @@
       "titleLead": "Votre univers radio.",
       "titleAccent": "Un lecteur.",
       "subtitle": "Découvrez des stations de radio du monde entier, gérez vos favoris et personnalisez votre lecteur avec des thèmes et des plugins.",
-      "downloadFor": "Télécharger pour {os} (v{version})",
+      "downloadFor": "Télécharger pour {os} (v{version}, {size})",
       "downloadGeneric": "Ouvrir les téléchargements",
       "allPlatforms": "Toutes les plateformes",
-      "fileSize": "{size}",
+      "otherPlatforms": "Autres plateformes",
       "platformNote": "WebRadio est disponible pour Windows et Linux. macOS n’est pas proposé pour le moment.",
       "screenshotAlt": "Aperçu de l’application de bureau WebRadio",
       "screenshotPlaceholderTitle": "Capture d’écran à venir",
       "screenshotPlaceholderBody": "Ce cadre est prêt pour une vraie image de l’application de bureau.",
       "windowLabel": "WebRadio Desktop",
-      "screenshotCaption": "WebRadio Desktop – aperçu"
+      "screenshotCaption": "WebRadio Desktop – aperçu",
+      "copyLink": "Copier le lien",
+      "copyLinkContext": "Lien de téléchargement pour {os}",
+      "copyLinkCopied": "Lien copié",
+      "copyLinkError": "Impossible de copier le lien"
     },
     "trust": {
       "openSource": "Open source",
@@ -437,11 +540,9 @@
       "eyebrow": "Aperçu du produit",
       "title": "WebRadio en un coup d’œil",
       "description": "L’application de bureau réunit recherche de stations, lecteur et extensions dans une seule fenêtre.",
-      "screenshotAlt": "Aperçu de l’application de bureau WebRadio",
       "placeholderTitle": "Aperçu de l’application",
       "placeholderBody": "Une vraie capture d’écran de l’application sera ajoutée ici dès qu’elle sera disponible.",
       "windowLabel": "WebRadio Desktop",
-      "caption": "Fenêtre principale de l’application de bureau",
       "window": {
         "title": "Une fenêtre pour tout",
         "body": "Rechercher, écouter et gérer des stations sans changer de programme."
@@ -461,7 +562,10 @@
       "themesAlt": "Choix des thèmes dans l’application de bureau WebRadio",
       "themesCaption": "Choix des thèmes dans les paramètres",
       "pluginsAlt": "Gestion des plugins dans l’application de bureau WebRadio",
-      "pluginsCaption": "Gestion des plugins dans les paramètres"
+      "pluginsCaption": "Gestion des plugins dans les paramètres",
+      "tabMain": "Fenêtre principale",
+      "tabThemes": "Thèmes",
+      "tabPlugins": "Plugins"
     },
     "catalog": {
       "eyebrow": "Extensions",
@@ -478,7 +582,6 @@
       "viewAll": "Tout voir",
       "by": "par {name}",
       "details": "Détails",
-      "noPreview": "Aucun aperçu disponible",
       "submitTitle": "Développer votre propre extension",
       "submitBody": "Créez vos propres plugins ou thèmes et étendez WebRadio avec de nouvelles possibilités.",
       "submitCta": "Comment soumettre"
@@ -552,9 +655,10 @@
       "winFormat": "Programme d’installation (.exe)",
       "winReq": "Windows x64",
       "winHint": "Ouvrez le fichier et suivez le programme d’installation.",
-      "linuxFormat": "AppImage (.AppImage) et paquet Debian (.deb), si inclus dans la version",
       "linuxReq": "Linux x86_64 ; libfuse2 est nécessaire pour l’AppImage",
-      "linuxHint": "Rendre l’AppImage exécutable (chmod +x) puis la lancer. Un .deb s’installe via votre gestionnaire de paquets.",
+      "linuxHint": "Rendre l’AppImage exécutable (chmod +x) puis la lancer.",
+      "appImageFormat": "AppImage (.AppImage)",
+      "debFormat": "Paquet Debian (.deb)",
       "archFormat": "Paquet Arch (.pkg.tar.zst)",
       "archReq": "Arch Linux x86_64",
       "archHint": "Installer avec pacman -U.",
@@ -566,20 +670,19 @@
       "noChecksum": "Aucune somme de contrôle dans les données de version",
       "download": "Télécharger",
       "downloadAria": "Télécharger {platform} : {version}",
-      "signatureValue": "Signature numérique : aucune indication dans les données de version",
+      "signatureValue": "Actuellement non signé – vérifiez la somme de contrôle SHA-256.",
       "notInRelease": "Non inclus dans cette version",
       "betaSection": "Préversions",
       "betaDescription": "Les builds bêta et alpha sont signalés comme préversions.",
       "security": {
         "smartScreenTitle": "Windows SmartScreen",
         "smartScreenBody": "SmartScreen peut avertir pour un téléchargement nouveau et inconnu. Vérifiez le fichier avec la somme SHA-256 avant de l’ouvrir.",
-        "signatureTitle": "Signature numérique",
-        "signatureBody": "Les données de version n’indiquent pas de statut de signature. Fiez-vous à la somme de contrôle et à la source GitHub officielle.",
         "checksumTitle": "Vérifier la somme de contrôle",
         "checksumBody": "Comparez la somme SHA-256 après le téléchargement : sha256sum fichier (Linux) ou certutil -hashfile fichier SHA256 (Windows).",
         "sourceTitle": "Source officielle",
         "sourceBody": "Tous les téléchargements pointent directement vers les assets publiés du dépôt GitHub de WebRadio."
-      }
+      },
+      "debHint": "Un .deb s’installe via votre gestionnaire de paquets."
     },
     "faq": {
       "eyebrow": "FAQ",
@@ -591,16 +694,14 @@
       "a2": "La recherche utilise l’API Radio Browser. Les données des stations et les flux proviennent de ce répertoire public ; WebRadio n’exploite pas son propre service de stations.",
       "q3": "Que propose l’intégration YouTube ?",
       "a3": "Le lecteur unifié ajoute YouTube comme source à côté de la radio – avec lecture commune, titre, artwork et état du fournisseur. Des plugins optionnels peuvent ajouter d’autres fonctions.",
-      "q4": "Existe-t-il une version portable ?",
-      "a4": "Sous Linux, l’AppImage se lance directement sans installation. Windows utilise un programme d’installation ; la présence d’un fichier portable est indiquée dans la version concernée.",
+      "q4": "Quels systèmes d’exploitation sont pris en charge – et existe-t-il une version portable ?",
+      "a4": "Windows et Linux ; macOS n’est pas proposé pour le moment. La version stable pour Windows n’est disponible que sous forme de programme d’installation (.exe), pas en version portable. Les préversions peuvent inclure un paquet portable pour Windows – vérifiez la liste des fichiers dans la version concernée. Sous Linux, l’AppImage se lance sans installation ; il existe aussi un paquet Arch et – s’il est inclus dans la version – un paquet .deb.",
       "q5": "Quelles données WebRadio collecte-t-il ?",
       "a5": "Le site compte les pages vues de façon anonyme et agrégée – sans cookies d’analyse, sans adresses IP dans les données d’analyse et sans identifiants publicitaires ; Do Not Track et Global Privacy Control sont respectés. L’application de bureau n’envoie pas de télémétrie sans votre action. Les détails figurent dans la politique de confidentialité.",
-      "q6": "Quels systèmes d’exploitation sont pris en charge ?",
-      "a6": "Windows et Linux. Sous Linux, il y a un AppImage, un paquet Arch et – s’il est inclus dans la version – un paquet .deb. macOS n’est pas proposé pour le moment.",
-      "q7": "Comment utiliser les plugins et les thèmes ?",
-      "a7": "Les plugins et thèmes se trouvent dans le catalogue de ce site. Les plugins résident dans leur propre dossier du répertoire d’extensions ; les thèmes se choisissent dans l’application.",
-      "q8": "Comment développer mes propres extensions ?",
-      "a8": "Les SDK de plugins et de thèmes documentent les manifestes, autorisations et interfaces publiques. Soumettez votre extension via la page « Soumettre un plugin » et l’espace développeur."
+      "q6": "Comment utiliser les plugins et les thèmes ?",
+      "a6": "Les plugins et thèmes se trouvent dans le catalogue de ce site. Les plugins résident dans leur propre dossier du répertoire d’extensions ; les thèmes se choisissent dans l’application.",
+      "q7": "Comment développer mes propres extensions ?",
+      "a7": "Les SDK de plugins et de thèmes documentent les manifestes, autorisations et interfaces publiques. Soumettez votre extension via la page « Soumettre un plugin » et l’espace développeur."
     },
     "partners": {
       "eyebrow": "Réseau",
@@ -913,5 +1014,123 @@
     "newsCategoriesHint": "Choisissez les catégories d’actualités pour lesquelles tu veux recevoir des notifications. L’interrupteur principal « Actualités » ci-dessus reste prioritaire ; les catégories désélectionnées n’envoient pas de notification.",
     "newsCategoriesEmpty": "Aucune catégorie d’actualités n’est disponible pour le moment.",
     "newsCategoryToggleLabel": "Notifications pour la catégorie"
+  },
+  "releases": {
+    "metaDescription": "Versions officielles de WebRadio pour Windows et Linux avec taille du fichier, somme de contrôle SHA-256, téléchargement via le site et lien GitHub direct.",
+    "header": {
+      "eyebrow": "Téléchargements",
+      "title": "Télécharger WebRadio",
+      "description": "Versions officielles de WebRadio pour Windows et Linux. Les versions, notes de version et fichiers d’installation proviennent directement de GitHub.",
+      "viewDownloads": "Voir les téléchargements"
+    },
+    "download": {
+      "downloadFor": "Télécharger pour {platform} (v{version}, stable)",
+      "otherPlatforms": "Autres plateformes",
+      "viewDownloads": "Voir les téléchargements"
+    },
+    "latest": {
+      "stableTitle": "Dernière version stable",
+      "betaTitle": "Dernière bêta",
+      "stable": "Stable",
+      "beta": "Bêta",
+      "noStable": "Aucune version stable n’est publiée pour le moment.",
+      "noBeta": "Aucune bêta n’est publiée pour le moment.",
+      "publishedOn": "Publié le {date}",
+      "publishedUnknown": "Date de publication indisponible",
+      "noFiles": "Aucun fichier d’installation disponible"
+    },
+    "channel": {
+      "stable": "Stable",
+      "beta": "Bêta",
+      "alpha": "Alpha",
+      "rc": "Release Candidate",
+      "unknown": "Inconnu"
+    },
+    "release": {
+      "latestBadge": "Version actuelle",
+      "publishedOn": "Publié le {date}",
+      "filesOne": "{count} fichier",
+      "filesMany": "{count} fichiers",
+      "noFiles": "aucun fichier d’installation",
+      "onGithub": "Sur GitHub",
+      "notesHeading": "Notes de version",
+      "downloadsHeading": "Téléchargements",
+      "showDetails": "Afficher les notes de version et les téléchargements",
+      "moreVersions": "Afficher plus de versions ({count})",
+      "withoutFiles": "Afficher les versions sans fichier d’installation ({count})",
+      "withoutFilesHint": "Ces publications ne contiennent aucun fichier téléchargeable. Elles ne sont listées ici que parce qu’elles sont publiques sur GitHub.",
+      "alphaShow": "Afficher les builds alpha ({count})",
+      "alphaHint": "Les builds alpha sont des versions de développement précoces et ne constituent pas une recommandation.",
+      "stableEyebrow": "Recommandé",
+      "stableTitle": "Versions stables",
+      "stableDescription": "Versions officiellement publiées comme stables.",
+      "stableEmpty": "Aucune version stable n’est publiée pour le moment. Les builds bêta sont listés ci-dessous.",
+      "betaEyebrow": "Préversions",
+      "betaTitle": "Builds bêta",
+      "betaDescription": "Builds marqués comme préversion. Ils peuvent contenir des erreurs ; lisez les notes de version avant l’installation.",
+      "betaEmpty": "Aucun build bêta n’est publié pour le moment."
+    },
+    "assets": {
+      "noFiles": "Aucun fichier d’installation n’est disponible pour cette version. Aucun bouton de téléchargement n’est créé.",
+      "openRelease": "Ouvrir la version sur GitHub",
+      "websiteDownload": "Recommandé : téléchargement via le site WebRadio.",
+      "directGithub": "Directement sur GitHub",
+      "download": "Télécharger",
+      "downloadAria": "{platform} : télécharger {name}",
+      "sizeUnknown": "Taille inconnue",
+      "digestLabel": "Somme de contrôle SHA-256",
+      "digestMissing": "Aucune somme de contrôle SHA-256 vérifiée disponible",
+      "underReview": "Paquet en cours de vérification",
+      "underReviewTitle": "Le fichier est anormalement petit et n’est donc pas encore proposé au téléchargement.",
+      "versionLabel": "Version {version}",
+      "checksum": {
+        "copy": "Copier",
+        "copied": "Copié",
+        "ariaLabel": "Copier la somme de contrôle",
+        "copiedAnnounce": "Somme de contrôle copiée",
+        "verifyPrefix": "Vérifier :",
+        "or": "ou"
+      }
+    },
+    "notes": {
+      "empty": "Aucune note de version n’est disponible pour cette version.",
+      "noText": "Les notes de version ne contiennent aucun texte affichable. Les notes complètes se trouvent sur la page GitHub de la version.",
+      "whatsNew": "Quoi de neuf ?",
+      "techDetails": "Détails techniques",
+      "codeSnippet": "Extrait de code",
+      "truncated": "L’affichage est raccourci. Le texte complet se trouve sur la page GitHub de la version.",
+      "ariaLabel": "Notes de version"
+    },
+    "install": {
+      "heading": "Installation",
+      "windowsTitle": "Windows",
+      "win1": "Téléchargez le fichier se terminant par .exe.",
+      "win2": "Ouvrez le fichier et suivez les instructions du programme d’installation.",
+      "win3": "Lancez WebRadio depuis le menu Démarrer.",
+      "linuxTitle": "Linux",
+      "lin1": "Téléchargez le fichier se terminant par .AppImage.",
+      "lin2": "Rendez-le exécutable : chmod +x WebRadio-*.AppImage",
+      "lin3": "Lancer : ./WebRadio-*.AppImage",
+      "fuseNote": "Si l’AppImage ne démarre pas, la bibliothèque libfuse2 manque souvent sur le système. Vous pouvez l’installer avec le gestionnaire de paquets de votre distribution.",
+      "extra": "Pour Arch Linux, un paquet se terminant par .pkg.tar.zst est également disponible, et pour Debian et Ubuntu un paquet .deb, s’il est inclus dans la version. macOS n’est pas proposé pour le moment."
+    },
+    "source": {
+      "prefix": "Les téléchargements proviennent exclusivement de",
+      "suffix": "Les tailles de fichier et sommes SHA-256 proviennent des données de version de l’API GitHub.",
+      "verify": "Chaque fichier peut être vérifié avant le lancement : sous Linux avec sha256sum, sous Windows avec certutil -hashfile fichier SHA256.",
+      "dataAsOf": "État des données : {updatedAt}.",
+      "allReleases": "Toutes les versions sur GitHub",
+      "latest": "Dernière version",
+      "stale": "GitHub est actuellement injoignable. Les dernières données de version chargées avec succès sont affichées{dated}. L’historique complet se trouve sur GitHub.",
+      "staleDated": " du {date}"
+    },
+    "errors": {
+      "githubTitle": "Les données GitHub n’ont pas pu être chargées",
+      "githubDescription": "Les données de version de GitHub sont momentanément injoignables. Veuillez réessayer dans quelques minutes.",
+      "retry": "Réessayer",
+      "emptyTitle": "Aucune version publique trouvée",
+      "emptyDescription": "GitHub ne signale aucune version publiée pour ce projet pour le moment.",
+      "openGithub": "Voir sur GitHub"
+    }
   }
 }

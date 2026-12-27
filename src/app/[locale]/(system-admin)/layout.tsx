@@ -9,7 +9,16 @@ import AccessDenied from '@/components/dashboard/AccessDenied';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
 import { DEFAULT_LOCALE, parseLocale } from '@/i18n/config';
 import { createServerI18n } from '@/i18n/server';
-import { ShieldIcon, BookIcon, HomeIcon, UserIcon } from '@/components/ui/icons';
+import {
+  ShieldIcon,
+  BookIcon,
+  HomeIcon,
+  UserIcon,
+  LockIcon,
+  ServerIcon,
+  SettingsIcon,
+  AlertIcon,
+} from '@/components/ui/icons';
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -55,32 +64,67 @@ export default async function SystemAdminLayout({ children, params }: LayoutProp
     );
   }
 
-  // Only routes that actually exist are linked. Database/system settings would
-  // need their own reviewed implementation before they can be advertised.
+  // Systemadmin-only navigation with dedicated system functions
   const systemAdminNavItems: DashboardNavItem[] = [
     {
-      label: t('developer.navOverview'),
+      label: t('systemAdmin.navOverview'),
       href: '/system-admin',
       icon: <HomeIcon className="h-5 w-5" />,
       exact: true,
     },
-    { label: t('admin.navHeading'), href: '/admin', icon: <UserIcon className="h-5 w-5" /> },
-    { label: t('admin.navAudit'), href: '/admin/audit', icon: <BookIcon className="h-5 w-5" /> },
+    {
+      label: t('systemAdmin.navRoles'),
+      href: '/system-admin/roles',
+      icon: <ShieldIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('systemAdmin.navPermissions'),
+      href: '/system-admin/permissions',
+      icon: <LockIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('systemAdmin.navSecurity'),
+      href: '/system-admin/security',
+      icon: <AlertIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('systemAdmin.navAudit'),
+      href: '/system-admin/audit',
+      icon: <BookIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('systemAdmin.navConfiguration'),
+      href: '/system-admin/configuration',
+      icon: <SettingsIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('systemAdmin.navInfrastructure'),
+      href: '/system-admin/infrastructure',
+      icon: <ServerIcon className="h-5 w-5" />,
+    },
+    {
+      label: t('systemAdmin.navAdmin'),
+      href: '/admin',
+      icon: <UserIcon className="h-5 w-5" />,
+    },
   ];
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
       <Header locale={locale} />
 
-      <div className="border-b border-rose-950/60 bg-rose-950/30">
+      <div className="border-b border-red-950/60 bg-red-950/30">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="rounded-md border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-400">
+            <span className="rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-400">
               {t('account.navSystemAdmin')}
             </span>
-            <span className="text-xs text-rose-300">{t('admin.systemAdmin')}</span>
+            <span className="text-xs text-red-300">{t('systemAdmin.protectedArea')}</span>
           </div>
-          <ShieldIcon className="h-4 w-4 text-rose-300" aria-hidden="true" />
+          <div className="flex items-center gap-2">
+            <AlertIcon className="h-4 w-4 text-red-300" aria-hidden="true" />
+            <span className="text-xs text-red-400">{t('systemAdmin.criticalOperations')}</span>
+          </div>
         </div>
       </div>
 
@@ -92,7 +136,7 @@ export default async function SystemAdminLayout({ children, params }: LayoutProp
             ariaLabel={t('account.navSystemAdmin')}
             heading={t('account.navSystemAdmin')}
             mobileLabel={t('admin.navMenuLabel')}
-            tone="rose"
+            tone="red"
             footer={<LanguageSelector variant="footer" />}
           />
           <div className="min-w-0 flex-1">{children}</div>

@@ -11,6 +11,7 @@ import {
   CountList,
   formatNumber,
 } from '../_ui';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
   title: 'Analytics – Releases',
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function ReleasesPage() {
+  await requireAdminSession();
   await connection();
   let data;
   try {

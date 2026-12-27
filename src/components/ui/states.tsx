@@ -39,10 +39,12 @@ export function ErrorState({
   title = 'Inhalte konnten nicht geladen werden',
   description = 'Der Katalog ist momentan nicht erreichbar. Bitte versuche es in einem Moment erneut.',
   retryHref,
+  retryLabel = 'Erneut versuchen',
 }: {
   title?: string;
   description?: string;
   retryHref?: string;
+  retryLabel?: string;
 }) {
   return (
     <div
@@ -57,7 +59,7 @@ export function ErrorState({
       {retryHref ? (
         <div className="mt-5">
           <ButtonLink href={retryHref} variant="secondary" size="sm">
-            Erneut versuchen
+            {retryLabel}
           </ButtonLink>
         </div>
       ) : null}

@@ -12,7 +12,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.view');
     const { id } = await params;
     const theme = await getOwnedEntry(user.id, 'THEME', id);
     return noStoreJson({ theme });
@@ -25,7 +25,7 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const authorized = await authorizeDeveloperMutation(request);
+  const authorized = await authorizeDeveloperMutation(request, 'developer.manage');
   if ('response' in authorized) {
     return authorized.response;
   }
@@ -54,7 +54,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const authorized = await authorizeDeveloperMutation(request);
+  const authorized = await authorizeDeveloperMutation(request, 'developer.manage');
   if ('response' in authorized) {
     return authorized.response;
   }

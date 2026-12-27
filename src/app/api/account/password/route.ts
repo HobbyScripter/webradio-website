@@ -2,12 +2,20 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
-import { verifyPassword, hashPassword, AuthError, logServerError } from '@/lib/auth-service';
+import {
+  verifyPassword,
+  hashPassword,
+  AuthError,
+  logServerError,
+  generateSessionTokenHash,
+} from '@/lib/auth-service';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { passwordSchema } from '@/lib/validations';
 import { validatePassword } from '@/lib/password-policy';
 import { and, not } from '@prisma/orm-postgres/orm-client';
 import { notifySafely } from '@/lib/notifications/service';
+import { revokeAllDesktopInTransaction } from '@/lib/desktop/revocation';
+import { clearReauthCookie } from '@/lib/reauth';
 
 const changePasswordBodySchema = z.object({
   currentPassword: z.string().min(1, 'Bitte gib dein aktuelles Passwort ein.'),
@@ -90,27 +98,39 @@ export async function PUT(request: Request) {
 
     const newPasswordHash = await hashPassword(newPassword);
 
-    await db.orm.public.User.where({ id: session.user.id }).update({
-      passwordHash: newPasswordHash,
-    });
-
-    // Revoke every other session but keep the one that performed the change,
-    // so the user is not silently logged out by their own password update.
-    await db.orm.public.Session.where((s) =>
-      and(s.userId.eq(session.user.id), not(s.id.eq(session.user.sessionId))),
-    ).delete();
-
-    try {
-      await db.orm.public.AuditLog.create({
+    // Update the password, revoke every other web session and all desktop
+    // sessions/devices atomically. The current browser session stays signed in.
+    await db.transaction(async (tx) => {
+      await tx.orm.public.User.where({ id: session.user.id }).update({
+        passwordHash: newPasswordHash,
+      });
+      // Rotate the surviving current session's credential hash so a copied
+      // reauth proof for this browser session becomes invalid server-side.
+      await tx.orm.public.Session.where({ id: session.session.id }).update({
+        token: generateSessionTokenHash(),
+      });
+      await tx.orm.public.Session.where((s) =>
+        and(s.userId.eq(session.user.id), not(s.id.eq(session.session.id))),
+      ).delete();
+      const desktop = await revokeAllDesktopInTransaction(
+        tx,
+        session.user.id,
+        'password_changed',
+      );
+      await tx.orm.public.AuditLog.create({
         userId: session.user.id,
         action: 'PASSWORD_CHANGED',
-        details: null,
+        details: JSON.stringify({
+          desktopSessionsRevoked: desktop.sessionsRevoked,
+          desktopDevicesRevoked: desktop.devicesRevoked,
+        }),
         ipAddress: null,
         userAgent: null,
       });
-    } catch {
-      // Non-critical
-    }
+    });
+
+    // Existing reauthentication proofs must not survive a password change.
+    await clearReauthCookie();
 
     await notifySafely({
       userId: session.user.id,

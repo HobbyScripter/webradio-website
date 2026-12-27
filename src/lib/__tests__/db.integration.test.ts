@@ -1340,7 +1340,12 @@ describe('10. Password reset and e-mail verification (real PostgreSQL)', () => {
     }).all();
     expect(audit).toHaveLength(1);
     expect(audit[0]?.userId).toBe(resetUserId);
-    expect(audit[0]?.details).toBeNull();
+    // Password reset also revokes linked desktop sessions/devices and records
+    // only the revocation counters in the audit log (never tokens or secrets).
+    expect(JSON.parse(audit[0]?.details ?? 'null')).toEqual({
+      desktopSessionsRevoked: 0,
+      desktopDevicesRevoked: 0,
+    });
   });
 
   it('rejects an expired password-reset token', async () => {

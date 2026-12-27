@@ -12,7 +12,7 @@ import {
 } from '@/lib/radio-stations/api';
 
 export async function GET() {
-  const actor = await requireAdminActor();
+  const actor = await requireAdminActor('analytics.view');
   if (!isAdminActor(actor)) {
     return actor;
   }
@@ -26,7 +26,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const actor = await requireAdminActor();
+  const actor = await requireAdminActor('system.settings.manage');
   if (!isAdminActor(actor)) {
     return actor;
   }
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const actor = await requireAdminActor();
+  const actor = await requireAdminActor('system.settings.manage');
   if (!isAdminActor(actor)) {
     return actor;
   }

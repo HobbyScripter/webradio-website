@@ -19,10 +19,12 @@ import {
   hasRole,
   validateDatabaseSessionById,
 } from './auth-service';
+import { isDeveloperOrSystemAdmin } from './roles';
 import type { Role } from './validations';
 import type { PermissionKey } from './permissions';
 import { hasPermissionKey } from './permissions';
 import { assertAnyPermission, assertPermission, getEffectivePermissions } from './permission-service';
+import { recordPrivilegedActionDenied } from './audit-log';
 
 export type ServerAuthUser = {
   id: string;
@@ -97,8 +99,39 @@ export async function requireUserSession(): Promise<ServerAuthUser> {
 export async function requireRoleSession(requiredRole: Role): Promise<ServerAuthUser> {
   const user = await requireUserSession();
   if (!hasRole(user.role, requiredRole)) {
+    await recordPrivilegedActionDenied({
+      actorId: user.id,
+      action: 'ROLE_ACCESS_DENIED',
+      resourceType: 'dashboard',
+      requestedAction: `role:${requiredRole}`,
+      reason: 'insufficient_role',
+      targetRole: requiredRole,
+      extra: { actorRole: user.role },
+    });
     throw new ForbiddenError(
       `Zugriff verweigert. Die Rolle "${requiredRole}" ist erforderlich (aktuelle Rolle: "${user.role}").`,
+    );
+  }
+  return user;
+}
+
+/**
+ * Require DEVELOPER or SYSTEM_ADMIN role for Developer Dashboard access.
+ * ADMIN is explicitly NOT allowed in the Developer Dashboard.
+ */
+export async function requireDeveloperOrSystemAdminSession(): Promise<ServerAuthUser> {
+  const user = await requireUserSession();
+  if (!isDeveloperOrSystemAdmin(user.role)) {
+    await recordPrivilegedActionDenied({
+      actorId: user.id,
+      action: 'ROLE_ACCESS_DENIED',
+      resourceType: 'developer_dashboard',
+      requestedAction: 'dashboard:developer',
+      reason: 'role_not_allowed',
+      extra: { actorRole: user.role },
+    });
+    throw new ForbiddenError(
+      `Zugriff verweigert. Die Rolle DEVELOPER oder SYSTEM_ADMIN ist erforderlich (aktuelle Rolle: "${user.role}").`,
     );
   }
   return user;
@@ -137,13 +170,13 @@ export async function sessionHasPermission(permission: PermissionKey): Promise<b
 }
 
 /**
- * Require Developer or Admin role. When a permission is supplied, it is
- * additionally enforced from the database (e.g. `developer.view`).
+ * Require DEVELOPER or SYSTEM_ADMIN role (never ADMIN). When a permission is
+ * supplied, it is additionally enforced from the database (e.g. `developer.view`).
  */
 export async function requireDeveloperSession(
   permission?: PermissionKey,
 ): Promise<ServerAuthUser> {
-  const user = await requireRoleSession('DEVELOPER');
+  const user = await requireDeveloperOrSystemAdminSession();
   if (permission) {
     await assertPermission(user, permission);
   }

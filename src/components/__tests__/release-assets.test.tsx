@@ -8,6 +8,7 @@ import type { GitHubAsset } from '@/lib/github';
 const expectedDigest = 'sha256:' + 'a'.repeat(64);
 
 const asset: GitHubAsset = {
+  id: 123456,
   name: 'WebRadio-1.0.6-win-x64.exe',
   size: 136641014,
   digest: expectedDigest,
@@ -36,18 +37,49 @@ describe('ReleaseAssets', () => {
     );
   });
 
-  it('renders the exact validated GitHub URL, size and digest', () => {
-    render(<ReleaseAssets assets={[asset]} releaseUrl={releaseUrl} />);
+  it('renders the website download, the direct GitHub link, size and full SHA-256 digest', () => {
+    render(<ReleaseAssets assets={[asset]} releaseUrl={releaseUrl} version="v1.0.6" />);
 
     const link = screen.getByRole('link', {
       name: /Windows \(x64\): WebRadio-1\.0\.6-win-x64\.exe herunterladen/i,
     });
-    expect(link).toHaveAttribute('href', asset.downloadUrl);
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    // Preferred path: tracked website endpoint, not the bare GitHub URL.
+    expect(link).toHaveAttribute('href', '/api/downloads/123456?src=releases');
+    expect(link).not.toHaveAttribute('target');
+
+    // Direct GitHub download stays available as a secondary link.
+    const direct = screen.getByRole('link', {
+      name: /WebRadio-1\.0\.6-win-x64\.exe: Direkt auf GitHub/i,
+    });
+    expect(direct).toHaveAttribute('href', asset.downloadUrl);
+    expect(direct).toHaveAttribute('target', '_blank');
+    expect(direct).toHaveAttribute('rel', 'noopener noreferrer');
+
     expect(screen.getByText(asset.name)).toBeInTheDocument();
     expect(screen.getByText('130,3 MB')).toBeInTheDocument();
-    expect(screen.getByText(expectedDigest)).toBeInTheDocument();
+    expect(screen.getByText('Version v1.0.6')).toBeInTheDocument();
+    // The full digest is visible (without algorithm prefix) and copyable.
+    expect(screen.getByTestId('checksum-value')).toHaveTextContent('a'.repeat(64));
+    expect(screen.queryByText(/sha256:/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Prüfsumme kopieren/i })).toBeInTheDocument();
+  });
+
+  it('marks a missing digest as missing instead of inventing one', () => {
+    render(
+      <ReleaseAssets
+        assets={[{ ...asset, id: undefined, digest: null }]}
+        releaseUrl={releaseUrl}
+      />,
+    );
+
+    expect(screen.getByTestId('digest-missing')).toHaveTextContent(
+      /Keine verifizierte SHA-256-Prüfsumme verfügbar/i,
+    );
+    // Without a GitHub asset id the link falls back to the validated GitHub URL.
+    expect(screen.getByRole('link', { name: /herunterladen/i })).toHaveAttribute(
+      'href',
+      asset.downloadUrl,
+    );
   });
 
   it('does not offer an implausibly small package as a download', () => {
@@ -69,6 +101,7 @@ describe('ReleaseAssets', () => {
       screen.queryByRole('link', { name: /Arch Linux \(x86_64\).*herunterladen/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByText(archAsset.name)).toBeInTheDocument();
+    expect(screen.getByTestId('digest-missing')).toBeInTheDocument();
   });
 });
 

@@ -12,6 +12,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireAdminSession } from '@/lib/server-auth';
 import { AuthError, changeUserRole, logServerError } from '@/lib/auth-service';
+import { setRolePermission, setUserPermissionOverride } from '@/lib/permission-service';
+import type { PermissionEffect } from '@/lib/permissions';
 import { consumeRateLimitSafely } from '@/lib/rate-limit';
 import { revalidateCatalogue, revalidateLegalDocument, revalidateNews } from '@/lib/revalidate';
 import { decideCatalogEntry } from '@/lib/developer-catalog-service';
@@ -123,7 +125,7 @@ function failure(path: string, error: unknown, scope: string): string {
 }
 
 export async function moderateAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('moderation.decide');
   const targetType = reviewTargetSchema.safeParse(readString(formData, 'targetType'));
   const targetId = readString(formData, 'targetId');
   const decision = reviewResultSchema.safeParse(readString(formData, 'decision'));
@@ -160,7 +162,7 @@ export async function moderateAction(formData: FormData): Promise<void> {
 }
 
 export async function changeRoleAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('roles.assign');
   const userId = readString(formData, 'userId');
   const role = assignableRoleSchema.safeParse(readString(formData, 'role'));
   const detailPath = `/admin/users/${userId}`;
@@ -435,7 +437,7 @@ export async function deleteNewsMediaAction(formData: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function decideDeveloperApplicationAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('developer.manage');
   const applicationId = readString(formData, 'applicationId');
   const decision = readString(formData, 'decision');
   const notes = readString(formData, 'notes').trim();
@@ -472,7 +474,7 @@ export async function decideDeveloperApplicationAction(formData: FormData): Prom
 // ---------------------------------------------------------------------------
 
 export async function reportDecisionAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('reports.manage');
   const reportId = readString(formData, 'reportId');
   const decision = readString(formData, 'decision');
   const notes = readString(formData, 'notes').trim();
@@ -523,7 +525,7 @@ export async function reportDecisionAction(formData: FormData): Promise<void> {
 }
 
 export async function removeCatalogEntryAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('moderation.decide');
   const kind = reviewTargetSchema.safeParse(readString(formData, 'kind'));
   const entryId = readString(formData, 'entryId');
   const notes = readString(formData, 'notes').trim();
@@ -555,7 +557,7 @@ export async function removeCatalogEntryAction(formData: FormData): Promise<void
 }
 
 export async function suspendAccountAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('users.suspend');
   const userId = readString(formData, 'userId');
   const reason = readString(formData, 'reason').trim();
   const days = Number.parseInt(readString(formData, 'days'), 10);
@@ -586,7 +588,7 @@ export async function suspendAccountAction(formData: FormData): Promise<void> {
 }
 
 export async function liftSuspensionAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('users.suspend');
   const userId = readString(formData, 'userId');
   const reason = readString(formData, 'reason').trim();
   const detailPath = `/admin/users/${userId}`;
@@ -612,7 +614,7 @@ export async function liftSuspensionAction(formData: FormData): Promise<void> {
 }
 
 export async function verifyEmailManuallyAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('users.verify_email');
   const userId = readString(formData, 'userId');
   const detailPath = `/admin/users/${userId}`;
   let target: string;
@@ -651,7 +653,7 @@ function parseLegalType(value: string): LegalType {
 }
 
 export async function saveLegalDraftAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('system.legal.manage');
   const type = parseLegalType(readString(formData, 'type'));
   const documentId = readString(formData, 'documentId').trim();
   const content = readString(formData, 'content');
@@ -695,7 +697,7 @@ export async function saveLegalDraftAction(formData: FormData): Promise<void> {
 }
 
 export async function createLegalTemplateDraftAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('system.legal.manage');
   const type = parseLegalType(readString(formData, 'type'));
   let target: string;
   try {
@@ -726,7 +728,7 @@ export async function createLegalTemplateDraftAction(formData: FormData): Promis
 }
 
 export async function publishLegalAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('system.legal.manage');
   const type = parseLegalType(readString(formData, 'type'));
   const documentId = readString(formData, 'documentId').trim();
   const content = readString(formData, 'content');
@@ -767,7 +769,7 @@ export async function publishLegalAction(formData: FormData): Promise<void> {
 }
 
 export async function restoreLegalVersionAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('system.legal.manage');
   const type = parseLegalType(readString(formData, 'type'));
   const versionId = readString(formData, 'versionId');
   let target: string;
@@ -787,7 +789,7 @@ export async function restoreLegalVersionAction(formData: FormData): Promise<voi
 }
 
 export async function markPrivacyImpactAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('system.legal.manage');
   const area = readString(formData, 'area').trim();
   const description = readString(formData, 'description').trim();
   let target = '/admin/legal?privacyMarked=1';
@@ -803,6 +805,97 @@ export async function markPrivacyImpactAction(formData: FormData): Promise<void>
   } catch (error) {
     target = failure('/admin/legal', error, 'action:admin:legal:privacy');
   }
+  redirect(target);
+}
+
+
+// ---------------------------------------------------------------------------
+// Role permission bundles and per-user permission overrides (Phase 2)
+// ---------------------------------------------------------------------------
+
+export async function updateRolePermissionAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession('roles.manage');
+  const role = readString(formData, 'role');
+  const permissionKey = readString(formData, 'permissionKey');
+  const granted = readString(formData, 'granted') === 'true';
+  const reason = readString(formData, 'reason').trim();
+  let target: string;
+
+  try {
+    if (role !== 'USER' && role !== 'DEVELOPER' && role !== 'ADMIN') {
+      throw new AuthError('Ungültige Rolle.', 400, 'VALIDATION_ERROR');
+    }
+
+    await enforceLimit('adminUserWrite', admin.id);
+    const headerBag = await headers();
+    await setRolePermission({
+      actorId: admin.id,
+      role,
+      permissionKey,
+      granted,
+      reason,
+      ipAddress: headerBag.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
+      userAgent: headerBag.get('user-agent') ?? null,
+    });
+
+    revalidatePath('/admin/roles');
+    revalidatePath('/admin');
+    target = '/admin/roles?updated=1';
+  } catch (error) {
+    target = failure('/admin/roles', error, 'action:admin:role-permission');
+  }
+
+  redirect(target);
+}
+
+export async function setUserPermissionOverrideAction(formData: FormData): Promise<void> {
+  const admin = await requireAdminSession();
+  const userId = readString(formData, 'userId');
+  const permissionKey = readString(formData, 'permissionKey');
+  const effect = readString(formData, 'effect');
+  const reason = readString(formData, 'reason').trim();
+  const expiresRaw = readString(formData, 'expiresAt').trim();
+  const detailPath = `/admin/users/${userId}`;
+  let target: string;
+
+  try {
+    if (!userId) {
+      throw new AuthError('Benutzerkonto fehlt.', 400, 'VALIDATION_ERROR');
+    }
+    if (effect !== 'GRANT' && effect !== 'DENY' && effect !== 'NONE') {
+      throw new AuthError('Ungültige Wirkung.', 400, 'VALIDATION_ERROR');
+    }
+
+    let expiresAt: Temporal.Instant | null = null;
+    if (effect !== 'NONE' && expiresRaw) {
+      const parsed = new Date(expiresRaw);
+      if (!Number.isFinite(parsed.getTime())) {
+        throw new AuthError('Ungültiges Ablaufdatum.', 400, 'VALIDATION_ERROR');
+      }
+      expiresAt = Temporal.Instant.from(parsed.toISOString());
+    }
+
+    await enforceLimit('adminUserWrite', admin.id);
+    const headerBag = await headers();
+    await setUserPermissionOverride({
+      actorId: admin.id,
+      targetUserId: userId,
+      permissionKey,
+      effect: effect as PermissionEffect | 'NONE',
+      reason,
+      expiresAt,
+      ipAddress: headerBag.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
+      userAgent: headerBag.get('user-agent') ?? null,
+    });
+
+    revalidatePath('/admin/users');
+    revalidatePath('/admin/roles');
+    revalidatePath(detailPath);
+    target = `${detailPath}?permissionChanged=1`;
+  } catch (error) {
+    target = failure(detailPath, error, 'action:admin:user-permission');
+  }
+
   redirect(target);
 }
 

@@ -104,6 +104,9 @@
     "invalid": "Die taal wordt niet ondersteund.",
     "autoDetected": "Automatisch herkend"
   },
+  "docs": {
+    "languageHint": "(Duits)"
+  },
   "account": {
     "navTitle": "Mijn account",
     "navMenuLabel": "Accountmenu",
@@ -147,6 +150,80 @@
     "loading": "Accountgegevens worden geladen …",
     "navRadioStations": "Mijn zenders",
     "navNotifications": "Meldingen"
+  },
+  "desktop": {
+    "authorize": {
+      "eyebrow": "Veilig account koppelen",
+      "title": "Desktop-app aan je WebRadio-account koppelen?",
+      "subtitle": "De app wil toegang tot je WebRadio-account. Controleer de gegevens en bevestig met je wachtwoord.",
+      "appLabel": "Applicatie",
+      "deviceLabel": "Apparaat",
+      "platformLabel": "Platform",
+      "appVersionLabel": "App-versie",
+      "durationLabel": "Koppeling",
+      "durationValue": "Actief tot 30 dagen inactief / max. 90 dagen",
+      "callbackLabel": "Terugkeeradres",
+      "scopeTitle": "Gevraagde toestemming",
+      "scopeReadDescription": "mag je weergavenaam, rol en de apparaatgegevens van deze koppeling lezen. Geen toegang tot e-mail, wachtwoord, beheer of andere accountgegevens.",
+      "securityNote": "Er worden geen beheerdersrechten overgedragen. Je kunt deze koppeling altijd verbreken via Account → Beveiliging.",
+      "passwordLabel": "Wachtwoordbevestiging",
+      "passwordPlaceholder": "Je WebRadio-wachtwoord",
+      "reauthHint": "Om veiligheidsredenen moet je je wachtwoord opnieuw invoeren. Het wordt alleen op de website verwerkt en nooit naar de app gestuurd.",
+      "approve": "Koppeling toestaan",
+      "approving": "Wordt gecontroleerd …",
+      "deny": "Weigeren",
+      "denying": "Wordt geweigerd …",
+      "invalidTitle": "Ongeldig koppelverzoek",
+      "invalidBody": "Het verzoek is onvolledig, verlopen of komt niet van een geldige desktop-app. Sluit dit venster en start de koppeling opnieuw in de app.",
+      "expiredBody": "Het koppelverzoek is verlopen. Sluit dit venster en start de koppeling opnieuw in de app.",
+      "rateLimitedTitle": "Te veel pogingen",
+      "rateLimitedBody": "Wacht even en start de koppeling daarna opnieuw.",
+      "errorGeneric": "De koppeling kon niet worden voltooid. Probeer het opnieuw.",
+      "errorRateLimited": "Te veel pogingen. Wacht even.",
+      "errorReauthRequired": "Bevestig je wachtwoord opnieuw en probeer het nog eens.",
+      "errorInvalidPassword": "Het wachtwoord is onjuist.",
+      "errorDeviceLimit": "Je hebt al het maximale aantal actieve desktop-apparaten gekoppeld. Verbreek eerst een apparaat via Account → Beveiliging.",
+      "errorState": "Het koppelverzoek is ongeldig of verlopen. Start de koppeling opnieuw in de app.",
+      "errorNetwork": "De website is momenteel niet bereikbaar. Controleer je verbinding en probeer het opnieuw."
+    },
+    "devices": {
+      "title": "Gekoppelde desktop-apparaten",
+      "description": "Deze apparaten zijn met je WebRadio-account verbonden. Verbreek apparaten die je niet meer gebruikt.",
+      "empty": "Geen desktop-apparaten gekoppeld.",
+      "allRevoke": "Alle verbreken",
+      "allRevokeConfirm": "Wil je echt alle desktop-apparaten verbreken? De apps worden direct afgemeld.",
+      "revoke": "Verbreken",
+      "revokeConfirm": "Wil je dit desktop-apparaat echt verbreken? De app wordt direct afgemeld.",
+      "statusActive": "Actief",
+      "statusRevoked": "Verbroken",
+      "statusExpired": "Verlopen",
+      "platformWin32": "Windows",
+      "platformLinux": "Linux",
+      "platformDarwin": "macOS",
+      "platformUnknown": "Onbekend platform",
+      "linkedSince": "Gekoppeld sinds",
+      "lastSeen": "Laatste activiteit",
+      "noActivity": "Geen activiteit",
+      "successRevoke": "Desktop-apparaat verbroken.",
+      "successRevokeAll": "Alle desktop-apparaten verbroken.",
+      "errorRevoke": "Het desktop-apparaat kon niet worden verbroken.",
+      "errorRevokeAll": "De desktop-apparaten konden niet worden verbroken.",
+      "loading": "Desktop-apparaten worden geladen …",
+      "loadError": "De desktop-apparaten konden niet worden geladen. Probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "allRevoking": "Worden verbroken …",
+      "revoking": "Wordt verbroken …",
+      "alreadyRevoked": "De koppeling was al verbroken.",
+      "errorNotFound": "Het desktop-apparaat is niet gevonden.",
+      "errorUnauthorized": "Je sessie is verlopen. Meld je opnieuw aan.",
+      "errorForbidden": "Deze actie is niet toegestaan.",
+      "errorRateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+      "errorServer": "De server kon de aanvraag niet verwerken. Probeer het later opnieuw.",
+      "sessionsTitle": "Sessies",
+      "sessionCreated": "Aangemaakt",
+      "sessionLastUsed": "Laatst gebruikt",
+      "sessionsEmpty": "Geen sessies beschikbaar."
+    }
   },
   "auth": {
     "accountTitle": "Account",
@@ -205,9 +282,29 @@
     "navThemes": "Thema's",
     "navSubmissions": "Inzendingen",
     "navProfile": "Mijn profiel",
+    "navApi": "API",
+    "navDiagnostics": "Diagnose",
+    "navReleases": "Releases",
+    "navSystemInfo": "Systeeminformatie",
     "navDocs": "Documentatie",
     "profileCreate": "Ontwikkelaarsprofiel aanmaken",
     "profileCreateHint": "Maak een profiel aan om plug-ins en thema's in te dienen"
+  },
+  "systemAdmin": {
+    "area": "Systeembeheer",
+    "protectedArea": "Beveiligd gedeelte",
+    "criticalOperations": "Kritieke bewerkingen",
+    "nav": "Systeembeheernavigatie",
+    "navHeading": "Systeembeheer",
+    "navMenuLabel": "Systeembeheermenu",
+    "navOverview": "Overzicht",
+    "navRoles": "Rollenbeheer",
+    "navPermissions": "Machtigingen",
+    "navSecurity": "Beveiliging",
+    "navAudit": "Auditlogboek",
+    "navConfiguration": "Configuratie",
+    "navInfrastructure": "Infrastructuur",
+    "navAdmin": "Normaal beheer"
   },
   "admin": {
     "area": "Beheergedeelte",
@@ -232,6 +329,7 @@
     "navGithub": "GitHub-integratie",
     "navAudit": "Auditlogboek",
     "navTranslations": "Vertalingen",
+    "navSystemAdmin": "Systeembeheer",
     "translationsTitle": "Vertalingen",
     "translationsSubtitle": "Vertaalstatus van de interface en van dynamische inhoud.",
     "translationsInterface": "Interfacetypen",
@@ -347,6 +445,7 @@
     },
     "navRadioStations": "Zenderoverzicht",
     "navDataSources": "Bronnen",
+    "navRoles": "Rollen & rechten",
     "navNotifications": "Meldingen"
   },
   "errors": {
@@ -393,16 +492,20 @@
       "titleLead": "Jouw radiowereld.",
       "titleAccent": "Eén speler.",
       "subtitle": "Ontdek radiostations van over de hele wereld, beheer je favorieten en geef je speler vorm met thema’s en plugins.",
-      "downloadFor": "Downloaden voor {os} (v{version})",
+      "downloadFor": "Downloaden voor {os} (v{version}, {size})",
       "downloadGeneric": "Downloads openen",
       "allPlatforms": "Alle platformen",
-      "fileSize": "{size}",
+      "otherPlatforms": "Andere platformen",
       "platformNote": "WebRadio is beschikbaar voor Windows en Linux. macOS wordt momenteel niet aangeboden.",
       "screenshotAlt": "Voorbeeld van de WebRadio-desktopapp",
       "screenshotPlaceholderTitle": "Screenshot van de app volgt",
       "screenshotPlaceholderBody": "Dit frame is voorbereid op een echte afbeelding van de desktopapp.",
       "windowLabel": "WebRadio Desktop",
-      "screenshotCaption": "WebRadio Desktop – voorbeeld"
+      "screenshotCaption": "WebRadio Desktop – voorbeeld",
+      "copyLink": "Link kopiëren",
+      "copyLinkContext": "Downloadlink voor {os}",
+      "copyLinkCopied": "Link gekopieerd",
+      "copyLinkError": "Kopiëren niet mogelijk"
     },
     "trust": {
       "openSource": "Open source",
@@ -437,11 +540,9 @@
       "eyebrow": "Productvoorbeeld",
       "title": "WebRadio in één oogopslag",
       "description": "De desktopapp bundelt zenderzoekopdracht, speler en extensies in één venster.",
-      "screenshotAlt": "Voorbeeld van de WebRadio-desktopapp",
       "placeholderTitle": "App-voorbeeld",
       "placeholderBody": "Een echte screenshot van de desktopapp wordt hier toegevoegd zodra die beschikbaar is.",
       "windowLabel": "WebRadio Desktop",
-      "caption": "Hoofdvenster van de desktopapp",
       "window": {
         "title": "Eén venster voor alles",
         "body": "Zenders zoeken, beluisteren en beheren zonder tussen programma’s te wisselen."
@@ -461,7 +562,10 @@
       "themesAlt": "Themakeuze in de WebRadio-desktopapp",
       "themesCaption": "Themakeuze in de instellingen",
       "pluginsAlt": "Pluginbeheer in de WebRadio-desktopapp",
-      "pluginsCaption": "Pluginbeheer in de instellingen"
+      "pluginsCaption": "Pluginbeheer in de instellingen",
+      "tabMain": "Hoofdvenster",
+      "tabThemes": "Themes",
+      "tabPlugins": "Plugins"
     },
     "catalog": {
       "eyebrow": "Extensies",
@@ -478,7 +582,6 @@
       "viewAll": "Alles bekijken",
       "by": "door {name}",
       "details": "Details",
-      "noPreview": "Geen voorbeeld beschikbaar",
       "submitTitle": "Eigen extensie ontwikkelen",
       "submitBody": "Maak je eigen plugins of thema’s en breid WebRadio uit met nieuwe mogelijkheden.",
       "submitCta": "Zo dien je in"
@@ -552,9 +655,10 @@
       "winFormat": "Installer (.exe)",
       "winReq": "Windows x64",
       "winHint": "Open het bestand en volg het installatieprogramma.",
-      "linuxFormat": "AppImage (.AppImage) en Debian-pakket (.deb), indien opgenomen in de release",
       "linuxReq": "Linux x86_64; voor de AppImage is libfuse2 nodig",
-      "linuxHint": "Maak de AppImage uitvoerbaar (chmod +x) en start deze. Een .deb installeer je via je pakketbeheer.",
+      "linuxHint": "Maak de AppImage uitvoerbaar (chmod +x) en start deze.",
+      "appImageFormat": "AppImage (.AppImage)",
+      "debFormat": "Debian-pakket (.deb)",
       "archFormat": "Arch-pakket (.pkg.tar.zst)",
       "archReq": "Arch Linux x86_64",
       "archHint": "Installeren met pacman -U.",
@@ -566,20 +670,19 @@
       "noChecksum": "Geen controlesom in de releasedata",
       "download": "Downloaden",
       "downloadAria": "{platform} downloaden: {version}",
-      "signatureValue": "Digitale handtekening: geen informatie in de releasedata",
+      "signatureValue": "Momenteel niet ondertekend – controleer de SHA-256-controlesom.",
       "notInRelease": "Niet opgenomen in deze release",
       "betaSection": "Vooruitgaven",
       "betaDescription": "Bèta- en alfabuilds zijn als vooruitgave gemarkeerd.",
       "security": {
         "smartScreenTitle": "Windows SmartScreen",
         "smartScreenBody": "SmartScreen kan waarschuwen bij nieuwe, onbekende downloads. Controleer het bestand vóór het starten met de SHA-256-controlesom.",
-        "signatureTitle": "Digitale handtekening",
-        "signatureBody": "De releasedata vermelden geen handtekeningstatus. Vertrouw op de controlesom en de officiële GitHub-bron.",
         "checksumTitle": "Controlesom controleren",
         "checksumBody": "Vergelijk de SHA-256-controlesom na het downloaden: sha256sum bestand (Linux) of certutil -hashfile bestand SHA256 (Windows).",
         "sourceTitle": "Officiële bron",
         "sourceBody": "Alle downloads linken direct naar gepubliceerde assets in de WebRadio GitHub-repository."
-      }
+      },
+      "debHint": "Een .deb installeer je via je pakketbeheer."
     },
     "faq": {
       "eyebrow": "Veelgestelde vragen",
@@ -591,16 +694,14 @@
       "a2": "De zenderzoekopdracht gebruikt de Radio Browser API. Zendergegevens en streams komen uit dit openbare register; WebRadio beheert geen eigen zenderdienst.",
       "q3": "Welke functies biedt de YouTube-integratie?",
       "a3": "De unified player voegt YouTube als bron naast radio toe – met gedeelde weergave, titelinfo, artwork en providerstatus. Optionele plugins kunnen extra functies toevoegen.",
-      "q4": "Is er een draagbare versie?",
-      "a4": "Op Linux start de AppImage direct zonder installatie. Voor Windows is er een installer; of een draagbaar bestand is opgenomen, staat in de betreffende release.",
+      "q4": "Welke besturingssystemen worden ondersteund – en is er een draagbare versie?",
+      "a4": "Windows en Linux; macOS wordt momenteel niet aangeboden. De stabiele Windows-versie is alleen beschikbaar als installer (.exe), niet als draagbare versie. Vooruitgaven kunnen een draagbaar Windows-bestand bevatten – controleer de bestandenlijst in de betreffende release. Op Linux start de AppImage zonder installatie; daarnaast zijn er een Arch-pakket en – indien opgenomen in de release – een .deb-pakket.",
       "q5": "Welke gegevens verzamelt WebRadio?",
       "a5": "De website telt paginaweergaven anoniem en geaggregeerd – zonder analytische cookies, zonder IP-adressen in analyticsgegevens en zonder advertentie-IDs; Do Not Track en Global Privacy Control worden gerespecteerd. De desktopapp verstuurt niet automatisch telemetrie. Details staan in het privacybeleid.",
-      "q6": "Welke besturingssystemen worden ondersteund?",
-      "a6": "Windows en Linux. Voor Linux zijn er een AppImage, een Arch-pakket en – indien opgenomen in de release – een .deb-pakket. macOS wordt momenteel niet aangeboden.",
-      "q7": "Hoe kan ik plugins en thema’s gebruiken?",
-      "a7": "Plugins en thema’s vind je in de catalogus op deze website. Plugins staan in een eigen map in de extensiemap; thema’s kies je in de app.",
-      "q8": "Hoe kan ik eigen extensies ontwikkelen?",
-      "a8": "De plugin-SDK en theme-SDK documenteren manifests, rechten en openbare interfaces. Dien je extensie in via de pagina “Plugin indienen” en het ontwikkelaarsgedeelte."
+      "q6": "Hoe kan ik plugins en thema’s gebruiken?",
+      "a6": "Plugins en thema’s vind je in de catalogus op deze website. Plugins staan in een eigen map in de extensiemap; thema’s kies je in de app.",
+      "q7": "Hoe kan ik eigen extensies ontwikkelen?",
+      "a7": "De plugin-SDK en theme-SDK documenteren manifests, rechten en openbare interfaces. Dien je extensie in via de pagina “Plugin indienen” en het ontwikkelaarsgedeelte."
     },
     "partners": {
       "eyebrow": "Netwerk",
@@ -913,5 +1014,123 @@
     "newsCategoriesHint": "Kies voor welke nieuwscategorieën je meldingen wilt ontvangen. De hoofdschakelaar „Nieuws“ hierboven blijft leidend; uitgeschakelde categorieën sturen geen meldingen.",
     "newsCategoriesEmpty": "Er zijn momenteel geen nieuwscategorieën beschikbaar.",
     "newsCategoryToggleLabel": "Meldingen voor categorie"
+  },
+  "releases": {
+    "metaDescription": "Officiële WebRadio-releases voor Windows en Linux met bestandsgrootte, SHA-256-controlesom, download via de website en directe GitHub-link.",
+    "header": {
+      "eyebrow": "Downloads",
+      "title": "WebRadio downloaden",
+      "description": "Officiële releases van WebRadio voor Windows en Linux. Versies, release-opmerkingen en installatiebestanden komen rechtstreeks van GitHub.",
+      "viewDownloads": "Downloads bekijken"
+    },
+    "download": {
+      "downloadFor": "Downloaden voor {platform} (v{version}, stabiel)",
+      "otherPlatforms": "Andere platforms",
+      "viewDownloads": "Downloads bekijken"
+    },
+    "latest": {
+      "stableTitle": "Nieuwste stabiele versie",
+      "betaTitle": "Nieuwste bèta",
+      "stable": "Stabiel",
+      "beta": "Bèta",
+      "noStable": "Er is momenteel geen stabiele versie gepubliceerd.",
+      "noBeta": "Er is momenteel geen bèta gepubliceerd.",
+      "publishedOn": "Gepubliceerd op {date}",
+      "publishedUnknown": "Publicatiedatum niet beschikbaar",
+      "noFiles": "Geen installatiebestanden beschikbaar"
+    },
+    "channel": {
+      "stable": "Stabiel",
+      "beta": "Bèta",
+      "alpha": "Alfa",
+      "rc": "Release Candidate",
+      "unknown": "Onbekend"
+    },
+    "release": {
+      "latestBadge": "Huidige versie",
+      "publishedOn": "Gepubliceerd op {date}",
+      "filesOne": "{count} bestand",
+      "filesMany": "{count} bestanden",
+      "noFiles": "geen installatiebestanden",
+      "onGithub": "Op GitHub",
+      "notesHeading": "Release-opmerkingen",
+      "downloadsHeading": "Downloads",
+      "showDetails": "Release-opmerkingen & downloads tonen",
+      "moreVersions": "Meer versies tonen ({count})",
+      "withoutFiles": "Releases zonder installatiebestanden tonen ({count})",
+      "withoutFilesHint": "Deze publicaties bevatten geen downloadbaar bestand. Ze staan hier alleen omdat ze openbaar zijn op GitHub.",
+      "alphaShow": "Alfa-builds tonen ({count})",
+      "alphaHint": "Alfa-builds zijn vroege ontwikkelversies en geen aanbeveling.",
+      "stableEyebrow": "Aanbevolen",
+      "stableTitle": "Stabiele releases",
+      "stableDescription": "Officieel als stabiel gepubliceerde versies.",
+      "stableEmpty": "Er is momenteel geen stabiele versie gepubliceerd. Bèta-builds staan hieronder.",
+      "betaEyebrow": "Voorversies",
+      "betaTitle": "Bèta-builds",
+      "betaDescription": "Builds gemarkeerd als voorversie. Ze kunnen fouten bevatten; lees de release-opmerkingen vóór de installatie.",
+      "betaEmpty": "Er zijn momenteel geen bèta-builds gepubliceerd."
+    },
+    "assets": {
+      "noFiles": "Voor deze release zijn geen installatiebestanden beschikbaar. Er worden daarom geen downloadknoppen gemaakt.",
+      "openRelease": "Release op GitHub openen",
+      "websiteDownload": "Voorkeur: download via de WebRadio-website.",
+      "directGithub": "Rechtstreeks op GitHub",
+      "download": "Downloaden",
+      "downloadAria": "{platform}: {name} downloaden",
+      "sizeUnknown": "Grootte onbekend",
+      "digestLabel": "SHA-256-controlesom",
+      "digestMissing": "Geen geverifieerde SHA-256-controlesom beschikbaar",
+      "underReview": "Pakket wordt gecontroleerd",
+      "underReviewTitle": "Het bestand is opvallend klein en wordt daarom nog niet aangeboden voor download.",
+      "versionLabel": "Versie {version}",
+      "checksum": {
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "ariaLabel": "Controlesom kopiëren",
+        "copiedAnnounce": "Controlesom gekopieerd",
+        "verifyPrefix": "Controleren:",
+        "or": "of"
+      }
+    },
+    "notes": {
+      "empty": "Voor deze release zijn geen release-opmerkingen beschikbaar.",
+      "noText": "De release-opmerkingen bevatten geen weer te geven tekst. De volledige opmerkingen staan op de GitHub-releasepagina.",
+      "whatsNew": "Wat is er nieuw?",
+      "techDetails": "Technische details",
+      "codeSnippet": "Codefragment",
+      "truncated": "De weergave is ingekort. De volledige tekst staat op de GitHub-releasepagina.",
+      "ariaLabel": "Release-opmerkingen"
+    },
+    "install": {
+      "heading": "Installatie",
+      "windowsTitle": "Windows",
+      "win1": "Download het bestand met de extensie .exe.",
+      "win2": "Open het bestand en volg de instructies van het installatieprogramma.",
+      "win3": "Start WebRadio via het startmenu.",
+      "linuxTitle": "Linux",
+      "lin1": "Download het bestand met de extensie .AppImage.",
+      "lin2": "Uitvoerbaar maken: chmod +x WebRadio-*.AppImage",
+      "lin3": "Starten: ./WebRadio-*.AppImage",
+      "fuseNote": "Start de AppImage niet, dan ontbreekt op het systeem vaak de bibliotheek libfuse2. Die kun je installeren via de pakketbeheerder van je distributie.",
+      "extra": "Voor Arch Linux is er daarnaast een pakket met de extensie .pkg.tar.zst, voor Debian en Ubuntu een .deb-pakket, voor zover aanwezig in de release. macOS wordt momenteel niet aangeboden."
+    },
+    "source": {
+      "prefix": "Downloads komen uitsluitend van",
+      "suffix": "Bestandsgroottes en SHA-256-controlesommen komen uit de releasegegevens van de GitHub-API.",
+      "verify": "Je kunt elk bestand vóór het starten controleren: op Linux met sha256sum, op Windows met certutil -hashfile bestand SHA256.",
+      "dataAsOf": "Gegevensstand: {updatedAt}.",
+      "allReleases": "Alle releases op GitHub",
+      "latest": "Nieuwste versie",
+      "stale": "GitHub is momenteel niet bereikbaar. Getoond worden de laatst succesvol geladen releasegegevens{dated}. De volledige geschiedenis staat op GitHub.",
+      "staleDated": " van {date}"
+    },
+    "errors": {
+      "githubTitle": "GitHub-gegevens konden niet worden geladen",
+      "githubDescription": "De releasegegevens van GitHub zijn momenteel niet bereikbaar. Probeer het over enkele minuten opnieuw.",
+      "retry": "Opnieuw proberen",
+      "emptyTitle": "Geen openbare releases gevonden",
+      "emptyDescription": "GitHub meldt momenteel geen gepubliceerde releases voor dit project.",
+      "openGithub": "Op GitHub bekijken"
+    }
   }
 }

@@ -4,6 +4,7 @@ import Link from '@/i18n/navigation';
 import { getAnalyticsOverview } from '@/lib/analytics/queries';
 import { Card, ErrorPanel, Stat, formatNumber } from './_ui';
 import { formatDateTime } from '@/lib/format';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
   title: 'Analytics – Übersicht',
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function AnalyticsOverviewPage() {
+  await requireAdminSession();
   await connection();
   let data;
   try {

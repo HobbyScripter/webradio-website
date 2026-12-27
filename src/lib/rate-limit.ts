@@ -80,6 +80,18 @@ export const RATE_LIMITS = {
   notificationPreference: { limit: 60, windowSeconds: 10 * 60 },
   // Administrative broadcasts (per admin account).
   notificationBroadcast: { limit: 20, windowSeconds: 10 * 60 },
+  // Desktop account linking (Phase 6). OAuth token endpoint buckets are per
+  // IP/client and refresh additionally per desktop session.
+  desktopAuthorize: { limit: 20, windowSeconds: 15 * 60 },
+  desktopAuthorizeAccount: { limit: 10, windowSeconds: 15 * 60 },
+  desktopLink: { limit: 3, windowSeconds: 60 * 60 },
+  desktopToken: { limit: 60, windowSeconds: 5 * 60 },
+  desktopTokenClient: { limit: 60, windowSeconds: 5 * 60 },
+  desktopRefresh: { limit: 60, windowSeconds: 60 * 60 },
+  desktopRevoke: { limit: 30, windowSeconds: 15 * 60 },
+  desktopDevicesRead: { limit: 120, windowSeconds: 10 * 60 },
+  desktopDevicesWrite: { limit: 30, windowSeconds: 10 * 60 },
+  desktopMe: { limit: 600, windowSeconds: 10 * 60 },
 } as const satisfies Record<string, RateLimitPolicy>;
 
 export type RateLimitScope = keyof typeof RATE_LIMITS;

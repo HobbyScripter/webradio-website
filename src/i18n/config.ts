@@ -10,8 +10,11 @@ export const LOCALES = ['de', 'en', 'nl', 'fr', 'es', 'it', 'pl'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-/** German is the authoritative source language. */
+/** German is the authoritative source language for content and translations. */
 export const DEFAULT_LOCALE: Locale = 'de';
+
+/** Landing fallback when no stored or browser language matches. */
+export const FALLBACK_LOCALE: Locale = 'en';
 
 /** Cookie that stores a visitor's manual choice. */
 export const LOCALE_COOKIE = 'webradio-locale';

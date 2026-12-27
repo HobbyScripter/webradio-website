@@ -9,9 +9,9 @@ import { LEGAL_PAGE_PATHS } from '@/lib/legal-labels';
 import { CustomLinkService, type PublicCustomLink } from '@/lib/custom-links/service';
 import Link from '@/i18n/navigation';
 import {
+  docsLanguageHintEnabled,
   PRODUCT_CONTRIBUTING_URL,
   PRODUCT_DISCUSSIONS_URL,
-  PRODUCT_DOCS_URL,
   PRODUCT_ISSUES_URL,
   PRODUCT_LICENSE_URL,
   PRODUCT_PLUGIN_SDK_URL,
@@ -19,6 +19,7 @@ import {
   PRODUCT_REPOSITORY_URL,
   PRODUCT_SECURITY_URL,
   PRODUCT_THEME_SDK_URL,
+  productDocsUrl,
 } from '@/lib/site';
 
 type FooterGroup = {
@@ -56,7 +57,7 @@ async function FooterCustomLinks({ locale, title }: { locale: Locale; title: str
 
   return (
     <nav aria-label={title}>
-      <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">{title}</h2>
+                    <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-300">{title}</h2>
       <ul className="mt-4 space-y-2.5">
         {items.map((link) => (
           <li key={`${link.href}-${link.label}`}>
@@ -76,6 +77,8 @@ async function FooterCustomLinks({ locale, title }: { locale: Locale; title: str
 
 export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const { t } = createServerI18n(locale);
+  const docsUrl = productDocsUrl(locale);
+  const docsHint = docsLanguageHintEnabled() ? t('docs.languageHint') : '';
 
   // The legal pages are permanent parts of the site, so their links are always
   // rendered — independent of environment variables, roles or account state.
@@ -94,7 +97,11 @@ export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale })
       title: t('footer.documentation'),
       links: [
         { label: t('footer.projectOverview'), href: '/docs' },
-        { label: t('footer.officialDocs'), href: PRODUCT_DOCS_URL, external: true },
+        {
+          label: docsHint ? `${t('footer.officialDocs')} ${docsHint}` : t('footer.officialDocs'),
+          href: docsUrl,
+          external: true,
+        },
         { label: t('footer.pluginSdk'), href: PRODUCT_PLUGIN_SDK_URL, external: true },
         { label: t('footer.themeSdk'), href: PRODUCT_THEME_SDK_URL, external: true },
         { label: t('footer.contributing'), href: PRODUCT_CONTRIBUTING_URL, external: true },
@@ -118,7 +125,7 @@ export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale })
       <Container className="py-14 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.6fr_repeat(3,minmax(0,1fr))]">
           <div>
-            <Brand />
+            <Brand locale={locale} />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-300">
               {t('footer.description')}
             </p>
@@ -127,23 +134,24 @@ export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale })
                 href={PRODUCT_RELEASES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 {t('footer.downloads')}
               </a>
               <a
-                href={PRODUCT_DOCS_URL}
+                href={docsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 {t('footer.documentation')}
+                {docsHint ? <> {docsHint}</> : null}
               </a>
               <a
                 href={PRODUCT_REPOSITORY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 GitHub
               </a>
@@ -184,8 +192,8 @@ export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale })
             </li>
           </ul>
 
-          <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-400">
-            <li className="font-semibold uppercase tracking-[0.12em] text-zinc-500">
+          <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-zinc-300">
+            <li className="font-semibold uppercase tracking-[0.1em] text-zinc-300">
               {t('footer.partnersBusiness')}
             </li>
             <li>
@@ -206,7 +214,7 @@ export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale })
             </li>
           </ul>
 
-          <div className="mt-6 space-y-3 text-xs leading-relaxed text-zinc-400">
+          <div className="mt-6 space-y-3 text-sm leading-relaxed text-zinc-300">
             <p>{t('footer.releaseSource')}</p>
             <p>
               {t('footer.legalNote', {
@@ -214,7 +222,7 @@ export default function Footer({ locale = DEFAULT_LOCALE }: { locale?: Locale })
                 projectDocs: t('footer.projectDocs'),
               })}
             </p>
-            <p className="text-zinc-400">{t('footer.copyright')}</p>
+            <p className="text-zinc-300">{t('footer.copyright')}</p>
           </div>
         </div>
       </Container>

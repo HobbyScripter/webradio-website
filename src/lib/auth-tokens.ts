@@ -10,6 +10,7 @@
  */
 import crypto from 'crypto';
 import { db } from './db';
+import { revokeAllDesktopInTransaction } from './desktop/revocation';
 
 export type AuthTokenKind = 'EMAIL_VERIFICATION' | 'PASSWORD_RESET';
 
@@ -179,6 +180,11 @@ export async function consumePasswordResetToken(
       passwordHash,
     });
     await tx.orm.public.Session.where({ userId: candidate.userId }).deleteAll();
+    const desktop = await revokeAllDesktopInTransaction(
+      tx,
+      candidate.userId,
+      'password_reset',
+    );
 
     await tx.orm.public.AuthToken.where({
       userId: candidate.userId,
@@ -189,7 +195,10 @@ export async function consumePasswordResetToken(
     await tx.orm.public.AuditLog.create({
       userId: candidate.userId,
       action: 'PASSWORD_RESET_COMPLETED',
-      details: null,
+      details: JSON.stringify({
+        desktopSessionsRevoked: desktop.sessionsRevoked,
+        desktopDevicesRevoked: desktop.devicesRevoked,
+      }),
       ipAddress: null,
       userAgent: null,
     });

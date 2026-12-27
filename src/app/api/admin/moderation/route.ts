@@ -5,7 +5,7 @@ import { errorResponse, noStoreJson } from '@/lib/api-response';
 /** GET /api/admin/moderation — entries actually waiting for a decision. */
 export async function GET() {
   try {
-    await requireAdminSession();
+    await requireAdminSession('moderation.view');
 
     const [plugins, themes, profiles] = await Promise.all([
       db.orm.public.Plugin.where({ status: 'PENDING_REVIEW' }).all(),

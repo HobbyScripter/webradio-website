@@ -12,12 +12,13 @@ import {
 } from '@/components/ui/icons';
 import {
   PRODUCT_DISCUSSIONS_URL,
-  PRODUCT_DOCS_URL,
   PRODUCT_ISSUES_URL,
   PRODUCT_LATEST_RELEASE_URL,
   PRODUCT_PLUGIN_SDK_URL,
   PRODUCT_REPOSITORY_URL,
   PRODUCT_THEME_SDK_URL,
+  docsLanguageHintEnabled,
+  productDocsUrl,
 } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 import { createServerI18n, getLocaleFromParams } from '@/i18n/server';
@@ -103,7 +104,14 @@ const FAQ = [
   },
 ] as const;
 
-export default function DocsPage() {
+export default async function DocsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await getLocaleFromParams(params);
+  const { t } = createServerI18n(locale);
+  const docsHint = docsLanguageHintEnabled() ? t('docs.languageHint') : null;
   return (
     <>
       <PageHeader
@@ -129,7 +137,7 @@ export default function DocsPage() {
               aria-label="Inhaltsverzeichnis"
               className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
             >
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-zinc-300">
                 Auf dieser Seite
               </p>
               <ul className="space-y-1.5">
@@ -137,7 +145,7 @@ export default function DocsPage() {
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
-                      className="block rounded-md px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-white"
+                      className="block rounded-md px-2 py-1.5 text-sm text-zinc-300 transition-colors hover:bg-white/[0.04] hover:text-white"
                     >
                       {item.label}
                     </a>
@@ -187,7 +195,7 @@ export default function DocsPage() {
                       Starten: <Code>./WebRadio-*.AppImage</Code>
                     </li>
                   </ol>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-300">
                     Fehlt <Code>libfuse2</Code>, startet das AppImage nicht. Die Bibliothek lässt
                     sich über die Paketverwaltung der Distribution nachinstallieren.
                   </p>
@@ -207,8 +215,12 @@ export default function DocsPage() {
                 <ButtonLink href="/releases" variant="secondary" size="sm">
                   <DownloadIcon className="h-4 w-4" /> Downloads
                 </ButtonLink>
-                <ButtonLink href={PRODUCT_DOCS_URL} variant="ghost" size="sm">
-                  Offizielle Dokumentation <ExternalLinkIcon className="h-3.5 w-3.5" />
+                <ButtonLink href={productDocsUrl(locale)} variant="ghost" size="sm">
+                  {t('home.underHood.docsLabel')}{' '}
+                  {docsHint ? (
+                    <span className="font-normal text-zinc-200">{docsHint}</span>
+                  ) : null}{' '}
+                  <ExternalLinkIcon className="h-3.5 w-3.5" />
                 </ButtonLink>
               </div>
             </Section>
@@ -279,14 +291,14 @@ export default function DocsPage() {
                   Eigenes Plugin einreichen <ArrowRightIcon className="h-3.5 w-3.5" />
                 </ButtonLink>
               </div>
-              <p className="text-xs text-zinc-500">
-                Für Erweiterungen gelten die <Link href="/nutzungsbedingungen" className="text-zinc-400 underline-offset-4 hover:text-white hover:underline">Nutzungsbedingungen</Link>;
-                Angaben zum Anbieter stehen im <Link href="/impressum" className="text-zinc-400 underline-offset-4 hover:text-white hover:underline">Impressum</Link>.
+              <p className="text-sm text-zinc-300">
+                Für Erweiterungen gelten die <Link href="/nutzungsbedingungen" className="text-zinc-200 underline-offset-4 hover:text-white hover:underline">Nutzungsbedingungen</Link>;
+                Angaben zum Anbieter stehen im <Link href="/impressum" className="text-zinc-200 underline-offset-4 hover:text-white hover:underline">Impressum</Link>.
               </p>
             </Section>
 
-            <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-xs leading-relaxed text-zinc-500">
-              <BookIcon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+            <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 text-sm leading-relaxed text-zinc-300">
+              <BookIcon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" />
               <p>
                 Diese Seite beschreibt das Programm für Besucher. Technische Unterlagen für die
                 Entwicklung stehen in der offiziellen Dokumentation.

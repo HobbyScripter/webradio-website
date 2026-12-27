@@ -15,7 +15,7 @@ import { formatDate } from '@/lib/format';
 import { isPlausibleDownloadPackage } from '@/lib/release-asset-quality';
 import { PartnerService } from '@/lib/partner/service';
 import { RELATIONSHIP_TYPE } from '@/lib/advertising/labels';
-import { SITE_TAGLINE } from '@/lib/site';
+import { docsLanguageHintEnabled, SITE_TAGLINE } from '@/lib/site';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import { createServerI18n, getLocaleFromParams } from '@/i18n/server';
@@ -89,7 +89,7 @@ async function HeroContent({ t, locale }: { t: Translate; locale: Locale }) {
       <Container className="relative py-14 sm:py-20 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/[0.08] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">
+            <p className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/[0.08] px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-violet-200">
               <span className="h-1.5 w-1.5 rounded-full bg-violet-400" aria-hidden="true" />
               {SITE_TAGLINE}
             </p>
@@ -113,13 +113,16 @@ async function HeroContent({ t, locale }: { t: Translate; locale: Locale }) {
                 labels={{
                   forOs: t('home.hero.downloadFor'),
                   generic: t('home.hero.downloadGeneric'),
-                  allPlatforms: t('home.hero.allPlatforms'),
-                  fileSize: t('home.hero.fileSize'),
+                  otherPlatforms: t('home.hero.otherPlatforms'),
+                  copyLink: t('home.hero.copyLink'),
+                  copyLinkContext: t('home.hero.copyLinkContext'),
+                  copyLinkCopied: t('home.hero.copyLinkCopied'),
+                  copyLinkError: t('home.hero.copyLinkError'),
                 }}
               />
             </div>
 
-            <p className="mt-5 text-xs leading-relaxed text-zinc-400">
+            <p className="mt-5 text-sm leading-relaxed text-zinc-300">
               {t('home.hero.platformNote')}
             </p>
           </div>
@@ -267,10 +270,10 @@ async function PartnerSpotlight({ t }: { t: Translate }) {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-zinc-100">
+                  <p className="truncate text-[15px] font-semibold text-zinc-100">
                     {partner.companyName}
                   </p>
-                  <p className="truncate text-xs text-zinc-400">{labels.join(' · ')}</p>
+                  <p className="truncate text-sm text-zinc-300">{labels.join(' · ')}</p>
                 </div>
               </li>
             );
@@ -310,7 +313,7 @@ export default async function HomePage({
     { key: 'discover', title: t('home.start.discover.title'), body: t('home.start.discover.body') },
   ];
 
-  const faqItems: FaqEntry[] = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => ({
+  const faqItems: FaqEntry[] = [1, 2, 3, 4, 5, 6, 7].map((index) => ({
     key: `q${index}`,
     question: t(`home.faq.q${index}`),
     answer: t(`home.faq.a${index}`),
@@ -340,15 +343,19 @@ export default async function HomePage({
         placeholderTitle={t('home.preview.placeholderTitle')}
         placeholderBody={t('home.preview.placeholderBody')}
         windowLabel={t('home.preview.windowLabel')}
-        main={{
-          src: locale === 'de' ? '/screenshots/01-main-de.png' : '/screenshots/06-main-en.png',
-          alt: t('home.preview.screenshotAlt'),
-          caption: t('home.preview.caption'),
-          width: 1100,
-          height: 700,
-        }}
-        secondary={[
+        images={[
           {
+            id: 'main',
+            label: t('home.preview.tabMain'),
+            src: locale === 'de' ? '/screenshots/01-main-de.png' : '/screenshots/06-main-en.png',
+            alt: t('home.hero.screenshotAlt'),
+            caption: t('home.hero.screenshotCaption'),
+            width: 1100,
+            height: 700,
+          },
+          {
+            id: 'themes',
+            label: t('home.preview.tabThemes'),
             src: locale === 'de' ? '/screenshots/02-themes-de.png' : '/screenshots/07-themes-en.png',
             alt: t('home.preview.themesAlt'),
             caption: t('home.preview.themesCaption'),
@@ -356,6 +363,8 @@ export default async function HomePage({
             height: 600,
           },
           {
+            id: 'plugins',
+            label: t('home.preview.tabPlugins'),
             src: '/screenshots/08-plugins-en.png',
             alt: t('home.preview.pluginsAlt'),
             caption: t('home.preview.pluginsCaption'),
@@ -370,6 +379,26 @@ export default async function HomePage({
           { title: t('home.preview.themes.title'), body: t('home.preview.themes.body') },
         ]}
       />
+
+      <GettingStarted
+        eyebrow={t('home.start.eyebrow')}
+        title={t('home.start.title')}
+        description={t('home.start.description')}
+        steps={steps}
+        note={t('home.start.note')}
+      />
+
+      <Suspense
+        fallback={
+          <div className="py-16 sm:py-20" aria-hidden="true">
+            <Container>
+              <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
+            </Container>
+          </div>
+        }
+      >
+        <DownloadSection t={t} locale={locale} />
+      </Suspense>
 
       <section className="py-16 sm:py-20" aria-labelledby="catalog-heading">
         <Container>
@@ -395,41 +424,23 @@ export default async function HomePage({
         </Container>
       </section>
 
+      <Faq
+        eyebrow={t('home.faq.eyebrow')}
+        title={t('home.faq.title')}
+        description={t('home.faq.description')}
+        items={faqItems}
+      />
+
       <UnderTheHood
         eyebrow={t('home.underHood.eyebrow')}
         title={t('home.underHood.title')}
         description={t('home.underHood.description')}
         items={techItems}
         docsLabel={t('home.underHood.docsLabel')}
+        docsLanguageHint={docsLanguageHintEnabled() ? t('docs.languageHint') : undefined}
         sdkLabel={t('home.underHood.sdkLabel')}
         sourceLabel={t('home.underHood.sourceLabel')}
-      />
-
-      <GettingStarted
-        eyebrow={t('home.start.eyebrow')}
-        title={t('home.start.title')}
-        description={t('home.start.description')}
-        steps={steps}
-        note={t('home.start.note')}
-      />
-
-      <Suspense
-        fallback={
-          <div className="py-16 sm:py-20" aria-hidden="true">
-            <Container>
-              <div className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
-            </Container>
-          </div>
-        }
-      >
-        <DownloadSection t={t} locale={locale} />
-      </Suspense>
-
-      <Faq
-        eyebrow={t('home.faq.eyebrow')}
-        title={t('home.faq.title')}
-        description={t('home.faq.description')}
-        items={faqItems}
+        locale={locale}
       />
 
       <Suspense fallback={null}>
@@ -442,7 +453,7 @@ export default async function HomePage({
             <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
               {t('home.closing.title')}
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
+            <p className="mt-2 max-w-xl text-base leading-relaxed text-zinc-300">
               {t('home.closing.body')}
             </p>
           </div>

@@ -16,7 +16,7 @@ import { requireAdminSession } from '@/lib/server-auth';
 
 export async function GET(request: NextRequest) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('advertising.view');
 
     const statusParam = request.nextUrl.searchParams.get('status');
     const advertiserId = request.nextUrl.searchParams.get('advertiserId') || undefined;
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await requireAdminSession();
+    await requireAdminSession('advertising.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {
@@ -73,7 +73,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const admin = await requireAdminSession();
+    const admin = await requireAdminSession('advertising.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {

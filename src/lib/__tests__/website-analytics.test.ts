@@ -21,7 +21,11 @@ import * as dbModule from '@/lib/db';
 jest.mock('@/lib/db', () => {
   type Row = Record<string, unknown>;
 
-  const state: { pageViews: Row[]; downloads: Row[] } = { pageViews: [], downloads: [] };
+  const state: { pageViews: Row[]; downloads: Row[]; downloadEvents: Row[] } = {
+    pageViews: [],
+    downloads: [],
+    downloadEvents: [],
+  };
 
   const normalize = (value: unknown) =>
     value !== null && typeof value === 'object' ? String(value) : value;
@@ -74,6 +78,7 @@ jest.mock('@/lib/db', () => {
     public: {
       WebsitePageViewDaily: makeModel(state.pageViews, 'pv'),
       WebsiteDownloadRequestDaily: makeModel(state.downloads, 'dl'),
+      DownloadEvent: makeModel(state.downloadEvents, 'ev'),
     },
   };
 
@@ -88,7 +93,11 @@ jest.mock('@/lib/db', () => {
 
 const state = (
   dbModule as unknown as {
-    __websiteState: { pageViews: Record<string, unknown>[]; downloads: Record<string, unknown>[] };
+    __websiteState: {
+      pageViews: Record<string, unknown>[];
+      downloads: Record<string, unknown>[];
+      downloadEvents: Record<string, unknown>[];
+    };
   }
 ).__websiteState;
 
@@ -99,6 +108,7 @@ function headers(values: Record<string, string> = {}): Headers {
 beforeEach(() => {
   state.pageViews.length = 0;
   state.downloads.length = 0;
+  state.downloadEvents.length = 0;
 });
 
 describe('normalizePagePath', () => {
@@ -236,11 +246,20 @@ describe('cleanupAnalyticsRetention', () => {
       { id: 'old-dl', day: old, assetId: 'a', count: 1 },
       { id: 'new-dl', day: recent, assetId: 'a', count: 1 },
     );
+    state.downloadEvents.push(
+      { id: 'old-ev', occurredAt: old },
+      { id: 'new-ev', occurredAt: recent },
+    );
 
     const result = await cleanupAnalyticsRetention({ now });
 
-    expect(result).toEqual({ pageViewsDeleted: 1, downloadRequestsDeleted: 1 });
+    expect(result).toEqual({
+      pageViewsDeleted: 1,
+      downloadRequestsDeleted: 1,
+      downloadEventsDeleted: 1,
+    });
     expect(state.pageViews.map((row) => row.id)).toEqual(['new-pv']);
     expect(state.downloads.map((row) => row.id)).toEqual(['new-dl']);
+    expect(state.downloadEvents.map((row) => row.id)).toEqual(['new-ev']);
   });
 });

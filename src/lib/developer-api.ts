@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server';
 import { requireDeveloperSession, type ServerAuthUser } from './server-auth';
 import { errorResponse, isSameOriginRequest } from './api-response';
 import { enforceRateLimits } from './rate-limit-http';
+import type { PermissionKey } from './permissions';
 
 // Kept as a re-export so existing developer routes import one module for guards.
 export { readJsonObject } from './api-response';
@@ -26,13 +27,14 @@ export function forbiddenCrossOrigin(): NextResponse {
  */
 export async function authorizeDeveloperMutation(
   request: Request,
+  permission: PermissionKey = 'developer.manage',
 ): Promise<{ user: ServerAuthUser } | { response: NextResponse }> {
   if (!isSameOriginRequest(request)) {
     return { response: forbiddenCrossOrigin() };
   }
 
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession(permission);
     const limited = await enforceRateLimits([
       { scope: 'contentWrite', identifier: user.id },
     ]);

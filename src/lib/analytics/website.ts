@@ -206,6 +206,7 @@ export async function recordDownloadRequest(input: DownloadRequestInput): Promis
 export type RetentionResult = {
   pageViewsDeleted: number;
   downloadRequestsDeleted: number;
+  downloadEventsDeleted: number;
 };
 
 /**
@@ -230,9 +231,14 @@ export async function cleanupAnalyticsRetention(
   const downloads = await db.orm.public.WebsiteDownloadRequestDaily.where((row) =>
     row.day.lt(downloadCutoff),
   ).deleteAll();
+  // Per-request download events share the 90-day retention window.
+  const downloadEvents = await db.orm.public.DownloadEvent.where((row) =>
+    row.occurredAt.lt(downloadCutoff),
+  ).deleteAll();
 
   return {
     pageViewsDeleted: pageViews.length,
     downloadRequestsDeleted: downloads.length,
+    downloadEventsDeleted: downloadEvents.length,
   };
 }

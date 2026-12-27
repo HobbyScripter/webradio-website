@@ -3,6 +3,42 @@
 ## Overview
 The WebRadio Website is a greenfield Next.js application for managing plugins, themes, releases, and community resources for the WebRadio project.
 
+> **Stand Dezember 2026:** Ist-Zustand und geplanter Ausbau zur Plattform
+> (Berechtigungen, News, Benachrichtigungen, MFA, Desktop-Verknüpfung,
+> Discord OAuth2/Bot, Store, Heartbeat) stehen in
+> [`PLATFORM_INVENTORY.md`](PLATFORM_INVENTORY.md), [`../ROADMAP.md`](../ROADMAP.md)
+> und den Konzepten unter [`architecture/`](architecture/). Reihenfolge:
+> Phase 1–4 abgeschlossen, Phase 5 (Server/Mail) DEFERRED, Phase 6 Desktop-
+> Verknüpfung, Phase 7 MFA, Phase 8 Discord OAuth2, Phase 9 Discord-Bot,
+> Phase 10 Store, Phase 11 Heartbeat, Phase 12 weitere Cloud-Funktionen und
+> Abschluss-Sicherheitsprüfung. Dieses Dokument beschreibt weiterhin die
+> bestehende Anwendung; Aussagen zu „geplant" in den Abschnitten unten können
+> durch die neuere Roadmap überholt sein.
+
+## Plattform-Ausbau und Desktop-Anwendung (Dezember 2026)
+
+- **Website (dieses Repository):** Next.js App Router, Prisma ORM 8/PostgreSQL,
+  NextAuth mit DB-Session-Authorität (30 Tage, SHA-256-Hash), 48 granulare
+  Permissions (Phase 2/4B), News mit Kategorien/Review (Phase 3/4B),
+  zentrales Notification-System (Phase 4). Konzepte für Phase 6–12 unter
+  [`architecture/`](architecture/).
+- **Desktop-Anwendung (separates öffentliches Repo `YourEliteSystems/WebRadio`,**
+  Commit `ebde1ee`, Version `1.0.8-rc.1`): Electron 44.4.1, React 19,
+  JavaScript/JSX, Node ≥ 26; Main- und Einstellungsfenster mit
+  `contextIsolation`, sendergebundener IPC (`ipcTrust.js`), isolierte Plugins
+  (`WebContentsView`/Utility-Prozesse); vorhandenes OAuth-Muster in
+  `MediaHubOAuth.js` (Systembrowser, Loopback `127.0.0.1`, PKCE/State); kein
+  Konto-/Cloud-Code, keine Telemetrie. Phase 6 empfiehlt Authorization Code +
+  PKCE über Systembrowser/Loopback, sichere Token-Ablage via
+  `safeStorage` (fail-closed) und MFA-fähige Reauth-Hooks
+  ([`DESKTOP_ACCOUNT_LINKING.md`](architecture/DESKTOP_ACCOUNT_LINKING.md)).
+- **MFA (Phase 7):** TOTP/QR/Recovery/Rollenpflicht, unabhängig von Discord
+  ([`MFA.md`](architecture/MFA.md)). **Discord OAuth2 (Phase 8):** nur
+  Kontoverknüpfung, kein Login/MFA-Faktor ([`DISCORD_OAUTH2.md`](architecture/DISCORD_OAUTH2.md)).
+- **Phase 5 (Server/Mail) bleibt DEFERRED** und wird nicht begonnen.
+- Nächste Änderungen der Website bleiben additiv; Migrationen nur mit
+  Freigabe, keine Produktionsänderung durch Dokumentation.
+
 ## Technology Stack
 
 ### Core Framework

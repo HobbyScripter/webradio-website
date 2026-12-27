@@ -6,6 +6,7 @@ import {
   type AnalyticsWindow,
 } from '@/lib/analytics/queries';
 import { Card, CountList, DaysFilter, ErrorPanel } from '../_ui';
+import { requireAdminSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
   title: 'Analytics – Zielgruppe',
@@ -19,6 +20,7 @@ export default async function AudiencePage({
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
+  await requireAdminSession();
   await connection();
   const days = parseAnalyticsWindow((await searchParams).days) as AnalyticsWindow;
 

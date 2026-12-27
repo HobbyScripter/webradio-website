@@ -141,6 +141,7 @@ meldet er `WATCHDOG_FAILED`.
 | Daten | Frist |
 |---|---|
 | Pageviews und Download-Anfragen (granular) | 90 Tage |
+| Download-Ereignisse (`DownloadEvent`, ein Datensatz je Aufruf) | 90 Tage |
 | Traffic-Tageswerte, Release-Snapshots, Repo-Statistiken | dauerhaft (aggregiert) |
 | Referrer-/Pfad-Snapshots | derzeit nicht automatisch gelöscht (dauerhaft) |
 | Sync-Läufe | derzeit nicht automatisch gelöscht |

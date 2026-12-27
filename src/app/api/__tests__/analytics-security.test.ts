@@ -13,6 +13,8 @@ jest.mock('@/lib/server-auth', () => ({
 }));
 
 // Mock roles helper
+jest.mock('@/lib/permission-service', () => ({ assertPermission: jest.fn() }));
+
 jest.mock('@/lib/roles', () => ({
   hasRole: (role: string, required: string) => {
     const hierarchy = ['USER', 'DEVELOPER', 'ADMIN', 'SYSTEM_ADMIN'];
@@ -31,10 +33,15 @@ jest.mock('@/lib/download-analytics-service', () => ({
 }));
 
 import { POST as syncPOST } from '@/app/api/admin/downloads/sync/route';
+import { assertPermission } from '@/lib/permission-service';
+
+const assertPermissionMock = jest.mocked(assertPermission);
 
 describe('Analytics sync endpoint – authorization', () => {
   beforeEach(() => {
     mockGetServerAuthSession.mockReset();
+    assertPermissionMock.mockReset();
+    assertPermissionMock.mockResolvedValue(undefined);
     // Ensure CRON_SECRET is not set so only session auth is relevant
     delete process.env['CRON_SECRET'];
   });
@@ -49,6 +56,7 @@ describe('Analytics sync endpoint – authorization', () => {
   });
 
   it('returns 401 when user lacks ADMIN role', async () => {
+    assertPermissionMock.mockRejectedValue(new Error('Forbidden'));
     mockGetServerAuthSession.mockResolvedValue({
       user: { id: 'u1', role: 'USER' },
     });

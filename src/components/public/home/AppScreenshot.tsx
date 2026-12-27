@@ -51,7 +51,7 @@ export default function AppScreenshot({
             width={width}
             height={height}
             priority={priority}
-            sizes="(min-width: 1024px) 640px, 100vw"
+            sizes="(min-width: 1024px) 800px, 100vw"
             className="h-auto w-full"
           />
         ) : (
@@ -65,7 +65,7 @@ export default function AppScreenshot({
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
               </span>
-              <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+              <span className="ml-2 font-mono text-xs uppercase tracking-[0.16em] text-zinc-400">
                 {windowLabel}
               </span>
             </div>
@@ -78,13 +78,13 @@ export default function AppScreenshot({
                 <RadioIcon className="h-7 w-7" />
               </span>
               <p className="text-sm font-semibold text-zinc-200">{placeholderTitle}</p>
-              <p className="max-w-xs text-xs leading-relaxed text-zinc-500">{placeholderBody}</p>
+              <p className="max-w-xs text-sm leading-relaxed text-zinc-400">{placeholderBody}</p>
             </div>
           </>
         )}
       </div>
       {caption ? (
-        <figcaption className="mt-3 text-center text-xs text-zinc-500">{caption}</figcaption>
+        <figcaption className="mt-3 text-center text-sm text-zinc-400">{caption}</figcaption>
       ) : null}
     </figure>
   );

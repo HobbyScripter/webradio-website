@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const admin = await requireAdminSession();
+    const admin = await requireAdminSession('partners.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {
@@ -68,7 +68,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const admin = await requireAdminSession();
+    const admin = await requireAdminSession('partners.manage');
 
     const json = await readJsonObject(request);
     if (!json.ok) {

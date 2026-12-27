@@ -47,6 +47,13 @@ const ACTION_LABELS: Record<string, string> = {
   PUBLICATION_APPROVED: 'Veröffentlichung genehmigt',
   PUBLICATION_REJECTED: 'Veröffentlichung abgelehnt',
   PUBLICATION_CHANGES_REQUESTED: 'Änderungen angefordert',
+  PERMISSION_DENIED: 'Berechtigung verweigert',
+  ROLE_ACCESS_DENIED: 'Dashboard-Zugriff verweigert',
+  ROLE_CHANGE_DENIED: 'Rollenänderung verweigert',
+  ROLE_PERMISSION_CHANGE_DENIED: 'Berechtigungsbündel-Änderung verweigert',
+  USER_PERMISSION_CHANGE_DENIED: 'Benutzerberechtigungs-Änderung verweigert',
+  ACCOUNT_SUSPENSION_DENIED: 'Kontosperrung verweigert',
+  ACCOUNT_SUSPENSION_LIFT_DENIED: 'Entsperrung verweigert',
 };
 
 async function AuditContent({

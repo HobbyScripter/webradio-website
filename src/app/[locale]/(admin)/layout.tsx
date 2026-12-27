@@ -10,6 +10,7 @@ import DashboardNav, { type DashboardNavItem } from '@/components/dashboard/Dash
 import DashboardBreadcrumbs from '@/components/dashboard/DashboardBreadcrumbs';
 import AccessDenied from '@/components/dashboard/AccessDenied';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
+import Link from '@/i18n/navigation';
 import { DEFAULT_LOCALE, parseLocale } from '@/i18n/config';
 import { createServerI18n } from '@/i18n/server';
 import {
@@ -28,6 +29,7 @@ import {
   SettingsIcon,
   DatabaseIcon,
   BellIcon,
+  ServerIcon,
 } from '@/components/ui/icons';
 
 type LayoutProps = {
@@ -75,11 +77,15 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
   }
 
   const effective = await getEffectivePermissions(session.user);
+  const canViewRoles = hasPermissionKey(effective, 'roles.view');
   const canManageNotifications = hasPermissionKey(effective, 'system.notifications.manage');
 
   const adminNavItems: DashboardNavItem[] = [
     { label: t('admin.navDashboard'), href: '/admin', icon: <HomeIcon className="h-5 w-5" />, exact: true },
     { label: t('admin.navUsers'), href: '/admin/users', icon: <UserIcon className="h-5 w-5" /> },
+    ...(canViewRoles
+      ? [{ label: t('admin.navRoles'), href: '/admin/roles', icon: <ShieldIcon className="h-5 w-5" /> }]
+      : []),
     { label: t('admin.navModeration'), href: '/admin/moderation', icon: <ClockIcon className="h-5 w-5" /> },
     { label: t('admin.navReports'), href: '/admin/reports', icon: <AlertIcon className="h-5 w-5" /> },
     {
@@ -131,12 +137,23 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
             </span>
             <span className="text-xs text-rose-300">{t('admin.authorizedOnly')}</span>
           </div>
-          {session.user.role === 'SYSTEM_ADMIN' ? (
-            <span className="flex items-center gap-1.5 text-xs font-medium text-rose-200">
-              <ShieldIcon className="h-4 w-4" />
-              {t('admin.systemAdmin')}
-            </span>
-          ) : null}
+          <div className="flex items-center gap-3">
+            {session.user.role === 'SYSTEM_ADMIN' ? (
+              <Link
+                href="/system-admin"
+                className="flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20"
+              >
+                <ServerIcon className="h-4 w-4" />
+                {t('admin.navSystemAdmin')}
+              </Link>
+            ) : null}
+            {session.user.role === 'SYSTEM_ADMIN' ? (
+              <span className="flex items-center gap-1.5 text-xs font-medium text-rose-200">
+                <ShieldIcon className="h-4 w-4" />
+                {t('admin.systemAdmin')}
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
 

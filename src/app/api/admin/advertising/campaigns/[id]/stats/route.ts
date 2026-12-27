@@ -15,7 +15,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('advertising.view');
 
     const { id } = await context.params;
     const query = campaignStatsQuerySchema.parse({

@@ -8,14 +8,14 @@
  *   3. the language stored in the cookie (a manual choice on this device);
  *   4. the browser's `Accept-Language` header;
  *   5. the country, only when it maps to exactly one language;
- *   6. German.
+ *   6. English (fallback when nothing else matches).
  *
  * The country is deliberately last and weak: `CH`, `BE` and `CA` map to
  * several languages and therefore contribute nothing. Detection never needs
  * JavaScript, a redirect chain or a Geo-IP service: the caller supplies the
  * header or cookie it already has.
  */
-import { DEFAULT_LOCALE, languageForCountry, matchLocaleTag, type Locale } from './config';
+import { FALLBACK_LOCALE, languageForCountry, matchLocaleTag, type Locale } from './config';
 
 export type LocaleSource = 'explicit' | 'account' | 'cookie' | 'header' | 'country' | 'default';
 
@@ -109,7 +109,7 @@ export function detectLocale(input: LocaleDetectionInput): LocaleDetectionResult
     return { locale: fromCountry, source: 'country' };
   }
 
-  return { locale: DEFAULT_LOCALE, source: 'default' };
+  return { locale: FALLBACK_LOCALE, source: 'default' };
 }
 
 /**
@@ -121,5 +121,10 @@ export function detectLocale(input: LocaleDetectionInput): LocaleDetectionResult
  * change the visitor's stored preference.
  */
 export function shouldPersistDetection(result: LocaleDetectionResult): boolean {
-  return result.source === 'account' || result.source === 'header' || result.source === 'country';
+  return (
+    result.source === 'account' ||
+    result.source === 'header' ||
+    result.source === 'country' ||
+    result.source === 'default'
+  );
 }

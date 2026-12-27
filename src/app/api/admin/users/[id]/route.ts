@@ -9,7 +9,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('users.view');
     const { id } = await params;
 
     const user = await db.orm.public.User.first({ id });

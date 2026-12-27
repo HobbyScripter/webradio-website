@@ -23,6 +23,11 @@ jest.mock('next-auth', () => ({
   getServerSession: jest.fn(),
 }));
 
+jest.mock('../audit-log', () => ({
+  recordAuditEvent: jest.fn().mockResolvedValue(undefined),
+  recordPrivilegedActionDenied: jest.fn().mockResolvedValue(undefined),
+}));
+
 // The helper marks the session read as request-time. Outside a Next request
 // scope (plain Jest) `connection()` has nothing to await, so it resolves.
 jest.mock('next/server', () => ({

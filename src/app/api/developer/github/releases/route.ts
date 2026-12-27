@@ -23,7 +23,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   let user;
   try {
-    user = await requireDeveloperSession();
+    user = await requireDeveloperSession('developer.view');
   } catch (error) {
     return errorResponse('api:developer:github:releases:auth', error);
   }

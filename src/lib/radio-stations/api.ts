@@ -9,7 +9,8 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getServerAuthSession } from '@/lib/server-auth';
-import { hasRole } from '@/lib/roles';
+import { assertPermission } from '@/lib/permission-service';
+import type { PermissionKey } from '@/lib/permissions';
 import { DataSourceError } from './datasource-service';
 import { PartnerStatusError } from './partner-service';
 import {
@@ -22,8 +23,10 @@ export const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
 export type AdminActor = { userId: string };
 
-/** Admin actor or a ready-made 401/403 response. */
-export async function requireAdminActor(): Promise<AdminActor | NextResponse> {
+/** Actor with the required granular permission, or a ready-made 401/403 response. */
+export async function requireAdminActor(
+  permission: PermissionKey = 'radio_stations.view',
+): Promise<AdminActor | NextResponse> {
   const session = await getServerAuthSession();
 
   if (!session?.user) {
@@ -33,7 +36,9 @@ export async function requireAdminActor(): Promise<AdminActor | NextResponse> {
     );
   }
 
-  if (!hasRole(session.user.role, 'ADMIN')) {
+  try {
+    await assertPermission(session.user, permission);
+  } catch {
     return NextResponse.json(
       { error: 'FORBIDDEN', message: 'Keine Berechtigung für diese Aktion.' },
       { status: 403, headers: NO_STORE },

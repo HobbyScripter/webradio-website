@@ -7,7 +7,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const authorized = await authorizeDeveloperMutation(request);
+  const authorized = await authorizeDeveloperMutation(request, 'developer.manage');
   if ('response' in authorized) {
     return authorized.response;
   }

@@ -10,6 +10,7 @@
  * audit entry inside the same transaction as the data change.
  */
 import { db } from './db';
+import { isDeveloperOrSystemAdmin } from './roles';
 import { notifySafely } from './notifications/service';
 import {
   AuthError,
@@ -76,7 +77,7 @@ async function requireDeveloperProfile(
   if (!actor) {
     throw new NotFoundError('Benutzerkonto nicht gefunden.');
   }
-  if (!hasRole(actor.role as Role, 'DEVELOPER')) {
+  if (!isDeveloperOrSystemAdmin(actor.role as Role)) {
     throw new ForbiddenError('Für diese Aktion ist die Entwicklerrolle erforderlich.');
   }
 

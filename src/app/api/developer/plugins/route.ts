@@ -6,7 +6,7 @@ import { createCatalogEntry, listOwnedEntries } from '@/lib/developer-catalog-se
 /** GET /api/developer/plugins — the caller's own plugins only. */
 export async function GET() {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.view');
     const plugins = await listOwnedEntries(user.id, 'PLUGIN');
     return noStoreJson({ plugins });
   } catch (error) {
@@ -16,7 +16,7 @@ export async function GET() {
 
 /** POST /api/developer/plugins — create a draft or submit for review. */
 export async function POST(request: Request) {
-  const authorized = await authorizeDeveloperMutation(request);
+  const authorized = await authorizeDeveloperMutation(request, 'developer.manage');
   if ('response' in authorized) {
     return authorized.response;
   }

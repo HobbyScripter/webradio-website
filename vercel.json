@@ -30,6 +30,13 @@
           "type": "schedule/v1beta"
         }
       ]
+    },
+    "src/app/api/schedules/desktop-cleanup/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
@@ -72,6 +79,11 @@
       "schedule": "*/30 * * * *",
       "timezone": "UTC",
       "function": "api/schedules/notifications"
+    },
+    "desktop-cleanup": {
+      "schedule": "30 2 * * *",
+      "timezone": "UTC",
+      "function": "api/schedules/desktop-cleanup"
     }
   }
 }

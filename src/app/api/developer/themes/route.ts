@@ -6,7 +6,7 @@ import { createCatalogEntry, listOwnedEntries } from '@/lib/developer-catalog-se
 /** GET /api/developer/themes — the caller's own themes only. */
 export async function GET() {
   try {
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.view');
     const themes = await listOwnedEntries(user.id, 'THEME');
     return noStoreJson({ themes });
   } catch (error) {
@@ -16,7 +16,7 @@ export async function GET() {
 
 /** POST /api/developer/themes — create a draft or submit for review. */
 export async function POST(request: Request) {
-  const authorized = await authorizeDeveloperMutation(request);
+  const authorized = await authorizeDeveloperMutation(request, 'developer.manage');
   if ('response' in authorized) {
     return authorized.response;
   }

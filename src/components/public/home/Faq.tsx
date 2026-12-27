@@ -34,7 +34,7 @@ export default function Faq({
               key={entry.key}
               className="group rounded-xl border border-white/[0.08] bg-white/[0.02] open:border-white/[0.14]"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-4 text-left text-sm font-semibold text-zinc-100 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 marker:content-none [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-4 text-left text-base font-semibold text-zinc-100 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 marker:content-none [&::-webkit-details-marker]:hidden">
                 <span>{entry.question}</span>
                 <span
                   aria-hidden="true"
@@ -45,7 +45,7 @@ export default function Faq({
                   </svg>
                 </span>
               </summary>
-              <div className="border-t border-white/[0.07] px-5 py-4 text-sm leading-relaxed text-zinc-400">
+              <div className="border-t border-white/[0.07] px-5 py-4 text-[15px] leading-relaxed text-zinc-300">
                 <p>{entry.answer}</p>
               </div>
             </details>

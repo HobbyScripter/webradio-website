@@ -13,7 +13,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireAdminSession();
+    await requireAdminSession('partners.view');
     const { id } = await params;
 
     const history = await db.orm.public.PartnerHistory.where({ partnerId: id })

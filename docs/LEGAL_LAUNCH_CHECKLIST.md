@@ -1,6 +1,6 @@
 # Legal & Licensing Launch Checklist
 
-**Stand:** 2026-10-24 (Phase 4.6)
+**Stand:** 2026-12-20 (Phase 4.6, ergänzt um Desktop-Kontoverknüpfung und Benachrichtigungen)
 
 **Status:** offen. Dieses Dokument ist **keine Rechtsberatung** und enthält
 bewusst keine erfundenen Anbieter-, Adress- oder Lizenzangaben.
@@ -32,16 +32,26 @@ Bewertung.
 | Registrierung | E-Mail, Anzeigename (optional), bcrypt-Passwort-Hash, Rolle, Zeitstempel | PostgreSQL |
 | Anmeldung | E-Mail, Passwortprüfung, Session-ID, optional IP/User-Agent im Audit-Log | PostgreSQL |
 | Session | verschlüsseltes NextAuth-JWT im HttpOnly-Cookie + Session-Zeile in PostgreSQL | Browser + PostgreSQL |
-| Audit-Log | Aktion, optionale User-ID, optional IP/User-Agent, Details | PostgreSQL |
+| Reauthentifizierung | HMAC-signierter Nachweis im Cookie `webradio-reauth` (10 Minuten, HttpOnly, SameSite=Lax, Secure unter HTTPS), gebunden an Web-Session und Benutzer-ID; Löschung bei Passwortänderung, Sitzungswiderruf und Abmeldung | Browser-Cookie |
+| Desktop-Kontoverknüpfung | Gerätename, Plattform, App-Version, Geräte-/Session-IDs, Zeitstempel, Scope `account:read`, Autorisierungscodes/Tokens nur als SHA-256-Hash, Sitzungsstatus, Audit-Ereignisse; lokale Tokens nur per Electron `safeStorage` (sonst Sitzungsspeicher) | PostgreSQL + lokaler Desktop-Schlüsselspeicher |
+| Audit-Log | Aktion, optionale User-ID, optional IP/User-Agent, Details ohne Tokens, Codes, Verifier, States oder Passwörter; inkl. Desktop-Link-, Widerrufs- und Reuse-Ereignissen | PostgreSQL |
 | Rate-Limiting | SHA-256-Digest aus Scope + normalisiertem Identifier + Zeitfenster, Zähler | PostgreSQL |
-| Passwort-Reset / E-Mail-Verifikation | SHA-256-Token-Hash, Ablauf, User-ID. **Versand ist derzeit pausiert** (`EMAIL_DELIVERY_ENABLED` ≠ `"true"`): kein Anbieteraufruf, keine Outbox-Datei, kein Token für unzustellbare Links | PostgreSQL (kein Versand) |
+| Transaktions-E-Mails (Verifikation, Passwort-Reset, Kontakt, Senderbenachrichtigungen, Betriebsalarme) | SHA-256-Token-Hash, Ablauf, User-ID, E-Mail-Adresse, Nachrichteninhalt. **Versand ist standardmäßig pausiert** (`EMAIL_DELIVERY_ENABLED` ≠ `"true"`): kein Anbieteraufruf, keine Outbox-Datei, kein Token für unzustellbare Links | PostgreSQL; bei aktivem Versand E-Mail-Anbieter |
+| Benachrichtigungen | Kategorie, Vorlage/Inhalt, Parameter, Link, Lese-/Archivstatus, Zustellstatus, Kanalpräferenzen; In-App aktiv, externe Kanäle (E-Mail, Desktop, Discord, Push) nicht verfügbar; Aufbewahrung 90 Tage | PostgreSQL |
+| Werbung & Sponsoring | Bewerbungsdaten (Unternehmen, Ansprechpartner, Kontakt, Format, Platzierung, Zeitraum, Budget, Nachricht) und aggregierte Impressionen/Klicks je Tag/Kampagne/Platzierung ohne IP, Cookies oder Profile | PostgreSQL |
 | Entwickleranträge | User-ID, Begründung, optionale Portfolio-URL, Status, entscheidender Admin, Zeitpunkt | PostgreSQL |
 | Meldungen | meldende Person, Zieltyp/-ID, Grund, optionaler Freitext, Status, entscheidender Admin | PostgreSQL |
 | Kontosperren | Status, Zeitpunkt, Ablauf, Begründung, handelnder Admin | PostgreSQL |
+| Anonyme Reichweiten- und Werbeplatzmessung | Tag, Pfad/Platzierung, Referrer-Host, Land, Geräte-/OS-Klasse bzw. Kampagne/Platzierung und Zähler; keine IP-Adressen, Cookies oder Profile | PostgreSQL |
 | Server-Logs | Fehlername/-code, keine Passwörter, Tokens oder vollständigen Verbindungs-Strings | Hosting-Logs |
 
 Keine Analyse-, Marketing- oder Tracking-Cookies sind implementiert. Es gibt
-keine Newsletter-, Zahlungs- oder Profiling-Funktion.
+keine personalisierte Werbung, keine Werbe- oder Nutzungsprofile, keine
+Weitergabe von Nutzungsdaten an Werbenetzwerke und keine Newsletter-, Zahlungs-
+oder Profiling-Funktion. Werbe- und Sponsoringplätze werden angeboten und
+Bewerbungen verarbeitet; die Auslieferungskomponente `AdPlacement` ist derzeit
+in keiner öffentlichen Seite eingebunden (offener Widerspruch zur
+Werbeangebotsseite, siehe `docs/PRIVACY.md` Abschnitt 5).
 
 ## 2. Vom Projektverantwortlichen benötigte Angaben
 
@@ -64,6 +74,11 @@ werden:
 - [ ] Rechtsgrundlagen je Verarbeitung (insbesondere Vertrag,
       berechtigtes Interesse, Einwilligung)
 - [ ] Cookie-/Session-Hinweis, falls nach Rechtsprüfung erforderlich
+- [ ] Entscheidung zur Einwilligungsfreiheit der technisch notwendigen Cookies (Session, CSRF, Rücksprung, `webradio-reauth`)
+- [ ] Rechtsgrundlagen und Aufbewahrungsfristen für Desktop-Verknüpfung (insbesondere 30-Tage-Cleanup, Audit-Logs, Reuse-Erkennung) bestätigen
+- [ ] Rechtsgrundlagen und Aufbewahrungsfristen für Benachrichtigungen (90 Tage) und Werbe-/Sponsoring-Bewerbungen (derzeit keine automatische Löschung) festlegen
+- [ ] Desktop-Datenschutztext (`docs/PRIVACY.md` im Desktop-Repository) freigeben und pflegen
+- [ ] Veröffentlichte `LegalDocument`-Fassung (Typ `DATENSCHUTZ`) nach Freigabe aktualisieren; sie hat Vorrang vor dem Code-Text
 - [ ] Auftragsverarbeitungsverträge mit Hosting, Datenbank und E-Mail
 - [ ] Sicherheitsmaßnahmen für die Datenschutzerklärung (TLS, Zugriffsrechte,
       Verschlüsselung der Hashes, Backups)
@@ -85,11 +100,13 @@ Deshalb kann derzeit keine vollständige, wahrheitsgemäße Erklärung erstellt
 werden. Insbesondere fehlen:
 
 - Hosting-/Auftragsverarbeiter und Drittlandtransfers,
-- Speicherdauer von Sessions, Audit-Logs und Rate-Limit-Daten,
-- Rechtsgrundlagen,
+- Speicherdauer von Sessions, Audit-Logs, Rate-Limit-Daten, Desktop-Daten, Benachrichtigungen und Werbe-Bewerbungen,
+- Rechtsgrundlagen (inkl. technischer Einordnung für Desktop-Verknüpfung, Reauth-Cookie, Benachrichtigungen und Werbe-/Sponsoringmessung),
 - Betroffenenrechte und Beschwerdestelle,
 - Lösch- und Sperrverfahren,
-- Umgang mit IP-Adressen in Audit-Logs (nur bei vertrauenswürdigem Proxy).
+- Umgang mit IP-Adressen in Audit-Logs (nur bei vertrauenswürdigem Proxy),
+- Veröffentlichungsstand der `LegalDocument`-Fassung in der Produktionsdatenbank und Abgleich mit `src/lib/legal.ts`,
+- Widerspruch zwischen Werbeangebotsseite (Auslieferung) und nicht eingebundener `AdPlacement`-Komponente auflösen.
 
 ## 5. Lizenzen
 
@@ -161,6 +178,11 @@ Pflichtangaben; erreichbar und verlinkt bleiben sie in jedem Fall.
 
 - [ ] Verzeichnis aller Verarbeitungen mit Zweck, Rechtsgrundlage,
       Empfängern, Drittlandtransfer und Löschfrist
+- [ ] Reauth-Cookie `webradio-reauth`: Zweck, 10-Minuten-Dauer, HttpOnly/SameSite/Secure, Session-/Benutzerbindung, Löschung bei Passwortänderung/Sitzungswiderruf/Abmeldung
+- [ ] Desktop-Verknüpfung: Datenkategorien, Hash-Speicherung, Aufbewahrung, Löschung mit Konto, Widerruf unter `/account/security`, lokale `safeStorage`-Speicherung bzw. Sitzungsspeicher-Fallback ohne Klartextdatei
+- [ ] Benachrichtigungen: In-App-Speicherung, 90-Tage-Aufbewahrung, Pflicht-/Opt-in-Regeln, nicht verfügbare externe Kanäle, pausierter E-Mail-Versand
+- [ ] Werbung & Sponsoring: Bewerbungsdaten, manuelle Freigabe, aggregierte Impressionen/Klicks ohne Profile/Cookies, offene Löschfrist und Auslieferungsstand
+- [ ] Veröffentlichter Rechtstext (`LegalDocument`) vor Launch mit dem geprüften Code-Text abgleichen und veröffentlichen
 - [ ] Hosting-/Datenbank-/SMTP-Anbieter und Auftragsverarbeitungsverträge
 - [ ] Session-Cookie: technisch notwendig, `HttpOnly`, `SameSite=Lax`,
       `Secure` unter HTTPS; keine Werbe-/Tracking-Cookies implementiert

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerAuthSession } from '@/lib/server-auth';
-import { hasRole } from '@/lib/roles';
+import { assertPermission } from '@/lib/permission-service';
 import { runAnalyticsSync } from '@/lib/analytics/sync';
 
 /**
@@ -11,7 +11,15 @@ import { runAnalyticsSync } from '@/lib/analytics/sync';
  */
 async function isAuthorized(): Promise<boolean> {
   const session = await getServerAuthSession();
-  return Boolean(session?.user && hasRole(session.user.role, 'ADMIN'));
+  if (!session?.user) {
+    return false;
+  }
+  try {
+    await assertPermission(session.user, 'analytics.view');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

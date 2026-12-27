@@ -104,6 +104,9 @@
     "invalid": "Diese Sprache wird nicht unterstützt.",
     "autoDetected": "Automatisch erkannt"
   },
+  "docs": {
+    "languageHint": "(Deutsch)"
+  },
   "account": {
     "navTitle": "Mein Konto",
     "navMenuLabel": "Konto-Menü",
@@ -147,6 +150,80 @@
     "loading": "Kontodaten werden geladen …",
     "navRadioStations": "Meine Sender",
     "navNotifications": "Benachrichtigungen"
+  },
+  "desktop": {
+    "authorize": {
+      "eyebrow": "Sichere Kontoverknüpfung",
+      "title": "Desktop-App mit deinem WebRadio-Konto verbinden?",
+      "subtitle": "Die App möchte auf dein WebRadio-Konto zugreifen. Prüfe die Angaben und bestätige mit deinem Passwort.",
+      "appLabel": "Anwendung",
+      "deviceLabel": "Gerät",
+      "platformLabel": "Plattform",
+      "appVersionLabel": "App-Version",
+      "durationLabel": "Verknüpfung",
+      "durationValue": "Aktiv bis zu 30 Tage inaktiv / max. 90 Tage",
+      "callbackLabel": "Rückleitung",
+      "scopeTitle": "Angeforderte Berechtigung",
+      "scopeReadDescription": "darf deinen Anzeigenamen, deine Rolle und die Geräteinformationen dieser Verknüpfung lesen. Kein Zugriff auf E-Mail, Passwort, Administration oder andere Kontodaten.",
+      "securityNote": "Es werden keine Administrationsrechte übertragen. Du kannst diese Verknüpfung jederzeit unter Konto → Sicherheit trennen.",
+      "passwordLabel": "Passwort zur Bestätigung",
+      "passwordPlaceholder": "Dein WebRadio-Passwort",
+      "reauthHint": "Aus Sicherheitsgründen musst du dein Passwort erneut eingeben. Es wird nur auf der Website verarbeitet und nie an die App gesendet.",
+      "approve": "Verknüpfung erlauben",
+      "approving": "Wird geprüft …",
+      "deny": "Ablehnen",
+      "denying": "Wird abgelehnt …",
+      "invalidTitle": "Verknüpfungsanfrage ungültig",
+      "invalidBody": "Die Anfrage ist unvollständig, abgelaufen oder stammt nicht von einer gültigen Desktop-App. Schließe dieses Fenster und starte die Verknüpfung erneut in der App.",
+      "expiredBody": "Die Verknüpfungsanfrage ist abgelaufen. Schließe dieses Fenster und starte die Verknüpfung erneut in der App.",
+      "rateLimitedTitle": "Zu viele Versuche",
+      "rateLimitedBody": "Bitte warte einen Moment und starte die Verknüpfung danach erneut.",
+      "errorGeneric": "Die Verknüpfung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+      "errorRateLimited": "Zu viele Versuche. Bitte warte einen Moment.",
+      "errorReauthRequired": "Bitte bestätige dein Passwort erneut und versuche es noch einmal.",
+      "errorInvalidPassword": "Das Passwort ist nicht korrekt.",
+      "errorDeviceLimit": "Du hast bereits die maximale Anzahl aktiver Desktop-Geräte verknüpft. Trenne zuerst ein Gerät unter Konto → Sicherheit.",
+      "errorState": "Die Verknüpfungsanfrage ist ungültig oder abgelaufen. Bitte starte die Verknüpfung in der App erneut.",
+      "errorNetwork": "Die Website ist gerade nicht erreichbar. Bitte prüfe deine Verbindung und versuche es erneut."
+    },
+    "devices": {
+      "title": "Verknüpfte Desktop-Geräte",
+      "description": "Diese Geräte sind mit deinem WebRadio-Konto verbunden. Trenne Geräte, die du nicht mehr verwendest.",
+      "empty": "Keine Desktop-Geräte verknüpft.",
+      "allRevoke": "Alle trennen",
+      "allRevokeConfirm": "Möchtest du wirklich alle Desktop-Geräte trennen? Die Apps werden sofort abgemeldet.",
+      "revoke": "Trennen",
+      "revokeConfirm": "Möchtest du dieses Desktop-Gerät wirklich trennen? Die App wird sofort abgemeldet.",
+      "statusActive": "Aktiv",
+      "statusRevoked": "Getrennt",
+      "statusExpired": "Abgelaufen",
+      "platformWin32": "Windows",
+      "platformLinux": "Linux",
+      "platformDarwin": "macOS",
+      "platformUnknown": "Unbekannte Plattform",
+      "linkedSince": "Verknüpft seit",
+      "lastSeen": "Letzte Aktivität",
+      "noActivity": "Keine Aktivität",
+      "successRevoke": "Desktop-Gerät wurde getrennt.",
+      "successRevokeAll": "Alle Desktop-Geräte wurden getrennt.",
+      "errorRevoke": "Das Desktop-Gerät konnte nicht getrennt werden.",
+      "errorRevokeAll": "Die Desktop-Geräte konnten nicht getrennt werden.",
+      "loading": "Desktop-Geräte werden geladen …",
+      "loadError": "Die Desktop-Geräte konnten nicht geladen werden. Bitte versuche es erneut.",
+      "retry": "Erneut versuchen",
+      "allRevoking": "Werden getrennt …",
+      "revoking": "Wird getrennt …",
+      "alreadyRevoked": "Die Verknüpfung war bereits getrennt.",
+      "errorNotFound": "Das Desktop-Gerät wurde nicht gefunden.",
+      "errorUnauthorized": "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.",
+      "errorForbidden": "Diese Aktion ist nicht erlaubt.",
+      "errorRateLimited": "Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.",
+      "errorServer": "Der Server konnte die Anfrage nicht verarbeiten. Bitte versuche es später erneut.",
+      "sessionsTitle": "Sitzungen",
+      "sessionCreated": "Erstellt",
+      "sessionLastUsed": "Letzte Nutzung",
+      "sessionsEmpty": "Keine Sitzungen vorhanden."
+    }
   },
   "auth": {
     "accountTitle": "Konto",
@@ -205,9 +282,29 @@
     "navThemes": "Themes",
     "navSubmissions": "Einreichungen",
     "navProfile": "Mein Profil",
+    "navApi": "API",
+    "navDiagnostics": "Diagnose",
+    "navReleases": "Releases",
+    "navSystemInfo": "System-Info",
     "navDocs": "Dokumentation",
     "profileCreate": "Entwicklerprofil erstellen",
     "profileCreateHint": "Erstelle ein Profil, um Plugins und Themes einzureichen"
+  },
+  "systemAdmin": {
+    "area": "Systemverwaltung",
+    "protectedArea": "Geschützter Bereich",
+    "criticalOperations": "Kritische Operationen",
+    "nav": "Systemadmin-Navigation",
+    "navHeading": "Systemverwaltung",
+    "navMenuLabel": "Systemadmin-Menü",
+    "navOverview": "Übersicht",
+    "navRoles": "Rollenverwaltung",
+    "navPermissions": "Berechtigungen",
+    "navSecurity": "Sicherheit",
+    "navAudit": "Audit-Protokoll",
+    "navConfiguration": "Konfiguration",
+    "navInfrastructure": "Infrastruktur",
+    "navAdmin": "Normale Administration"
   },
   "admin": {
     "area": "Administrationsbereich",
@@ -232,6 +329,7 @@
     "navGithub": "GitHub-Integration",
     "navAudit": "Audit-Protokoll",
     "navTranslations": "Übersetzungen",
+    "navSystemAdmin": "Systemadministration",
     "translationsTitle": "Übersetzungen",
     "translationsSubtitle": "Übersetzungsstatus der Oberfläche und der dynamischen Inhalte.",
     "translationsInterface": "Oberflächentexte",
@@ -347,6 +445,7 @@
     },
     "navRadioStations": "Senderverzeichnis",
     "navDataSources": "Datenquellen",
+    "navRoles": "Rollen & Rechte",
     "navNotifications": "Benachrichtigungen"
   },
   "errors": {
@@ -393,16 +492,20 @@
       "titleLead": "Deine Radiowelt.",
       "titleAccent": "Ein Player.",
       "subtitle": "Entdecke Radiosender aus aller Welt, verwalte deine Favoriten und gestalte deinen Player mit Themes und Plugins.",
-      "downloadFor": "Für {os} herunterladen (v{version})",
+      "downloadFor": "Für {os} herunterladen (v{version}, {size})",
       "downloadGeneric": "Downloads öffnen",
       "allPlatforms": "Alle Plattformen",
-      "fileSize": "{size}",
+      "otherPlatforms": "Andere Plattformen",
       "platformNote": "WebRadio ist für Windows und Linux verfügbar. macOS wird derzeit nicht angeboten.",
       "screenshotAlt": "Vorschau der WebRadio-Desktop-App",
       "screenshotPlaceholderTitle": "Screenshot der App folgt",
       "screenshotPlaceholderBody": "Dieser Rahmen ist für ein echtes Bild der Desktop-App vorbereitet.",
       "windowLabel": "WebRadio Desktop",
-      "screenshotCaption": "WebRadio Desktop – Vorschau"
+      "screenshotCaption": "WebRadio Desktop – Vorschau",
+      "copyLink": "Link kopieren",
+      "copyLinkContext": "Download-Link für {os}",
+      "copyLinkCopied": "Link kopiert",
+      "copyLinkError": "Kopieren nicht möglich"
     },
     "trust": {
       "openSource": "Open Source",
@@ -437,11 +540,9 @@
       "eyebrow": "Produktvorschau",
       "title": "WebRadio im Überblick",
       "description": "Die Desktop-App bündelt Sendersuche, Player und Erweiterungen in einem Fenster.",
-      "screenshotAlt": "Vorschau der WebRadio-Desktop-App",
       "placeholderTitle": "App-Vorschau",
       "placeholderBody": "Ein echter Screenshot der Desktop-App wird hier ergänzt, sobald er vorliegt.",
       "windowLabel": "WebRadio Desktop",
-      "caption": "Hauptfenster der Desktop-App",
       "window": {
         "title": "Ein Fenster für alles",
         "body": "Sender suchen, hören und verwalten – ohne zwischen Programmen zu wechseln."
@@ -461,7 +562,10 @@
       "themesAlt": "Themes-Auswahl der WebRadio-Desktop-App",
       "themesCaption": "Themes-Auswahl in den Einstellungen",
       "pluginsAlt": "Plugin-Verwaltung der WebRadio-Desktop-App",
-      "pluginsCaption": "Plugin-Verwaltung in den Einstellungen"
+      "pluginsCaption": "Plugin-Verwaltung in den Einstellungen",
+      "tabMain": "Hauptfenster",
+      "tabThemes": "Themes",
+      "tabPlugins": "Plugins"
     },
     "catalog": {
       "eyebrow": "Erweiterungen",
@@ -478,7 +582,6 @@
       "viewAll": "Alle ansehen",
       "by": "von {name}",
       "details": "Details",
-      "noPreview": "Keine Vorschau verfügbar",
       "submitTitle": "Eigene Erweiterung entwickeln",
       "submitBody": "Erstelle eigene Plugins oder Themes und erweitere WebRadio um neue Möglichkeiten.",
       "submitCta": "So reichst du ein"
@@ -552,9 +655,10 @@
       "winFormat": "Installer (.exe)",
       "winReq": "Windows x64",
       "winHint": "Datei öffnen und dem Installationsprogramm folgen.",
-      "linuxFormat": "AppImage (.AppImage) und Debian-Paket (.deb), sofern im Release enthalten",
       "linuxReq": "Linux x86_64; für das AppImage wird libfuse2 benötigt",
-      "linuxHint": "AppImage ausführbar machen (chmod +x) und starten. Ein .deb installierst du über die Paketverwaltung.",
+      "linuxHint": "AppImage ausführbar machen (chmod +x) und starten.",
+      "appImageFormat": "AppImage (.AppImage)",
+      "debFormat": "Debian-Paket (.deb)",
       "archFormat": "Arch-Paket (.pkg.tar.zst)",
       "archReq": "Arch Linux x86_64",
       "archHint": "Mit pacman -U installieren.",
@@ -566,20 +670,19 @@
       "noChecksum": "Keine Prüfsumme in den Release-Daten",
       "download": "Herunterladen",
       "downloadAria": "{platform}: {version} herunterladen",
-      "signatureValue": "Digitale Signatur: keine Angabe in den Release-Daten",
+      "signatureValue": "Aktuell nicht signiert – bitte SHA-256-Prüfsumme prüfen.",
       "notInRelease": "In diesem Release nicht enthalten",
       "betaSection": "Vorabversionen",
       "betaDescription": "Beta- und Alpha-Builds sind als Vorabversion gekennzeichnet.",
       "security": {
         "smartScreenTitle": "Windows SmartScreen",
         "smartScreenBody": "SmartScreen kann neue, unbekannte Downloads melden. Prüfe die Datei vor dem Start mit der SHA-256-Prüfsumme.",
-        "signatureTitle": "Digitale Signatur",
-        "signatureBody": "Die Release-Daten nennen keinen Signaturstatus. Verlasse dich auf die Prüfsumme und die offizielle GitHub-Quelle.",
         "checksumTitle": "Prüfsumme prüfen",
         "checksumBody": "Vergleiche die SHA-256-Prüfsumme nach dem Download: sha256sum datei (Linux) oder certutil -hashfile datei SHA256 (Windows).",
         "sourceTitle": "Offizielle Quelle",
         "sourceBody": "Alle Downloads verlinken direkt auf veröffentlichte Assets im GitHub-Repository von WebRadio."
-      }
+      },
+      "debHint": "Ein .deb installierst du über die Paketverwaltung."
     },
     "faq": {
       "eyebrow": "Häufige Fragen",
@@ -591,16 +694,14 @@
       "a2": "Die Sendersuche nutzt die Radio Browser API. Senderdaten und Streams kommen aus diesem öffentlichen Verzeichnis; WebRadio betreibt keinen eigenen Senderdienst.",
       "q3": "Welche Funktionen bietet die YouTube-Integration?",
       "a3": "Der Unified Player bindet YouTube als Quelle neben dem Radio ein – mit gemeinsamer Wiedergabe, Titelanzeige, Artwork und Anbieterstatus. Zusätzliche Funktionen können über optionale Plugins ergänzt werden.",
-      "q4": "Gibt es eine portable Version?",
-      "a4": "Unter Linux lässt sich das AppImage ohne Installation direkt starten. Für Windows gibt es einen Installer; ob eine portable Datei enthalten ist, steht im jeweiligen Release.",
+      "q4": "Welche Betriebssysteme werden unterstützt – und gibt es eine portable Version?",
+      "a4": "Windows und Linux; macOS wird derzeit nicht angeboten. Die stabile Windows-Version gibt es nur als Installer (.exe), nicht als portable Version. Vorabversionen können ein portables Windows-Paket enthalten – prüfe die Dateiliste im jeweiligen Release. Unter Linux startet das AppImage ohne Installation; zusätzlich gibt es ein Arch-Paket und – sofern im Release enthalten – ein .deb-Paket.",
       "q5": "Welche Daten sammelt WebRadio?",
       "a5": "Die Website zählt Seitenaufrufe anonym und aggregiert – ohne Analyse-Cookies, ohne IP-Adressen in den Analytics-Daten und ohne Werbe-IDs; Do Not Track und Global Privacy Control werden beachtet. Das Desktop-Programm sendet ohne dein Zutun keine Telemetrie. Details stehen in der Datenschutzerklärung.",
-      "q6": "Welche Betriebssysteme werden unterstützt?",
-      "a6": "Windows und Linux. Für Linux gibt es AppImage, Arch-Paket und – sofern im Release enthalten – ein .deb-Paket. macOS wird derzeit nicht angeboten.",
-      "q7": "Wie kann ich Plugins und Themes verwenden?",
-      "a7": "Plugins und Themes findest du im Katalog auf dieser Website. Plugins liegen in einem eigenen Ordner im Erweiterungsverzeichnis, Themes wählst du in der App aus.",
-      "q8": "Wie kann ich eigene Erweiterungen entwickeln?",
-      "a8": "Das Plugin-SDK und das Theme-SDK dokumentieren Manifeste, Berechtigungen und öffentliche Schnittstellen. Über die Seite „Plugin einreichen“ und den Entwicklerbereich reichst du deine Erweiterung ein."
+      "q6": "Wie kann ich Plugins und Themes verwenden?",
+      "a6": "Plugins und Themes findest du im Katalog auf dieser Website. Plugins liegen in einem eigenen Ordner im Erweiterungsverzeichnis, Themes wählst du in der App aus.",
+      "q7": "Wie kann ich eigene Erweiterungen entwickeln?",
+      "a7": "Das Plugin-SDK und das Theme-SDK dokumentieren Manifeste, Berechtigungen und öffentliche Schnittstellen. Über die Seite „Plugin einreichen“ und den Entwicklerbereich reichst du deine Erweiterung ein."
     },
     "partners": {
       "eyebrow": "Netzwerk",
@@ -913,5 +1014,123 @@
     "newsCategoriesHint": "Wähle aus, zu welchen News-Kategorien du benachrichtigt werden möchtest. Der Schalter für „News“ oben bleibt der Hauptschalter; abgewählte Kategorien werden nicht benachrichtigt.",
     "newsCategoriesEmpty": "Zurzeit sind keine News-Kategorien verfügbar.",
     "newsCategoryToggleLabel": "Benachrichtigungen für Kategorie"
+  },
+  "releases": {
+    "metaDescription": "Offizielle WebRadio-Releases für Windows und Linux mit Dateigröße, SHA-256-Prüfsumme, Download über die Website und direktem GitHub-Link.",
+    "header": {
+      "eyebrow": "Downloads",
+      "title": "WebRadio herunterladen",
+      "description": "Offizielle Releases des WebRadio-Programms für Windows und Linux. Versionen, Release Notes und Installationsdateien stammen direkt von GitHub.",
+      "viewDownloads": "Downloads ansehen"
+    },
+    "download": {
+      "downloadFor": "Für {platform} herunterladen (v{version}, stabil)",
+      "otherPlatforms": "Andere Plattformen",
+      "viewDownloads": "Downloads ansehen"
+    },
+    "latest": {
+      "stableTitle": "Neueste stabile Version",
+      "betaTitle": "Neueste Beta",
+      "stable": "Stabil",
+      "beta": "Beta",
+      "noStable": "Derzeit ist keine stabile Version veröffentlicht.",
+      "noBeta": "Derzeit ist keine Beta veröffentlicht.",
+      "publishedOn": "Veröffentlicht am {date}",
+      "publishedUnknown": "Veröffentlichungsdatum nicht verfügbar",
+      "noFiles": "Keine Installationsdateien hinterlegt"
+    },
+    "channel": {
+      "stable": "Stabil",
+      "beta": "Beta",
+      "alpha": "Alpha",
+      "rc": "Release Candidate",
+      "unknown": "Unbekannt"
+    },
+    "release": {
+      "latestBadge": "Aktuelle Version",
+      "publishedOn": "Veröffentlicht am {date}",
+      "filesOne": "{count} Datei",
+      "filesMany": "{count} Dateien",
+      "noFiles": "keine Installationsdateien",
+      "onGithub": "Auf GitHub",
+      "notesHeading": "Release Notes",
+      "downloadsHeading": "Downloads",
+      "showDetails": "Release Notes & Downloads anzeigen",
+      "moreVersions": "Weitere Versionen anzeigen ({count})",
+      "withoutFiles": "Releases ohne Installationsdateien anzeigen ({count})",
+      "withoutFilesHint": "Diese Veröffentlichungen enthalten keine herunterladbare Datei. Sie sind hier nur aufgeführt, weil sie auf GitHub öffentlich sind.",
+      "alphaShow": "Alpha-Builds anzeigen ({count})",
+      "alphaHint": "Alpha-Builds sind frühe Entwicklungsstände und keine Empfehlung.",
+      "stableEyebrow": "Empfohlen",
+      "stableTitle": "Stabile Releases",
+      "stableDescription": "Offiziell als stabil veröffentlichte Versionen.",
+      "stableEmpty": "Derzeit ist keine stabile Version veröffentlicht. Beta-Builds stehen weiter unten.",
+      "betaEyebrow": "Vorabversionen",
+      "betaTitle": "Beta-Builds",
+      "betaDescription": "Als Vorabversion gekennzeichnete Builds. Sie können Fehler enthalten; prüfe vor der Installation die Release Notes.",
+      "betaEmpty": "Derzeit sind keine Beta-Builds veröffentlicht."
+    },
+    "assets": {
+      "noFiles": "Für dieses Release sind keine Installationsdateien hinterlegt. Es werden deshalb keine Download-Schaltflächen erzeugt.",
+      "openRelease": "Release auf GitHub öffnen",
+      "websiteDownload": "Bevorzugt: Download über die WebRadio-Website.",
+      "directGithub": "Direkt auf GitHub",
+      "download": "Download",
+      "downloadAria": "{platform}: {name} herunterladen",
+      "sizeUnknown": "Größe unbekannt",
+      "digestLabel": "SHA-256-Prüfsumme",
+      "digestMissing": "Keine verifizierte SHA-256-Prüfsumme verfügbar",
+      "underReview": "Paket wird geprüft",
+      "underReviewTitle": "Die Datei ist auffällig klein und wird deshalb noch nicht zum Download angeboten.",
+      "versionLabel": "Version {version}",
+      "checksum": {
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "ariaLabel": "Prüfsumme kopieren",
+        "copiedAnnounce": "Prüfsumme kopiert",
+        "verifyPrefix": "Prüfen:",
+        "or": "oder"
+      }
+    },
+    "notes": {
+      "empty": "Für dieses Release sind keine Release Notes hinterlegt.",
+      "noText": "Die Release Notes enthalten keinen darstellbaren Text. Die vollständigen Hinweise stehen auf der GitHub-Release-Seite.",
+      "whatsNew": "Was ist neu?",
+      "techDetails": "Technische Details",
+      "codeSnippet": "Codeausschnitt",
+      "truncated": "Die Anzeige ist gekürzt. Der vollständige Text steht auf der GitHub-Release-Seite.",
+      "ariaLabel": "Release Notes"
+    },
+    "install": {
+      "heading": "Installation",
+      "windowsTitle": "Windows",
+      "win1": "Die Datei mit der Endung .exe herunterladen.",
+      "win2": "Die Datei öffnen und den Anweisungen des Installationsprogramms folgen.",
+      "win3": "WebRadio über das Startmenü starten.",
+      "linuxTitle": "Linux",
+      "lin1": "Die Datei mit der Endung .AppImage herunterladen.",
+      "lin2": "Ausführbar machen: chmod +x WebRadio-*.AppImage",
+      "lin3": "Starten: ./WebRadio-*.AppImage",
+      "fuseNote": "Startet das AppImage nicht, fehlt auf dem System häufig die Bibliothek libfuse2. Sie lässt sich über die Paketverwaltung der Distribution nachinstallieren.",
+      "extra": "Für Arch Linux gibt es zusätzlich ein Paket mit der Endung .pkg.tar.zst, für Debian und Ubuntu ein .deb-Paket, sofern es im jeweiligen Release enthalten ist. macOS wird derzeit nicht angeboten."
+    },
+    "source": {
+      "prefix": "Quelle der Downloads ist ausschließlich",
+      "suffix": "Dateigrößen und SHA-256-Prüfsummen stammen aus den Release-Daten der GitHub-API.",
+      "verify": "Jede Datei lässt sich vor dem Start prüfen: unter Linux mit sha256sum, unter Windows mit certutil -hashfile datei SHA256.",
+      "dataAsOf": "Datenstand: {updatedAt}.",
+      "allReleases": "Alle Releases auf GitHub",
+      "latest": "Neueste Version",
+      "stale": "GitHub ist derzeit nicht erreichbar. Angezeigt werden die zuletzt erfolgreich geladenen Release-Daten{dated}. Die vollständige Historie steht auf GitHub.",
+      "staleDated": " vom {date}"
+    },
+    "errors": {
+      "githubTitle": "GitHub-Daten konnten nicht geladen werden",
+      "githubDescription": "Die Release-Daten von GitHub sind momentan nicht erreichbar. Bitte versuche es in einigen Minuten erneut.",
+      "retry": "Erneut versuchen",
+      "emptyTitle": "Keine öffentlichen Releases gefunden",
+      "emptyDescription": "GitHub meldet für dieses Projekt derzeit keine veröffentlichten Releases.",
+      "openGithub": "Auf GitHub ansehen"
+    }
   }
 }

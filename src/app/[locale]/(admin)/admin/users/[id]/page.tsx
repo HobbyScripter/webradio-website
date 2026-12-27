@@ -6,6 +6,9 @@ import { roleLabel, isAccountAccessible, isSuspensionActive } from '@/lib/roles'
 import { getI18n } from '@/i18n/server';
 import { formatDateTime } from '@/lib/format';
 import RoleChangeForm from '@/components/dashboard/RoleChangeForm';
+import UserPermissionOverrides from '@/components/admin/UserPermissionOverrides';
+import { getEffectivePermissions, listUserPermissionOverrides } from '@/lib/permission-service';
+import { hasPermissionKey } from '@/lib/permissions';
 import ManualEmailVerificationForm from '@/components/dashboard/ManualEmailVerificationForm';
 import {
   changeRoleAction,
@@ -44,6 +47,7 @@ export default async function AdminUserDetailPage({
     suspended?: string;
     lifted?: string;
     verified?: string;
+    permissionChanged?: string;
   }>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -55,13 +59,16 @@ export default async function AdminUserDetailPage({
     notFound();
   }
 
-  const [profile, sessions, auditLogs] = await Promise.all([
+  const [profile, sessions, auditLogs, overrides, adminEffective, targetEffective] = await Promise.all([
     db.orm.public.DeveloperProfile.where({ userId: target.id }).first(),
     db.orm.public.Session.where({ userId: target.id }).all(),
     db.orm.public.AuditLog.where({ userId: target.id })
       .orderBy((log) => log.createdAt.desc())
       .limit(20)
       .all(),
+    listUserPermissionOverrides(target.id),
+    getEffectivePermissions(admin),
+    getEffectivePermissions({ id: target.id, role: target.role }),
   ]);
 
   const [plugins, themes] = profile
@@ -74,6 +81,8 @@ export default async function AdminUserDetailPage({
   const isSelf = admin.id === target.id;
   const isTargetSystemAdmin = target.role === 'SYSTEM_ADMIN';
   const canEditRole = !(isTargetSystemAdmin && admin.role !== 'SYSTEM_ADMIN');
+  const canAssignPermissions = hasPermissionKey(adminEffective, 'roles.assign');
+  const canRevokePermissions = hasPermissionKey(adminEffective, 'roles.revoke');
 
   // Derived, never written back: an expired temporary suspension is shown as
   // "abgelaufen" while the persisted status stays SUSPENDED.
@@ -110,6 +119,11 @@ export default async function AdminUserDetailPage({
       {query.suspended ? (
         <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-200">
           Konto gesperrt. Alle bestehenden Sitzungen wurden beendet.
+        </p>
+      ) : null}
+      {query.permissionChanged ? (
+        <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-200">
+          Individuelle Berechtigung geändert und auditiert.
         </p>
       ) : null}
       {query.lifted ? (
@@ -337,6 +351,16 @@ export default async function AdminUserDetailPage({
               </form>
             )}
           </div>
+
+          <UserPermissionOverrides
+            userId={target.id}
+            overrides={overrides}
+            effectiveCount={targetEffective.size}
+            isTargetSystemAdmin={isTargetSystemAdmin}
+            isSelf={isSelf}
+            canAssign={canAssignPermissions}
+            canRevoke={canRevokePermissions}
+          />
 
           <p className="mt-5 border-t border-zinc-800 pt-4 text-xs text-zinc-500">
             Eine Kontolöschung ist im aktuellen Datenmodell nicht vorgesehen und wird hier

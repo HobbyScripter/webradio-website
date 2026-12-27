@@ -150,6 +150,10 @@ describe('legal pages with complete operator details', () => {
       screen.getByRole('columnheader', { name: 'Rechtsgrundlage' }),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/next-auth\.session-token/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/webradio-reauth/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: '10. Desktop-Kontoverknüpfung' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '12. Werbung und Sponsoring' })).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('Weitere Cookies werden nicht gesetzt');
     expect(document.body.textContent?.toLowerCase()).not.toContain('vercel.com');
   });
 
