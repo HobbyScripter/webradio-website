@@ -151,6 +151,9 @@ describe('desktop PKCE and validation helpers', () => {
     expect(isAllowedDesktopScope('account:read admin:write')).toBe(false);
     expect(isVersionOlderThan('1.0.7', '1.0.8')).toBe(true);
     expect(isVersionOlderThan('1.0.8', '1.0.8')).toBe(false);
+    expect(isVersionOlderThan(null, '1.0.8')).toBe(true);
+    expect(isVersionOlderThan('not-a-version', '1.0.8')).toBe(true);
+    expect(isVersionOlderThan(null, null)).toBe(false);
   });
 
   it('creates opaque tokens with session prefix and only compares hashes', () => {

@@ -107,10 +107,21 @@ async function resolveClientForOAuth(clientId: string, appVersion?: string | nul
   return client;
 }
 
-export async function getActiveDesktopClientForAuthorize(clientId: string, scope: string) {
+export async function getActiveDesktopClientForAuthorize(
+  clientId: string,
+  scope: string,
+  appVersion?: string | null,
+) {
   const client = await db.orm.public.DesktopClient.first({ clientId });
   if (!client || !client.isActive) {
     throw new AuthError('Diese Desktop-Anwendung ist nicht verfügbar.', 503, 'feature_disabled');
+  }
+  if (client.minAppVersion && isVersionOlderThan(appVersion ?? null, client.minAppVersion)) {
+    throw new AuthError(
+      'Diese Desktop-App-Version wird nicht mehr unterstützt.',
+      426,
+      'unsupported_client_version',
+    );
   }
   if (!client.allowedScopes.includes(scope) || !isAllowedDesktopScope(scope)) {
     throw new AuthError('Der angeforderte Berechtigungsumfang ist ungültig.', 400, 'invalid_scope');
@@ -132,7 +143,8 @@ export async function createDesktopAuthRequest(input: {
   ipAddress?: string | null;
   userAgent?: string | null;
 }) {
-  await getActiveDesktopClientForAuthorize(input.clientId, input.scope);
+  const appVersion = sanitizeAppVersion(input.appVersion);
+  await getActiveDesktopClientForAuthorize(input.clientId, input.scope, appVersion);
   if (!isValidLoopbackRedirectUri(input.redirectUri)) {
     throw new AuthError('Die Rückleitungsadresse ist ungültig.', 400, 'invalid_redirect_uri');
   }
@@ -140,7 +152,6 @@ export async function createDesktopAuthRequest(input: {
   const now = Temporal.Now.instant();
   const deviceName = sanitizeDeviceName(input.deviceName);
   const platform = sanitizePlatform(input.platform);
-  const appVersion = sanitizeAppVersion(input.appVersion);
   const request = await db.orm.public.DesktopAuthRequest.create({
     clientId: input.clientId,
     userId: input.userId,
@@ -216,6 +227,8 @@ export async function decideDesktopAuthRequest(input: {
   let requestClientId: string | null = null;
 
   const outcome = await db.transaction<DecisionOutcome>(async (tx) => {
+    // Lock the account first (consistent lock order with revocation and code exchange).
+    await tx.orm.public.User.where({ id: input.userId }).forNoKeyUpdate().first();
     const row = await tx.orm.public.DesktopAuthRequest.where({ id: input.requestId })
       .forUpdate()
       .first();
@@ -309,6 +322,7 @@ export async function decideDesktopAuthRequest(input: {
       };
     }
 
+    // The account row is already locked above; serialize device-limit checks per account.
     const activeDevices = await countActiveDevicesInTx(tx, input.userId, now);
     if (activeDevices >= MAX_ACTIVE_DEVICES) {
       rejectionReason = 'device_limit_reached';
@@ -405,7 +419,7 @@ export async function exchangeDesktopAuthorizationCode(input: {
       const lockedUsers = await tx.orm.public.User.where({ id: initial.userId })
         .forNoKeyUpdate()
         .all();
-      const user = lockedUsers[0] ?? null;
+      const lockedUser = lockedUsers[0] ?? null;
       const row = await tx.orm.public.DesktopAuthRequest.where({ id: initial.id })
         .forUpdate()
         .first();
@@ -438,6 +452,7 @@ export async function exchangeDesktopAuthorizationCode(input: {
         throw new DesktopOAuthError('invalid_grant', 'pkce_mismatch', 400);
       }
 
+      const user = lockedUser;
       if (!user || row.userId !== user.id) {
         throw new DesktopOAuthError('invalid_grant', 'account_not_found', 400);
       }
@@ -560,6 +575,20 @@ type RefreshOutcome =
   | { ok: true; tokens: RotatedDesktopTokens }
   | { ok: false; error: string; reason: string; status: number };
 
+function revokedRefreshOutcome(
+  revokedReason: string | null,
+): Extract<RefreshOutcome, { ok: false }> {
+  if (revokedReason === 'account_suspended') {
+    return { ok: false, error: 'invalid_grant', reason: 'account_suspended', status: 403 };
+  }
+  return {
+    ok: false,
+    error: 'invalid_grant',
+    reason: revokedReason === 'expired' ? 'refresh_expired' : 'device_revoked',
+    status: 400,
+  };
+}
+
 export async function rotateDesktopRefreshToken(input: {
   refreshToken: string;
   clientId: string;
@@ -586,12 +615,7 @@ export async function rotateDesktopRefreshToken(input: {
     const matches = constantTimeHexEqual(session.refreshTokenHash, presentedHash);
     if (!matches) {
       if (session.revokedAt !== null) {
-        return {
-          ok: false,
-          error: 'invalid_grant',
-          reason: session.revokedReason === 'expired' ? 'refresh_expired' : 'device_revoked',
-          status: 400,
-        };
+        return revokedRefreshOutcome(session.revokedReason);
       }
 
       // A previously rotated refresh token was presented again. Treat it as
@@ -621,12 +645,7 @@ export async function rotateDesktopRefreshToken(input: {
     }
 
     if (session.revokedAt !== null) {
-      return {
-        ok: false,
-        error: 'invalid_grant',
-        reason: session.revokedReason === 'expired' ? 'refresh_expired' : 'device_revoked',
-        status: 400,
-      };
+      return revokedRefreshOutcome(session.revokedReason);
     }
     if (session.clientId !== input.clientId) {
       return { ok: false, error: 'invalid_grant', reason: 'client_mismatch', status: 400 };
@@ -715,6 +734,9 @@ export async function authenticateDesktopAccessToken(
     throw new AuthError('Ungültiges Zugriffstoken.', 401, 'invalid_token');
   }
   if (session.revokedAt !== null) {
+    if (session.revokedReason === 'account_suspended') {
+      throw new AuthError('Dieses Konto ist gesperrt.', 403, 'account_suspended');
+    }
     throw new AuthError('Dieses Gerät wurde getrennt.', 401, 'device_revoked');
   }
   const now = Temporal.Now.instant();
@@ -800,23 +822,25 @@ export async function revokeDesktopTokenByValue(
   if (!parsed) {
     return { revoked: false };
   }
-  const session = await db.orm.public.DesktopSession.first({ id: parsed.sessionId });
-  if (!session) {
-    return { revoked: false };
-  }
   const presentedHash = hashDesktopToken(token);
-  const matches =
-    constantTimeHexEqual(session.accessTokenHash, presentedHash) ||
-    constantTimeHexEqual(session.refreshTokenHash, presentedHash);
-  if (!matches) {
-    return { revoked: false };
-  }
-  if (session.revokedAt !== null) {
-    return { revoked: true };
-  }
+  return db.transaction(async (tx) => {
+    const session = await tx.orm.public.DesktopSession.where({ id: parsed.sessionId })
+      .forUpdate()
+      .first();
+    if (!session) {
+      return { revoked: false };
+    }
+    const matches =
+      constantTimeHexEqual(session.accessTokenHash, presentedHash) ||
+      constantTimeHexEqual(session.refreshTokenHash, presentedHash);
+    if (!matches) {
+      return { revoked: false };
+    }
+    if (session.revokedAt !== null) {
+      return { revoked: true };
+    }
 
-  const now = Temporal.Now.instant();
-  await db.transaction(async (tx) => {
+    const now = Temporal.Now.instant();
     await tx.orm.public.DesktopSession.where({ id: session.id }).update({
       revokedAt: now,
       revokedReason: 'client_revoked',
@@ -838,8 +862,8 @@ export async function revokeDesktopTokenByValue(
       ipAddress: meta.ipAddress ?? null,
       userAgent: meta.userAgent ?? null,
     });
+    return { revoked: true };
   });
-  return { revoked: true };
 }
 
 export type DesktopDeviceView = {

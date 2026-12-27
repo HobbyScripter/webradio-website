@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { AuthError, logServerError } from '@/lib/auth-service';
 import { getClientIp } from '@/lib/rate-limit';
 import { DesktopOAuthError } from '@/lib/desktop/service';
+import { readBoundedText } from '@/lib/bounded-body';
+
+export { readBoundedText } from '@/lib/bounded-body';
+export type { BoundedTextResult } from '@/lib/bounded-body';
 
 export const DESKTOP_NO_STORE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -77,27 +81,22 @@ export async function readOAuthForm(
       ),
     };
   }
-  let body: string;
-  try {
-    body = await request.text();
-  } catch {
+  const bounded = await readBoundedText(request, 16_384);
+  if (!bounded.ok) {
     return {
       ok: false,
       response: desktopJson(
-        { error: 'invalid_request', error_description: 'Request body could not be read.' },
+        {
+          error: 'invalid_request',
+          error_description: bounded.tooLarge
+            ? 'Request body is too large.'
+            : 'Request body could not be read.',
+        },
         400,
       ),
     };
   }
-  if (body.length > 16_384) {
-    return {
-      ok: false,
-      response: desktopJson(
-        { error: 'invalid_request', error_description: 'Request body is too large.' },
-        400,
-      ),
-    };
-  }
+  const body = bounded.text;
   const params = new URLSearchParams(body);
   const keys = new Set<string>();
   for (const key of params.keys()) {

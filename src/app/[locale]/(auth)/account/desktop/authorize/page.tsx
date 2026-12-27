@@ -66,7 +66,11 @@ export default async function DesktopAuthorizePage({ params, searchParams }: Pag
 
   let client;
   try {
-    client = await getActiveDesktopClientForAuthorize(validated.clientId, validated.scope);
+    client = await getActiveDesktopClientForAuthorize(
+      validated.clientId,
+      validated.scope,
+      validated.appVersion,
+    );
   } catch {
     await recordDesktopRejected(session.user.id, {
       clientId: validated.clientId,

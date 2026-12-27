@@ -200,8 +200,11 @@ export function sanitizeClientId(raw: unknown): string | null {
 
 /** Simple numeric semver comparison; prerelease suffixes compare by base core. */
 export function isVersionOlderThan(appVersion: string | null, minVersion: string | null): boolean {
-  if (!minVersion || !appVersion) {
+  if (!minVersion) {
     return false;
+  }
+  if (!appVersion) {
+    return true;
   }
   const parse = (value: string) => {
     const match = /^(\d+)\.(\d+)\.(\d+)/.exec(value.trim());

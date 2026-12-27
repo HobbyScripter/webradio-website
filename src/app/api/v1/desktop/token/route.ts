@@ -61,10 +61,12 @@ export async function POST(request: Request) {
     if (meta.ipAddress) {
       rateChecks.push({ scope: 'desktopToken', identifier: meta.ipAddress });
     }
-    rateChecks.push({
-      scope: 'desktopTokenClient',
-      identifier: clientId ?? meta.ipAddress ?? 'unknown-client',
-    });
+    if (clientId) {
+      rateChecks.push({
+        scope: 'desktopTokenClient',
+        identifier: `${clientId}:${meta.ipAddress ?? 'unknown-ip'}`,
+      });
+    }
     if (grantType === 'refresh_token') {
       const parsedRefresh = parseDesktopToken(params.get('refresh_token') ?? '');
       if (parsedRefresh?.kind === 'refresh') {

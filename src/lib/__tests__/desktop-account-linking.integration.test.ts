@@ -28,6 +28,7 @@ import {
   createDesktopAuthRequest,
   decideDesktopAuthRequest,
   exchangeDesktopAuthorizationCode,
+  getActiveDesktopClientForAuthorize,
   getDesktopMe,
   listDesktopDevices,
   revokeAllDesktopDevices,
@@ -624,7 +625,18 @@ describe('account security integration', () => {
     const device = await db.orm.public.DesktopDevice.first({ id: linked.deviceId });
     expect(device?.revokedReason).toBe('account_suspended');
     await expect(getDesktopMe(linked.accessToken)).rejects.toMatchObject({
-      code: 'device_revoked',
+      code: 'account_suspended',
+    });
+    await expect(
+      rotateDesktopRefreshToken({
+        refreshToken: linked.refreshToken,
+        clientId: DESKTOP_CLIENT_ID,
+        appVersion: '1.0.8',
+      }),
+    ).rejects.toMatchObject({
+      error: 'invalid_grant',
+      reason: 'account_suspended',
+      status: 403,
     });
   });
 
@@ -1054,3 +1066,26 @@ describe('rate limits, cleanup and audit hygiene', () => {
 
 // Keep the imported token helper referenced for typed exceptions in tests.
 void DesktopOAuthError;
+
+describe('desktop client version policy', () => {
+  it('rejects outdated and versionless clients at the consent gate when minAppVersion is set', async () => {
+    const before = await db.orm.public.DesktopClient.first({ clientId: DESKTOP_CLIENT_ID });
+    expect(before).not.toBeNull();
+    await db.orm.public.DesktopClient.where({ clientId: DESKTOP_CLIENT_ID }).update({ minAppVersion: '2.0.0' });
+    try {
+      await expect(
+        getActiveDesktopClientForAuthorize(DESKTOP_CLIENT_ID, DESKTOP_SCOPE, '1.0.8'),
+      ).rejects.toMatchObject({ code: 'unsupported_client_version' });
+      await expect(
+        getActiveDesktopClientForAuthorize(DESKTOP_CLIENT_ID, DESKTOP_SCOPE, null),
+      ).rejects.toMatchObject({ code: 'unsupported_client_version' });
+      await expect(
+        getActiveDesktopClientForAuthorize(DESKTOP_CLIENT_ID, DESKTOP_SCOPE, '2.0.0'),
+      ).resolves.toMatchObject({ clientId: DESKTOP_CLIENT_ID });
+    } finally {
+      await db.orm.public.DesktopClient.where({ clientId: DESKTOP_CLIENT_ID }).update({
+        minAppVersion: before?.minAppVersion ?? null,
+      });
+    }
+  });
+});

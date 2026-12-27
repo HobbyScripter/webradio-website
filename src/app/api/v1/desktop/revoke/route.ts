@@ -1,6 +1,10 @@
 import { revokeDesktopTokenByValue } from '@/lib/desktop/service';
-import { parseDesktopToken } from '@/lib/desktop/validation';
-import { desktopErrorResponse, desktopJson, desktopRequestMeta } from '@/lib/desktop/http';
+import {
+  desktopErrorResponse,
+  desktopJson,
+  desktopRequestMeta,
+  readBoundedText,
+} from '@/lib/desktop/http';
 import { consumeRateLimitSafely } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
@@ -9,10 +13,22 @@ export async function POST(request: Request) {
     let token: string | null = null;
     const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
 
+    const bounded = await readBoundedText(request, 16_384);
+    if (!bounded.ok) {
+      return desktopJson(
+        {
+          error: 'invalid_request',
+          error_description: bounded.tooLarge
+            ? 'Request body is too large.'
+            : 'Request body could not be read.',
+        },
+        400,
+      );
+    }
     if (contentType.includes('application/json')) {
       let body: unknown;
       try {
-        body = await request.json();
+        body = JSON.parse(bounded.text);
       } catch {
         return desktopJson({ error: 'invalid_request' }, 400);
       }
@@ -23,14 +39,12 @@ export async function POST(request: Request) {
         }
       }
     } else {
-      const text = await request.text();
-      if (text.length <= 16_384) {
-        token = new URLSearchParams(text).get('token');
-      }
+      token = new URLSearchParams(bounded.text).get('token');
     }
 
-    const parsed = token ? parseDesktopToken(token) : null;
-    const identifier = parsed?.sessionId ?? meta.ipAddress ?? 'unknown';
+    // Unauthenticated endpoint: key by trusted IP; without one, all callers
+    // share a single fallback bucket. Never key by unverified token data.
+    const identifier = meta.ipAddress ?? 'unknown-ip';
     const decision = await consumeRateLimitSafely({
       scope: 'desktopRevoke',
       identifier,

@@ -75,7 +75,10 @@ export async function recordAuditEvent(input: AuditEventInput): Promise<void> {
 export async function recordPrivilegedActionDenied(
   input: PrivilegedActionDeniedInput,
 ): Promise<void> {
+  // Extra metadata is untrusted input for the schema: spread it first so it
+  // can never overwrite the fixed result/reason/resource fields.
   const details: AuditDetails = {
+    ...(input.extra ?? {}),
     resourceType: input.resourceType,
     requestedAction: input.requestedAction,
     result: 'denied',
@@ -83,7 +86,6 @@ export async function recordPrivilegedActionDenied(
     targetId: input.targetId ?? undefined,
     targetRole: input.targetRole ?? undefined,
     permissionKey: input.permissionKey ?? undefined,
-    ...(input.extra ?? {}),
   };
 
   await recordAuditEvent({

@@ -5,46 +5,17 @@ import { trackWebsiteDownload } from '@/lib/download-analytics-service';
 import { countryCodeFromHeaders, recordDownloadRequest } from '@/lib/analytics/website';
 import { channelFor } from '@/lib/analytics/channel';
 import { recordDownloadEvent } from '@/lib/download-tracking';
-import { GITHUB_REPOSITORY, getReleases } from '@/lib/github';
+import { getReleases } from '@/lib/github';
+import {
+  GITHUB_ASSET_ID_PATTERN,
+  UUID_PATTERN,
+  isValidAssetId,
+  isValidGitHubReleaseDownloadUrl,
+} from '@/lib/download-security';
 
 async function getDb(): Promise<typeof DbModule.db> {
   const mod = await import('@/lib/db');
   return mod.db;
-}
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const GITHUB_ASSET_ID_PATTERN = /^\d{1,20}$/;
-
-export function isValidAssetId(value: string): boolean {
-  return UUID_PATTERN.test(value) || GITHUB_ASSET_ID_PATTERN.test(value);
-}
-
-/**
- * Validates that the target URL points strictly at an asset of the official
- * WebRadio repository, release tag and file name. Prevents Open Redirects:
- * no other host, protocol, repository, tag or file is accepted.
- */
-export function isValidGitHubReleaseDownloadUrl(
-  url: string,
-  releaseTag: string,
-  fileName: string,
-): boolean {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') {
-      return false;
-    }
-    if (parsed.port !== '' || parsed.username !== '' || parsed.password !== '') {
-      return false;
-    }
-    if (!releaseTag || !fileName || releaseTag.includes('/') || fileName.includes('/')) {
-      return false;
-    }
-    const expectedPath = `/${GITHUB_REPOSITORY}/releases/download/${releaseTag}/${fileName}`;
-    return decodeURIComponent(parsed.pathname) === expectedPath;
-  } catch {
-    return false;
-  }
 }
 
 type DownloadTarget = {

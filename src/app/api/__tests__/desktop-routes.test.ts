@@ -6,13 +6,16 @@
  */
 import { AuthError, ForbiddenError } from '@/lib/auth-service';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
+import { consumeRateLimitSafely } from '@/lib/rate-limit';
 import { requireUserSession } from '@/lib/server-auth';
 import { getReauthVerification } from '@/lib/reauth';
 import {
   decideDesktopAuthRequest,
+  getDesktopMe,
   listDesktopDevices,
   revokeAllDesktopDevices,
   revokeDesktopDevice,
+  revokeDesktopTokenByValue,
 } from '@/lib/desktop/service';
 
 jest.mock('@/lib/server-auth', () => ({
@@ -68,11 +71,13 @@ jest.mock('@/lib/desktop/service', () => ({
 }));
 
 import { POST as authorizePost } from '@/app/api/account/desktop/authorize/route';
+import { POST as reauthPost } from '@/app/api/account/reauth/route';
 import {
   GET as devicesGet,
   DELETE as devicesDeleteAll,
 } from '@/app/api/account/desktop/devices/route';
 import { DELETE as deviceDelete } from '@/app/api/account/desktop/devices/[deviceId]/route';
+import { GET as meGet } from '@/app/api/v1/desktop/me/route';
 import { POST as tokenPost } from '@/app/api/v1/desktop/token/route';
 import { POST as revokePost } from '@/app/api/v1/desktop/revoke/route';
 
@@ -83,6 +88,9 @@ const mockDecide = jest.mocked(decideDesktopAuthRequest);
 const mockList = jest.mocked(listDesktopDevices);
 const mockRevokeAll = jest.mocked(revokeAllDesktopDevices);
 const mockRevoke = jest.mocked(revokeDesktopDevice);
+const mockRevokeByToken = jest.mocked(revokeDesktopTokenByValue);
+const mockGetDesktopMe = jest.mocked(getDesktopMe);
+const mockConsumeRateLimit = jest.mocked(consumeRateLimitSafely);
 
 const USER = {
   id: 'user-1',
@@ -98,7 +106,7 @@ function jsonRequest(path: string, body: unknown, headers: Record<string, string
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      origin: 'http://localhost:3000',
+      origin: 'http://localhost',
       host: 'localhost',
       ...headers,
     },
@@ -111,7 +119,7 @@ beforeEach(() => {
   mockRequireUser.mockResolvedValue(USER);
   mockLimits.mockResolvedValue(null);
   mockReauth.mockResolvedValue({ valid: false, reason: 'missing' });
-  process.env.NEXTAUTH_URL = 'http://localhost:3000';
+  process.env.NEXTAUTH_URL = 'http://localhost';
 });
 
 describe('POST /api/account/desktop/authorize', () => {
@@ -208,6 +216,72 @@ describe('POST /api/account/desktop/authorize', () => {
       expect.objectContaining({ decision: 'deny', hasFreshReauth: false }),
     );
   });
+
+  it('rejects oversized consent bodies before parsing or calling the service', async () => {
+    const oversized = JSON.stringify({
+      requestId: 'r1',
+      state: 's',
+      decision: 'approve',
+      padding: 'x'.repeat(17_000),
+    });
+    const response = await authorizePost(
+      new Request('http://localhost/api/account/desktop/authorize', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost', host: 'localhost' },
+        body: oversized,
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    await expect(response.json()).resolves.toMatchObject({ error: 'PAYLOAD_TOO_LARGE' });
+    expect(mockDecide).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized consent bodies declared by content-length', async () => {
+    const response = await authorizePost(
+      new Request('http://localhost/api/account/desktop/authorize', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': '999999',
+          origin: 'http://localhost',
+          host: 'localhost',
+        },
+        body: '{}',
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(mockRequireUser).toHaveBeenCalled();
+    expect(mockDecide).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/account/reauth', () => {
+  it('rejects oversized password bodies with 413 before verification', async () => {
+    const oversized = JSON.stringify({ password: 'x'.repeat(17_000) });
+    const response = await reauthPost(
+      new Request('http://localhost/api/account/reauth', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': String(Buffer.byteLength(oversized)),
+          origin: 'http://localhost',
+          host: 'localhost',
+        },
+        body: oversized,
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    await expect(response.json()).resolves.toMatchObject({ error: 'PAYLOAD_TOO_LARGE' });
+  });
+
+  it('returns 400 for invalid JSON in the password body', async () => {
+    const response = await reauthPost(
+      jsonRequest('/api/account/reauth', undefined as never),
+    );
+    expect(response.status).toBe(400);
+  });
 });
 
 describe('desktop device management routes', () => {
@@ -244,7 +318,7 @@ describe('desktop device management routes', () => {
     const response = await deviceDelete(
       new Request('http://localhost/api/account/desktop/devices/foreign', {
         method: 'DELETE',
-        headers: { origin: 'http://localhost:3000', host: 'localhost' },
+        headers: { origin: 'http://localhost', host: 'localhost' },
       }),
       { params: Promise.resolve({ deviceId: 'foreign' }) },
     );
@@ -268,7 +342,7 @@ describe('OAuth token endpoint input handling', () => {
     const wrongType = await tokenPost(
       new Request('http://localhost/api/v1/desktop/token', {
         method: 'POST',
-        headers: { origin: 'http://localhost:3000',  'content-type': 'application/json'  },
+        headers: { 'content-type': 'application/json' },
         body: '{}',
       }),
     );
@@ -278,7 +352,7 @@ describe('OAuth token endpoint input handling', () => {
     const duplicate = await tokenPost(
       new Request('http://localhost/api/v1/desktop/token', {
         method: 'POST',
-        headers: { origin: 'http://localhost:3000',  'content-type': 'application/x-www-form-urlencoded'  },
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: 'grant_type=authorization_code&grant_type=refresh_token',
       }),
     );
@@ -288,7 +362,7 @@ describe('OAuth token endpoint input handling', () => {
     const unsupported = await tokenPost(
       new Request('http://localhost/api/v1/desktop/token', {
         method: 'POST',
-        headers: { origin: 'http://localhost:3000',  'content-type': 'application/x-www-form-urlencoded'  },
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: 'grant_type=password&client_id=webradio-desktop',
       }),
     );
@@ -297,11 +371,166 @@ describe('OAuth token endpoint input handling', () => {
     expect(unsupported.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('scopes the client token rate limit per IP and client', async () => {
+    const previousVercel = process.env.VERCEL;
+    process.env.VERCEL = '1';
+    mockConsumeRateLimit.mockClear();
+    try {
+      for (const ip of ['203.0.113.10', '203.0.113.11']) {
+        const response = await tokenPost(
+          new Request('http://localhost/api/v1/desktop/token', {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/x-www-form-urlencoded',
+              'x-forwarded-for': ip,
+            },
+            body: 'grant_type=password&client_id=webradio-desktop',
+          }),
+        );
+        expect(response.status).toBe(400);
+      }
+      const clientCalls = mockConsumeRateLimit.mock.calls
+        .map(([check]) => check)
+        .filter((check) => check.scope === 'desktopTokenClient');
+      expect(clientCalls).toEqual([
+        expect.objectContaining({ identifier: 'webradio-desktop:203.0.113.10' }),
+        expect.objectContaining({ identifier: 'webradio-desktop:203.0.113.11' }),
+      ]);
+    } finally {
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+    }
+  });
+
+  it('rejects oversized token and revoke bodies before parsing', async () => {
+    const oversizedToken = await tokenPost(
+      new Request('http://localhost/api/v1/desktop/token', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=password&client_id=webradio-desktop&pad=' + 'a'.repeat(17_000),
+      }),
+    );
+    expect(oversizedToken.status).toBe(400);
+    expect(await oversizedToken.json()).toMatchObject({ error: 'invalid_request' });
+
+    mockRevokeByToken.mockClear();
+    const oversizedRevoke = await revokePost(
+      new Request('http://localhost/api/v1/desktop/revoke', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: 'wbr_dr_x.y', pad: 'a'.repeat(17_000) }),
+      }),
+    );
+    expect(oversizedRevoke.status).toBe(400);
+    expect(await oversizedRevoke.json()).toMatchObject({ error: 'invalid_request' });
+    expect(mockRevokeByToken).not.toHaveBeenCalled();
+  });
+
+  it('scopes the me rate limit by IP so fake session ids cannot rotate the bucket', async () => {
+    const previousVercel = process.env.VERCEL;
+    process.env.VERCEL = '1';
+    mockConsumeRateLimit.mockClear();
+    mockGetDesktopMe.mockRejectedValue(
+      new AuthError('Ungültiges Zugriffstoken.', 401, 'invalid_token'),
+    );
+    try {
+      for (const sessionId of ['fake_A', 'fake_B']) {
+        const response = await meGet(
+          new Request('http://localhost/api/v1/desktop/me', {
+            headers: {
+              authorization: `Bearer wbr_da_${sessionId}.${'A'.repeat(43)}`,
+              'x-forwarded-for': '203.0.113.50',
+            },
+          }),
+        );
+        expect(response.status).toBe(401);
+      }
+      const meCalls = mockConsumeRateLimit.mock.calls
+        .map(([check]) => check)
+        .filter((check) => check.scope === 'desktopMe');
+      expect(meCalls).toEqual([
+        expect.objectContaining({ identifier: '203.0.113.50' }),
+        expect.objectContaining({ identifier: '203.0.113.50' }),
+      ]);
+    } finally {
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+    }
+  });
+
+  it('uses one shared fallback bucket for me when no trusted IP is available', async () => {
+    const previousVercel = process.env.VERCEL;
+    const previousTrustProxy = process.env.TRUST_PROXY;
+    delete process.env.VERCEL;
+    delete process.env.TRUST_PROXY;
+    mockConsumeRateLimit.mockClear();
+    mockGetDesktopMe.mockRejectedValue(
+      new AuthError('Ungültiges Zugriffstoken.', 401, 'invalid_token'),
+    );
+    try {
+      for (const sessionId of ['fake_A', 'fake_B']) {
+        const response = await meGet(
+          new Request('http://localhost/api/v1/desktop/me', {
+            headers: {
+              authorization: `Bearer wbr_da_${sessionId}.${'A'.repeat(43)}`,
+            },
+          }),
+        );
+        expect(response.status).toBe(401);
+      }
+      const meCalls = mockConsumeRateLimit.mock.calls
+        .map(([check]) => check)
+        .filter((check) => check.scope === 'desktopMe');
+      expect(meCalls).toEqual([
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+      ]);
+    } finally {
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+      if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY;
+      else process.env.TRUST_PROXY = previousTrustProxy;
+    }
+  });
+
+  it('uses one shared fallback bucket for revoke when no trusted IP is available', async () => {
+    const previousVercel = process.env.VERCEL;
+    const previousTrustProxy = process.env.TRUST_PROXY;
+    delete process.env.VERCEL;
+    delete process.env.TRUST_PROXY;
+    mockConsumeRateLimit.mockClear();
+    mockRevokeByToken.mockClear();
+    try {
+      for (const sessionId of ['fake_A', 'fake_B']) {
+        const response = await revokePost(
+          new Request('http://localhost/api/v1/desktop/revoke', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ token: `wbr_dr_${sessionId}.${'A'.repeat(43)}` }),
+          }),
+        );
+        expect(response.status).toBe(200);
+      }
+      const revokeCalls = mockConsumeRateLimit.mock.calls
+        .map(([check]) => check)
+        .filter((check) => check.scope === 'desktopRevoke');
+      expect(revokeCalls).toEqual([
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+        expect.objectContaining({ identifier: 'unknown-ip' }),
+      ]);
+    } finally {
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+      if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY;
+      else process.env.TRUST_PROXY = previousTrustProxy;
+    }
+  });
+
   it('never reveals whether a revoke token existed', async () => {
     const response = await revokePost(
       new Request('http://localhost/api/v1/desktop/revoke', {
         method: 'POST',
-        headers: { origin: 'http://localhost:3000',  'content-type': 'application/json'  },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ token: 'not-a-token' }),
       }),
     );

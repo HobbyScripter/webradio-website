@@ -122,3 +122,54 @@ Phase-4B-Bericht):
 - **Tests**: bestehende News-/Notifications-Tests bleiben gruen; neue Integrations-
   und API-/UI-Tests decken Metadaten, Bilder, Uebersetzungen, oeffentliche
   Kategorie-URLs und Kategorie-Opt-outs ab.
+
+## 11. KI-News-Assistent (Prompt-Erstellung, ohne KI-API)
+
+Stand 25. Dezember 2026. Details und Bedienung: [`../NEWS_ASSISTANT.md`](../NEWS_ASSISTANT.md).
+
+- **Zweck**: Erstellt unter `/admin/news/assistant` aus redaktionellen Eingaben
+  einen vollstaendigen, kopierbaren ChatGPT-Prompt. Die Website generiert
+  keinen KI-Text, ruft keine KI-API und keine externen Dienste auf und
+  verursacht keine API-Kosten.
+- **Bausteine**: `src/lib/news-assistant/schema.ts` (Zod-Eingabevertrag),
+  `editorial-rules.ts` (zentrale WebRadio-Schreibregeln),
+  `prompt.ts` (deterministischer 15-Abschnitt-Prompt), `templates.ts`
+  (optionale lokale Browser-Vorlagen),
+  `src/app/api/admin/news/assistant/route.ts` (`POST`),
+  `src/app/[locale]/(admin)/admin/news/assistant/page.tsx` und
+  `src/components/news-assistant/NewsAssistantForm.tsx`.
+- **Berechtigungen**: serverseitig `news.create` (Seite via
+  `requirePermissionSession`, API via `authorizePermissionMutation` mit
+  Same-Origin-Pruefung und `contentWrite`-Rate-Limit); der Link auf
+  `/admin/news` wird nur mit `news.create` angezeigt. Rollen, Rechte und
+  Workflow bleiben unveraendert.
+- **Keine Schreibzugriffe**: Die Route validiert nur und liefert den Prompt
+  (`Cache-Control: no-store`, `nosniff`). Es entstehen keine News, keine
+  Statusaenderung, kein Audit-Eintrag, keine Datenbankmigration und keine
+  neuen Abhaengigkeiten. Unbekannte Request-Felder werden entfernt.
+- **Ausgabeformat**: an `NewsForm` ausgerichtet (Titel, optionale
+  Kurzbeschreibung, Markdown-Inhalt mit Zwischenueberschriften, SEO-Titel und
+  Meta-Beschreibung nur bei aktivem SEO, Schlagwoerter, optionaler
+  Social-Teaser und optionale Uebersetzungen). Kein separates Untertitel- oder
+  Tag-Feld, da der Editor diese nicht kennt.
+- **Redaktionsregeln**: zentral in `editorial-rules.ts` (Stil, keine
+  erfundenen Fakten/Termine/Zahlen, Trennung von Fakten/Planungen/Vermutungen,
+  keine unbestimmten Sicherheits-/Datenschutzaussagen, Terminologie,
+  Quellen-Disziplin, keine automatische Freigabe/Veröffentlichung). Keine neue
+  DB-Konfiguration, da bestehende Admin-Einstellungen kein Regel-Feld haben.
+- **Quellen**: keine automatische Webrecherche/Quellenpruefung; vom Benutzer
+  gelieferte URLs/Referenzen (nur `http(s)://`) gehen als Text in den Prompt,
+  der ChatGPT zur Quellenangabe und Kennzeichnung ungepruefter Angaben anhaelt.
+- **Mehrsprachigkeit**: UI vollstaendig in `de/en/nl/fr/es/it/pl` ueber den
+  Namespace `newsAssistant`; Validierungsfehler sind i18n-Keys. Der Prompt
+  bleibt ein deutsches redaktionelles Arbeitsdokument, die Beitragssprache
+  ist separat waehlbar.
+- **Tests**: `src/lib/news-assistant/__tests__/prompt.test.ts`,
+  `src/app/api/__tests__/news-assistant-route.test.ts`,
+  `src/app/__tests__/news-assistant-page.test.tsx`,
+  `src/components/__tests__/news-assistant.test.tsx`,
+  `src/i18n/__tests__/news-assistant-messages.test.ts`; bestehende
+  News-Workflow-Tests bleiben unveraendert.
+- **Offen**: automatische Editor-Vorausfuellung, teilbare Vorlagen,
+  Admin-konfigurierbare Regeln und eine spaetere KI-/Recherche-Anbindung sind
+  nur geplante Ausbaustufen und nicht Teil dieses Stands.

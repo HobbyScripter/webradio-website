@@ -7,7 +7,7 @@ jest.mock('@/lib/github', () => ({
 }));
 
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ReleasesContent } from '../releases/page';
+import { ReleasesContent } from '@/components/public/ReleasesContent';
 import { getGitHubSnapshot, type GitHubSnapshot } from '@/lib/github';
 
 const mockSnapshot = jest.mocked(getGitHubSnapshot);
