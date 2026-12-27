@@ -1,7 +1,13 @@
 # Architektur: Globales Rollen- und Berechtigungssystem
 
-Stand: 18. Dezember 2026 · Status: **umgesetzt in der Entwicklungsumgebung**
-(Phase 2) · Abschlussbericht: [`../PHASE_PLATFORM2_PERMISSIONS_REPORT.md`](../PHASE_PLATFORM2_PERMISSIONS_REPORT.md)
+Stand: 27. Dezember 2026 · Status: **Phase 1B auf isoliertem Branch umgesetzt,
+nicht gemergt/deployed** · Abschlussbericht Phase 2:
+[`../PHASE_PLATFORM2_PERMISSIONS_REPORT.md`](../PHASE_PLATFORM2_PERMISSIONS_REPORT.md)
+
+> **Phase 1B (Stand 27. Dezember 2026):** Die Abschnitte 1–9 dokumentieren den
+> Ausgangsstand vor Phase 1B. Wo sie Phase 1B widersprechen (insbesondere
+> geschützte Rechte für `ADMIN`, Rollenverwaltung, Seiten-Guards und
+> Session-Widerruf), gilt Abschnitt 10.
 
 > Hinweis: Die Produktionsmigration und das Produktionsdeployment sind **nicht**
 > erfolgt und bleiben bis zur ausdrücklichen Freigabe offen.
@@ -178,3 +184,75 @@ bleiben unverändert, bis die jeweilige Phase freigegeben und umgesetzt wird:
 - Feingranulare Rechte auf Seitenebene und für einzelne Aktionen innerhalb von `PATCH /api/admin/news/[id]` (dort gilt `news.publish`; Archivierung teilt sich den Endpunkt).
 - Vollständige Zuordnung jeder Admin-Seite zu Leserechten (Seiten bleiben rollenbasiert, API granular).
 - Nebenläufigkeitstest „letzter Systemadmin“ über den bestehenden Rollenwechsel hinaus (Schutz unverändert vorhanden).
+
+## 10. Phase 1B: Rechte-Härtung, Reauth, Sessions und CSRF
+
+Umgesetzt auf dem isolierten Branch `feature/phase1b-rbac`; keine
+Schemaänderung und keine neue Migration. Bestehende Rollen- und Override-Daten
+werden nicht automatisch verändert; unzulässige Altzuweisungen werden bei der
+Auflösung neutralisiert.
+
+### 10.1 Erlaubte Rollenrechte und Filter
+
+- `SYSTEM_ADMIN` hält alle Katalogrechte. Exklusiv für `SYSTEM_ADMIN` sind
+  `roles.manage`, `system.settings.manage`, `heartbeat.manage` und
+  `discord.bot.manage`; `system.audit.view` bleibt für `ADMIN` lesbar.
+- `USER`: `news.*` und `store.view`. `DEVELOPER`: `developer.*`, `news.*` und
+  `store.view`. `ADMIN`: alle Katalogrechte außer den vier exklusiven Rechten.
+- `resolveEffectivePermissions` (`src/lib/permission-resolver.ts`) filtert
+  Rollenbündel und Overrides gegen diese Allowlists. Ein `DENY` gewinnt weiterhin;
+  ein `GRANT` kann ein für die Rolle verbotenes Recht nicht wirksam machen.
+  `SYSTEM_ADMIN` kann alle zulässigen Rollen und Rechte verwalten.
+
+### 10.2 Rollen-, Konto- und Developer-Prüfungen im Service
+
+- `ADMIN` darf `USER` und `DEVELOPER` verwalten, aber keine `ADMIN`- oder
+  `SYSTEM_ADMIN`-Konten hochstufen, herabstufen, sperren, entsperren oder manuell
+  verifizieren; diese Aktionen sind `SYSTEM_ADMIN` vorbehalten.
+- Rollen-Bündel: `ADMIN` verwaltet nur die Bündel von `USER`/`DEVELOPER`, nur mit
+  eigenem Recht (`roles.assign`/`roles.revoke`) und nur innerhalb der Allowlist des
+  Zielrangs. Das eigene Bündel, das `SYSTEM_ADMIN`-Bündel und `roles.manage`
+  bleiben unveränderbar.
+- `ADMIN`-Konten können nur von `SYSTEM_ADMIN` geändert werden; `changeUserRole`
+  verhindert Selbstprivilegierung und die Vergabe von `SYSTEM_ADMIN` über die
+  normale Rollenverwaltung. Mehrere `SYSTEM_ADMIN` sind zulässig; der letzte
+  `SYSTEM_ADMIN` und der letzte `ADMIN` sind geschützt.
+- Moderations-, Meldungs- und Developer-Pfade prüfen dieselben Regeln
+  serverseitig in `account-service`, `account-suspension`, `report-service`,
+  `developer-application-service`, `developer-catalog-service` und
+  `catalog-moderation-service`.
+
+### 10.3 Reauth, Session-Widerruf und Recovery
+
+- Kritische Änderungen (`changeUserRole`, `setRolePermission`,
+  `setUserPermissionOverride`, Rollenfreigabe von Developer-Anträgen) verlangen
+  ein gültiges Reauth (`src/lib/reauth.ts`), gebunden an die aktuelle
+  DB-Session; Session-Widerruf macht das Reauth ungültig.
+- Rollenwechsel widerrufen alle DB-Sessions und Desktop-Sessions des Kontos in
+  derselben Transaktion (`revokeAllDesktopInTransaction`,
+  `src/lib/desktop/revocation-core.ts`); Fehler rollen vollständig zurück.
+- Der Recovery-Transfer (`src/lib/system-admin.ts`,
+  `applySystemAdminRecoveryInTransaction`) ist ein atomarer Tausch alter gegen
+  neuer `SYSTEM_ADMIN`, prüft alte und neue Rolle explizit, widerruft die
+  Sessions beider Konten, protokolliert ohne Bestätigungsphrase und sperrt gegen
+  veraltete Bootstrap-Sessions.
+
+### 10.4 CSRF/Origin, Sperrreihenfolge und Audit
+
+- Cookie-authentifizierte Mutationen prüfen `isStrictSameOriginRequest`
+  (`src/lib/api-response.ts`): fehlende/ungültige Origin wird abgelehnt; mit
+  `NEXTAUTH_URL` gilt exakt dessen Origin, sonst nur Loopback-Host in
+  Nicht-Produktion. `X-Forwarded-Host` wird nie ungeprüft übernommen.
+  Cron-/Bearer-Pfade bleiben ohne Origin nutzbar; `analytics/sync` und
+  `downloads/sync` sind mit Cookie nur noch per POST erreichbar.
+- Privilegierte Sperren laufen über `lockPrivilegedUsers` in
+  `src/lib/privileged-locks.ts` in stabiler ID-Reihenfolge (Login,
+  Rollenwechsel, Recovery, Bootstrap).
+- Rollen-/Rechteänderungen und fehlgeschlagene privilegierte Aktionen werden in
+  derselben Transaktion auditiert; Audit-Einträge sind über die Anwendung nicht
+  änderbar oder löschbar. Bestätigungsphrasen, Tokens und Geheimnisse werden
+  nicht gespeichert.
+- Seiten, Server Actions und API-Routen prüfen konkrete Berechtigungen
+  (`requireAdminSession(key)`, `requirePermissionSession`,
+  `requireDeveloperSession(key)`, `sessionHasPermission` in
+  `src/lib/server-auth.ts`); eine reine Rollenprüfung genügt nicht mehr.
