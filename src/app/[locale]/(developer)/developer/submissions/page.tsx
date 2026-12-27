@@ -46,7 +46,7 @@ const SUBMISSION_STATUS_BG: Record<string, string> = {
 };
 
 async function SubmissionsContent() {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.view');
 
   // Get developer profile
   const profile = await db.orm.public.DeveloperProfile.where({

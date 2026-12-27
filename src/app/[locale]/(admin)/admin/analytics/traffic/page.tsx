@@ -20,7 +20,7 @@ export default async function TrafficPage({
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('analytics.view');
   await connection();
   const days = parseAnalyticsWindow((await searchParams).days) as AnalyticsWindow;
 

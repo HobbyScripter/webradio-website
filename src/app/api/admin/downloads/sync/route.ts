@@ -1,18 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { assertPermission } from '@/lib/permission-service';
+import { isStrictSameOriginRequest } from '@/lib/api-response';
 import { syncGitHubDownloadStats } from '@/lib/download-analytics-service';
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  // Check authorization: either admin session or CRON_SECRET bearer token
+  // Authorization: either the CRON_SECRET bearer token (cron/operator, no
+  // Origin header expected) or a cookie-authenticated admin session. The cookie
+  // path is a state-changing browser request and therefore requires the strict
+  // same-origin check before any session or permission lookup.
   const authHeader = request.headers.get('authorization');
   const cronSecret = process.env['CRON_SECRET']?.trim();
+  const isCronBearer = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
 
-  let isAuthorized = false;
+  if (!isCronBearer && !isStrictSameOriginRequest(request)) {
+    return NextResponse.json(
+      { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
+      { status: 403 },
+    );
+  }
 
-  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
-    isAuthorized = true;
-  } else {
+  let isAuthorized = isCronBearer;
+
+  if (!isAuthorized) {
     const session = await getServerAuthSession();
     if (session?.user) {
       try {

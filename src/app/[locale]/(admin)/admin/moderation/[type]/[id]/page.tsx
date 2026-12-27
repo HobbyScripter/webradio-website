@@ -22,7 +22,7 @@ export default async function ModerationDetailPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const [{ type, id }, query] = await Promise.all([params, searchParams]);
-  await requireAdminSession();
+  await requireAdminSession('moderation.view');
 
   if (type !== 'PLUGIN' && type !== 'THEME') {
     notFound();

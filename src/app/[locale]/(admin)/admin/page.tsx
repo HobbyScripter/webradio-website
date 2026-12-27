@@ -17,7 +17,7 @@ import {
 export const instant = false;
 
 async function AdminContent() {
-  const user = await requireAdminSession();
+  const user = await requireAdminSession('analytics.view');
   const emailConfigured = Boolean(process.env['EMAIL_SERVER_HOST']);
 
   // A single failing query (for example a table that the deployed schema does

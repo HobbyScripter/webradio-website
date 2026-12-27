@@ -1,4 +1,4 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { ServerIcon, DatabaseIcon, CheckIcon, AlertIcon } from '@/components/ui/icons';
 
@@ -62,7 +62,7 @@ async function probeInfrastructure(): Promise<{
 }
 
 export default async function SystemAdminInfrastructurePage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.settings.manage');
 
   const { dbReachable, dbLatencyMs, counts } = await probeInfrastructure();
 

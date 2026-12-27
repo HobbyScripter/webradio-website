@@ -16,7 +16,7 @@ export default async function CreateNewsPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  await requireAdminSession();
+  await requireAdminSession('news.create');
 
   const [media, categories, authors] = await Promise.all([
     listNewsMedia(),

@@ -85,7 +85,7 @@ function parseVersion(formData: FormData) {
 }
 
 async function createEntry(kind: CatalogKind, formData: FormData): Promise<never> {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
   const intent = readString(formData, 'intent');
   let target: string;
 
@@ -121,7 +121,7 @@ async function createEntry(kind: CatalogKind, formData: FormData): Promise<never
 }
 
 async function updateEntry(kind: CatalogKind, formData: FormData): Promise<never> {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
   const entryId = readString(formData, 'id');
   const slug = readString(formData, 'slug');
   let target: string;
@@ -157,7 +157,7 @@ async function updateEntry(kind: CatalogKind, formData: FormData): Promise<never
 }
 
 async function removeEntry(kind: CatalogKind, formData: FormData): Promise<never> {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
   const entryId = readString(formData, 'id');
   let target: string;
 
@@ -179,7 +179,7 @@ async function removeEntry(kind: CatalogKind, formData: FormData): Promise<never
 }
 
 async function submitEntry(kind: CatalogKind, formData: FormData): Promise<never> {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.publish');
   const slug = readString(formData, 'slug');
   let target: string;
 
@@ -202,7 +202,7 @@ async function submitEntry(kind: CatalogKind, formData: FormData): Promise<never
 }
 
 async function withdrawEntry(kind: CatalogKind, formData: FormData): Promise<never> {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.publish');
   const slug = readString(formData, 'slug');
   let target: string;
 
@@ -224,7 +224,7 @@ async function withdrawEntry(kind: CatalogKind, formData: FormData): Promise<nev
 }
 
 async function createVersion(kind: CatalogKind, formData: FormData): Promise<never> {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
   const slug = readString(formData, 'slug');
   let target: string;
 

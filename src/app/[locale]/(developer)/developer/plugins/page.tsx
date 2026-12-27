@@ -33,7 +33,7 @@ async function PluginsContent({
 }: {
   searchParams: Promise<{ search?: string; status?: string; deleted?: string; error?: string }>;
 }) {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.view');
   const query = await searchParams;
   const search = query.search ?? '';
   const status = query.status ?? '';

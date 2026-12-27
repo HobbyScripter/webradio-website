@@ -7,7 +7,7 @@ import {
 } from '@/lib/advertising/validations';
 import {
   errorResponse,
-  isSameOriginRequest,
+  isStrictSameOriginRequest,
   noStoreJson,
   readJsonObject,
 } from '@/lib/api-response';
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
 /** Edit details and/or status; only the submitted fields are written. */
 export async function PATCH(request: NextRequest) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },

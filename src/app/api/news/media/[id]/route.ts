@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { errorResponse } from '@/lib/api-response';
-import { getServerAuthSession } from '@/lib/server-auth';
-import { hasRole } from '@/lib/roles';
+import { getServerAuthSession, sessionHasPermission } from '@/lib/server-auth';
 import { isNewsMediaPublic, readNewsMediaObject } from '@/lib/news/media-service';
 import { resolveMediaStorage } from '@/lib/news/storage';
 import { generateSignedUrl } from '@/lib/news/signed-urls';
@@ -33,7 +32,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const isPublic = await isNewsMediaPublic(id);
     if (!isPublic) {
       const session = await getServerAuthSession();
-      if (!session || !hasRole(session.user.role, 'ADMIN')) {
+      if (!session || !(await sessionHasPermission('news.media.manage'))) {
         return notFound();
       }
     }

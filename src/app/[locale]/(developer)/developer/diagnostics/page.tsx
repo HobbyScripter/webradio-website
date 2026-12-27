@@ -1,4 +1,4 @@
-import { requireDeveloperOrSystemAdminSession } from '@/lib/server-auth';
+import { requireDeveloperSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { formatDateTime } from '@/lib/format';
 import { BugIcon, CheckIcon, AlertIcon } from '@/components/ui/icons';
@@ -13,7 +13,7 @@ export const instant = false;
  * user agents, no raw details, and no data belonging to other accounts).
  */
 export default async function DeveloperDiagnosticsPage() {
-  const user = await requireDeveloperOrSystemAdminSession();
+  const user = await requireDeveloperSession('developer.view');
 
   const [profile, auditLogs] = await Promise.all([
     db.orm.public.DeveloperProfile.where({ userId: user.id }).first(),

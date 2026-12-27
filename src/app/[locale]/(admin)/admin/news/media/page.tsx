@@ -25,7 +25,7 @@ export default async function NewsMediaPage({
 }: {
   searchParams: Promise<{ error?: string; updated?: string; deleted?: string }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('news.media.manage');
   const query = await searchParams;
   const [media, quota] = await Promise.all([listNewsMedia(), readStorageQuota()]);
   const unused = media.filter((item) => item.usage.length === 0).length;

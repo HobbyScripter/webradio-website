@@ -51,7 +51,7 @@ export default async function AdminUserDetailPage({
   }>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('users.view');
   const { t } = await getI18n();
 
   const target = await db.orm.public.User.first({ id });

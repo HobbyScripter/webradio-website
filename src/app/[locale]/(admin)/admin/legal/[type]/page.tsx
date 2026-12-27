@@ -44,7 +44,7 @@ export default async function AdminLegalTypePage({
   const [{ type }, query] = await Promise.all([params, searchParams]);
   if (!VALID.has(type)) notFound();
   await connection();
-  await requireAdminSession();
+  await requireAdminSession('system.legal.manage');
 
   const versions = await listLegalDocumentVersions(type as 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN');
   const published = await getPublishedLegalDocument(type as 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN');

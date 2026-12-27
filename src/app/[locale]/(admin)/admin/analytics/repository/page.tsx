@@ -16,7 +16,7 @@ export const instant = false;
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
 
 export default async function RepositoryPage() {
-  await requireAdminSession();
+  await requireAdminSession('analytics.view');
   await connection();
   let data;
   try {

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function AdminStationPartnersPage({ params }: PageProps) {
   await connection();
-  await requireAdminSession();
+  await requireAdminSession('radio_stations.view');
   const locale = await getLocaleFromParams(params);
   const { t } = createServerI18n(locale);
 

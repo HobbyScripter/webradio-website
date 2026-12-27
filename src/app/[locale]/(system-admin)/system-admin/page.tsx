@@ -1,5 +1,5 @@
 import Link from '@/i18n/navigation';
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { formatDateTime } from '@/lib/format';
 import {
@@ -22,7 +22,7 @@ import {
 export const instant = false;
 
 export default async function SystemAdminDashboardPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.audit.view');
 
   const [users, plugins, themes, news, auditLogs, sessions, rateLimitBuckets] =
     await Promise.all([

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
-import { errorResponse, isSameOriginRequest, noStoreJson, readJsonObject } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson, readJsonObject } from '@/lib/api-response';
 import { getReauthVerification } from '@/lib/reauth';
 import { decideDesktopAuthRequest } from '@/lib/desktop/service';
 import { desktopRequestMeta } from '@/lib/desktop/http';
@@ -15,7 +15,7 @@ const authorizeDecisionSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
 

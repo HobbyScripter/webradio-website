@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { assertPermission } from '@/lib/permission-service';
+import { isStrictSameOriginRequest } from '@/lib/api-response';
 import type { PermissionKey } from '@/lib/permissions';
 import { DataSourceError } from './datasource-service';
 import { PartnerStatusError } from './partner-service';
@@ -23,10 +24,22 @@ export const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
 export type AdminActor = { userId: string };
 
-/** Actor with the required granular permission, or a ready-made 401/403 response. */
+/**
+ * Actor with the required granular permission, or a ready-made 401/403
+ * response. Pass the `Request` for mutations: the strict same-origin check then
+ * runs before the session/permission check.
+ */
 export async function requireAdminActor(
   permission: PermissionKey = 'radio_stations.view',
+  request?: Request,
 ): Promise<AdminActor | NextResponse> {
+  if (request && !isStrictSameOriginRequest(request)) {
+    return NextResponse.json(
+      { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
+      { status: 403, headers: NO_STORE },
+    );
+  }
+
   const session = await getServerAuthSession();
 
   if (!session?.user) {

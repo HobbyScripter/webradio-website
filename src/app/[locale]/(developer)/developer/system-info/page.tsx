@@ -1,5 +1,5 @@
 import packageJson from '../../../../../../package.json';
-import { requireDeveloperOrSystemAdminSession } from '@/lib/server-auth';
+import { requireDeveloperSession } from '@/lib/server-auth';
 import { InfoIcon } from '@/components/ui/icons';
 
 export const instant = false;
@@ -9,7 +9,7 @@ export const instant = false;
  * Never exposes environment variables, secrets, connection strings, or paths.
  */
 export default async function DeveloperSystemInfoPage() {
-  await requireDeveloperOrSystemAdminSession();
+  await requireDeveloperSession('developer.view');
 
   const deps = packageJson.dependencies;
   const infoRows = [

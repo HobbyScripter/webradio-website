@@ -8,7 +8,7 @@ import {
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
-import { errorResponse, isSameOriginRequest, noStoreJson, readJsonObject } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson, readJsonObject } from '@/lib/api-response';
 import { isAccountAccessible } from '@/lib/roles';
 import { getReauthVerification, issueReauthCookie } from '@/lib/reauth';
 import type { RateLimitCheckInput } from '@/lib/rate-limit-http';
@@ -51,7 +51,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
 

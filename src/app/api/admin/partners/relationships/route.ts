@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   errorResponse,
-  isSameOriginRequest,
+  isStrictSameOriginRequest,
   noStoreJson,
   readJsonObject,
 } from '@/lib/api-response';
@@ -21,7 +21,7 @@ import { NotFoundError } from '@/lib/auth-service';
  */
 export async function POST(request: NextRequest) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },

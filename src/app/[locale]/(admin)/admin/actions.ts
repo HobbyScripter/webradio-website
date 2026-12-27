@@ -10,10 +10,12 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireAdminSession } from '@/lib/server-auth';
+import { requireAdminSession, requireAnyPermissionSession } from '@/lib/server-auth';
 import { AuthError, changeUserRole, logServerError } from '@/lib/auth-service';
 import { setRolePermission, setUserPermissionOverride } from '@/lib/permission-service';
 import type { PermissionEffect } from '@/lib/permissions';
+import { getReauthTokenFromCookies } from '@/lib/reauth';
+import { NEWS_ACTION_PERMISSIONS } from '@/lib/news/status';
 import { consumeRateLimitSafely } from '@/lib/rate-limit';
 import { revalidateCatalogue, revalidateLegalDocument, revalidateNews } from '@/lib/revalidate';
 import { decideCatalogEntry } from '@/lib/developer-catalog-service';
@@ -162,7 +164,7 @@ export async function moderateAction(formData: FormData): Promise<void> {
 }
 
 export async function changeRoleAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession('roles.assign');
+  const admin = await requireAnyPermissionSession(['roles.assign', 'roles.revoke']);
   const userId = readString(formData, 'userId');
   const role = assignableRoleSchema.safeParse(readString(formData, 'role'));
   const detailPath = `/admin/users/${userId}`;
@@ -179,6 +181,7 @@ export async function changeRoleAction(formData: FormData): Promise<void> {
       actorId: admin.id,
       targetUserId: userId,
       newRole: role.data,
+      reauth: { sessionId: admin.sessionId, token: await getReauthTokenFromCookies() },
       userAgent: (await meta()).userAgent,
     });
 
@@ -217,8 +220,8 @@ export async function createNewsAction(formData: FormData): Promise<void> {
 }
 
 export async function updateNewsAction(formData: FormData): Promise<void> {
-  // Ownership (`news.edit_own`) and `news.edit_any` are checked in the service.
-  const admin = await requireAdminSession();
+  // Ownership (`news.edit_own`) and `news.edit_any` are re-checked in the service.
+  const admin = await requireAnyPermissionSession(['news.edit_own', 'news.edit_any']);
   const newsId = readString(formData, 'id');
   const slug = readString(formData, 'slug');
   let target: string;
@@ -249,8 +252,10 @@ export async function updateNewsAction(formData: FormData): Promise<void> {
  * The service validates the transition; this action only reads the form.
  */
 export async function transitionNewsAction(formData: FormData): Promise<void> {
-  // The action-specific `news.*` permission is checked in the service.
-  const admin = await requireAdminSession();
+  // The action-specific `news.*` permission is re-checked in the service.
+  const admin = await requireAnyPermissionSession(
+    Array.from(new Set(Object.values(NEWS_ACTION_PERMISSIONS))),
+  );
   const newsId = readString(formData, 'id');
   const slug = readString(formData, 'slug');
   const actionName = readString(formData, 'action');
@@ -284,7 +289,7 @@ export async function transitionNewsAction(formData: FormData): Promise<void> {
 
 /** Backward-compatible boolean toggle used by the list page. */
 export async function setNewsPublishedAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAnyPermissionSession(['news.publish', 'news.archive']);
   const newsId = readString(formData, 'id');
   const slug = readString(formData, 'slug');
   const published = readString(formData, 'published') === 'true';
@@ -309,7 +314,7 @@ export async function setNewsPublishedAction(formData: FormData): Promise<void> 
 }
 
 export async function deleteNewsAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAnyPermissionSession(['news.edit_own', 'news.edit_any']);
   let target: string;
 
   try {
@@ -455,6 +460,7 @@ export async function decideDeveloperApplicationAction(formData: FormData): Prom
       applicationId,
       decision,
       notes: notes || undefined,
+      reauth: { sessionId: admin.sessionId, token: await getReauthTokenFromCookies() },
       userAgent: (await meta()).userAgent,
     });
 
@@ -814,7 +820,9 @@ export async function markPrivacyImpactAction(formData: FormData): Promise<void>
 // ---------------------------------------------------------------------------
 
 export async function updateRolePermissionAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession('roles.manage');
+  // SYSTEM_ADMIN needs `roles.manage`; ADMIN manages USER/DEVELOPER bundles via
+  // `roles.assign`/`roles.revoke` + own permission. The service enforces both.
+  const admin = await requireAnyPermissionSession(['roles.manage', 'roles.assign', 'roles.revoke']);
   const role = readString(formData, 'role');
   const permissionKey = readString(formData, 'permissionKey');
   const granted = readString(formData, 'granted') === 'true';
@@ -834,6 +842,7 @@ export async function updateRolePermissionAction(formData: FormData): Promise<vo
       permissionKey,
       granted,
       reason,
+      reauth: { sessionId: admin.sessionId, token: await getReauthTokenFromCookies() },
       ipAddress: headerBag.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
       userAgent: headerBag.get('user-agent') ?? null,
     });
@@ -849,7 +858,7 @@ export async function updateRolePermissionAction(formData: FormData): Promise<vo
 }
 
 export async function setUserPermissionOverrideAction(formData: FormData): Promise<void> {
-  const admin = await requireAdminSession();
+  const admin = await requireAnyPermissionSession(['roles.assign', 'roles.revoke']);
   const userId = readString(formData, 'userId');
   const permissionKey = readString(formData, 'permissionKey');
   const effect = readString(formData, 'effect');
@@ -884,6 +893,7 @@ export async function setUserPermissionOverrideAction(formData: FormData): Promi
       effect: effect as PermissionEffect | 'NONE',
       reason,
       expiresAt,
+      reauth: { sessionId: admin.sessionId, token: await getReauthTokenFromCookies() },
       ipAddress: headerBag.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
       userAgent: headerBag.get('user-agent') ?? null,
     });

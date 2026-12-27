@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function AdminDataSourcesPage({ params }: PageProps) {
   await connection();
-  await requireAdminSession();
+  await requireAdminSession('analytics.view');
   const locale = await getLocaleFromParams(params);
   const { t } = createServerI18n(locale);
 

@@ -1,4 +1,4 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { SettingsIcon, CheckIcon, AlertIcon } from '@/components/ui/icons';
 
 export const instant = false;
@@ -17,7 +17,7 @@ type ConfigFlagRow = {
  * environment variable values, credentials, tokens, or connection strings.
  */
 export default async function SystemAdminConfigurationPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.settings.manage');
 
   const nodeEnv = process.env['NODE_ENV'] ?? 'unknown';
   const dbProvider = process.env['DATABASE_PROVIDER'] === 'self-hosted' ? 'self-hosted' : 'prisma';

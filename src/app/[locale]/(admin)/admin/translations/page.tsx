@@ -78,7 +78,7 @@ async function TranslationsContent({
   await connection();
   // Defence in depth: the layout already restricts /admin, this re-checks the
   // database role before any translation row is read.
-  await requireAdminSession();
+  await requireAdminSession('system.translations.manage');
 
   const { t } = createServerI18n(locale);
 

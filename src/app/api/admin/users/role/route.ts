@@ -12,10 +12,11 @@
  */
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAdminSession } from '@/lib/server-auth';
+import { requireAnyPermissionSession } from '@/lib/server-auth';
 import { changeUserRole } from '@/lib/auth-service';
 import { assignableRoleSchema } from '@/lib/validations';
-import { errorResponse, isSameOriginRequest } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest } from '@/lib/api-response';
+import { readReauthTokenFromRequest } from '@/lib/reauth';
 import { getClientIp } from '@/lib/rate-limit';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 
@@ -28,14 +29,14 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },
       );
     }
 
-    const admin = await requireAdminSession('roles.assign');
+    const admin = await requireAnyPermissionSession(['roles.assign', 'roles.revoke']);
 
     const limited = await enforceRateLimits([
       { scope: 'adminUserWrite', identifier: admin.id },
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       actorId: admin.id,
       targetUserId: parsed.data.userId,
       newRole: parsed.data.role,
+      reauth: { sessionId: admin.sessionId, token: readReauthTokenFromRequest(request) },
       ipAddress: getClientIp(request.headers) ?? undefined,
       userAgent: request.headers.get('user-agent') ?? undefined,
     });

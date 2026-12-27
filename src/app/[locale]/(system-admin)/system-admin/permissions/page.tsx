@@ -1,4 +1,4 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { PERMISSION_DEFINITIONS } from '@/lib/permissions';
 import { LockIcon } from '@/components/ui/icons';
 import Link from '@/i18n/navigation';
@@ -6,7 +6,7 @@ import Link from '@/i18n/navigation';
 export const instant = false;
 
 export default async function SystemAdminPermissionsPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('roles.view');
 
   const protectedPermissions = PERMISSION_DEFINITIONS.filter((def) => def.protected);
 

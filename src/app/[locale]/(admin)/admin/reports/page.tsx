@@ -39,7 +39,7 @@ export default async function AdminReportsPage({
 }: {
   searchParams: Promise<{ status?: string; error?: string; decided?: string }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('reports.view');
   const { status: rawStatus, error, decided } = await searchParams;
   const status = STATUS_TABS.some((tab) => tab.value !== '' && tab.value === rawStatus)
     ? (rawStatus as ReportStatus)

@@ -53,7 +53,7 @@ async function NewsContent({
 }: {
   searchParams: Promise<{ search?: string; status?: string; page?: string; [key: string]: string | undefined }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('news.view');
   const query = await searchParams;
   const status: NewsFilter | 'all' = (FILTERS as readonly string[]).includes(query.status ?? '')
     ? (query.status as NewsFilter)

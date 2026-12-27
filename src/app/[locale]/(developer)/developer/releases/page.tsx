@@ -1,5 +1,5 @@
 import Link from '@/i18n/navigation';
-import { requireDeveloperOrSystemAdminSession } from '@/lib/server-auth';
+import { requireDeveloperSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { formatDate } from '@/lib/format';
 import { TagIcon } from '@/components/ui/icons';
@@ -7,7 +7,7 @@ import { TagIcon } from '@/components/ui/icons';
 export const instant = false;
 
 export default async function DeveloperReleasesPage() {
-  await requireDeveloperOrSystemAdminSession();
+  await requireDeveloperSession('developer.view');
 
   const releases = await db.orm.public.Release.orderBy((r) => r.releaseDate.desc())
     .limit(20)

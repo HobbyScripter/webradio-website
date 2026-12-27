@@ -26,7 +26,7 @@ export default async function AdminDeveloperApplicationsPage({
 }: {
   searchParams: Promise<{ status?: string; error?: string; decided?: string }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('developer.manage');
   const { status: rawStatus, error, decided } = await searchParams;
   const status: StatusTab = (STATUS_TABS as readonly string[]).includes(rawStatus ?? '')
     ? (rawStatus as StatusTab)

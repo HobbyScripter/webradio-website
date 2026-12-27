@@ -14,7 +14,7 @@ export default async function EditPluginPage({
   searchParams: Promise<{ error?: string; updated?: string; resubmitted?: string }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
 
   const profile = await db.orm.public.DeveloperProfile.where({ userId: user.id }).first();
   if (!profile) {

@@ -27,7 +27,7 @@ async function UsersContent({
 }: {
   searchParams: Promise<{ search?: string; role?: string; page?: string; roleChanged?: string; error?: string }>;
 }) {
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('users.view');
   const { t } = await getI18n();
   const query = await searchParams;
   const search = (query.search ?? '').toLowerCase();

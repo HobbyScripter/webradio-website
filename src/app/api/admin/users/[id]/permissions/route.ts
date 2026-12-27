@@ -25,12 +25,13 @@ import { PERMISSION_KEYS } from '@/lib/permissions';
 import type { Role } from '@/lib/validations';
 import {
   errorResponse,
-  isSameOriginRequest,
+  isStrictSameOriginRequest,
   noStoreJson,
   readJsonObject,
 } from '@/lib/api-response';
 import { getClientIp } from '@/lib/rate-limit';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
+import { readReauthTokenFromRequest } from '@/lib/reauth';
 
 const putSchema = z.object({
   permissionKey: z.string().min(1),
@@ -79,7 +80,7 @@ export async function PUT(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },
@@ -125,6 +126,7 @@ export async function PUT(
       effect: parsed.data.effect,
       reason: parsed.data.reason,
       expiresAt,
+      reauth: { sessionId: admin.sessionId, token: readReauthTokenFromRequest(request) },
       ipAddress: getClientIp(request.headers) ?? null,
       userAgent: request.headers.get('user-agent') ?? null,
     });

@@ -21,7 +21,7 @@ export default async function EditDeveloperProfilePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
 
   // Get developer profile
   const profile = await db.orm.public.DeveloperProfile.where({
@@ -35,7 +35,7 @@ export default async function EditDeveloperProfilePage({
   async function updateProfile(formData: FormData) {
     'use server';
 
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.manage');
 
     const profile = await db.orm.public.DeveloperProfile.where({
       userId: user.id,

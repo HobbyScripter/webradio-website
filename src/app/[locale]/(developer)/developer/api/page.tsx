@@ -1,5 +1,5 @@
 import Link from '@/i18n/navigation';
-import { requireDeveloperOrSystemAdminSession } from '@/lib/server-auth';
+import { requireDeveloperSession } from '@/lib/server-auth';
 import { CpuIcon, BookIcon } from '@/components/ui/icons';
 
 export const instant = false;
@@ -69,7 +69,7 @@ const DEVELOPER_ENDPOINTS: readonly EndpointInfo[] = [
 ];
 
 export default async function DeveloperApiPage() {
-  await requireDeveloperOrSystemAdminSession();
+  await requireDeveloperSession('developer.view');
 
   return (
     <div className="space-y-8">

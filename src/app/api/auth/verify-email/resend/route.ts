@@ -5,13 +5,13 @@
  * never from the request body, so one user cannot trigger mail for another.
  */
 import { requestEmailVerification } from '@/lib/account-service';
-import { errorResponse, isSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson } from '@/lib/api-response';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceIpRateLimit, enforceRateLimits } from '@/lib/rate-limit-http';
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         403,
