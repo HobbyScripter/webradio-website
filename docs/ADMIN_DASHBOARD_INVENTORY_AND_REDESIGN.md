@@ -1,8 +1,8 @@
 # WebRadio Admin-Dashboard – Bestandsaufnahme und Redesign-Konzept
 
-**Stand:** 20. Dezember 2026  
-**Phase:** Vorbereitung Admin-Dashboard-Redesign (eigenständige Phase nach Abschluss von Desktop Account Linking)  
-**Status:** Bestandsaufnahme und Konzept; **keine Admin-Code-Änderungen umgesetzt**.  
+**Stand:** 20. Dezember 2026\
+**Phase:** Vorbereitung Admin-Dashboard-Redesign (eigenständige Phase nach Abschluss von Desktop Account Linking)\
+**Status:** Bestandsaufnahme und Konzept; **keine Admin-Code-Änderungen umgesetzt**.\
 **Rechtshinweis:** Dieses Dokument ist keine Rechtsberatung.
 
 **Untersuchungsgrundlage:** Arbeitsstand des Hauptprojekts `F:/Dev/webradio-website` (Next.js 16, App Router, Tailwind CSS 4, React 19, Prisma 8). Untersucht wurden alle Dateien unter `src/app/[locale]/(admin)`, `src/app/[locale]/(system-admin)`, `src/app/api/admin`, die zentralen Rollen-/Berechtigungsmodule, die gemeinsamen UI-Komponenten, das Designsystem sowie vorhandene Admin-Tests und E2E-Specs.

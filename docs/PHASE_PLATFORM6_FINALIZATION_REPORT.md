@@ -1,8 +1,8 @@
 # WebRadio – Abschlussbericht Phase 6 / Desktop Account Linking
 
-**Datum:** 20./21.12.2026  
-**Arbeitsort:** `F:/Dev/webradio-website` (Hauptprojekt) und `F:/Dev/WebRadio` (Desktop-Repo für M-1/F)  
-**Status:** Phase 6 lokal technisch abgeschlossen; alle Abschlussprüfungen bestanden. **Keine Produktionsmigration, kein Deployment, kein Commit/Push/Merge.**  
+**Datum:** 20./21.12.2026\
+**Arbeitsort:** `F:/Dev/webradio-website` (Hauptprojekt) und `F:/Dev/WebRadio` (Desktop-Repo für M-1/F)\
+**Status:** Phase 6 lokal technisch abgeschlossen; alle Abschlussprüfungen bestanden. **Keine Produktionsmigration, kein Deployment, kein Commit/Push/Merge.**\
 **Rechtlicher Status:** Die Rechtstexte sind technische Entwürfe. Es liegt **keine anwaltliche Prüfung und keine rechtliche Freigabe** vor.
 
 ---
@@ -172,9 +172,9 @@ Zusätzliche Sicherheits-/Regressionstests sind in den Läufen enthalten: `deskt
 
 ## 8. Datenbankvertrag und Migration 26
 
-Migration: `migrations/app/20261218T2005_desktop_account_linking/`  
-`from`: `8a2e5add292b2fd8351606c01308cddc7cb596b8b060986390929ee6e8aaab92`  
-`to`: `cc5b2ad5e684fd04da445a39fa94079e55458e5739caf1ec25ad570dc29bb523`  
+Migration: `migrations/app/20261218T2005_desktop_account_linking/`\
+`from`: `8a2e5add292b2fd8351606c01308cddc7cb596b8b060986390929ee6e8aaab92`\
+`to`: `cc5b2ad5e684fd04da445a39fa94079e55458e5739caf1ec25ad570dc29bb523`\
 `migrationHash`: `cb593f069709e553e4c5958249ffc3ca2f41f5ef7fe399f8e23021480cefcc5c`
 
 - **30 Operationen, ausschließlich additiv:**

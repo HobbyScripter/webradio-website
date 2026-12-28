@@ -1,6 +1,6 @@
 # Phase 6 – Implementierungsbericht: Sichere Verknüpfung von Website und Desktop-App
 
-**Stand:** 18. Dezember 2026  
+**Stand:** 18. Dezember 2026\
 **Status:** Implementierung der Arbeitspakete WP1–WP6 abgeschlossen, Tests auf Entwicklungs-/Testdatenbank durchgeführt. **Keine Commits, Pushes, Produktionsmigrationen oder Deployments durchgeführt.** Phase 5 bleibt **DEFERRED**; MFA und Discord OAuth2 sind nicht implementiert.
 
 **Grundlagen:**

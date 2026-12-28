@@ -1,7 +1,7 @@
 # Rechtstexte und Datenschutz – Desktop Account Linking (H-2)
 
-**Stand:** 20.12.2026  
-**Status:** Technische Vorbereitung abgeschlossen; **keine anwaltliche Prüfung und keine rechtliche Freigabe**.  
+**Stand:** 20.12.2026\
+**Status:** Technische Vorbereitung abgeschlossen; **keine anwaltliche Prüfung und keine rechtliche Freigabe**.\
 **Gegenstand:** Website `F:/Dev/webradio-website`, Phase-6-Nachbesserung H-2 (Rechtstexte und Datenschutz für Desktop Account Linking).
 
 > Dieses Dokument ist eine technische Arbeits- und Freigabegrundlage, keine
