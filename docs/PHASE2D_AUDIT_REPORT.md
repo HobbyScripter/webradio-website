@@ -1,5 +1,7 @@
 # Phase 2D – Unabhängiger Nach-Audit (Stand 2026-12-30)
 
+> **Historischer Prüfstand (vor 2026-12-21):** Dieses Dokument beschreibt einen früheren Stand ohne Produktionszugriff. Die Produktion steht seit 2026-12-21T14:49:38.285Z auf **Ledger 26** (Migration 26 angewendet; PR #10/Deployment `058ed9e`). Aussagen wie „Migration 26–28 ausstehend“ gelten nur für den damaligen Prüfstand; ausstehend sind 27 und 28. Aktueller Stand: `docs/PHASE3C_BLOCKER_RESOLUTION_AND_GITHUB_PR_REPORT.md`.
+
 **Repository:** `F:/Dev/webradio-website-phase1b`  
 **Branch:** `feature/phase1b-rbac`  
 **HEAD:** `2738fdbdb3a058083fdff575eebd7be0b2d2ef89`  

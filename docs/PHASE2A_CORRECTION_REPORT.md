@@ -1,5 +1,7 @@
 # Phase 2A – Korrektur der Abnahme-Befunde (F-01 bis F-12)
 
+> **Historischer Prüfstand (vor 2026-12-21):** Dieses Dokument beschreibt einen früheren Stand ohne Produktionszugriff. Die Produktion steht seit 2026-12-21T14:49:38.285Z auf **Ledger 26** (Migration 26 angewendet; PR #10/Deployment `058ed9e`). Aussagen wie „Migration 26–28 ausstehend“ gelten nur für den damaligen Prüfstand; ausstehend sind 27 und 28. Aktueller Stand: `docs/PHASE3C_BLOCKER_RESOLUTION_AND_GITHUB_PR_REPORT.md`.
+
 Datum: 29.12.2026
 Repository: `HobbyScripter/webradio-website`
 Arbeitsverzeichnis: `F:/Dev/webradio-website-phase1b`
@@ -169,7 +171,7 @@ Grundlage: Phase-2-Abnahmebericht vom 29.12.2026 (NO-GO)
 - **Sicherheitsauswirkung:** Doku und tatsächliches Datenschutzverhalten widersprechen sich nicht mehr; Betreiberhinweise zu fehlenden Env-Variablen bleiben sichtbar, ohne Secrets zu ändern oder auszugeben.
 - **Tests:** Dokumentenprüfung (Textabgleich mit Code/Contract); Zielmarker per `prisma contract emit` und `db verify --strict` bestätigt; Cleanup-Test bestätigt die dokumentierte Löschung aller Tagesaggregate.
 - **Ergebnis:** PASS (Doku); Produktionszustand nicht neu geprüft.
-- **Verbleibende Risiken:** Produktionsmigration 26–28 ist ausstehend; Produktions-Ledger/Marker wurden nicht erneut abgefragt. Runbook-Werte beruhen auf dem Phase-2-Bericht. Rechtliche Prüfung der Datenschutztexte steht aus.
+- **Verbleibende Risiken (historischer Stand):** Zum damaligen Prüfstand war die Produktionsmigration 26–28 ausstehend; tatsächlich ist Migration 26 seit 2026-12-21 in Produktion, ausstehend sind 27 und 28. Produktions-Ledger/Marker wurden damals nicht erneut abgefragt. Runbook-Werte beruhen auf dem Phase-2-Bericht. Rechtliche Prüfung der Datenschutztexte steht aus.
 
 ### F-12 – Testlücken, Open Handle, S3 (Phase K)
 
@@ -237,7 +239,7 @@ Hinweise zum Build: Im Worktree ist `node_modules` ein Symlink auf `/f/Dev/webra
 
 ## 6. Offene Punkte, notwendige Nachprüfung, rechtliche Unsicherheiten
 
-1. **Produktionsmigration ausstehend:** Migrationen 26–28 sind nicht in Produktion angewendet. Vor einem Deploy: ausdrückliche Betreiberfreigabe, frisches Backup + Restore-Test, `DB_EXPECT_FINGERPRINT` und Zielmarker `06df2836…` prüfen, danach `db verify --strict` und read-only Marker-Kontrolle. Die historischen Produktionsangaben (Ledger 25, Marker `8a2e5add…`) wurden in Phase 2A nicht erneut gegen die Produktion geprüft.
+1. **Produktionsmigration (historischer Stand):** Zum damaligen Prüfstand waren Migrationen 26–28 nicht in Produktion angewendet; tatsächlich ist Migration 26 seit 2026-12-21 in Produktion, ausstehend sind 27 und 28. Vor einem Deploy: ausdrückliche Betreiberfreigabe, frisches Backup + Restore-Test, `DB_EXPECT_FINGERPRINT` und Zielmarker `06df2836…` prüfen, danach `db verify --strict` und read-only Marker-Kontrolle. Die historischen Produktionsangaben (Ledger 25, Marker `8a2e5add…`) wurden in Phase 2A nicht erneut gegen die Produktion geprüft.
 2. **Betriebsumgebung:** `CRON_SECRET` und `NEXTAUTH_URL` in Vercel Production sind vor einem Deployment zu bestätigen (nur Betriebshinweis, keine Änderung in Phase 2A).
 3. **Rechtliche Prüfung:** Die veröffentlichte Datenschutz-/Impressum-/Nutzungsbedingungen-Fassung in der Produktionsdatenbank entspricht noch dem alten Stand. Die angepassten Code-Vorlagen (§4, §9, §10 und Tabelle) müssen rechtlich geprüft und anschließend kontrolliert veröffentlicht werden. Offen sind insbesondere Rechtsgrundlage und Einwilligungsfreiheit der anonymen Reichweitenmessung (Pageviews, Download-Aggregate, `DownloadEvent`), die 90-Tage-Löschfrist sowie die Bewertung der weiterhin in Tagesaggregaten gespeicherten groben Merkmale (Referrer-Host, Land, Geräte-/OS-Klasse). Keine rechtliche Freigabe behauptet.
 4. **F-04-Restrisiko:** Advisory-Lock schützt nur kooperierende Anwendungstransaktionen; keine DB-Unique-Constraint auf `(type, version)`. Bei künftigen direkten DB-Schreibpfaden oder zusätzlichen Anwendungen mit demselben Schema ist eine Constraint-Migration zu prüfen.
