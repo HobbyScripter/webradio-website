@@ -7,10 +7,14 @@
 import { db } from '@/lib/db';
 import {
   AuthError,
+  InvalidCredentialsError,
+  authenticateUser,
   createDatabaseSession,
   ensureTestDatabase,
   hashPassword,
   changeUserRole,
+  loginWithCredentials,
+  validateDatabaseSessionById,
 } from '@/lib/auth-service';
 import { createTestReauthProof } from '../../test-support/reauth';
 import {
@@ -37,13 +41,18 @@ import {
   rotateDesktopRefreshToken,
 } from '@/lib/desktop/service';
 import { consumeRateLimit } from '@/lib/rate-limit';
-import { issueAuthToken } from '@/lib/auth-tokens';
+import {
+  consumeEmailVerificationToken,
+  findValidAuthToken,
+  issueAuthToken,
+} from '@/lib/auth-tokens';
 import { resetPasswordWithToken } from '@/lib/account-service';
 import { suspendAccount } from '@/lib/account-suspension';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { PUT as passwordPut } from '@/app/api/account/password/route';
 import { DELETE as sessionsDelete } from '@/app/api/account/sessions/route';
 import { DELETE as sessionDelete } from '@/app/api/account/sessions/[sessionId]/route';
+import { PUT as profilePut } from '@/app/api/account/profile/route';
 import {
   REAUTH_COOKIE_NAME,
   clearReauthCookie,
@@ -153,8 +162,10 @@ async function approve(
     decision: 'approve',
     userId: fixture.user.id,
     webSessionId: fixture.webSession.id,
-    hasFreshReauth: true,
-    authLevel: 'password',
+    reauth: {
+      sessionId: fixture.webSession.id,
+      token: await reauthTokenFor(fixture.webSession.id, fixture.user.id),
+    },
   });
   const code = new URL(result.redirectUrl).searchParams.get('code');
   if (!code) {
@@ -278,7 +289,6 @@ describe('desktop linking flow', () => {
       decision: 'deny',
       userId: fixture.user.id,
       webSessionId: fixture.webSession.id,
-      hasFreshReauth: false,
     });
     const url = new URL(denied.redirectUrl);
     expect(url.searchParams.get('error')).toBe('access_denied');
@@ -313,7 +323,10 @@ describe('desktop linking flow', () => {
         decision: 'approve',
         userId: fixture.user.id,
         webSessionId: fixture.webSession.id,
-        hasFreshReauth: true,
+        reauth: {
+          sessionId: fixture.webSession.id,
+          token: await reauthTokenFor(fixture.webSession.id, fixture.user.id),
+        },
       }),
     ).rejects.toMatchObject({ code: 'invalid_state' });
 
@@ -324,7 +337,10 @@ describe('desktop linking flow', () => {
         decision: 'approve',
         userId: other.user.id,
         webSessionId: other.webSession.id,
-        hasFreshReauth: true,
+        reauth: {
+          sessionId: other.webSession.id,
+          token: await reauthTokenFor(other.webSession.id, other.user.id),
+        },
       }),
     ).rejects.toMatchObject({ statusCode: 404, code: 'desktop_request_not_found' });
 
@@ -509,7 +525,11 @@ describe('token lifecycle', () => {
     const linked = await linkAccount(owner);
 
     await expect(
-      revokeDesktopDevice({ userId: other.user.id, deviceId: linked.deviceId }),
+      revokeDesktopDevice({
+        userId: other.user.id,
+        deviceId: linked.deviceId,
+        webSession: { userId: other.user.id, sessionId: other.webSession.id },
+      }),
     ).rejects.toMatchObject({ statusCode: 404, code: 'not_found' });
     const stillActive = await getDesktopMe(linked.accessToken);
     expect(stillActive.device.id).toBe(linked.deviceId);
@@ -517,6 +537,7 @@ describe('token lifecycle', () => {
     const revoked = await revokeDesktopDevice({
       userId: owner.user.id,
       deviceId: linked.deviceId,
+      webSession: { userId: owner.user.id, sessionId: owner.webSession.id },
     });
     expect(revoked).toMatchObject({ success: true, sessionsRevoked: 1 });
     await expect(getDesktopMe(linked.accessToken)).rejects.toMatchObject({
@@ -525,7 +546,10 @@ describe('token lifecycle', () => {
     expect(await listDesktopDevices(other.user.id)).toHaveLength(0);
 
     const otherLinked = await linkAccount(other);
-    const all = await revokeAllDesktopDevices({ userId: other.user.id });
+    const all = await revokeAllDesktopDevices({
+      userId: other.user.id,
+      webSession: { userId: other.user.id, sessionId: other.webSession.id },
+    });
     expect(all).toMatchObject({ success: true, sessionsRevoked: 1, devicesRevoked: 1 });
     await expect(getDesktopMe(otherLinked.accessToken)).rejects.toMatchObject({
       code: 'device_revoked',
@@ -659,6 +683,7 @@ describe('account security integration', () => {
     const fixture = await createUser();
     const linked = await linkAccount(fixture);
     const otherWebSession = await createDatabaseSession(fixture.user.id);
+    const secondOtherWebSession = await createDatabaseSession(fixture.user.id);
     mockClearReauthCookie.mockClear();
     const reauthToken = await reauthTokenFor(fixture.webSession.id, fixture.user.id);
     useReauthCookie(reauthToken);
@@ -706,6 +731,7 @@ describe('account security integration', () => {
     const desktopDevice = await db.orm.public.DesktopDevice.first({ id: linked.deviceId });
     expect(desktopDevice?.revokedReason).toBe('password_changed');
     expect(await db.orm.public.Session.first({ id: otherWebSession.id })).toBeNull();
+    expect(await db.orm.public.Session.first({ id: secondOtherWebSession.id })).toBeNull();
     expect(await db.orm.public.Session.first({ id: fixture.webSession.id })).not.toBeNull();
     await expect(getDesktopMe(linked.accessToken)).rejects.toMatchObject({
       code: 'device_revoked',
@@ -716,6 +742,7 @@ describe('account security integration', () => {
     const fixture = await createUser();
     const linked = await linkAccount(fixture);
     const otherWebSession = await createDatabaseSession(fixture.user.id);
+    const secondOtherWebSession = await createDatabaseSession(fixture.user.id);
     mockClearReauthCookie.mockClear();
     const reauthToken = await reauthTokenFor(fixture.webSession.id, fixture.user.id);
     useReauthCookie(reauthToken);
@@ -756,6 +783,7 @@ describe('account security integration', () => {
     const desktopSession = await db.orm.public.DesktopSession.first({ id: linked.sessionId });
     expect(desktopSession?.revokedReason).toBe('all_web_sessions_revoked');
     expect(await db.orm.public.Session.first({ id: otherWebSession.id })).toBeNull();
+    expect(await db.orm.public.Session.first({ id: secondOtherWebSession.id })).toBeNull();
     expect(await db.orm.public.Session.first({ id: fixture.webSession.id })).not.toBeNull();
     await expect(getDesktopMe(linked.accessToken)).rejects.toMatchObject({
       code: 'device_revoked',
@@ -1087,5 +1115,341 @@ describe('desktop client version policy', () => {
         minAppVersion: before?.minAppVersion ?? null,
       });
     }
+  });
+});
+
+describe('desktop device limit and profile e-mail change', () => {
+  it('enforces the limit of 10 active desktop devices and allows a new link after revoking one', async () => {
+    const fixture = await createUser();
+    const linkedDevices = [];
+    for (let index = 0; index < 10; index += 1) {
+      const linked = await linkAccount(fixture, { deviceName: `Gerät ${index + 1}` });
+      linkedDevices.push(linked);
+    }
+    const activeDevices = async () =>
+      (await listDesktopDevices(fixture.user.id)).filter((device) => device.status === 'active');
+    expect(await activeDevices()).toHaveLength(10);
+
+    const eleventh = await beginLink(fixture, { deviceName: 'Gerät 11' });
+    await expect(
+      decideDesktopAuthRequest({
+        requestId: eleventh.request.id,
+        state: eleventh.state,
+        decision: 'approve',
+        userId: fixture.user.id,
+        webSessionId: fixture.webSession.id,
+        reauth: {
+          sessionId: fixture.webSession.id,
+          token: await reauthTokenFor(fixture.webSession.id, fixture.user.id),
+        },
+      }),
+    ).rejects.toMatchObject({ statusCode: 409, code: 'device_limit_reached' });
+
+    const rejected = await db.orm.public.DesktopAuthRequest.first({ id: eleventh.request.id });
+    // The rejected approval never issues a code and leaves the request unapproved.
+    expect(rejected?.status).toBe('PENDING');
+    expect(rejected?.codeHash).toBeNull();
+    expect(rejected?.codeExpiresAt).toBeNull();
+    expect(rejected?.approvedAt).toBeNull();
+    expect(await activeDevices()).toHaveLength(10);
+
+    await revokeDesktopDevice({
+      userId: fixture.user.id,
+      deviceId: linkedDevices[0]!.deviceId,
+      webSession: { userId: fixture.user.id, sessionId: fixture.webSession.id },
+    });
+    expect(await activeDevices()).toHaveLength(9);
+
+    const linkedAfterRevoke = await linkAccount(fixture, { deviceName: 'Gerät 11' });
+    expect(linkedAfterRevoke.deviceId).toBeTruthy();
+    expect(await activeDevices()).toHaveLength(10);
+  });
+
+  it('revokes other web sessions and all desktop sessions on e-mail change while keeping the current web session', async () => {
+    const fixture = await createUser();
+    const linked = await linkAccount(fixture);
+    const otherWebSession = await createDatabaseSession(fixture.user.id);
+    const secondOtherWebSession = await createDatabaseSession(fixture.user.id);
+    mockClearReauthCookie.mockClear();
+    useReauthCookie(await reauthTokenFor(fixture.webSession.id, fixture.user.id));
+    await expect(
+      getReauthVerification({ sessionId: fixture.webSession.id, userId: fixture.user.id }),
+    ).resolves.toMatchObject({ valid: true });
+    const sessionBefore = await db.orm.public.Session.first({ id: fixture.webSession.id });
+    const oldVerification = await issueAuthToken(fixture.user.id, 'EMAIL_VERIFICATION');
+    const oldPasswordReset = await issueAuthToken(fixture.user.id, 'PASSWORD_RESET');
+
+    mockGetServerAuthSession.mockResolvedValue({
+      user: {
+        id: fixture.user.id,
+        email: fixture.user.email,
+        name: fixture.user.name,
+        role: 'USER',
+        sessionId: fixture.webSession.id,
+        emailVerified: fixture.user.emailVerified ?? null,
+      },
+      session: {
+        id: fixture.webSession.id,
+        expiresAt: Temporal.Now.instant().add({ hours: 1 }),
+      },
+    });
+
+    sequence += 1;
+    const newEmail = `changed_${RUN}_${sequence}@webradio.test`;
+    const response = await profilePut(
+      new Request('http://localhost/api/account/profile', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+        body: JSON.stringify({
+          name: fixture.user.name,
+          email: newEmail,
+          currentPassword: PASSWORD,
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      emailChanged: true,
+      emailVerified: false,
+    });
+
+    expect(mockClearReauthCookie).toHaveBeenCalledTimes(1);
+    await expect(
+      getReauthVerification({ sessionId: fixture.webSession.id, userId: fixture.user.id }),
+    ).resolves.toEqual({ valid: false, reason: 'session_binding_mismatch' });
+
+    const sessionAfter = await db.orm.public.Session.first({ id: fixture.webSession.id });
+    expect(sessionAfter).not.toBeNull();
+    expect(sessionAfter?.token).not.toBe(sessionBefore?.token);
+    expect(await db.orm.public.Session.first({ id: otherWebSession.id })).toBeNull();
+    expect(await db.orm.public.Session.first({ id: secondOtherWebSession.id })).toBeNull();
+
+    const desktopSession = await db.orm.public.DesktopSession.first({ id: linked.sessionId });
+    expect(desktopSession?.revokedAt).not.toBeNull();
+    expect(desktopSession?.revokedReason).toBe('email_changed');
+    const desktopDevice = await db.orm.public.DesktopDevice.first({ id: linked.deviceId });
+    expect(desktopDevice?.revokedAt).not.toBeNull();
+    expect(desktopDevice?.revokedReason).toBe('email_changed');
+    await expect(getDesktopMe(linked.accessToken)).rejects.toMatchObject({
+      code: 'device_revoked',
+    });
+
+    const updatedUser = await db.orm.public.User.first({ id: fixture.user.id });
+    expect(updatedUser?.email).toBe(newEmail);
+    expect(updatedUser?.emailVerified).toBeNull();
+    const audits = await db.orm.public.AuditLog.where({ userId: fixture.user.id }).all();
+    const emailAudit = audits.find(
+      (entry) => entry.action === 'PROFILE_UPDATED' && (entry.details ?? '').includes('"email":true'),
+    );
+    expect(emailAudit).toBeDefined();
+    expect(emailAudit?.details).not.toContain(newEmail);
+    expect(emailAudit?.details).not.toContain(PASSWORD);
+
+    // Tokens issued for the old address must not verify or reset the new one.
+    await expect(consumeEmailVerificationToken(oldVerification.raw)).resolves.toBeNull();
+    await expect(findValidAuthToken(oldPasswordReset.raw, 'PASSWORD_RESET')).resolves.toBeNull();
+    const updatedAfterOldTokens = await db.orm.public.User.first({ id: fixture.user.id });
+    expect(updatedAfterOldTokens?.emailVerified).toBeNull();
+
+    // A fresh verification flow for the new address still works.
+    const newVerification = await issueAuthToken(fixture.user.id, 'EMAIL_VERIFICATION');
+    await expect(consumeEmailVerificationToken(newVerification.raw)).resolves.toEqual({
+      userId: fixture.user.id,
+    });
+    const verifiedUser = await db.orm.public.User.first({ id: fixture.user.id });
+    expect(verifiedUser?.emailVerified).not.toBeNull();
+  });
+
+  it('rate limits profile password checks per account', async () => {
+    const fixture = await createUser();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const decision = await consumeRateLimit({
+        scope: 'profileUpdate',
+        identifier: fixture.user.id,
+      });
+      expect(decision.allowed).toBe(true);
+    }
+
+    mockGetServerAuthSession.mockResolvedValue({
+      user: {
+        id: fixture.user.id,
+        email: fixture.user.email,
+        name: fixture.user.name,
+        role: 'USER',
+        sessionId: fixture.webSession.id,
+        emailVerified: null,
+      },
+      session: {
+        id: fixture.webSession.id,
+        expiresAt: Temporal.Now.instant().add({ hours: 1 }),
+      },
+    });
+
+    const response = await profilePut(
+      new Request('http://localhost/api/account/profile', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+        body: JSON.stringify({
+          name: 'Rate Limit Test',
+          email: fixture.user.email,
+          currentPassword: PASSWORD,
+        }),
+      }),
+    );
+    expect(response.status).toBe(429);
+    await expect(response.json()).resolves.toMatchObject({ error: 'RATE_LIMITED' });
+
+    const unchanged = await db.orm.public.User.first({ id: fixture.user.id });
+    expect(unchanged?.name).toBe(fixture.user.name);
+    expect(await db.orm.public.Session.first({ id: fixture.webSession.id })).not.toBeNull();
+  });
+});
+
+describe('login session creation versus e-mail change (B-01)', () => {
+  async function changeEmail(fixture: UserFixture) {
+    mockGetServerAuthSession.mockResolvedValue({
+      user: {
+        id: fixture.user.id,
+        email: fixture.user.email,
+        name: fixture.user.name,
+        role: 'USER',
+        sessionId: fixture.webSession.id,
+        emailVerified: fixture.user.emailVerified ?? null,
+      },
+      session: {
+        id: fixture.webSession.id,
+        expiresAt: Temporal.Now.instant().add({ hours: 1 }),
+      },
+    });
+    sequence += 1;
+    const newEmail = `loginrace_${RUN}_${sequence}@webradio.test`;
+    const response = await profilePut(
+      new Request('http://localhost/api/account/profile', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+        body: JSON.stringify({
+          name: fixture.user.name,
+          email: newEmail,
+          currentPassword: PASSWORD,
+        }),
+      }),
+    );
+    return { newEmail, response };
+  }
+
+  it('logs in normally with the current address and creates a valid session', async () => {
+    const fixture = await createUser();
+    const { user, session } = await loginWithCredentials(fixture.user.email, PASSWORD, {
+      ipAddress: '127.0.0.1',
+      userAgent: 'jest',
+    });
+
+    expect(user.id).toBe(fixture.user.id);
+    expect(user.credentialFingerprint).toMatch(/^[0-9a-f]{64}$/);
+    expect(session.userId).toBe(fixture.user.id);
+    await expect(validateDatabaseSessionById(session.id)).resolves.toMatchObject({
+      user: { id: fixture.user.id },
+    });
+  });
+
+  it('changes the e-mail normally and accepts only the new address afterwards', async () => {
+    const fixture = await createUser();
+    const oldEmail = fixture.user.email;
+    const { newEmail, response } = await changeEmail(fixture);
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      emailChanged: true,
+    });
+
+    await expect(authenticateUser(oldEmail, PASSWORD)).rejects.toBeInstanceOf(InvalidCredentialsError);
+    const { user, session } = await loginWithCredentials(newEmail, PASSWORD);
+    expect(user.id).toBe(fixture.user.id);
+    await expect(validateDatabaseSessionById(session.id)).resolves.toMatchObject({
+      user: { id: fixture.user.id, email: newEmail },
+    });
+  });
+
+  it('refuses a session created from credentials verified before the e-mail change', async () => {
+    const fixture = await createUser();
+    // The password check succeeds against the old address.
+    const authenticated = await authenticateUser(fixture.user.email, PASSWORD);
+    // Before the session row is created, the e-mail change commits.
+    const { response } = await changeEmail(fixture);
+    expect(response.status).toBe(200);
+
+    const sessionsBefore = await db.orm.public.Session.where({ userId: fixture.user.id }).all();
+    await expect(
+      createDatabaseSession(authenticated.id, undefined, undefined, {
+        fingerprint: authenticated.credentialFingerprint,
+      }),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError);
+    const sessionsAfter = await db.orm.public.Session.where({ userId: fixture.user.id }).all();
+    expect(sessionsAfter.map((row) => row.id)).toEqual(sessionsBefore.map((row) => row.id));
+    expect(sessionsAfter.map((row) => row.id)).toEqual([fixture.webSession.id]);
+  });
+
+  it('rejects a login with the old address after the change has completed', async () => {
+    const fixture = await createUser();
+    const oldEmail = fixture.user.email;
+    const { newEmail, response } = await changeEmail(fixture);
+    expect(response.status).toBe(200);
+    expect(newEmail).not.toBe(oldEmail);
+
+    await expect(authenticateUser(oldEmail, PASSWORD)).rejects.toBeInstanceOf(InvalidCredentialsError);
+    await expect(loginWithCredentials(oldEmail, PASSWORD)).rejects.toBeInstanceOf(InvalidCredentialsError);
+    const sessions = await db.orm.public.Session.where({ userId: fixture.user.id }).all();
+    expect(sessions.map((row) => row.id)).toEqual([fixture.webSession.id]);
+  });
+
+  it('creates no stale session when login and e-mail change run concurrently', async () => {
+    for (let round = 0; round < 3; round += 1) {
+      const fixture = await createUser();
+      const oldEmail = fixture.user.email;
+      const changePromise = changeEmail(fixture);
+      const loginPromise = loginWithCredentials(oldEmail, PASSWORD).then((result) => result.session);
+      const [changeResult, loginResult] = await Promise.allSettled([changePromise, loginPromise]);
+
+      expect(changeResult.status).toBe('fulfilled');
+      if (changeResult.status === 'fulfilled') {
+        expect(changeResult.value.response.status).toBe(200);
+      }
+      if (loginResult.status === 'fulfilled') {
+        // A login that finished before the change was revoked by it.
+        expect(await db.orm.public.Session.first({ id: loginResult.value.id })).toBeNull();
+      } else {
+        // A login that finished after the change was refused.
+        expect(loginResult.reason).toBeInstanceOf(InvalidCredentialsError);
+      }
+      const remaining = await db.orm.public.Session.where({ userId: fixture.user.id }).all();
+      expect(remaining.map((row) => row.id)).toEqual([fixture.webSession.id]);
+    }
+  });
+
+  it('keeps the invariant for repeated and concurrent login attempts', async () => {
+    const fixture = await createUser();
+    const oldEmail = fixture.user.email;
+    const results = await Promise.allSettled([
+      changeEmail(fixture),
+      loginWithCredentials(oldEmail, PASSWORD).then((result) => result.session),
+      loginWithCredentials(oldEmail, PASSWORD).then((result) => result.session),
+    ]);
+    const [changeResult, ...loginResults] = results;
+
+    expect(changeResult.status).toBe('fulfilled');
+    if (changeResult.status === 'fulfilled') {
+      expect(changeResult.value.response.status).toBe(200);
+    }
+    for (const result of loginResults) {
+      if (result.status === 'fulfilled') {
+        expect(await db.orm.public.Session.first({ id: result.value.id })).toBeNull();
+      } else {
+        expect(result.reason).toBeInstanceOf(InvalidCredentialsError);
+      }
+    }
+    const remaining = await db.orm.public.Session.where({ userId: fixture.user.id }).all();
+    expect(remaining.map((row) => row.id)).toEqual([fixture.webSession.id]);
   });
 });

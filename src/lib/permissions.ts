@@ -396,3 +396,37 @@ export function canActorManageUserPermission(input: {
   }
   return hasPermissionKey(input.actorPermissions, input.permissionKey);
 }
+
+/**
+ * Permissions the administration UI may offer for a per-user override on one
+ * target account. Mirrors `canActorManageUserPermission`, so the form never
+ * suggests an action the server would reject:
+ *   - SYSTEM_ADMIN targets: none,
+ *   - ADMIN actors: none for ADMIN targets, never protected or
+ *     SYSTEM_ADMIN-exclusive permissions, only permissions the actor holds,
+ *   - only permissions allowed for the target role (so ADMIN targets offered to
+ *     SYSTEM_ADMIN exclude the four SYSTEM_ADMIN-exclusive keys).
+ */
+export function listManageableUserOverridePermissions(input: {
+  actorRole: Role;
+  actorPermissions: Iterable<PermissionKey>;
+  targetRole: Role;
+}): PermissionKey[] {
+  if (input.targetRole === 'SYSTEM_ADMIN') {
+    return [];
+  }
+  return PERMISSION_KEYS.filter((permissionKey) => {
+    if (!isPermissionAllowedForRole(input.targetRole, permissionKey)) {
+      return false;
+    }
+    return (['GRANT', 'DENY', 'NONE'] as const).some((effect) =>
+      canActorManageUserPermission({
+        actorRole: input.actorRole,
+        actorPermissions: input.actorPermissions,
+        targetRole: input.targetRole,
+        permissionKey,
+        effect,
+      }),
+    );
+  });
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "dropColumn.DownloadEvent.browser",
+    "label": "Drop column \"browser\" from \"DownloadEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "browser",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"browser\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "browser"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"browser\" on \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"browser\"",
+        "sql": "ALTER TABLE \"public\".\"DownloadEvent\" DROP COLUMN \"browser\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"browser\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "browser"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"browser\" on \"DownloadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.DownloadEvent.browserVersion",
+    "label": "Drop column \"browserVersion\" from \"DownloadEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "browserVersion",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"browserVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "browserVersion"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"browserVersion\" on \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"browserVersion\"",
+        "sql": "ALTER TABLE \"public\".\"DownloadEvent\" DROP COLUMN \"browserVersion\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"browserVersion\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "browserVersion"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"browserVersion\" on \"DownloadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.DownloadEvent.countryCode",
+    "label": "Drop column \"countryCode\" from \"DownloadEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "countryCode",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"countryCode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "countryCode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"countryCode\" on \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"countryCode\"",
+        "sql": "ALTER TABLE \"public\".\"DownloadEvent\" DROP COLUMN \"countryCode\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"countryCode\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "countryCode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"countryCode\" on \"DownloadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.DownloadEvent.deviceClass",
+    "label": "Drop column \"deviceClass\" from \"DownloadEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deviceClass",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deviceClass\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "deviceClass"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deviceClass\" on \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"deviceClass\"",
+        "sql": "ALTER TABLE \"public\".\"DownloadEvent\" DROP COLUMN \"deviceClass\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deviceClass\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "deviceClass"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deviceClass\" on \"DownloadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.DownloadEvent.os",
+    "label": "Drop column \"os\" from \"DownloadEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "os",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"os\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "os"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"os\" on \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"os\"",
+        "sql": "ALTER TABLE \"public\".\"DownloadEvent\" DROP COLUMN \"os\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"os\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "os"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"os\" on \"DownloadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.DownloadEvent.referrerHost",
+    "label": "Drop column \"referrerHost\" from \"DownloadEvent\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "referrerHost",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"referrerHost\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "referrerHost"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"referrerHost\" on \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"referrerHost\"",
+        "sql": "ALTER TABLE \"public\".\"DownloadEvent\" DROP COLUMN \"referrerHost\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"referrerHost\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DownloadEvent",
+          "referrerHost"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"referrerHost\" on \"DownloadEvent\""
+        }
+      }
+    ]
+  }
+]

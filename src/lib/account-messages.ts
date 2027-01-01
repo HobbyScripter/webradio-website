@@ -9,6 +9,8 @@
  */
 const MESSAGES: Record<string, string> = {
   UNAUTHORIZED: 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
+  SESSION_INVALIDATED: 'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+  ACCOUNT_STATE_CHANGED: 'Dein Konto wurde zwischenzeitlich geändert. Bitte lade die Seite neu und versuche es erneut.',
   NOT_FOUND: 'Das Konto wurde nicht gefunden.',
   VALIDATION_ERROR: 'Bitte prüfe deine Eingaben.',
   INVALID_JSON: 'Die Anfrage konnte nicht gelesen werden.',

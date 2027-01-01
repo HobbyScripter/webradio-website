@@ -3,6 +3,12 @@ import { connection } from 'next/server';
 import LegalDocument from '@/components/public/LegalDocument';
 import { getLegalDetails, isMailDeliveryConfigured, privacySections } from '@/lib/legal';
 import { getCachedLegalDocument } from '@/lib/cached-content';
+import {
+  legalDocumentLabels,
+  legalLanguageNotice,
+  legalPageDescription,
+  legalPageTitle,
+} from '@/lib/legal-page-labels';
 import { pageMetadata } from '@/lib/seo';
 import { createServerI18n, getLocaleFromParams } from '@/i18n/server';
 
@@ -19,8 +25,8 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: '/datenschutz',
-    title: t('footer.privacy'),
-    description: t('meta.siteDescription'),
+    title: legalPageTitle('DATENSCHUTZ', t),
+    description: legalPageDescription('DATENSCHUTZ', t),
     robots: complete ? undefined : { index: false, follow: false },
   });
 }
@@ -31,20 +37,40 @@ export default async function DatenschutzPage({ params }: { params: Promise<{ lo
   }
   const details = getLegalDetails();
   const locale = await getLocaleFromParams(params);
-  const published =
-    process.env['NEXT_PHASE'] === 'phase-production-build'
-      ? null
-      : await getCachedLegalDocument('DATENSCHUTZ', locale);
+  const { t } = createServerI18n(locale);
+
+  let published: Awaited<ReturnType<typeof getCachedLegalDocument>> = null;
+  let unavailable = false;
+  if (process.env['NEXT_PHASE'] !== 'phase-production-build') {
+    try {
+      published = await getCachedLegalDocument('DATENSCHUTZ', locale);
+    } catch {
+      // A database failure must never fall back to the built-in template.
+      unavailable = true;
+    }
+  }
+
+  const hasPublishedContent = Boolean(published?.content && published.content.trim().length > 0);
+  const languageNotice = unavailable
+    ? null
+    : hasPublishedContent
+      ? legalLanguageNotice(locale, published?.translated === true, t)
+      : details.complete
+        ? legalLanguageNotice(locale, false, t)
+        : null;
 
   return (
     <LegalDocument
-      title="Datenschutzerklärung"
-      description="Welche Daten diese Website verarbeitet, zu welchem Zweck und wie lange."
+      title={legalPageTitle('DATENSCHUTZ', t)}
+      description={legalPageDescription('DATENSCHUTZ', t)}
       details={details}
       sections={
         details.complete ? privacySections(details.operator, isMailDeliveryConfigured()) : []
       }
       content={published?.content ?? null}
+      unavailable={unavailable}
+      languageNotice={languageNotice}
+      labels={legalDocumentLabels(t)}
     />
   );
 }

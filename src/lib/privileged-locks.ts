@@ -29,3 +29,24 @@ export async function lockPrivilegedUsers(tx: Transaction): Promise<UserRow[]> {
     .forNoKeyUpdate()
     .all();
 }
+
+/**
+ * Lock the target row as the third step of the lock order. Privileged targets
+ * are already locked by `lockPrivilegedUsers`; non-privileged targets are
+ * locked here before any validation reads them, so a concurrent credential or
+ * profile change cannot invalidate the decision after it was made.
+ */
+export async function lockUserTarget(
+  tx: Transaction,
+  targetUserId: string,
+  privileged: UserRow[] = [],
+): Promise<UserRow | null> {
+  const alreadyLocked = privileged.find((user) => user.id === targetUserId);
+  if (alreadyLocked) {
+    return alreadyLocked;
+  }
+  const rows = await tx.orm.public.User.where({ id: targetUserId })
+    .forNoKeyUpdate()
+    .all();
+  return rows[0] ?? null;
+}

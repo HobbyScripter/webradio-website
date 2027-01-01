@@ -1180,12 +1180,6 @@ model DownloadEvent {
   fileName       String
   platform       String   @default("unknown")
   format         String   @default("unknown")
-  os             String   @default("unknown")
-  browser        String   @default("unknown")
-  browserVersion String   @default("unknown")
-  deviceClass    String   @default("unknown")
-  referrerHost   String   @default("")
-  countryCode    String   @default("XX")
   entrySource    String   @default("website")
   entryPoint     String   @default("unknown")
 

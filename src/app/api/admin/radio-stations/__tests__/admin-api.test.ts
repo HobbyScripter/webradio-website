@@ -50,6 +50,7 @@ import { PartnerService } from '@/lib/radio-stations/partner-service';
 import { DataSourceService } from '@/lib/radio-stations/datasource-service';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { assertPermission } from '@/lib/permission-service';
+import { DEFAULT_ROLE_PERMISSIONS } from '@/lib/permissions';
 
 const service = RadioStationService as unknown as {
   getAdminStations: jest.Mock;
@@ -369,5 +370,153 @@ describe('data source endpoint', () => {
       patchRequest('http://localhost/api/admin/data-sources', { id: 'missing', name: 'X' }),
     );
     expect(notFound.status).toBe(404);
+  });
+});
+
+describe('data source endpoint permission keys (B-06)', () => {
+  const sourceDto = {
+    id: 'src1',
+    name: 'Quelle',
+    websiteUrl: 'https://example.com',
+    country: 'DE',
+    sourceType: 'DIRECTORY',
+    termsOfUse: null,
+    contactEmail: null,
+    canImport: true,
+    lastImportAt: null,
+    lastImportStatus: null,
+    errorLog: null,
+  };
+
+  function enforceRolePermissions() {
+    assertPermissionMock.mockImplementation(
+      async (user: { role: string }, permission: string) => {
+        const role = user.role as keyof typeof DEFAULT_ROLE_PERMISSIONS;
+        const allowed: readonly string[] = DEFAULT_ROLE_PERMISSIONS[role] ?? [];
+        if (!allowed.includes(permission)) {
+          throw new Error('Forbidden');
+        }
+      },
+    );
+  }
+
+  beforeEach(() => {
+    enforceRolePermissions();
+    sources.getSources.mockResolvedValue([{ id: 'src1', name: 'Quelle' }]);
+    sources.createSource.mockResolvedValue(sourceDto);
+    sources.updateSource.mockResolvedValue(sourceDto);
+  });
+
+  it('checks the exact key analytics.view for GET for SYSTEM_ADMIN and ADMIN', async () => {
+    session.mockResolvedValue({ user: { id: 'sys-1', role: 'SYSTEM_ADMIN' } });
+    expect((await sourcesGET()).status).toBe(200);
+    expect(assertPermissionMock).toHaveBeenCalledWith(
+      { id: 'sys-1', role: 'SYSTEM_ADMIN' },
+      'analytics.view',
+    );
+
+    assertPermissionMock.mockClear();
+    session.mockResolvedValue({ user: { id: 'admin-1', role: 'ADMIN' } });
+    expect((await sourcesGET()).status).toBe(200);
+    expect(assertPermissionMock).toHaveBeenCalledWith({ id: 'admin-1', role: 'ADMIN' }, 'analytics.view');
+  });
+
+  it('denies GET to DEVELOPER and USER and asserts the analytics.view key', async () => {
+    for (const role of ['DEVELOPER', 'USER'] as const) {
+      const id = `actor-${role}`;
+      session.mockResolvedValue({ user: { id, role } });
+      const response = await sourcesGET();
+      expect(response.status).toBe(403);
+      expect(assertPermissionMock).toHaveBeenCalledWith({ id, role }, 'analytics.view');
+    }
+    expect(sources.getSources).not.toHaveBeenCalled();
+  });
+
+  it('allows POST and PATCH for SYSTEM_ADMIN only with the exact key system.settings.manage', async () => {
+    session.mockResolvedValue({ user: { id: 'sys-1', role: 'SYSTEM_ADMIN' } });
+
+    const create = await sourcesPOST(
+      postRequest('http://localhost/api/admin/data-sources', {
+        name: 'Quelle',
+        websiteUrl: 'https://example.com',
+        sourceType: 'DIRECTORY',
+      }),
+    );
+    expect(create.status).toBe(201);
+    expect(assertPermissionMock).toHaveBeenLastCalledWith(
+      { id: 'sys-1', role: 'SYSTEM_ADMIN' },
+      'system.settings.manage',
+    );
+
+    const update = await sourcesPATCH(
+      patchRequest('http://localhost/api/admin/data-sources', { id: 'src1', name: 'Neu' }),
+    );
+    expect(update.status).toBe(200);
+    expect(assertPermissionMock).toHaveBeenLastCalledWith(
+      { id: 'sys-1', role: 'SYSTEM_ADMIN' },
+      'system.settings.manage',
+    );
+  });
+
+  it('denies POST and PATCH to ADMIN, DEVELOPER and USER even with forged role fields', async () => {
+    for (const role of ['ADMIN', 'DEVELOPER', 'USER'] as const) {
+      const id = `actor-${role}`;
+      session.mockResolvedValue({ user: { id, role } });
+      const forged = {
+        id: 'src1',
+        name: 'Quelle',
+        websiteUrl: 'https://example.com',
+        sourceType: 'DIRECTORY',
+        role: 'SYSTEM_ADMIN',
+        actorId: 'sys-1',
+        permissions: ['system.settings.manage'],
+      };
+
+      const create = await sourcesPOST(
+        postRequest('http://localhost/api/admin/data-sources', forged),
+      );
+      expect(create.status).toBe(403);
+      expect(assertPermissionMock).toHaveBeenLastCalledWith(
+        { id, role },
+        'system.settings.manage',
+      );
+
+      const update = await sourcesPATCH(
+        patchRequest('http://localhost/api/admin/data-sources', forged),
+      );
+      expect(update.status).toBe(403);
+      expect(assertPermissionMock).toHaveBeenLastCalledWith(
+        { id, role },
+        'system.settings.manage',
+      );
+    }
+    expect(sources.createSource).not.toHaveBeenCalled();
+    expect(sources.updateSource).not.toHaveBeenCalled();
+  });
+
+  it('rejects cross-origin and missing-session requests before any permission check or service call', async () => {
+    session.mockResolvedValue({ user: { id: 'sys-1', role: 'SYSTEM_ADMIN' } });
+    const crossOrigin = new NextRequest('http://localhost/api/admin/data-sources', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'https://evil.example',
+        host: 'localhost',
+      },
+      body: JSON.stringify({ name: 'Quelle' }),
+    });
+    expect((await sourcesPOST(crossOrigin)).status).toBe(403);
+    expect(assertPermissionMock).not.toHaveBeenCalled();
+
+    session.mockResolvedValue(null);
+    expect(
+      (await sourcesPOST(postRequest('http://localhost/api/admin/data-sources', { name: 'Quelle' }))).status,
+    ).toBe(401);
+    expect(
+      (await sourcesPATCH(patchRequest('http://localhost/api/admin/data-sources', { id: 'src1' }))).status,
+    ).toBe(401);
+    expect(assertPermissionMock).not.toHaveBeenCalled();
+    expect(sources.createSource).not.toHaveBeenCalled();
+    expect(sources.updateSource).not.toHaveBeenCalled();
   });
 });

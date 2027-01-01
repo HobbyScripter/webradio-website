@@ -23,6 +23,7 @@ import {
   UnauthorizedError,
   lockPrivilegedUsers,
 } from './auth-service';
+import { lockUserTarget } from './privileged-locks';
 import { isAccountAccessible } from './roles';
 import { notifySafely } from './notifications/service';
 import { revokeAllDesktopInTransaction } from './desktop/revocation';
@@ -144,9 +145,7 @@ async function suspendAccountInternal(input: SuspensionInput): Promise<{
       );
     }
 
-    const target =
-      privileged.find((user) => user.id === input.targetUserId) ??
-      (await tx.orm.public.User.first({ id: input.targetUserId }));
+    const target = await lockUserTarget(tx, input.targetUserId, privileged);
 
     if (!target) {
       throw new NotFoundError('User not found.');
@@ -277,9 +276,7 @@ async function liftSuspensionInternal(input: {
   const result = await db.transaction(async (tx) => {
     const { actor, privileged } = await resolveActingAdmin(tx, input.actorId, 'users.suspend');
 
-    const target =
-      privileged.find((user) => user.id === input.targetUserId) ??
-      (await tx.orm.public.User.first({ id: input.targetUserId }));
+    const target = await lockUserTarget(tx, input.targetUserId, privileged);
     if (!target) {
       throw new NotFoundError('User not found.');
     }

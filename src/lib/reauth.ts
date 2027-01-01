@@ -226,6 +226,22 @@ function isCurrentSession(session: {
   );
 }
 
+/**
+ * Persist a freshly computed reauth proof in the HttpOnly cookie. Used by
+ * `issueReauthCookie` and by routes that compute the proof inside their own
+ * credential-state-locked transaction.
+ */
+export async function writeReauthCookieToken(token: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(REAUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: await secureCookie(),
+    path: '/',
+    maxAge: REAUTH_TTL_SECONDS,
+  });
+}
+
 export async function issueReauthCookie(input: {
   sessionId: string;
   userId: string;
@@ -237,14 +253,7 @@ export async function issueReauthCookie(input: {
   }
   const sessionBinding = computeReauthSessionBinding(session.token);
   const { token, payload } = createReauthToken({ ...input, sessionBinding });
-  const cookieStore = await cookies();
-  cookieStore.set(REAUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: await secureCookie(),
-    path: '/',
-    maxAge: REAUTH_TTL_SECONDS,
-  });
+  await writeReauthCookieToken(token);
   return { expiresAt: new Date(payload.exp * 1000).toISOString() };
 }
 
@@ -320,15 +329,25 @@ function verifyProofAgainstSession(
  */
 export function verifyReauthProofAgainstSession(
   proof: ReauthProof | null | undefined,
-  session: { userId: string; token: string; expiresAt: Temporal.Instant } | null,
+  session: { id: string; userId: string; token: string; expiresAt: Temporal.Instant } | null,
   expected: { userId: string },
   options: { requiredAuthLevel?: ReauthAuthLevel } = {},
 ): ReauthVerification {
-  const sessionId = proof?.sessionId ?? '';
-  if (!sessionId) {
+  const proofSessionId = proof?.sessionId ?? '';
+  if (!proofSessionId) {
     return { valid: false, reason: 'missing' };
   }
-  return verifyProofAgainstSession(proof?.token, session, { sessionId, userId: expected.userId }, options);
+  // The proof must name the locked session row itself, not an arbitrary id
+  // supplied alongside it.
+  if (!session || proofSessionId !== session.id) {
+    return { valid: false, reason: 'session_mismatch' };
+  }
+  return verifyProofAgainstSession(
+    proof?.token,
+    session,
+    { sessionId: session.id, userId: expected.userId },
+    options,
+  );
 }
 
 /** Verify a raw reauth proof against the current database session. */

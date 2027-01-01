@@ -38,6 +38,7 @@ export async function DELETE(request: Request) {
     const meta = desktopRequestMeta(request);
     const result = await revokeAllDesktopDevices({
       userId: user.id,
+      webSession: { userId: user.id, sessionId: user.sessionId },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });

@@ -14,6 +14,7 @@ export type DesktopRevocationReason =
   | 'client_revoked'
   | 'password_changed'
   | 'password_reset'
+  | 'email_changed'
   | 'account_suspended'
   | 'all_web_sessions_revoked'
   | 'refresh_token_reuse'

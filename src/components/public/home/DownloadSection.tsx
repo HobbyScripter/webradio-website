@@ -9,6 +9,7 @@ import { formatDate, formatFileSize } from '@/lib/format';
 import { assessDownloadPackage } from '@/lib/release-asset-quality';
 import { linuxDownloadCopy } from '@/lib/download-display';
 import { PRODUCT_RELEASES_URL } from '@/lib/site';
+import { trackedDownloadHref } from '@/lib/download-links';
 import type { Locale } from '@/i18n/config';
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -92,7 +93,7 @@ function AssetRow({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {ok ? (
           <a
-            href={asset.id ? `/api/downloads/${asset.id}` : asset.downloadUrl}
+            href={asset.id ? trackedDownloadHref(asset.id, 'home') : asset.downloadUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t('home.downloads.downloadAria', {

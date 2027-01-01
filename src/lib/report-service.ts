@@ -50,7 +50,8 @@ export type ReportStatus =
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-const REPORT_LOCK_NAMESPACE = 864201503;
+/** Distinct advisory-lock namespace for abuse reports (legal documents use 864201504). */
+export const REPORT_LOCK_NAMESPACE = 864201503;
 
 function lockKey(tx: Transaction, subject: string) {
   return tx.execute(

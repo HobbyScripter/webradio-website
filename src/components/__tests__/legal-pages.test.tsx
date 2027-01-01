@@ -12,10 +12,11 @@ import NutzungsbedingungenPage, {
 } from '@/app/[locale]/(public)/nutzungsbedingungen/page';
 import { OPERATOR_FIELDS } from '@/lib/legal';
 
-// The cache wrapper needs the Next cache runtime; without a database the public
-// pages render the built-in text, which is what these tests assert.
+// The cache wrapper needs the Next cache runtime; the tests drive it directly
+// (missing document, database failure, translated / untranslated content).
+const mockGetCachedLegalDocument = jest.fn();
 jest.mock('@/lib/cached-content', () => ({
-  getCachedLegalDocument: jest.fn(async () => null),
+  getCachedLegalDocument: (...args: unknown[]) => mockGetCachedLegalDocument(...args),
 }));
 
 // `generateMetadata` is locale-aware now; the tests render the German pages.
@@ -38,6 +39,8 @@ beforeEach(() => {
   for (const variable of LEGAL_VARIABLES) {
     delete process.env[variable];
   }
+  mockGetCachedLegalDocument.mockReset();
+  mockGetCachedLegalDocument.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -99,7 +102,7 @@ describe('legal pages without any LEGAL_ configuration', () => {
     // authentication at all.
     const impressum = await ImpressumPage(PAGE_PROPS);
     const { unmount } = render(impressum);
-    expect(screen.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Datenschutzerklärung' })).toHaveAttribute(
       'href',
       '/de/datenschutz',
     );
@@ -173,6 +176,131 @@ describe('legal pages with complete operator details', () => {
     expect((await datenschutzMetadata(DE_PARAMS)).robots).toBeUndefined();
     expect((await termsMetadata(DE_PARAMS)).robots).toBeUndefined();
   });
+});
+
+describe('missing published document versus database failure', () => {
+  it('uses the built-in template when no published document exists', async () => {
+    setCompleteEnv();
+    mockGetCachedLegalDocument.mockResolvedValue(null);
+
+    render(await ImpressumPage(PAGE_PROPS));
+
+    expect(screen.getByRole('heading', { name: 'Anbieter' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows an error state on all three pages on a database failure instead of the template', async () => {
+    setCompleteEnv();
+    mockGetCachedLegalDocument.mockRejectedValue(new Error('database unavailable'));
+
+    for (const [Page, fallbackHeading] of [
+      [ImpressumPage, 'Anbieter'],
+      [DatenschutzPage, 'Kurzfassung'],
+      [NutzungsbedingungenPage, '1. Geltungsbereich'],
+    ] as const) {
+      const { container, unmount } = render(await Page(PAGE_PROPS));
+
+      const alert = screen.getByRole('alert');
+      expect(alert).toHaveTextContent('Rechtstext derzeit nicht verfügbar');
+      expect(alert).toHaveTextContent('Es wird bewusst keine veraltete Fassung angezeigt.');
+      expect(screen.queryByRole('heading', { name: fallbackHeading })).not.toBeInTheDocument();
+      expect(container.textContent).not.toContain('database unavailable');
+      expect(screen.queryByTestId('legal-language-notice')).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it('still renders the legal navigation and footer links during an outage', async () => {
+    setCompleteEnv();
+    mockGetCachedLegalDocument.mockRejectedValue(new Error('connection refused'));
+
+    render(await DatenschutzPage(PAGE_PROPS));
+
+    expect(screen.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', '/de/impressum');
+    expect(screen.getByRole('link', { name: 'Nutzungsbedingungen' })).toHaveAttribute(
+      'href',
+      '/de/nutzungsbedingungen',
+    );
+  });
+});
+
+describe('legal pages in non-German locales', () => {
+  const EN = { params: Promise.resolve({ locale: 'en' as const }) };
+
+  beforeEach(() => {
+    setCompleteEnv();
+  });
+
+  it('labels the German original as original and not as a translation', async () => {
+    mockGetCachedLegalDocument.mockResolvedValue({
+      title: 'Datenschutzerklärung',
+      content: '## Datenschutz\n\nDeutscher Originaltext.',
+      translated: false,
+    });
+
+    render(await DatenschutzPage(EN));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
+    const notice = screen.getByTestId('legal-language-notice');
+    expect(notice).toHaveTextContent('This page shows the German original text.');
+    expect(notice.textContent).not.toContain('This is a translation of the German original.');
+    expect(screen.getByText('Deutscher Originaltext.')).toBeInTheDocument();
+  });
+
+  it('uses legal.translationNotice when an approved translation is shown', async () => {
+    mockGetCachedLegalDocument.mockResolvedValue({
+      title: 'Privacy policy',
+      content: '## Privacy\n\nThis is translated content.',
+      translated: true,
+    });
+
+    render(await DatenschutzPage(EN));
+
+    expect(screen.getByTestId('legal-language-notice')).toHaveTextContent(
+      'This is a translation of the German original.',
+    );
+    expect(screen.getByText('This is translated content.')).toBeInTheDocument();
+  });
+
+  it('labels the German fallback template as German original on non-German locales', async () => {
+    mockGetCachedLegalDocument.mockResolvedValue(null);
+
+    render(await ImpressumPage(EN));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Legal notice' })).toBeInTheDocument();
+    expect(screen.getByTestId('legal-language-notice')).toHaveTextContent(
+      'This page shows the German original text.',
+    );
+    expect(screen.getByRole('heading', { name: 'Anbieter' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['de', 'Datenschutzerklärung', 'Welche Daten diese Website verarbeitet, zu welchem Zweck und wie lange.', null],
+    ['en', 'Privacy policy', 'Which data this website processes, for what purpose and for how long.', 'This page shows the German original text. Only the German version is legally binding.'],
+    ['nl', 'Privacyverklaring', 'Welke gegevens deze website verwerkt, met welk doel en hoe lang.', 'Deze pagina toont de Duitse originele tekst. Alleen de Duitse versie is juridisch bindend.'],
+    ['fr', 'Politique de confidentialité', 'Quelles données ce site traite, dans quel but et pendant combien de temps.', 'Cette page affiche le texte original allemand. Seule la version allemande fait foi juridiquement.'],
+    ['es', 'Política de privacidad', 'Qué datos trata este sitio web, con qué finalidad y durante cuánto tiempo.', 'Esta página muestra el texto original alemán. Solo la versión alemana tiene validez jurídica.'],
+    ['it', 'Informativa sulla privacy', 'Quali dati tratta questo sito, per quale scopo e per quanto tempo.', 'Questa pagina mostra il testo originale tedesco. Solo la versione tedesca è giuridicamente vincolante.'],
+    ['pl', 'Polityka prywatności', 'Jakie dane przetwarza ta strona, w jakim celu i jak długo.', 'Ta strona zawiera niemiecki tekst oryginalny. Prawnie wiążąca jest wyłącznie wersja niemiecka.'],
+  ] as const)(
+    'uses localized title, description and notice for %s',
+    async (locale, title, description, notice) => {
+      const props = { params: Promise.resolve({ locale }) };
+      const metadata = await datenschutzMetadata(props);
+      expect(metadata.title).toBe(title);
+      expect(metadata.description).toBe(description);
+
+      mockGetCachedLegalDocument.mockResolvedValue(null);
+      const { unmount } = render(await DatenschutzPage(props));
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      if (notice) {
+        expect(screen.getByTestId('legal-language-notice')).toHaveTextContent(notice);
+      } else {
+        expect(screen.queryByTestId('legal-language-notice')).not.toBeInTheDocument();
+      }
+      unmount();
+    },
+  );
 });
 
 describe('permanent legal links', () => {

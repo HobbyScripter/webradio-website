@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import type * as DbModule from '@/lib/db';
 import { enforceIpRateLimit } from '@/lib/rate-limit-http';
 import { trackWebsiteDownload } from '@/lib/download-analytics-service';
-import { countryCodeFromHeaders, recordDownloadRequest } from '@/lib/analytics/website';
+import {
+  countryCodeFromHeaders,
+  recordDownloadRequest,
+  shouldSkipTracking,
+} from '@/lib/analytics/website';
 import { channelFor } from '@/lib/analytics/channel';
 import { recordDownloadEvent } from '@/lib/download-tracking';
 import { getReleases } from '@/lib/github';
@@ -128,38 +132,40 @@ export async function GET(
     );
   }
 
-  // 4. Track the request. Tracking is best effort: a failure never blocks the
-  //    redirect. No client IP is stored; the country comes from hoster headers.
-  const countryCode = countryCodeFromHeaders(request.headers);
-  const entryPoint = request.nextUrl.searchParams.get('src');
-  await Promise.allSettled([
-    recordDownloadEvent({
-      assetRecordId: target.assetRecordId,
-      githubAssetId: target.githubAssetId,
-      releaseTag: target.releaseTag,
-      releaseChannel: target.releaseChannel,
-      fileName: target.fileName,
-      platform: target.platform,
-      format: target.format,
-      headers: request.headers,
-      entryPoint,
-      countryCode,
-    }),
-    target.assetRecordId
-      ? trackWebsiteDownload(target.assetRecordId, countryCode)
-      : Promise.resolve(),
-    target.assetRecordId
-      ? recordDownloadRequest({
-          assetId: target.assetRecordId,
-          releaseTag: target.releaseTag,
-          channel: target.releaseChannel,
-          platform: target.platform,
-          fileName: target.fileName,
-          referrer: request.headers.get('referer'),
-          headers: request.headers,
-        })
-      : Promise.resolve(),
-  ]);
+  // 4. Track the request unless the visitor opted out or the request is a bot
+  //    or prefetch. The redirect below always happens. Tracking is best effort:
+  //    a failure never blocks the redirect. No client IP is stored in the
+  //    event; the daily aggregates only use hoster headers and referrer hosts.
+  if (!shouldSkipTracking(request.headers)) {
+    const countryCode = countryCodeFromHeaders(request.headers);
+    const entryPoint = request.nextUrl.searchParams.get('src');
+    await Promise.allSettled([
+      recordDownloadEvent({
+        assetRecordId: target.assetRecordId,
+        githubAssetId: target.githubAssetId,
+        releaseTag: target.releaseTag,
+        releaseChannel: target.releaseChannel,
+        fileName: target.fileName,
+        platform: target.platform,
+        format: target.format,
+        entryPoint,
+      }),
+      target.assetRecordId
+        ? trackWebsiteDownload(target.assetRecordId, countryCode)
+        : Promise.resolve(),
+      target.assetRecordId
+        ? recordDownloadRequest({
+            assetId: target.assetRecordId,
+            releaseTag: target.releaseTag,
+            channel: target.releaseChannel,
+            platform: target.platform,
+            fileName: target.fileName,
+            referrer: request.headers.get('referer'),
+            headers: request.headers,
+          })
+        : Promise.resolve(),
+    ]);
+  }
 
   // 5. Secure redirect (HTTP 307 Temporary Redirect) to GitHub
   return NextResponse.redirect(target.downloadUrl, {

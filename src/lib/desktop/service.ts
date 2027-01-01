@@ -12,6 +12,11 @@ import { db } from '@/lib/db';
 import { AuthError, logServerError } from '@/lib/auth-service';
 import { isAccountAccessible } from '@/lib/roles';
 import {
+  loadAccountSecuritySnapshot,
+  lockAndRevalidateAccountState,
+} from '@/lib/account-security';
+import { verifyReauthProofAgainstSession, type ReauthProof } from '@/lib/reauth';
+import {
   ACCESS_TOKEN_TTL_SECONDS,
   AUTH_CODE_TTL_SECONDS,
   AUTH_REQUEST_TTL_MINUTES,
@@ -218,8 +223,8 @@ export async function decideDesktopAuthRequest(input: {
   decision: 'approve' | 'deny';
   userId: string;
   webSessionId: string;
-  hasFreshReauth: boolean;
-  authLevel?: 'password' | 'mfa';
+  /** Raw reauthentication proof; verified inside the transaction for approve. */
+  reauth?: ReauthProof | null;
   ipAddress?: string | null;
   userAgent?: string | null;
 }): Promise<{ redirectUrl: string }> {
@@ -228,7 +233,43 @@ export async function decideDesktopAuthRequest(input: {
 
   const outcome = await db.transaction<DecisionOutcome>(async (tx) => {
     // Lock the account first (consistent lock order with revocation and code exchange).
-    await tx.orm.public.User.where({ id: input.userId }).forNoKeyUpdate().first();
+    const lockedUsers = await tx.orm.public.User.where({ id: input.userId })
+      .forNoKeyUpdate()
+      .all();
+    const lockedUser = lockedUsers[0] ?? null;
+    if (!lockedUser || !isAccountAccessible(lockedUser.status, lockedUser.suspendedUntil)) {
+      rejectionReason = 'account_unavailable';
+      return {
+        ok: false,
+        status: 401,
+        code: 'UNAUTHORIZED',
+        message: 'Anmeldung erforderlich.',
+        reason: 'account_unavailable',
+      };
+    }
+
+    // Lock the approving browser session second (user -> session -> request)
+    // and verify it still exists for this user. A stale approval request cannot
+    // act after the session was revoked or the password/e-mail changed.
+    const webSession = await tx.orm.public.Session.where({ id: input.webSessionId })
+      .forUpdate()
+      .first();
+    const now = Temporal.Now.instant();
+    if (
+      !webSession ||
+      webSession.userId !== input.userId ||
+      Temporal.Instant.compare(webSession.expiresAt, now) <= 0
+    ) {
+      rejectionReason = 'session_invalidated';
+      return {
+        ok: false,
+        status: 401,
+        code: 'SESSION_INVALIDATED',
+        message: 'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+        reason: 'session_invalidated',
+      };
+    }
+
     const row = await tx.orm.public.DesktopAuthRequest.where({ id: input.requestId })
       .forUpdate()
       .first();
@@ -256,7 +297,6 @@ export async function decideDesktopAuthRequest(input: {
       };
     }
 
-    const now = Temporal.Now.instant();
     if (row.status !== 'PENDING') {
       rejectionReason = `invalid_status_${row.status.toLowerCase()}`;
       return {
@@ -303,10 +343,15 @@ export async function decideDesktopAuthRequest(input: {
       };
     }
 
+    // Verify the raw reauth proof against the locked session row inside this
+    // transaction instead of trusting a caller-supplied boolean.
+    const reauth = verifyReauthProofAgainstSession(input.reauth, webSession, {
+      userId: input.userId,
+    });
     const stepUp = await evaluateDesktopStepUp({
       userId: input.userId,
-      hasFreshReauth: input.hasFreshReauth,
-      authLevel: input.authLevel,
+      hasFreshReauth: reauth.valid,
+      authLevel: reauth.valid ? reauth.payload.lvl : undefined,
     });
     if (!stepUp.ok) {
       rejectionReason = stepUp.code;
@@ -952,19 +997,36 @@ export async function listDesktopDevices(userId: string): Promise<DesktopDeviceV
 export async function revokeDesktopDevice(input: {
   userId: string;
   deviceId: string;
+  webSession: { userId: string; sessionId: string };
   ipAddress?: string | null;
   userAgent?: string | null;
 }): Promise<{ success: true; alreadyRevoked: boolean; sessionsRevoked: number }> {
-  const device = await db.orm.public.DesktopDevice.first({ id: input.deviceId });
-  if (!device || device.userId !== input.userId) {
-    throw new AuthError('Gerät nicht gefunden.', 404, 'not_found');
+  if (input.webSession.userId !== input.userId) {
+    throw new AuthError('Anmeldung erforderlich.', 401, 'UNAUTHORIZED');
   }
-  if (device.revokedAt !== null) {
-    return { success: true, alreadyRevoked: true, sessionsRevoked: 0 };
+  const context = await loadAccountSecuritySnapshot(input.userId, input.webSession.sessionId);
+  if (!context) {
+    throw new AuthError(
+      'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+      401,
+      'SESSION_INVALIDATED',
+    );
   }
 
   const now = Temporal.Now.instant();
   const result = await db.transaction(async (tx) => {
+    // Revocation is a security-relevant account mutation: lock and revalidate
+    // the session/credential state before touching any desktop row.
+    await lockAndRevalidateAccountState(tx, context.snapshot);
+
+    const device = await tx.orm.public.DesktopDevice.where({ id: input.deviceId }).first();
+    if (!device || device.userId !== input.userId) {
+      throw new AuthError('Gerät nicht gefunden.', 404, 'not_found');
+    }
+    if (device.revokedAt !== null) {
+      return { alreadyRevoked: true, sessionsRevoked: 0 };
+    }
+
     const activeSessions = await tx.orm.public.DesktopSession.where({
       deviceId: device.id,
       userId: input.userId,
@@ -995,19 +1057,33 @@ export async function revokeDesktopDevice(input: {
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,
     });
-    return activeSessions.length;
+    return { alreadyRevoked: false, sessionsRevoked: activeSessions.length };
   });
 
-  return { success: true, alreadyRevoked: false, sessionsRevoked: result };
+  return { success: true, ...result };
 }
 
 export async function revokeAllDesktopDevices(input: {
   userId: string;
+  webSession: { userId: string; sessionId: string };
   ipAddress?: string | null;
   userAgent?: string | null;
 }): Promise<{ success: true; sessionsRevoked: number; devicesRevoked: number }> {
+  if (input.webSession.userId !== input.userId) {
+    throw new AuthError('Anmeldung erforderlich.', 401, 'UNAUTHORIZED');
+  }
+  const context = await loadAccountSecuritySnapshot(input.userId, input.webSession.sessionId);
+  if (!context) {
+    throw new AuthError(
+      'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+      401,
+      'SESSION_INVALIDATED',
+    );
+  }
+
   const now = Temporal.Now.instant();
   const result = await db.transaction(async (tx) => {
+    await lockAndRevalidateAccountState(tx, context.snapshot);
     const revoked = await revokeAllDesktopInTransaction(
       tx,
       input.userId,

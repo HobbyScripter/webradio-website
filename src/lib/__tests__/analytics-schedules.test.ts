@@ -76,7 +76,12 @@ beforeEach(() => {
     startedAt: '2026-11-14T04:45:00Z',
     completedAt: '2026-11-14T04:45:01Z',
     durationMs: 1000,
-    retention: { pageViewsDeleted: 4, downloadRequestsDeleted: 2 },
+    retention: {
+      pageViewsDeleted: 4,
+      downloadRequestsDeleted: 2,
+      websiteDownloadStatsDeleted: 0,
+      downloadEventsDeleted: 0,
+    },
     errorCode: null,
   });
 });
@@ -125,7 +130,12 @@ describe('ANALYTICS_SCHEDULES', () => {
       errorCode: null,
       sources: ['RETENTION'],
       jobs: [],
-      retention: { pageViewsDeleted: 4, downloadRequestsDeleted: 2 },
+      retention: {
+      pageViewsDeleted: 4,
+      downloadRequestsDeleted: 2,
+      websiteDownloadStatsDeleted: 0,
+      downloadEventsDeleted: 0,
+    },
     });
   });
 

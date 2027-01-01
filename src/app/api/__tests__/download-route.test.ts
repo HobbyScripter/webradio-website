@@ -60,6 +60,7 @@ jest.mock('@/lib/download-analytics-service', () => ({
 }));
 
 jest.mock('@/lib/analytics/website', () => ({
+  ...jest.requireActual('@/lib/analytics/website'),
   countryCodeFromHeaders: () => 'DE',
   recordDownloadRequest: (...args: unknown[]) => recordDownloadRequest(...args),
 }));
@@ -130,9 +131,60 @@ describe('GET /api/downloads/[assetId]', () => {
       releaseTag: 'v1.4.0',
       fileName: 'WebRadio-1.4.0-win-x64.exe',
       entryPoint: 'releases',
-      countryCode: 'DE',
     });
+    expect(recordDownloadEvent.mock.calls[0]?.[0]).not.toHaveProperty('headers');
+    expect(recordDownloadEvent.mock.calls[0]?.[0]).not.toHaveProperty('countryCode');
     expect(trackWebsiteDownload).toHaveBeenCalledWith(assetRow.id, 'DE');
+    expect(recordDownloadRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the redirect but writes no event for DNT or GPC', async () => {
+    const optOutHeaders: Record<string, string>[] = [{ dnt: '1' }, { 'sec-gpc': '1' }];
+    for (const headers of optOutHeaders) {
+      const response = await call('123456', '?src=home', headers);
+      expect(response.status).toBe(307);
+      expect(response.headers.get('location')).toBe(githubUrl);
+    }
+    expect(recordDownloadEvent).not.toHaveBeenCalled();
+    expect(trackWebsiteDownload).not.toHaveBeenCalled();
+    expect(recordDownloadRequest).not.toHaveBeenCalled();
+  });
+
+  it('keeps the redirect but writes no event for bots', async () => {
+    const response = await call('123456', '', {
+      'user-agent':
+        'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    });
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(githubUrl);
+    expect(recordDownloadEvent).not.toHaveBeenCalled();
+    expect(trackWebsiteDownload).not.toHaveBeenCalled();
+    expect(recordDownloadRequest).not.toHaveBeenCalled();
+  });
+
+  it('keeps the redirect but writes no event for prefetch requests', async () => {
+    const prefetchHeaders: Record<string, string>[] = [
+      { 'sec-purpose': 'prefetch' },
+      { purpose: 'prefetch' },
+      { 'x-moz': 'prefetch' },
+      { 'x-purpose': 'preview' },
+    ];
+    for (const headers of prefetchHeaders) {
+      const response = await call('123456', '', headers);
+      expect(response.status).toBe(307);
+      expect(response.headers.get('location')).toBe(githubUrl);
+    }
+    expect(recordDownloadEvent).not.toHaveBeenCalled();
+    expect(trackWebsiteDownload).not.toHaveBeenCalled();
+    expect(recordDownloadRequest).not.toHaveBeenCalled();
+  });
+
+  it('forwards the home entry point to the event and the aggregate', async () => {
+    const response = await call('123456', '?src=home');
+
+    expect(response.status).toBe(307);
+    expect(recordDownloadEvent.mock.calls[0]?.[0]).toMatchObject({ entryPoint: 'home' });
     expect(recordDownloadRequest).toHaveBeenCalledTimes(1);
   });
 

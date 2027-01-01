@@ -134,6 +134,7 @@ beforeEach(() => {
   retentionMock.mockResolvedValue({
     pageViewsDeleted: 2,
     downloadRequestsDeleted: 1,
+    websiteDownloadStatsDeleted: 0,
     downloadEventsDeleted: 0,
   });
 });
@@ -148,6 +149,7 @@ describe('runAnalyticsSync', () => {
     expect(summary.retention).toEqual({
       pageViewsDeleted: 2,
       downloadRequestsDeleted: 1,
+      websiteDownloadStatsDeleted: 0,
       downloadEventsDeleted: 0,
     });
 
@@ -288,6 +290,7 @@ describe('runAnalyticsSync', () => {
     expect(summary.retention).toEqual({
       pageViewsDeleted: 2,
       downloadRequestsDeleted: 1,
+      websiteDownloadStatsDeleted: 0,
       downloadEventsDeleted: 0,
     });
   });

@@ -32,7 +32,7 @@ Bewertung.
 | Registrierung | E-Mail, Anzeigename (optional), bcrypt-Passwort-Hash, Rolle, Zeitstempel | PostgreSQL |
 | Anmeldung | E-Mail, Passwortprüfung, Session-ID, optional IP/User-Agent im Audit-Log | PostgreSQL |
 | Session | verschlüsseltes NextAuth-JWT im HttpOnly-Cookie + Session-Zeile in PostgreSQL | Browser + PostgreSQL |
-| Reauthentifizierung | HMAC-signierter Nachweis im Cookie `webradio-reauth` (10 Minuten, HttpOnly, SameSite=Lax, Secure unter HTTPS), gebunden an Web-Session und Benutzer-ID; Löschung bei Passwortänderung, Sitzungswiderruf und Abmeldung | Browser-Cookie |
+| Reauthentifizierung | HMAC-signierter Nachweis im Cookie `webradio-reauth` (10 Minuten, HttpOnly, SameSite=Lax, Secure unter HTTPS), gebunden an Web-Session und Benutzer-ID; Löschung und Hash-Rotation bei Passwortänderung, E-Mail-Änderung, Sitzungswiderruf und Abmeldung | Browser-Cookie |
 | Desktop-Kontoverknüpfung | Gerätename, Plattform, App-Version, Geräte-/Session-IDs, Zeitstempel, Scope `account:read`, Autorisierungscodes/Tokens nur als SHA-256-Hash, Sitzungsstatus, Audit-Ereignisse; lokale Tokens nur per Electron `safeStorage` (sonst Sitzungsspeicher) | PostgreSQL + lokaler Desktop-Schlüsselspeicher |
 | Audit-Log | Aktion, optionale User-ID, optional IP/User-Agent, Details ohne Tokens, Codes, Verifier, States oder Passwörter; inkl. Desktop-Link-, Widerrufs- und Reuse-Ereignissen | PostgreSQL |
 | Rate-Limiting | SHA-256-Digest aus Scope + normalisiertem Identifier + Zeitfenster, Zähler | PostgreSQL |
@@ -42,7 +42,7 @@ Bewertung.
 | Entwickleranträge | User-ID, Begründung, optionale Portfolio-URL, Status, entscheidender Admin, Zeitpunkt | PostgreSQL |
 | Meldungen | meldende Person, Zieltyp/-ID, Grund, optionaler Freitext, Status, entscheidender Admin | PostgreSQL |
 | Kontosperren | Status, Zeitpunkt, Ablauf, Begründung, handelnder Admin | PostgreSQL |
-| Anonyme Reichweiten- und Werbeplatzmessung | Tag, Pfad/Platzierung, Referrer-Host, Land, Geräte-/OS-Klasse bzw. Kampagne/Platzierung und Zähler; keine IP-Adressen, Cookies oder Profile | PostgreSQL |
+| Anonyme Reichweiten- und Werbeplatzmessung | Tag, Pfad/Platzierung, Referrer-Host, Land, Geräte-/OS-Klasse bzw. Kampagne/Platzierung und Zähler; bei Download-Anfragen zusätzlich aggregierte Download-Dimensionen und je Aufruf `DownloadEvent` mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt (kein Browser/OS/Geräteklasse/Referrer/Land im Ereignis); keine IP-Adressen, Cookies oder Profile | PostgreSQL |
 | Server-Logs | Fehlername/-code, keine Passwörter, Tokens oder vollständigen Verbindungs-Strings | Hosting-Logs |
 
 Keine Analyse-, Marketing- oder Tracking-Cookies sind implementiert. Es gibt
@@ -178,7 +178,7 @@ Pflichtangaben; erreichbar und verlinkt bleiben sie in jedem Fall.
 
 - [ ] Verzeichnis aller Verarbeitungen mit Zweck, Rechtsgrundlage,
       Empfängern, Drittlandtransfer und Löschfrist
-- [ ] Reauth-Cookie `webradio-reauth`: Zweck, 10-Minuten-Dauer, HttpOnly/SameSite/Secure, Session-/Benutzerbindung, Löschung bei Passwortänderung/Sitzungswiderruf/Abmeldung
+- [ ] Reauth-Cookie `webradio-reauth`: Zweck, 10-Minuten-Dauer, HttpOnly/SameSite/Secure, Session-/Benutzerbindung, Löschung und Hash-Rotation bei Passwortänderung/E-Mail-Änderung/Sitzungswiderruf/Abmeldung
 - [ ] Desktop-Verknüpfung: Datenkategorien, Hash-Speicherung, Aufbewahrung, Löschung mit Konto, Widerruf unter `/account/security`, lokale `safeStorage`-Speicherung bzw. Sitzungsspeicher-Fallback ohne Klartextdatei
 - [ ] Benachrichtigungen: In-App-Speicherung, 90-Tage-Aufbewahrung, Pflicht-/Opt-in-Regeln, nicht verfügbare externe Kanäle, pausierter E-Mail-Versand
 - [ ] Werbung & Sponsoring: Bewerbungsdaten, manuelle Freigabe, aggregierte Impressionen/Klicks ohne Profile/Cookies, offene Löschfrist und Auslieferungsstand
@@ -192,8 +192,7 @@ Pflichtangaben; erreichbar und verlinkt bleiben sie in jedem Fall.
 - [ ] Audit-Log: Zweck (Sicherheit/Nachvollziehbarkeit), Felder, Löschfrist
 - [ ] Rate-Limit-Daten: nur Hashes, Löschfrist und Zweck beschreiben
 - [ ] E-Mail-Versand: Empfänger, Anbieter, Aufbewahrung, Reset-/Token-Links
-- [ ] Analytics: **derzeit keine** implementiert; falls später, vorher
-      Datenschutz und Einwilligung klären
+- [ ] Anonyme Reichweitenmessung ist implementiert (Pageview-Beacon und Download-Anfragen, keine Cookies/IDs; `DNT`/`GPC`, Bots und Prefetch/Prerender/Preview werden nicht gezählt; Download-Weiterleitung bleibt aktiv). Rechtsgrundlage (Art. 6 Abs. 1 lit. f DSGVO, technische Einordnung), Einwilligungsfreiheit und Löschfristen (90 Tage für granulare Aggregate und `DownloadEvent`) sind vor Launch rechtlich zu prüfen und in der veröffentlichten `LegalDocument`-Fassung abzugleichen.
 - [ ] Betroffenenrechte und Beschwerdestelle benennen
 - [ ] Lösch-/Sperrverfahren für Konten, Sessions, Audit- und Rate-Limit-Daten
 - [ ] Keine echten personenbezogenen Daten in Logs, Tickets oder Screenshots

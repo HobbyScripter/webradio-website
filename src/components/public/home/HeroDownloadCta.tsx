@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CheckIcon, ChevronDownIcon, DownloadIcon, LinkIcon } from '@/components/ui/icons';
 import { formatFileSize } from '@/lib/format';
+import { trackedDownloadHref } from '@/lib/download-links';
 import type { Locale } from '@/i18n/config';
 
 export type HeroAsset = {
@@ -175,7 +176,7 @@ export default function HeroDownloadCta({
   const canDownload = Boolean(selected && version);
   const href = canDownload
     ? selected!.id
-      ? `/api/downloads/${selected!.id}`
+      ? trackedDownloadHref(selected!.id, 'home')
       : selected!.downloadUrl
     : '#downloads';
 
@@ -192,7 +193,7 @@ export default function HeroDownloadCta({
 
   async function handleCopy() {
     if (!selected) return;
-    const target = selected.id ? `/api/downloads/${selected.id}` : selected.downloadUrl;
+    const target = selected.id ? trackedDownloadHref(selected.id, 'home') : selected.downloadUrl;
     const absolute = /^https?:\/\//i.test(target)
       ? target
       : new URL(target, window.location.origin).toString();

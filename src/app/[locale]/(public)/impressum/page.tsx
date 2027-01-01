@@ -5,6 +5,12 @@ import ContactForm from '@/components/public/ContactForm';
 import { getLegalDetails, impressumSections } from '@/lib/legal';
 import { isContactFormEnabled } from '@/lib/contact';
 import { getCachedLegalDocument } from '@/lib/cached-content';
+import {
+  legalDocumentLabels,
+  legalLanguageNotice,
+  legalPageDescription,
+  legalPageTitle,
+} from '@/lib/legal-page-labels';
 import { pageMetadata } from '@/lib/seo';
 import { createServerI18n, getLocaleFromParams } from '@/i18n/server';
 
@@ -21,8 +27,8 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: '/impressum',
-    title: t('footer.impressum'),
-    description: t('meta.siteDescription'),
+    title: legalPageTitle('IMPRESSUM', t),
+    description: legalPageDescription('IMPRESSUM', t),
     robots: complete ? undefined : { index: false, follow: false },
   });
 }
@@ -33,19 +39,39 @@ export default async function ImpressumPage({ params }: { params: Promise<{ loca
   }
   const details = getLegalDetails();
   const locale = await getLocaleFromParams(params);
-  const published =
-    process.env['NEXT_PHASE'] === 'phase-production-build'
-      ? null
-      : await getCachedLegalDocument('IMPRESSUM', locale);
+  const { t } = createServerI18n(locale);
+
+  let published: Awaited<ReturnType<typeof getCachedLegalDocument>> = null;
+  let unavailable = false;
+  if (process.env['NEXT_PHASE'] !== 'phase-production-build') {
+    try {
+      published = await getCachedLegalDocument('IMPRESSUM', locale);
+    } catch {
+      // A database failure must never fall back to the built-in template.
+      unavailable = true;
+    }
+  }
+
+  const hasPublishedContent = Boolean(published?.content && published.content.trim().length > 0);
+  const languageNotice = unavailable
+    ? null
+    : hasPublishedContent
+      ? legalLanguageNotice(locale, published?.translated === true, t)
+      : details.complete
+        ? legalLanguageNotice(locale, false, t)
+        : null;
 
   return (
     <>
       <LegalDocument
-        title="Impressum"
-        description="Anbieterangaben gemäß § 5 DDG."
+        title={legalPageTitle('IMPRESSUM', t)}
+        description={legalPageDescription('IMPRESSUM', t)}
         details={details}
         sections={details.complete ? impressumSections(details.operator) : []}
         content={published?.content ?? null}
+        unavailable={unavailable}
+        languageNotice={languageNotice}
+        labels={legalDocumentLabels(t)}
       />
       {isContactFormEnabled() ? (
         <div className="mx-auto -mt-16 w-full max-w-3xl px-4 sm:px-6 lg:px-8">

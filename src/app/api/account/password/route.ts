@@ -1,7 +1,12 @@
+import 'temporal-polyfill/global';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
+import {
+  loadAccountSecuritySnapshot,
+  lockAndRevalidateAccountState,
+} from '@/lib/account-security';
 import {
   verifyPassword,
   hashPassword,
@@ -61,13 +66,21 @@ export async function PUT(request: Request) {
       return limited;
     }
 
-    const user = await db.orm.public.User.first({ id: session.user.id });
-    if (!user) {
+    // Capture the credential state this request is based on. The write
+    // transaction below locks the user row and re-validates this exact state,
+    // so a parallel password or e-mail change makes this request fail instead
+    // of overwriting the newer credentials.
+    const context = await loadAccountSecuritySnapshot(session.user.id, session.session.id);
+    if (!context) {
       return NextResponse.json(
-        { error: 'NOT_FOUND', message: 'User not found' },
-        { status: 404 },
+        {
+          error: 'SESSION_INVALIDATED',
+          message: 'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+        },
+        { status: 401 },
       );
     }
+    const { user, snapshot } = context;
 
     const isValid = await verifyPassword(currentPassword, user.passwordHash);
     if (!isValid) {
@@ -103,20 +116,50 @@ export async function PUT(request: Request) {
 
     const newPasswordHash = await hashPassword(newPassword);
 
-    // Update the password, revoke every other web session and all desktop
-    // sessions/devices atomically. The current browser session stays signed in.
+    // Update the password, invalidate outstanding reset tokens, revoke every
+    // other web session and all desktop sessions/devices atomically. The
+    // current browser session stays signed in. The user row is locked and the
+    // credential/session state is re-validated in the same transaction.
     await db.transaction(async (tx) => {
-      await tx.orm.public.User.where({ id: session.user.id }).update({
+      await lockAndRevalidateAccountState(tx, snapshot);
+
+      const updatedUser = await tx.orm.public.User.where({ id: session.user.id }).update({
         passwordHash: newPasswordHash,
       });
+      if (!updatedUser) {
+        throw new AuthError(
+          'Dein Konto wurde zwischenzeitlich geändert. Bitte lade die Seite neu und versuche es erneut.',
+          409,
+          'ACCOUNT_STATE_CHANGED',
+        );
+      }
+
+      // Reset links issued before the password change must not survive it.
+      const tokenUsedAt = Temporal.Now.instant();
+      await tx.orm.public.AuthToken.where({
+        userId: session.user.id,
+        type: 'PASSWORD_RESET',
+        usedAt: null,
+      }).updateAll({ usedAt: tokenUsedAt });
+
       // Rotate the surviving current session's credential hash so a copied
       // reauth proof for this browser session becomes invalid server-side.
-      await tx.orm.public.Session.where({ id: session.session.id }).update({
+      const rotatedSession = await tx.orm.public.Session.where({
+        id: session.session.id,
+      }).update({
         token: generateSessionTokenHash(),
       });
+      if (!rotatedSession) {
+        throw new AuthError(
+          'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+          401,
+          'SESSION_INVALIDATED',
+        );
+      }
+
       await tx.orm.public.Session.where((s) =>
         and(s.userId.eq(session.user.id), not(s.id.eq(session.session.id))),
-      ).delete();
+      ).deleteAll();
       const desktop = await revokeAllDesktopInTransaction(
         tx,
         session.user.id,

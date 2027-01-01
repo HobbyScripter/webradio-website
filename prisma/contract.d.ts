@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'54dabe3531cee8f15f34ce593176264e14e7db1cefb19c84bcd12f75ad99a33f'>;
+  StorageHashBase<'06df28366f9beda389b0c2f0a413f78e888e4d52fea5a0433ac60bdc14b7b79f'>;
 export type ExecutionHash =
   ExecutionHashBase<'e79f39b356c933f31de7caf0bfd9ad2d84575a37b7d4c6cc41ef322fe3fda61c'>;
 export type ProfileHash =
@@ -1497,10 +1497,6 @@ export namespace Models {
   };
   export type public_DownloadEvent = {
     assetId: FieldOutputTypes['public']['DownloadEvent']['assetId'];
-    browser: FieldOutputTypes['public']['DownloadEvent']['browser'];
-    browserVersion: FieldOutputTypes['public']['DownloadEvent']['browserVersion'];
-    countryCode: FieldOutputTypes['public']['DownloadEvent']['countryCode'];
-    deviceClass: FieldOutputTypes['public']['DownloadEvent']['deviceClass'];
     entryPoint: FieldOutputTypes['public']['DownloadEvent']['entryPoint'];
     entrySource: FieldOutputTypes['public']['DownloadEvent']['entrySource'];
     fileName: FieldOutputTypes['public']['DownloadEvent']['fileName'];
@@ -1508,9 +1504,7 @@ export namespace Models {
     githubAssetId: FieldOutputTypes['public']['DownloadEvent']['githubAssetId'];
     id: FieldOutputTypes['public']['DownloadEvent']['id'];
     occurredAt: FieldOutputTypes['public']['DownloadEvent']['occurredAt'];
-    os: FieldOutputTypes['public']['DownloadEvent']['os'];
     platform: FieldOutputTypes['public']['DownloadEvent']['platform'];
-    referrerHost: FieldOutputTypes['public']['DownloadEvent']['referrerHost'];
     releaseChannel: FieldOutputTypes['public']['DownloadEvent']['releaseChannel'];
     releaseTag: FieldOutputTypes['public']['DownloadEvent']['releaseTag'];
     readonly [RelationKeys]?: never;
@@ -4770,46 +4764,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly browser: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
-                  };
-                  readonly many: false;
-                };
-                readonly browserVersion: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
-                  };
-                  readonly many: false;
-                };
-                readonly countryCode: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'XX'>;
-                  };
-                  readonly many: false;
-                };
-                readonly deviceClass: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
-                  };
-                  readonly many: false;
-                };
                 readonly entryPoint: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -4864,16 +4818,6 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly os: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
-                  };
-                  readonly many: false;
-                };
                 readonly platform: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -4881,16 +4825,6 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
-                  };
-                  readonly many: false;
-                };
-                readonly referrerHost: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
                   };
                   readonly many: false;
                 };
@@ -12825,22 +12759,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly browser: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly browserVersion: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly countryCode: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly deviceClass: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly entryPoint: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -12872,15 +12790,7 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
-              readonly os: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly platform: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly referrerHost: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -12899,10 +12809,6 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly assetId: { readonly column: 'assetId' };
-                readonly browser: { readonly column: 'browser' };
-                readonly browserVersion: { readonly column: 'browserVersion' };
-                readonly countryCode: { readonly column: 'countryCode' };
-                readonly deviceClass: { readonly column: 'deviceClass' };
                 readonly entryPoint: { readonly column: 'entryPoint' };
                 readonly entrySource: { readonly column: 'entrySource' };
                 readonly fileName: { readonly column: 'fileName' };
@@ -12910,9 +12816,7 @@ type ContractBase = Omit<
                 readonly githubAssetId: { readonly column: 'githubAssetId' };
                 readonly id: { readonly column: 'id' };
                 readonly occurredAt: { readonly column: 'occurredAt' };
-                readonly os: { readonly column: 'os' };
                 readonly platform: { readonly column: 'platform' };
-                readonly referrerHost: { readonly column: 'referrerHost' };
                 readonly releaseChannel: { readonly column: 'releaseChannel' };
                 readonly releaseTag: { readonly column: 'releaseTag' };
               };

@@ -218,7 +218,7 @@ Migration: `migrations/app/20261218T2005_desktop_account_linking/`\
 2. Frischer, geprüfter Backup + dokumentierter Restore-Test.
 3. Bestätigung `CRON_SECRET` und korrekter Auth-/Site-Env in Vercel Production.
 4. Rechtliche Freigabe der Datenschutztexte/DB-Fassung (mindestens parallel vor Launch).
-5. Explizite Ausführung nur gegen `db.prisma.io` mit `DIRECT_URL`, `DB_EXPECT_FINGERPRINT` und Ziel `--to cc5b2ad5e684fd04da445a39fa94079e55458e5739caf1ec25ad570dc29bb523` (Wrapper `scripts/prisma-db.mts`), danach `db verify --strict` und read-only Marker-Prüfung.
+5. Explizite Ausführung nur gegen `db.prisma.io` mit `DIRECT_URL`, `DB_EXPECT_FINGERPRINT` und Ziel `--to 06df28366f9beda389b0c2f0a413f78e888e4d52fea5a0433ac60bdc14b7b79f` (Wrapper `scripts/prisma-db.mts`), danach `db verify --strict` und read-only Marker-Prüfung. Dieser Zielmarker entspricht dem Contract-Stand nach Migration 27 (`20261227T1611_download_events`) und Migration 28 (`20261229T1457_minimize_download_events`); die historischen Produktionsaussagen in diesem Dokument (Ledger 25, Marker `8a2e5add…`, Migration 26 pending) beziehen sich auf den früheren Prüfstand und wurden in Phase 2A nicht erneut gegen die Produktion geprüft. Betriebshinweis: `CRON_SECRET` und `NEXTAUTH_URL` werden in Vercel Production benötigt und sind vor einem Deployment zu bestätigen; in Phase 2A wurden keine Umgebungsvariablen geändert.
 
 ---
 
@@ -242,7 +242,7 @@ Migration: `migrations/app/20261218T2005_desktop_account_linking/`\
 | Lokale `.env.vercel.production` nennt tote Domain `webradio-website.vercel.app`; Live-System nutzt `webradio-weld.vercel.app` | Mittel (Betrieb) | Lokale Kopie aktualisieren; bei Deploy korrekte Vercel-Variablen verwenden; `NEXT_PUBLIC_SITE_URL` prüfen |
 | Werbung/Sponsoring: `AdPlacement` nicht eingebunden, `/advertising` beschreibt Auslieferung; keine automatische Löschung | Mittel (Recht) | Entscheidung und technische Umsetzung durch Betreiber |
 | Arbeitsbaum enthält viele vorbestehende und parallele Fremdänderungen (inkl. Admin-/Developer-Bereiche), Branch ist nicht `master`, kein Commit | Mittel (Integration) | Kontrollierte Übernahme/Commit durch Betreiber nach Prüfung; keine Änderungen zurückgesetzt |
-| Migration 26 noch nicht in Produktion angewendet | Erwartet | Erst nach Freigabe und Backup; additiv und auf PG 17.6 getestet |
+| Migrationen 26–28 noch nicht in Produktion angewendet (laut Phase-2-Bericht Produktions-Ledger 25 / Marker `8a2e5add…`; in Phase 2A nicht erneut gegen Produktion geprüft) | Erwartet | Erst nach Freigabe und Backup; Migration 27 legt `DownloadEvent` an, Migration 28 entfernt nicht mehr benötigte Spalten aus `DownloadEvent`; lokal auf PostgreSQL 18.4 per Fresh- und Upgrade-Test geprüft |
 | Abhängigkeit der Desktop-App von zentraler Domain `webradio-weld.vercel.app` | Mittel | Bei Domainwechsel `electron/core/config/webradioEndpoints.js` und Website-Env gemeinsam aktualisieren |
 
 ---

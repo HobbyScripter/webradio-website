@@ -14,6 +14,7 @@ import path from 'node:path';
 import {
   registerUser,
   authenticateUser,
+  loginWithCredentials,
   createDatabaseSession,
   validateDatabaseSession,
   validateDatabaseSessionById,
@@ -1323,7 +1324,7 @@ describe('5b. SYSTEM_ADMIN bootstrap, recovery and protection', () => {
 
 describe('6. Audit logging', () => {
   it('recorded registration and login events without secrets', async () => {
-    await authenticateUser(DEV_EMAIL, PASSWORD);
+    await loginWithCredentials(DEV_EMAIL, PASSWORD);
     const logs = await db.orm.public.AuditLog.where({ userId: developerId }).all();
     const actions = logs.map((log) => log.action);
 

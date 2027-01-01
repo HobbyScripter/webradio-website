@@ -17,6 +17,7 @@ import {
   isPermissionKey,
   isSystemAdminOnlyPermission,
   isProtectedPermission,
+  listManageableUserOverridePermissions,
   resolveEffectivePermissions,
 } from '../permissions';
 
@@ -220,6 +221,146 @@ describe('permission-management helpers', () => {
     expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'roles.manage' })).toBe(false);
     expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'ADMIN', permissionKey: 'heartbeat.manage' })).toBe(false);
     expect(canActorChangeRolePermission({ actorRole: 'SYSTEM_ADMIN', actorPermissions: new Set(), targetRole: 'SYSTEM_ADMIN', permissionKey: 'news.view' })).toBe(false);
+  });
+
+  it('offers overrides for ADMIN actors only where the server permits them', () => {
+    const adminPermissions = new Set(['users.view', 'news.view', 'developer.manage', 'roles.manage', 'store.view'] as const);
+
+    const forUser = listManageableUserOverridePermissions({
+      actorRole: 'ADMIN',
+      actorPermissions: adminPermissions,
+      targetRole: 'USER',
+    });
+    expect(forUser).toEqual(expect.arrayContaining(['news.view']));
+    expect(forUser).toContain('store.view');
+    expect(forUser).not.toContain('users.view');
+    expect(forUser).not.toContain('developer.manage');
+
+    const forDeveloper = listManageableUserOverridePermissions({
+      actorRole: 'ADMIN',
+      actorPermissions: adminPermissions,
+      targetRole: 'DEVELOPER',
+    });
+    expect(forDeveloper).toContain('developer.manage');
+    expect(forDeveloper).not.toContain('news.publish');
+    expect(forDeveloper).not.toContain('users.view');
+
+    // ADMIN may not touch ADMIN targets, SYSTEM_ADMIN targets or protected keys.
+    expect(
+      listManageableUserOverridePermissions({
+        actorRole: 'ADMIN',
+        actorPermissions: adminPermissions,
+        targetRole: 'ADMIN',
+      }),
+    ).toEqual([]);
+    expect(
+      listManageableUserOverridePermissions({
+        actorRole: 'ADMIN',
+        actorPermissions: adminPermissions,
+        targetRole: 'SYSTEM_ADMIN',
+      }),
+    ).toEqual([]);
+    const withoutHeldPermission = listManageableUserOverridePermissions({
+      actorRole: 'ADMIN',
+      actorPermissions: new Set(['users.view'] as const),
+      targetRole: 'USER',
+    });
+    expect(withoutHeldPermission).not.toContain('news.view');
+    expect(withoutHeldPermission).not.toContain('store.view');
+    for (const key of withoutHeldPermission) {
+      expect(isProtectedPermission(key)).toBe(false);
+      expect(isSystemAdminOnlyPermission(key)).toBe(false);
+    }
+  });
+
+  it('offers nothing to DEVELOPER actors and only target-allowed keys to SYSTEM_ADMIN', () => {
+    expect(
+      listManageableUserOverridePermissions({
+        actorRole: 'DEVELOPER',
+        actorPermissions: new Set(PERMISSION_KEYS),
+        targetRole: 'USER',
+      }),
+    ).toEqual([]);
+    expect(
+      listManageableUserOverridePermissions({
+        actorRole: 'DEVELOPER',
+        actorPermissions: new Set(PERMISSION_KEYS),
+        targetRole: 'DEVELOPER',
+      }),
+    ).toEqual([]);
+
+    const forAdminTarget = listManageableUserOverridePermissions({
+      actorRole: 'SYSTEM_ADMIN',
+      actorPermissions: new Set(),
+      targetRole: 'ADMIN',
+    });
+    for (const key of SYSTEM_ADMIN_ONLY_PERMISSIONS) {
+      expect(forAdminTarget).not.toContain(key);
+    }
+    expect(forAdminTarget).toContain('users.view');
+    expect(forAdminTarget).toContain('news.view');
+
+    const forUserTarget = listManageableUserOverridePermissions({
+      actorRole: 'SYSTEM_ADMIN',
+      actorPermissions: new Set(),
+      targetRole: 'USER',
+    });
+    expect(forUserTarget.sort()).toEqual([...ROLE_ALLOWED_PERMISSIONS.USER].sort());
+    expect(
+      listManageableUserOverridePermissions({
+        actorRole: 'SYSTEM_ADMIN',
+        actorPermissions: new Set(),
+        targetRole: 'SYSTEM_ADMIN',
+      }),
+    ).toEqual([]);
+  });
+
+  it('offers only target-role-allowed permissions the server would accept', () => {
+    const roles = ['USER', 'DEVELOPER', 'ADMIN', 'SYSTEM_ADMIN'] as const;
+    for (const actorRole of roles) {
+      const actorPermissions = new Set(PERMISSION_KEYS);
+      for (const targetRole of roles) {
+        const offered = listManageableUserOverridePermissions({
+          actorRole,
+          actorPermissions,
+          targetRole,
+        });
+        for (const permissionKey of offered) {
+          // Every offered key is allowed for the target role and the server
+          // accepts at least one effect for it (GRANT is the default option).
+          expect(isPermissionAllowedForRole(targetRole, permissionKey)).toBe(true);
+          expect(
+            canActorManageUserPermission({
+              actorRole,
+              actorPermissions,
+              targetRole,
+              permissionKey,
+              effect: 'GRANT',
+            }),
+          ).toBe(true);
+        }
+        if (actorRole === 'SYSTEM_ADMIN' && targetRole !== 'SYSTEM_ADMIN') {
+          const expected = PERMISSION_KEYS.filter((key) =>
+            isPermissionAllowedForRole(targetRole, key),
+          );
+          expect([...offered].sort()).toEqual([...expected].sort());
+        }
+        if (actorRole === 'ADMIN') {
+          const expected = PERMISSION_KEYS.filter(
+            (key) =>
+              isPermissionAllowedForRole(targetRole, key) &&
+              !isProtectedPermission(key) &&
+              !isSystemAdminOnlyPermission(key) &&
+              targetRole !== 'ADMIN' &&
+              targetRole !== 'SYSTEM_ADMIN',
+          );
+          expect([...offered].sort()).toEqual([...expected].sort());
+        }
+        if (actorRole === 'DEVELOPER' || targetRole === 'SYSTEM_ADMIN') {
+          expect(offered).toEqual([]);
+        }
+      }
+    }
   });
 
   it('governs user overrides by target role, own permission and protection', () => {

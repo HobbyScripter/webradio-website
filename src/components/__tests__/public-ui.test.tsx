@@ -234,7 +234,7 @@ describe('HeroDownloadCta', () => {
     const link = await screen.findByRole('link', {
       name: `Für Windows herunterladen (v1.0.7, ${size})`,
     });
-    expect(link).toHaveAttribute('href', '/api/downloads/7');
+    expect(link).toHaveAttribute('href', '/api/downloads/7?src=home');
     expect(screen.getByRole('link', { name: 'Andere Plattformen' })).toHaveAttribute(
       'href',
       '#downloads',
@@ -257,7 +257,7 @@ describe('HeroDownloadCta', () => {
     const link = await screen.findByRole('link', {
       name: `Für Linux herunterladen (v1.0.7, ${size})`,
     });
-    expect(link).toHaveAttribute('href', '/api/downloads/8');
+    expect(link).toHaveAttribute('href', '/api/downloads/8?src=home');
   });
 
   it.each([
@@ -316,7 +316,7 @@ describe('HeroDownloadCta', () => {
 
       fireEvent.click(button);
       expect(writeText).toHaveBeenCalledTimes(1);
-      expect(writeText.mock.calls[0][0]).toMatch(/\/api\/downloads\/7$/);
+      expect(writeText.mock.calls[0][0]).toMatch(/\/api\/downloads\/7\?src=home$/);
       expect(await screen.findByText('Link kopiert')).toBeInTheDocument();
     } finally {
       if (originalClipboard) {

@@ -19,7 +19,7 @@ import {
   NotFoundError,
   UnauthorizedError,
 } from './auth-service';
-import { lockPrivilegedUsers } from './privileged-locks';
+import { lockPrivilegedUsers, lockUserTarget } from './privileged-locks';
 import {
   PERMISSION_KEYS,
   canActorChangeRolePermission,
@@ -460,9 +460,7 @@ async function setUserPermissionOverrideInternal(
       );
     }
 
-    const target =
-      privileged.find((user) => user.id === input.targetUserId) ??
-      (await tx.orm.public.User.first({ id: input.targetUserId }));
+    const target = await lockUserTarget(tx, input.targetUserId, privileged);
     if (!target) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
     }

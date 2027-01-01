@@ -24,11 +24,13 @@ import type { AssignableRole, Role, RegisterInput } from './validations';
 import { getPublishedLegalDocument, recordLegalConsent } from './legal-document-service';
 import { BUILTIN_LEGAL_DOCUMENT_IDS } from './legal';
 import { recordPrivilegedActionDenied } from './audit-log';
-import { lockPrivilegedUsers } from './privileged-locks';
+import { lockPrivilegedUsers, lockUserTarget } from './privileged-locks';
 import { getEffectivePermissionsWithOrm } from './permission-resolver';
 import { revokeAllDesktopInTransaction } from './desktop/revocation';
 import { verifyReauthProofAgainstSession, type ReauthProof } from './reauth';
 import { hasPermissionKey, type PermissionKey } from './permissions';
+import { credentialFingerprintFor } from './credential-fingerprint';
+export { credentialFingerprintFor } from './credential-fingerprint';
 
 // Re-exported so every existing server-side import keeps one hierarchy.
 export { hasRole } from './roles';
@@ -329,7 +331,6 @@ export async function registerUser(
 export async function authenticateUser(
   emailInput: string,
   passwordInput: string,
-  meta?: { ipAddress?: string; userAgent?: string },
 ) {
   const email = emailInput.toLowerCase().trim();
 
@@ -355,18 +356,9 @@ export async function authenticateUser(
     throw new AccountSuspendedError();
   }
 
-  // 3. Audit successful login (never the password or hash)
-  try {
-    await db.orm.public.AuditLog.create({
-      userId: user.id,
-      action: 'USER_LOGIN',
-      details: null,
-      ipAddress: meta?.ipAddress ?? null,
-      userAgent: meta?.userAgent ?? null,
-    });
-  } catch {
-    // Non-critical
-  }
+  // Authentication alone writes no audit row: a USER_LOGIN event must only
+  // exist together with the database session it describes. The audit write is
+  // part of the session-creation transaction in createDatabaseSession().
 
   return {
     id: user.id,
@@ -374,6 +366,7 @@ export async function authenticateUser(
     name: user.name,
     role: user.role as Role,
     emailVerified: user.emailVerified,
+    credentialFingerprint: credentialFingerprintFor(user.email, user.passwordHash),
   };
 }
 
@@ -381,11 +374,18 @@ export async function authenticateUser(
  * Create a new server-side session in the database.
  *
  * Returns the raw token exactly once; only its SHA-256 hash is stored.
+ *
+ * With `options.auditLogin`, the USER_LOGIN audit row is inserted in the same
+ * transaction as the session. A failed session insert/commit therefore never
+ * leaves a success audit behind, and an audit write failure rolls the session
+ * back (fail closed) instead of creating an unaudited login.
  */
 export async function createDatabaseSession(
   userId: string,
   ipAddress?: string,
   userAgent?: string,
+  expectedCredential?: { fingerprint: string },
+  options?: { auditLogin?: boolean },
 ) {
   const token = generateSessionToken();
   const expiresAt = Temporal.Now.instant().add({ hours: 24 * SESSION_MAX_AGE_DAYS });
@@ -403,13 +403,32 @@ export async function createDatabaseSession(
     if (!isAccountAccessible(user.status, user.suspendedUntil)) {
       throw new AccountSuspendedError();
     }
-    return tx.orm.public.Session.create({
+    if (
+      expectedCredential &&
+      credentialFingerprintFor(user.email, user.passwordHash) !== expectedCredential.fingerprint
+    ) {
+      // The password was verified against an earlier credential state, for
+      // example before an e-mail change or password change committed. Never
+      // create a session from a stale authentication decision.
+      throw new InvalidCredentialsError();
+    }
+    const created = await tx.orm.public.Session.create({
       userId,
       token: hashSessionToken(token),
       expiresAt,
       ipAddress: ipAddress ?? null,
       userAgent: userAgent ?? null,
     });
+    if (options?.auditLogin) {
+      await tx.orm.public.AuditLog.create({
+        userId,
+        action: 'USER_LOGIN',
+        details: null,
+        ipAddress: ipAddress ?? null,
+        userAgent: userAgent ?? null,
+      });
+    }
+    return created;
   });
 
   return {
@@ -418,6 +437,29 @@ export async function createDatabaseSession(
     userId: session.userId,
     expiresAt: session.expiresAt,
   };
+}
+
+
+/**
+ * Complete login: verify the password and create the database session. The
+ * session insert re-validates the credential state inside the user-row lock,
+ * so a concurrent e-mail change or password change either revokes the new
+ * session or prevents its creation.
+ */
+export async function loginWithCredentials(
+  email: string,
+  password: string,
+  meta?: { ipAddress?: string; userAgent?: string },
+) {
+  const user = await authenticateUser(email, password);
+  const session = await createDatabaseSession(
+    user.id,
+    meta?.ipAddress,
+    meta?.userAgent,
+    { fingerprint: user.credentialFingerprint },
+    { auditLogin: true },
+  );
+  return { user, session };
 }
 
 type SessionRow = {
@@ -625,12 +667,11 @@ export async function applyRoleChangeInTransaction(
       role: actorRole,
     }));
 
-  // The target is re-read inside the same transaction. Privileged targets are
-  // already locked above; non-privileged targets are read after the privileged
-  // set, which keeps one global lock order.
-  const target =
-    privileged.find((user) => user.id === input.targetUserId) ??
-    (await tx.orm.public.User.first({ id: input.targetUserId }));
+  // The target is re-read and locked inside the same transaction. Privileged
+  // targets are already locked above; non-privileged targets are locked after
+  // the privileged set (lock order: privileged users -> target), so a parallel
+  // e-mail change cannot leave this decision based on a stale emailVerified.
+  const target = await lockUserTarget(tx, input.targetUserId, privileged);
   if (!target) {
     throw new NotFoundError('User not found.');
   }

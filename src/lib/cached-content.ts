@@ -37,13 +37,20 @@ export type CatalogListInput = {
 
 export type CatalogListResult<T> = { items: T[]; hasNext: boolean };
 
+/**
+ * Legal documents are read directly from PostgreSQL, without `use cache`.
+ *
+ * `use cache` streams results into the cache handler; Next.js may persist a
+ * partial/erroring entry so later requests do not retry immediately. For legal
+ * texts a database failure must stay an explicit error state on every request
+ * and must recover as soon as the database is back, so errors must never become
+ * cache entries. The public legal pages are dynamic anyway (`connection()`), and
+ * a published version is visible on the next request without cache purging.
+ */
 export async function getCachedLegalDocument(
   type: LegalDocumentType,
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<LegalDocumentVersion | null> {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag(CACHE_TAGS.legal, CACHE_TAGS.legalType(type));
   return getPublishedLegalDocument(type, locale);
 }
 

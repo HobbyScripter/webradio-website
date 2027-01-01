@@ -8,7 +8,7 @@ import { AuthError, ForbiddenError } from '@/lib/auth-service';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { consumeRateLimitSafely } from '@/lib/rate-limit';
 import { requireUserSession } from '@/lib/server-auth';
-import { getReauthVerification } from '@/lib/reauth';
+import { getReauthTokenFromCookies, getReauthVerification } from '@/lib/reauth';
 import {
   decideDesktopAuthRequest,
   getDesktopMe,
@@ -42,6 +42,7 @@ jest.mock('@/lib/rate-limit', () => ({
 
 jest.mock('@/lib/reauth', () => ({
   getReauthVerification: jest.fn(),
+  getReauthTokenFromCookies: jest.fn(),
   issueReauthCookie: jest.fn(),
 }));
 
@@ -84,6 +85,7 @@ import { POST as revokePost } from '@/app/api/v1/desktop/revoke/route';
 const mockRequireUser = jest.mocked(requireUserSession);
 const mockLimits = jest.mocked(enforceRateLimits);
 const mockReauth = jest.mocked(getReauthVerification);
+const mockReauthToken = jest.mocked(getReauthTokenFromCookies);
 const mockDecide = jest.mocked(decideDesktopAuthRequest);
 const mockList = jest.mocked(listDesktopDevices);
 const mockRevokeAll = jest.mocked(revokeAllDesktopDevices);
@@ -119,6 +121,7 @@ beforeEach(() => {
   mockRequireUser.mockResolvedValue(USER);
   mockLimits.mockResolvedValue(null);
   mockReauth.mockResolvedValue({ valid: false, reason: 'missing' });
+  mockReauthToken.mockResolvedValue('reauth-token');
   process.env.NEXTAUTH_URL = 'http://localhost';
 });
 
@@ -193,8 +196,7 @@ describe('POST /api/account/desktop/authorize', () => {
         decision: 'approve',
         userId: USER.id,
         webSessionId: USER.sessionId,
-        hasFreshReauth: true,
-        authLevel: 'password',
+        reauth: { sessionId: USER.sessionId, token: 'reauth-token' },
       }),
     );
   });
@@ -213,7 +215,7 @@ describe('POST /api/account/desktop/authorize', () => {
     expect(response.status).toBe(200);
     expect(mockReauth).not.toHaveBeenCalled();
     expect(mockDecide).toHaveBeenCalledWith(
-      expect.objectContaining({ decision: 'deny', hasFreshReauth: false }),
+      expect.objectContaining({ decision: 'deny', reauth: null }),
     );
   });
 

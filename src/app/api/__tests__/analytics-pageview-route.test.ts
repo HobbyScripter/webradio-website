@@ -72,6 +72,20 @@ describe('POST /api/analytics/pageview', () => {
     expect(trackMock).not.toHaveBeenCalled();
   });
 
+  it('does not count prefetch, prerender or preview requests', async () => {
+    const prefetchHeaders: Record<string, string>[] = [
+      { 'sec-purpose': 'prefetch' },
+      { 'sec-purpose': 'prefetch;prerender' },
+      { purpose: 'prefetch' },
+      { 'x-moz': 'prefetch' },
+      { 'x-purpose': 'preview' },
+    ];
+    for (const headers of prefetchHeaders) {
+      expect((await POST(request({ path: '/' }, { headers }))).status).toBe(204);
+    }
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
   it('rejects a foreign origin with 403', async () => {
     const response = await POST(
       request({ path: '/' }, { headers: { origin: 'https://evil.example' } }),

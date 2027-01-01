@@ -14,6 +14,7 @@ import {
   UnauthorizedError,
   lockPrivilegedUsers,
 } from './auth-service';
+import { lockUserTarget } from './privileged-locks';
 import { isAccountAccessible } from './roles';
 import { notifySafely } from './notifications/service';
 import type { Role } from './validations';
@@ -23,7 +24,7 @@ import { recordPrivilegedActionDenied } from './audit-log';
 import {
   consumeEmailVerificationToken,
   consumePasswordResetToken,
-  issueAuthToken,
+  issueAuthTokenInTransaction,
 } from './auth-tokens';
 import {
   isEmailDeliveryPaused,
@@ -73,7 +74,22 @@ export async function requestPasswordReset(
     return { accountFound: true, delivery: PAUSED_DELIVERY };
   }
 
-  const token = await issueAuthToken(user.id, 'PASSWORD_RESET');
+  // Issue the token under the user-row lock and re-check that the address is
+  // still the one the request was made for. A concurrent e-mail change
+  // therefore cannot produce a reset link for the new address that is sent to
+  // the old one.
+  const issued = await db.transaction(async (tx) => {
+    const users = await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().all();
+    const lockedUser = users[0];
+    if (!lockedUser || lockedUser.email.trim().toLowerCase() !== email) {
+      return null;
+    }
+    const token = await issueAuthTokenInTransaction(tx, lockedUser.id, 'PASSWORD_RESET');
+    return { token, email: lockedUser.email, locale: lockedUser.locale };
+  });
+  if (!issued) {
+    return { accountFound: false, delivery: { delivered: false, mode: 'unconfigured' } };
+  }
 
   try {
     await db.orm.public.AuditLog.create({
@@ -87,7 +103,7 @@ export async function requestPasswordReset(
     // Audit failure must not turn a valid request into an enumeration oracle.
   }
 
-  const delivery = await sendPasswordResetEmail(user.email, token.raw, user.locale);
+  const delivery = await sendPasswordResetEmail(issued.email, issued.token.raw, issued.locale);
   return { accountFound: true, delivery };
 }
 
@@ -132,7 +148,22 @@ export async function requestEmailVerification(
     return { sent: false, delivery: PAUSED_DELIVERY };
   }
 
-  const token = await issueAuthToken(user.id, 'EMAIL_VERIFICATION');
+  // Issue the token under the user-row lock and send it only to the address
+  // that was locked together with the token. A concurrent e-mail change marks
+  // this token used before any mail leaves, so an old address can never verify
+  // a newly changed address.
+  const issued = await db.transaction(async (tx) => {
+    const users = await tx.orm.public.User.where({ id: userId }).forNoKeyUpdate().all();
+    const lockedUser = users[0];
+    if (!lockedUser || lockedUser.emailVerified !== null) {
+      return null;
+    }
+    const token = await issueAuthTokenInTransaction(tx, lockedUser.id, 'EMAIL_VERIFICATION');
+    return { token, email: lockedUser.email, locale: lockedUser.locale };
+  });
+  if (!issued) {
+    return { sent: false, delivery: { delivered: false, mode: 'unconfigured' } };
+  }
 
   try {
     await db.orm.public.AuditLog.create({
@@ -146,7 +177,7 @@ export async function requestEmailVerification(
     // Non-critical.
   }
 
-  const delivery = await sendEmailVerificationEmail(user.email, token.raw, user.locale);
+  const delivery = await sendEmailVerificationEmail(issued.email, issued.token.raw, issued.locale);
   return { sent: true, delivery };
 }
 
@@ -212,9 +243,7 @@ async function verifyUserEmailManuallyInternal(input: {
       );
     }
 
-    const target =
-      privileged.find((user) => user.id === targetUserId) ??
-      (await tx.orm.public.User.first({ id: targetUserId }));
+    const target = await lockUserTarget(tx, targetUserId, privileged);
     if (!target) {
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
     }

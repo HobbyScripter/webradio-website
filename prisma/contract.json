@@ -4415,34 +4415,6 @@
                   "kind": "scalar"
                 }
               },
-              "browser": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "browserVersion": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "countryCode": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "deviceClass": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "entryPoint": {
                 "nullable": false,
                 "type": {
@@ -4492,21 +4464,7 @@
                   "kind": "scalar"
                 }
               },
-              "os": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "platform": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "referrerHost": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -4534,18 +4492,6 @@
                 "assetId": {
                   "column": "assetId"
                 },
-                "browser": {
-                  "column": "browser"
-                },
-                "browserVersion": {
-                  "column": "browserVersion"
-                },
-                "countryCode": {
-                  "column": "countryCode"
-                },
-                "deviceClass": {
-                  "column": "deviceClass"
-                },
                 "entryPoint": {
                   "column": "entryPoint"
                 },
@@ -4567,14 +4513,8 @@
                 "occurredAt": {
                   "column": "occurredAt"
                 },
-                "os": {
-                  "column": "os"
-                },
                 "platform": {
                   "column": "platform"
-                },
-                "referrerHost": {
-                  "column": "referrerHost"
                 },
                 "releaseChannel": {
                   "column": "releaseChannel"
@@ -14944,42 +14884,6 @@
                   },
                   "nullable": false
                 },
-                "browser": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "unknown"
-                  },
-                  "nullable": false
-                },
-                "browserVersion": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "unknown"
-                  },
-                  "nullable": false
-                },
-                "countryCode": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "XX"
-                  },
-                  "nullable": false
-                },
-                "deviceClass": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "unknown"
-                  },
-                  "nullable": false
-                },
                 "entryPoint": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -15027,30 +14931,12 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false
                 },
-                "os": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "unknown"
-                  },
-                  "nullable": false
-                },
                 "platform": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "unknown"
-                  },
-                  "nullable": false
-                },
-                "referrerHost": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
                   },
                   "nullable": false
                 },
@@ -21814,7 +21700,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "54dabe3531cee8f15f34ce593176264e14e7db1cefb19c84bcd12f75ad99a33f"
+    "storageHash": "06df28366f9beda389b0c2f0a413f78e888e4d52fea5a0433ac60bdc14b7b79f"
   },
   "execution": {
     "executionHash": "e79f39b356c933f31de7caf0bfd9ad2d84575a37b7d4c6cc41ef322fe3fda61c",

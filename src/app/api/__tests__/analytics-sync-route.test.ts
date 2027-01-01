@@ -38,7 +38,7 @@ beforeEach(() => {
   runMock.mockReset();
   runMock.mockResolvedValue({
     ok: true, startedAt: '2026-11-14T03:15:00Z', completedAt: '2026-11-14T03:15:02Z', durationMs: 2000,
-    jobs: [], errorCode: null, retention: { pageViewsDeleted: 0, downloadRequestsDeleted: 0 },
+    jobs: [], errorCode: null, retention: { pageViewsDeleted: 0, downloadRequestsDeleted: 0, websiteDownloadStatsDeleted: 0, downloadEventsDeleted: 0 },
   });
   sessionMock.mockReset();
   sessionMock.mockResolvedValue(null);

@@ -1,29 +1,43 @@
-import { PERMISSION_DEFINITIONS } from '@/lib/permissions';
+import {
+  PERMISSION_DEFINITIONS,
+  getPermissionDefinition,
+  type PermissionKey,
+} from '@/lib/permissions';
+import type { Role } from '@/lib/validations';
 import type { UserPermissionOverrideView } from '@/lib/permission-service';
 import { formatDateTime } from '@/lib/format';
 import { setUserPermissionOverrideAction } from '@/app/[locale]/(admin)/admin/actions';
 
 type Props = {
   userId: string;
+  targetRole: Role;
   overrides: UserPermissionOverrideView[];
   effectiveCount: number;
   isTargetSystemAdmin: boolean;
   isSelf: boolean;
   canAssign: boolean;
   canRevoke: boolean;
+  /** Computed server-side from actor rights and target role. */
+  availablePermissions: PermissionKey[];
 };
 
 /** Per-user GRANT/DENY overrides with expiry and mandatory reason. */
 export default function UserPermissionOverrides({
   userId,
+  targetRole,
   overrides,
   effectiveCount,
   isTargetSystemAdmin,
   isSelf,
   canAssign,
   canRevoke,
+  availablePermissions,
 }: Props) {
-  const canEdit = !isSelf && !isTargetSystemAdmin && (canAssign || canRevoke);
+  const canEdit =
+    !isSelf &&
+    !isTargetSystemAdmin &&
+    availablePermissions.length > 0 &&
+    (canAssign || canRevoke);
 
   return (
     <div className="mt-5 border-t border-zinc-800 pt-4">
@@ -32,7 +46,8 @@ export default function UserPermissionOverrides({
       </h3>
       <p className="mt-2 text-xs text-zinc-500">
         Effektive Rechte: {effectiveCount} von {PERMISSION_DEFINITIONS.length}. Overrides wirken
-        zusätzlich zum Rollenbündel; DENY gewinnt, abgelaufene Overrides werden ignoriert.
+        zusätzlich zum Rollenbündel der Zielrolle {targetRole}; DENY gewinnt, abgelaufene Overrides
+        werden ignoriert.
       </p>
 
       {isTargetSystemAdmin ? (
@@ -80,11 +95,14 @@ export default function UserPermissionOverrides({
             <option value="" disabled>
               Bitte wählen
             </option>
-            {PERMISSION_DEFINITIONS.map((definition) => (
-              <option key={definition.key} value={definition.key}>
-                {definition.key} – {definition.description}
-              </option>
-            ))}
+            {availablePermissions.map((key) => {
+              const definition = getPermissionDefinition(key);
+              return (
+                <option key={key} value={key}>
+                  {key} – {definition?.description ?? ''}
+                </option>
+              );
+            })}
           </select>
           <div className="grid gap-2 sm:grid-cols-2">
             <div>
@@ -94,12 +112,12 @@ export default function UserPermissionOverrides({
               <select
                 id="override-effect"
                 name="effect"
-                defaultValue="GRANT"
+                defaultValue={canAssign ? 'GRANT' : 'DENY'}
                 className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
               >
-                <option value="GRANT">GRANT (erteilen)</option>
-                <option value="DENY">DENY (verweigern)</option>
-                <option value="NONE">NONE (Override entfernen)</option>
+                {canAssign && <option value="GRANT">GRANT (erteilen)</option>}
+                {canRevoke && <option value="DENY">DENY (verweigern)</option>}
+                {canRevoke && <option value="NONE">NONE (Override entfernen)</option>}
               </select>
             </div>
             <div>

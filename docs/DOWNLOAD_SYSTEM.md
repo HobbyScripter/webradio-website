@@ -78,14 +78,25 @@ Tracking unabhängig von Asset-Synchronisation und Löschungen bleibt.
 | `releaseTag`, `releaseChannel` | Version und Kanal |
 | `githubAssetId`, `assetId` | Asset-ID (GitHub und ggf. intern) |
 | `fileName`, `platform`, `format` | Datei- und Zielplattform |
-| `os`, `browser`, `browserVersion`, `deviceClass` | aus User-Agent, ergänzt durch Client Hints (`sec-ch-ua-platform`); nicht erkennbar → `unknown` |
-| `referrerHost` | nur Hostname des `Referer`; fehlt er → leer |
-| `countryCode` | aus Hoster-Headern (`x-vercel-ip-country`, `cf-ipcountry`, `x-country-code`), sonst `XX` |
 | `entrySource` | `website` (Wert des Endpunkts); direkte GitHub-Links sind nicht erfassbar |
 | `entryPoint` | erlaubte Einstiegspunkte: `releases`, `home`, `download-button`, `release-card`; sonst `unknown` |
 
-Zusätzlich werden die bestehenden Tagesaggregate (`WebsiteDownloadStat`,
-`WebsiteDownloadRequestDaily`) unverändert weiter geschrieben.
+Die früheren Spalten `os`, `browser`, `browserVersion`, `deviceClass`,
+`referrerHost` und `countryCode` wurden mit Migration 28 entfernt. Das
+Ereignis speichert bewusst keine Client- oder Netzwerkmerkmale; diese
+Dimensionen existieren nur in den Tagesaggregaten. Tagesaggregate
+(`WebsiteDownloadStat`, `WebsiteDownloadRequestDaily`) werden unverändert
+weiter geschrieben.
+
+### Filter
+
+Die Download-Route nutzt denselben Filter wie der Pageview-Beacon
+(`shouldSkipTracking` in `src/lib/analytics/website.ts`): bei `DNT: 1`,
+`Sec-GPC: 1`, bekannten Bots oder Prefetch-/Prerender-/Preview-Anfragen
+(`Sec-Purpose`, `Purpose`, `X-Purpose`, `X-Moz`) wird kein Ereignis und kein
+Aggregat geschrieben. Die 307-Weiterleitung zur geprüften GitHub-URL erfolgt
+in jedem dieser Fälle trotzdem. Der User-Agent wird ausschließlich flüchtig
+für die Bot-Erkennung geprüft und nicht gespeichert.
 
 ### Grenzen
 
@@ -103,16 +114,21 @@ Zusätzlich werden die bestehenden Tagesaggregate (`WebsiteDownloadStat`,
 
 ### Erweiterbarkeit (nicht in Version 1 umgesetzt)
 
-Die Tabelle ist so geschnitten, dass spätere Admin-Auswertungen nach Datum,
-Betriebssystem, Browser, Version und Format direkt möglich sind. Später
-denkbar: Vergleich mit GitHub-Zählern, erfolgreiche/abgebrochene Übertragungen
-bei eigenem Dateihosting, Forgejo oder eigener Downloadserver. Nichts davon ist
-in Version 1 implementiert.
+Die Tabelle erlaubt spätere Admin-Auswertungen nach Datum, Release-Tag, Kanal,
+Plattform, Format und Einstiegspunkt. Browser-, Betriebssystem-, Geräte-,
+Referrer- und Länderauswertungen sind nur auf Basis der Tagesaggregate möglich,
+nicht je Einzelereignis. Später denkbar: Vergleich mit GitHub-Zählern,
+erfolgreiche/abgebrochene Übertragungen bei eigenem Dateihosting, Forgejo oder
+eigener Downloadserver. Nichts davon ist in Version 1 implementiert; neue
+Felder in `DownloadEvent` benötigen Contract, Migration und eine Aktualisierung
+von `docs/PRIVACY.md` und `src/lib/legal.ts`.
 
 ## 5. Datenschutz
 
 - Keine IP-Speicherung, keine Cookies, kein Fingerprinting, keine Profile.
-- Der vollständige User-Agent wird nur flüchtig ausgewertet und nicht
-  gespeichert.
-- Referrer werden nur als Hostname gespeichert.
+- `DownloadEvent` speichert keine Client- oder Netzwerkmerkmale (kein
+  User-Agent, Browser, OS, Geräteklasse, Referrer, Land).
+- In den Tagesaggregaten werden Referrer nur als Hostname und Land nur aus
+  Hoster-Headern gespeichert; der User-Agent wird dafür grob klassifiziert und
+  nicht gespeichert.
 - Details und offene rechtliche Prüfpunkte: `docs/PRIVACY.md`.

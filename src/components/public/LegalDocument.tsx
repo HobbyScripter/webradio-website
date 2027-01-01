@@ -3,25 +3,28 @@ import { Container, PageHeader } from '@/components/ui/layout';
 import type { LegalDetails, LegalSection } from '@/lib/legal';
 import LegalContent from '@/components/public/LegalContent';
 import MarkdownText from '@/components/public/MarkdownText';
-import { LEGAL_PAGE_NAVIGATION } from '@/lib/legal-labels';
+import type { LegalDocumentLabels } from '@/lib/legal-page-labels';
 
 /**
  * Rendered while required operator details are still missing. It is not a
  * placeholder that could be mistaken for a finished legal notice — it states
  * exactly which facts are outstanding.
  */
-function PendingNotice({ missing }: { missing: string[] }) {
+function PendingNotice({
+  missing,
+  labels,
+}: {
+  missing: string[];
+  labels: LegalDocumentLabels;
+}) {
   return (
     <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-6">
-      <h2 className="text-lg font-semibold text-amber-200">Angaben noch nicht vollständig</h2>
-      <p className="mt-3 text-sm leading-relaxed text-amber-100/80">
-        Für diese Seite liegen noch nicht alle Pflichtangaben vor. Es werden bewusst keine
-        Platzhalter oder Beispielangaben angezeigt.
-      </p>
+      <h2 className="text-lg font-semibold text-amber-200">{labels.pendingTitle}</h2>
+      <p className="mt-3 text-sm leading-relaxed text-amber-100/80">{labels.pendingBody}</p>
       {missing.length > 0 ? (
         <div className="mt-5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-300/80">
-            Fehlende Angaben ({missing.length})
+            {labels.pendingMissing.replace('{count}', String(missing.length))}
           </p>
           <ul className="mt-2 grid gap-1 text-sm text-amber-100/70 sm:grid-cols-2">
             {missing.map((label) => (
@@ -124,31 +127,58 @@ export default function LegalDocument({
   details,
   sections,
   content,
+  unavailable = false,
+  languageNotice = null,
+  labels,
 }: {
   title: string;
   description: string;
   details: LegalDetails;
   sections: LegalSection[];
   content?: string | null;
+  /** Database error while loading the published version: never fall back. */
+  unavailable?: boolean;
+  /** Translation / German-original notice for non-German locales. */
+  languageNotice?: string | null;
+  labels: LegalDocumentLabels;
 }) {
   const hasPublishedContent = Boolean(content && content.trim().length > 0);
 
   return (
     <div className="bg-[#07070a] pb-24">
-      <PageHeader eyebrow="Rechtliches" title={title} description={description} />
+      <PageHeader eyebrow={labels.eyebrow} title={title} description={description} />
       <Container className="mt-10">
         <div className="max-w-3xl">
-          {hasPublishedContent ? (
+          {!unavailable && languageNotice ? (
+            <div
+              data-testid="legal-language-notice"
+              className="mb-6 rounded-xl border border-amber-400/20 bg-amber-500/[0.06] px-4 py-3 text-sm leading-relaxed text-amber-100/85"
+            >
+              {languageNotice}
+            </div>
+          ) : null}
+
+          {unavailable ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-500/25 bg-rose-500/[0.06] p-6"
+            >
+              <h2 className="text-lg font-semibold text-rose-200">{labels.unavailableTitle}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-rose-100/80">
+                {labels.unavailableBody}
+              </p>
+            </div>
+          ) : hasPublishedContent ? (
             <LegalContent content={content as string} />
           ) : details.complete ? (
             <Sections sections={sections} />
           ) : (
-            <PendingNotice missing={details.missing} />
+            <PendingNotice missing={details.missing} labels={labels} />
           )}
 
-          <nav aria-label="Weitere rechtliche Informationen" className="mt-12 border-t border-white/[0.07] pt-6">
+          <nav aria-label={labels.moreAria} className="mt-12 border-t border-white/[0.07] pt-6">
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {LEGAL_PAGE_NAVIGATION.map((entry) => (
+              {labels.nav.map((entry) => (
                 <li key={entry.href}>
                   <Link href={entry.href} className="text-zinc-400 hover:text-white">
                     {entry.label}

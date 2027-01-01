@@ -22,7 +22,7 @@ Entscheidungen und der separat vorbereitete Desktop-Rechtstext stehen in
 | Benachrichtigungen | Kategorie, Vorlage/Inhalt, Parameter, Link, Lese-/Archivstatus, Zustellstatus, Kanalpräferenzen | PostgreSQL |
 | Transaktions-E-Mails | E-Mail-Adresse, Inhalt, einmalig gültiger Link/Prüfwert, Zeitpunkt | E-Mail-Anbieter (nur bei `EMAIL_DELIVERY_ENABLED=true` und konfiguriertem Anbieter) |
 | Werbung & Sponsoring | Bewerbungsdaten (Unternehmen, Ansprechpartner, Kontakt, Format, Platzierung, Zeitraum, Budget, Nachricht); aggregierte Impressionen/Klicks je Tag, Kampagne und Platzierung | PostgreSQL |
-| Anonyme Reichweitenmessung | Tag, normalisierter Pfad, Referrer-Host, Land, Geräte-/OS-Klasse, Zähler | PostgreSQL |
+| Anonyme Reichweitenmessung | Tag, normalisierter Pfad, Referrer-Host, Land, Geräte-/OS-Klasse, Zähler; bei Download-Anfragen aggregierte Download-Dimensionen sowie je Aufruf `DownloadEvent` mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt (kein Browser/OS/Geräteklasse/Referrer/Land im Ereignis) | PostgreSQL |
 
 ## 2. Cookies und Reauthentifizierung
 
@@ -41,10 +41,11 @@ Entscheidungen und der separat vorbereitete Desktop-Rechtstext stehen in
   (`v2`, `sid`, `uid`, `sb`, `lvl`, `iat`, `exp`) und an die aktuelle
   Web-Session, Benutzer-ID und den serverseitig abgeleiteten Sitzungsnachweis
   (`sb`, HMAC aus dem gespeicherten Session-Token-Hash) gebunden. Bei
-  Passwortänderung, Sitzungswiderruf und Abmeldung wird nicht nur das Cookie
-  gelöscht (`clearReauthCookie()`), sondern der gespeicherte Session-Token-Hash
-  rotiert bzw. die Session gelöscht; ein kopierter alter Nachweis wird dadurch
-  serverseitig ungültig. Eine neue Anmeldung erzeugt eine neue Session-ID.
+  Passwortänderung, Änderung der E-Mail-Adresse, Sitzungswiderruf und Abmeldung
+  wird nicht nur das Cookie gelöscht (`clearReauthCookie()`), sondern der
+  gespeicherte Session-Token-Hash rotiert bzw. die Session gelöscht; ein
+  kopierter alter Nachweis wird dadurch serverseitig ungültig. Eine neue
+  Anmeldung erzeugt eine neue Session-ID.
 - **Keine Analyse-, Marketing- oder Tracking-Cookies.** Die anonyme
   Reichweiten- und Werbeplatzmessung verwendet keine Cookies und keine
   geräteübergreifenden Kennungen.
@@ -187,14 +188,15 @@ Entscheidungen und der separat vorbereitete Desktop-Rechtstext stehen in
 Zusätzlich für Download-Anfragen: Asset-ID, Release-Tag, Kanal, Plattform und
 Architektur (aus dem Dateinamen). Diese Werte werden tageweise aggregiert.
 
-Zusätzlich zur Tagesaggregation speichert der Download-Endpunkt ein
-ereignisbezogenes Datensatz `DownloadEvent` je Aufruf (Version 1, siehe
-`docs/DOWNLOAD_SYSTEM.md`): Zeitpunkt (UTC), Release-Tag, Kanal, Asset-IDs,
-Dateiname, Zielplattform, Format, grobe Angaben zu Betriebssystem, Browser,
-Browser-Version und Geräteklasse (aus User-Agent/Client Hints, sonst
-`unknown`), Referrer-Hostname (nicht die volle URL), Land aus Hoster-Headern,
-Einstiegsquelle (`website`) und Einstiegspunkt (feste Liste). IP-Adresse,
-Cookie, vollständiger User-Agent und Nutzerkennung werden nicht gespeichert.
+Zusätzlich zur Tagesaggregation speichert der Download-Endpunkt einen
+ereignisbezogenen Datensatz `DownloadEvent` je Aufruf (datenminimiert seit
+Migration 28, siehe `docs/DOWNLOAD_SYSTEM.md`): Zeitpunkt (UTC), Release-Tag,
+Kanal, Asset-IDs, Dateiname, Zielplattform, Format, Einstiegsquelle (`website`)
+und Einstiegspunkt (feste Liste). Browser, Browser-Version, Betriebssystem,
+Geräteklasse, Referrer-Hostname und Land werden in `DownloadEvent` nicht
+gespeichert; diese Dimensionen existieren nur in den Tagesaggregaten
+(`WebsitePageViewDaily`, `WebsiteDownloadRequestDaily`, `WebsiteDownloadStat`).
+IP-Adresse, Cookie, User-Agent und Nutzerkennung werden nicht gespeichert.
 Erfasst wird nur der Download-Aufruf, kein bestätigter Download; direkte
 GitHub-Downloads sind nicht erfassbar.
 
@@ -222,7 +224,8 @@ normalisierter IP und Zeitfenster – nicht die IP selbst.
 | `/admin`, `/auth`, `/account`, `/api`, `/_next` | keine Zählung |
 | Pfad > 200 Zeichen | verworfen |
 | absolute/fremde URLs als Pfad | verworfen |
-| Prefetch | keine Zählung |
+| Prefetch/Prerender/Preview (`Sec-Purpose`, `Purpose`, `X-Purpose`, `X-Moz`) | keine Zählung (Download-Weiterleitung bleibt aktiv) |
+| Download-Weiterleitung bei DNT/GPC/Bot/Prefetch | 307-Redirect bleibt aktiv, kein Tracking-Ereignis |
 
 ### Zweck und Rechtsgrundlage
 
@@ -239,7 +242,7 @@ Einwilligung erforderlich und diese Dokumentation zu ändern.
 
 ### Aufbewahrung und Löschung
 
-- Granulare Pageview- und Download-Anfrage-Aggregate sowie `DownloadEvent`-Zeilen: **90 Tage**.
+- Granulare Pageview- und Download-Aggregate (`WebsitePageViewDaily`, `WebsiteDownloadRequestDaily`, `WebsiteDownloadStat`) sowie `DownloadEvent`-Zeilen: **90 Tage**.
 - Löschung: `cleanupAnalyticsRetention()` im täglichen Sync.
 - Traffic-/Release-/Repo-Aggregate: dauerhaft, ohne Personenbezug.
 - Referrer-/Pfad-Snapshots und Sync-Läufe: derzeit ohne automatische Löschung.

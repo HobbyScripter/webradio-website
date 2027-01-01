@@ -27,6 +27,7 @@ export async function DELETE(
     const result = await revokeDesktopDevice({
       userId: user.id,
       deviceId,
+      webSession: { userId: user.id, sessionId: user.sessionId },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });

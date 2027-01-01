@@ -339,9 +339,9 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       ],
       [
         'Reichweite anonym messen',
-        'Tag, normalisierter Pfad, Referrer-Hostname, Land, Geräteklasse, Betriebssystem, Zählerstände; keine IP-Adresse, keine Cookies, keine Kennungen',
+        'Tag, normalisierter Pfad, Referrer-Hostname, Land, Geräteklasse, Betriebssystem, Zählerstände; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Host und Zählerstand sowie je Aufruf ein Ereignis mit Dateiname, Format und Einstiegspunkt; keine IP-Adresse, keine Cookies, keine Kennungen',
         'Art. 6 Abs. 1 lit. f DSGVO',
-        '90 Tage für granulare Tagesaggregate',
+        '90 Tage für granulare Tagesaggregate und Download-Ereignisse',
         operator.databaseProvider ?? 'Datenbankanbieter',
       ],
       [
@@ -400,9 +400,9 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       paragraphs: [
         `Für die Anmeldung setzt die Website ein technisch notwendiges Sitzungscookie mit dem Namen \`${SESSION_COOKIE_NAME}\`, unter HTTPS \`${SESSION_COOKIE_NAME_SECURE}\`. Es ist für Skripte unlesbar (HttpOnly), wird nur bei same-site Anfragen gesendet (SameSite=Lax) und ist unter HTTPS verschlüsselt übertragen (Secure).`,
         'Der Inhalt ist eine verschlüsselte Sitzungskennung, die auf einen Datensatz in der Datenbank verweist. NextAuth setzt außerdem technisch notwendige Schutz-Cookies für CSRF-Schutz und Rücksprungadresse.',
-        `Für sensible Aktionen wie die Freigabe einer Desktop-Verknüpfung setzt die Website nach erneuter Passwortbestätigung das technisch notwendige Cookie \`${REAUTH_COOKIE_NAME}\` (10 Minuten; HttpOnly, SameSite=Lax, Secure unter HTTPS). Es enthält einen HMAC-signierten Nachweis, der an die aktuelle Web-Sitzung und das Benutzerkonto gebunden ist und serverseitig zusätzlich an den aktuellen Sitzungsnachweis gebunden wird. Bei Passwortänderung, Widerruf der Web-Sitzung und Abmeldung wird das Cookie gelöscht; ein zuvor ausgestellter Nachweis wird serverseitig ungültig, auch wenn er kopiert wurde, und spätestens nach Ablauf der 10 Minuten ungültig.`,
+        `Für sensible Aktionen wie die Freigabe einer Desktop-Verknüpfung setzt die Website nach erneuter Passwortbestätigung das technisch notwendige Cookie \`${REAUTH_COOKIE_NAME}\` (10 Minuten; HttpOnly, SameSite=Lax, Secure unter HTTPS). Es enthält einen HMAC-signierten Nachweis, der an die aktuelle Web-Sitzung und das Benutzerkonto gebunden ist und serverseitig zusätzlich an den aktuellen Sitzungsnachweis gebunden wird. Bei Passwortänderung, Änderung der E-Mail-Adresse, Widerruf der Web-Sitzung und Abmeldung wird das Cookie gelöscht; ein zuvor ausgestellter Nachweis wird serverseitig ungültig, auch wenn er kopiert wurde, und spätestens nach Ablauf der 10 Minuten ungültig.`,
         'Weitere Cookies, insbesondere Analyse-, Marketing- oder Tracking-Cookies, werden nicht gesetzt. Eine Einwilligung ist für die genannten technisch notwendigen Cookies nicht vorgesehen, weil sie für Anmeldung, Sitzungsschutz und sichere Bestätigung unentbehrlich sind.',
-        `Die Sitzung endet nach 30 Tagen, beim Abmelden oder wenn sie beendet wird. ${operator.retentionSessions}`,
+        `Die Sitzung endet nach 30 Tagen, beim Abmelden oder wenn sie beendet wird. Bei einer Änderung der E-Mail-Adresse werden alle anderen Web-Sitzungen und alle Desktop-Sitzungen widerrufen; die aktuelle Web-Sitzung bleibt angemeldet. ${operator.retentionSessions}`,
       ],
     },
     {
@@ -438,9 +438,9 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: '9. Anonyme Reichweitenmessung',
       paragraphs: [
-        'Die Website zählt Seitenaufrufe und Download-Anfragen anonym und aggregiert. Gespeichert werden ausschließlich Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand. IP-Adressen, Cookies, vollständige User-Agents, Query-Strings und personenbezogene Kennungen werden nicht gespeichert.',
-        'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
-        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
+        'Die Website zählt Seitenaufrufe und Download-Anfragen anonym und aggregiert. Gespeichert werden Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Host und Zählerstand. Zusätzlich wird je Download-Anfrage ein Ereignis mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Zielplattform, Format und Einstiegspunkt gespeichert. IP-Adressen, Cookies, vollständige User-Agents, Browser-Versionen, Query-Strings und personenbezogene Kennungen werden nicht gespeichert.',
+        'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Die Weiterleitung unter `/api/downloads` funktioniert auch bei Nichtzählung. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate und Download-Ereignisse werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
       ],
     },
     {
@@ -450,7 +450,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         'Verarbeitet werden Gerätename, Plattform, App-Version, Geräte- und Sitzungskennung, Zeitstempel, Sitzungsstatus und Berechtigungsumfang. Autorisierungscodes, State-Werte, Access-Tokens und Refresh-Tokens werden in der Datenbank ausschließlich als SHA-256-Hash gespeichert; Klartext-Tokens, Codes, Verifier, States und Passwörter werden weder in Audit-Details noch in Protokollen abgelegt. Der State-Wert wird gehasht, die PKCE-Challenge dient der Prüfung des einmaligen Codes.',
         'Die Desktop-App speichert Access- und Refresh-Token ausschließlich verschlüsselt über den Schlüsseldienst des Betriebssystems (Electron safeStorage). Ist kein sicherer Schlüsseldienst verfügbar oder nutzt Linux nur basic_text, legt die App keine Klartextdatei an; Tokens bleiben dann nur im Speicher der laufenden Sitzung. Die Tokens verlassen den Hauptprozess der App nicht und werden nicht an den Renderer weitergegeben.',
         'Speicherdauern: Autorisierungsanfragen laufen nach 10 Minuten ab, Autorisierungscodes nach 60 Sekunden, Access-Tokens nach 15 Minuten; Refresh-Tokens gelten 30 Tage bei Inaktivität und höchstens 90 Tage absolut. Abgelaufene Autorisierungsanfragen werden nach Ablauf bereinigt; widerrufene oder abgelaufene Geräte werden nach 30 Tagen entfernt. Bei Löschung des Kontos entfernt die Datenbank Anfragen, Geräte und Sitzungen über Kaskaden. Audit-Einträge unterliegen der oben genannten Aufbewahrungsdauer für das Sicherheitsprotokoll.',
-        'Die Verknüpfung kann jederzeit unter /account/security oder in der App getrennt werden; der Widerruf beendet die zugehörigen Sitzungen sofort. Passwortänderung, Passwort-Reset, Sitzungswiderruf und Kontosperrung widerrufen Desktop-Sitzungen ebenfalls. Rechtsgrundlage ist die Bereitstellung der Verknüpfung nach Art. 6 Abs. 1 lit. b DSGVO sowie das berechtigte Interesse an Sicherheit und Missbrauchsschutz nach Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung).',
+        'Die Verknüpfung kann jederzeit unter /account/security oder in der App getrennt werden; der Widerruf beendet die zugehörigen Sitzungen sofort. Passwortänderung, Passwort-Reset, Änderung der E-Mail-Adresse, Sitzungswiderruf und Kontosperrung widerrufen Desktop-Sitzungen ebenfalls. Rechtsgrundlage ist die Bereitstellung der Verknüpfung nach Art. 6 Abs. 1 lit. b DSGVO sowie das berechtigte Interesse an Sicherheit und Missbrauchsschutz nach Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung).',
       ],
     },
     {

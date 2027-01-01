@@ -6,6 +6,7 @@ import {
   assessDownloadPackage,
 } from '@/lib/release-asset-quality';
 import ChecksumCopy, { type ChecksumCopyLabels } from '@/components/public/ChecksumCopy';
+import { trackedDownloadHref } from '@/lib/download-links';
 
 export type ReleaseAssetsLabels = {
   noFiles: string;
@@ -102,7 +103,7 @@ export default function ReleaseAssets({
     <ul className="grid gap-2.5 sm:grid-cols-2">
       {assets.map((asset) => {
         const downloadAllowed = assessDownloadPackage(asset.name, asset.size) === 'ok';
-        const websiteHref = asset.id ? `/api/downloads/${asset.id}?src=${encodeURIComponent(entryPoint)}` : asset.downloadUrl;
+        const websiteHref = asset.id ? trackedDownloadHref(asset.id, entryPoint) : asset.downloadUrl;
 
         return (
           <li

@@ -18,8 +18,7 @@ import type { DefaultJWT } from 'next-auth/jwt';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import {
-  authenticateUser,
-  createDatabaseSession,
+  loginWithCredentials,
   revokeDatabaseSessionById,
   logServerError,
 } from './auth-service';
@@ -193,15 +192,13 @@ export const authOptions: NextAuthOptions = {
           const ipAddress = getClientIp(headerBag) ?? undefined;
           const userAgent = request?.headers?.['user-agent'];
 
-          const user = await authenticateUser(parsed.data.email, parsed.data.password, {
-            ipAddress,
-            userAgent: typeof userAgent === 'string' ? userAgent : undefined,
-          });
-
-          const session = await createDatabaseSession(
-            user.id,
-            ipAddress,
-            typeof userAgent === 'string' ? userAgent : undefined,
+          const { user, session } = await loginWithCredentials(
+            parsed.data.email,
+            parsed.data.password,
+            {
+              ipAddress,
+              userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+            },
           );
 
           return {

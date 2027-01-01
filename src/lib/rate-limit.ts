@@ -61,6 +61,10 @@ export const RATE_LIMITS = {
   // Password changes require the current password, so this only stops a
   // signed-in script from hammering the hashing function.
   passwordChange: { limit: 10, windowSeconds: 15 * 60 },
+  // Profile updates verify the current password as well. Per-account bucket
+  // plus an IP bucket (when a trusted proxy is configured).
+  profileUpdate: { limit: 10, windowSeconds: 15 * 60 },
+  profileUpdateIp: { limit: 20, windowSeconds: 15 * 60 },
   // Destructive account actions (deletion, data export). Per account.
   accountDeletion: { limit: 3, windowSeconds: 24 * 60 * 60 },
   dataExport: { limit: 3, windowSeconds: 24 * 60 * 60 },
