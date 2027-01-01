@@ -5,6 +5,7 @@
 **Branch:** `feature/phase1b-rbac`
 **PR:** #14 (Draft, offen) – https://github.com/HobbyScripter/webradio-website/pull/14
 **Ausgangs-HEAD:** `4fc375a7d2d730ed5c65154a30f9775bba57c475`
+**Phase-3D-Bericht (Commit):** `f566439495876a45d3d5a52c1c6da85f6cde9515` (Klarstellungen in einem Folge-Commit)
 **Ziel-Branch:** `master` (`origin/master` = `0bd57bc7cea737ff7e4f33296838d24d5c67329e`, `behind_by` 0, `mergeable_state` clean)
 
 **Grenzen dieser Phase:** keine Produktionsmigration, kein Produktionsdeployment, keine Löschung der Restore-Testdatenbank, keine Änderung von Produktions-Secrets oder Vercel-Variablen, kein Merge, kein Force-Push, keine Änderungen am Desktop-Repository oder an anderen Worktrees. Alle Prüfungen waren read-only; temporäre Prüfverbindungen und Temp-Dateien wurden entfernt bzw. werden nach Abschluss gelöscht.
@@ -19,7 +20,7 @@
 | 4. Migration 28 | 6 destruktive Drops dokumentiert, Datenverlust und Alternativen bewertet; nicht ausgeführt | **PASS** (Prüfung) / **BLOCKED** (Datenverlustfreigabe) |
 | 5. Rechtliche Freigabe | Veröffentlichte DB-Texte enthalten 18 Platzhalter und falsche Verantwortlichen-Angaben; keine Freigabe vorhanden | **FAIL** (Textqualität) / **BLOCKED** (Freigabe) |
 | 6. Backup und Restore | 309 WAL-G-Backups, 0 Fehler; PITR 12 h; PITR-Restore in isolierte DB verifiziert | **PASS** (mit Free-Plan-Grenzen) |
-| 7. Pull Request #14 | 332 Dateien geprüft, Secret-Scan 0 Treffer, mergebar; CI-Lauf für `4fc375a` grün | **PASS** (Review/CI) / **BLOCKED** (Merge, Draft) |
+| 7. Pull Request #14 | 332 Dateien geprüft (mit Bericht 333), Secret-Scan 0 Treffer, mergebar; CI-Läufe für `4fc375a` und `f566439` 5/5 grün | **PASS** (Review/CI) / **BLOCKED** (Merge, Draft) |
 | 8. Tests | Lint, Type-Check, 133 Suiten/1.594 Tests, i18n-Audit, Preflight 26/26 grün | **PASS** (lokal/CI); lokale Integration/Build **NOT TESTED** (Umgebung) |
 
 ## 1. Restore-Testdatenbank `phase3c-restore-test`
@@ -46,7 +47,7 @@
 | **A – Löschen (empfohlen)** | Nach schriftlicher Freigabe endgültig über Prisma Console oder CLI löschen (`prisma postgres delete db_c9yn3b18g37wdc8e24t1nhw5`, Projekt `proj_no8tyd7scbk2n8idru7kvruq`); vorher ID/Name im Bestätigungsschritt prüfen | Unwiderruflich; keine Auswirkung auf Produktion, Backups oder PITR-Fenster der Produktion; beseitigt die Kopie personenbezogener Daten und deren Zugriffsrisiko | **Empfohlen**, da Verifikation abgeschlossen ist und keine Prüfungen mehr laufen |
 | **B – Befristet aufbewahren** | Aufbewahrung z. B. für 7 Tage mit fester Löschfrist und ohne Zusatzverbindungen; danach erneut entscheiden | Längere Speicherung einer Produktionsdaten-Kopie; Zugriffs- und Datenschutzrisiko; kein Prüfzweck mehr ersichtlich | Nur mit dokumentierter Begründung und kurzer Frist |
 
-**Erforderliche Betreiberfreigabe (Vorschlag):** „Ich genehmige das endgültige Löschen der Prisma-Postgres-Datenbank `phase3c-restore-test` (`db_c9yn3b18g37wdc8e24t1nhw5`). Mir ist bewusst, dass die Datenbank eine Kopie produktiver Daten enthält und das Löschen unwiderruflich ist; die Produktionsdatenbank ist nicht betroffen.“ Ohne diese Freigabe bleibt die Datenbank unverändert bestehen.
+**Erforderliche Betreiberfreigabe (Vorschlag):** „Ich genehmige das endgültige Löschen der Prisma-Postgres-Datenbank `phase3c-restore-test` (`db_c9yn3b18g37wdc8e24t1nhw5`). Mir ist bewusst, dass die Datenbank eine Kopie produktiver Daten enthält und das Löschen unwiderruflich ist; die Produktionsdatenbank ist nicht betroffen.“ Ohne diese Freigabe bleibt die Datenbank unverändert bestehen. **Nicht getestet:** Löschberechtigung und tatsächliche Ausführbarkeit des Löschbefehls (Prüfung war read-only; keine Schreibzugriffe auf die Prisma-API). Vor einer Ausführung ID/Name prüfen und den Befehl ggf. über die Prisma Console ausführen.
 
 ## 2. Vercel-Produktionskonfiguration
 
@@ -73,7 +74,7 @@ Quelle: `vercel env ls -e production --project webradio` und `--json` (nur Name,
 | `CRON_SECRET` | ja (Secret, production; vor 11 Tagen) | **PASS (Runtime):** POST ohne `Authorization` an `/api/cron/analytics`, `/notifications`, `/news/publish`, `/translations`, `/desktop-cleanup` liefert jeweils **401 UNAUTHORIZED** (bei fehlendem Secret wäre 503 laut `src/lib/cron-auth.ts`). Wert nicht lesbar |
 | `DATABASE_URL_POOLED` | ja (Secret, production; vor 68 Tagen) | **PASS (indirekt):** Runtime nutzt nur diese Variable; `/api/ready` bestätigt DB-Zugriff; Live-Rechtsseiten zeigen exakt die in der Produktions-DB `db_b9mag…` gespeicherten Dokumente. Lokale Produktionsdatei hat erwarteten Host `pooled.db.prisma.io` (Pfad `/postgres`). Wert in Vercel nicht lesbar – **NOT TESTED (direkter Wert)** |
 | `DIRECT_URL` | ja (Secret, production; vor 68 Tagen) | **PASS (indirekt):** CLI-Wrapper nutzt nur `DIRECT_URL`; lokale `.env.vercel.production` hat Host `db.prisma.io` (Pfad `/postgres`, `sslmode`) und wurde in Phase 3B/3C per Fingerprint als Produktionsziel `red-helmet` verifiziert. Wert in Vercel nicht lesbar – **NOT TESTED (direkter Wert)**. Hinweis: beide DB-URLs sind seit ~68 Tagen unverändert und damit älter als Preview- (09.12.2026), `Back`- (31.12.2026) und Restore-DB (01.01.2027) |
-| `DATABASE_URL`, `PRISMA_DATABASE_URL`, `POSTGRES_URL` | ja (Secret, production) | Vorhanden, aber im Produktionsmodus nicht als Laufzeitquelle genutzt (App verlangt `DATABASE_URL_POOLED`, CLI `DIRECT_URL`; kein Fallback). `DATABASE_URL` steht weiter in `REQUIRED_ALWAYS` von `src/lib/env.ts` – vor einer Bereinigung prüfen. Keine Änderung |
+| `DATABASE_URL`, `PRISMA_DATABASE_URL`, `POSTGRES_URL` | ja (Secret, production) | Vorhanden, aber im Produktionsmodus nicht als Laufzeitquelle genutzt (App verlangt `DATABASE_URL_POOLED`, CLI `DIRECT_URL`; kein Fallback). `DATABASE_URL` steht weiter in `REQUIRED_ALWAYS` von `src/lib/env.ts` – vor einer Bereinigung prüfen. Wert und Zuordnung in Vercel sind **NOT TESTED** (Secret nicht lesbar). Keine Änderung |
 | `BLOB_READ_WRITE_TOKEN` (Secret), `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` (Config) | ja (production) | Vorhanden; `STORAGE_PROVIDER` ist nicht gesetzt, die Reihenfolge in `src/lib/news/storage.ts` wählt Blob zuerst (Token vorhanden). Optional `STORAGE_PROVIDER=vercel-blob` setzen (Vorschlag, nicht geändert) |
 | `DEEPL_API_KEY` | ja (Secret, production) | Vorhanden; `DEEPL_API_URL`/`DEEPL_PRICE_PER_MILLION_EUR` fehlen → Code-Defaults, optional |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_INSTALLATION_ID`, `GITHUB_WEBHOOK_SECRET` | ja (Secret, production) | Vorhanden (GitHub-App-Kernkonfiguration); `GITHUB_CLIENT_SECRET` und `GITHUB_TOKEN` fehlen (optionale Zusatzvariablen laut `.env.example`/`env.ts`; GitHub-App-Installation existiert in der DB) |
@@ -157,7 +158,7 @@ Quelle: `vercel env ls -e production --project webradio` und `--json` (nur Name,
 
 | Dokument | Version / Status / veröffentlicht | Umfang | Befund |
 | --- | --- | --- | --- |
-| `DATENSCHUTZ` | v1, `PUBLISHED`, `2026-10-31T19:06:08.618Z` | 19.854 Zeichen, 401 Zeilen | **18 Platzhalter-Vorkommen (16 Muster)**, u. a. `[Vollständiger Anbietername]`, `[Straße und Hausnummer]`, `[Postleitzahl und Ort]`, `[Land]`, `[Kontakt-E-Mail]`, Hosting-/Datenbank-/E-Mail-Anbieter und Regionen, Speicherdauern (Sitzungen, Audit, Rate-Limit), Analysedienste, `[Name und Anschrift der zuständigen Datenschutzaufsichtsbehörde]`. Fußzeile: `Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`, `Stand: 31.10.2026`. **Kein** Hinweis auf anonyme Reichweitenmessung, Download-Tracking, 90-Tage-Löschung, Desktop-Verknüpfung, Benachrichtigungen oder Werbung; Aufbewahrung nur allgemein |
+| `DATENSCHUTZ` | v1, `PUBLISHED`, `2026-10-31T19:06:08.618Z` | 19.854 Zeichen, 401 Zeilen | **18 Platzhalter-Vorkommen (16 Muster)**, u. a. `[Vollständiger Anbietername]`, `[Straße und Hausnummer]`, `[Postleitzahl und Ort]`, `[Land]`, `[Kontakt-E-Mail]`, Hosting-/Datenbank-/E-Mail-Anbieter und Regionen, Speicherdauern (Sitzungen, Audit, Rate-Limit), Analysedienste, `[Name und Anschrift der zuständigen Datenschutzaufsichtsbehörde]`. Live gerenderte Fußzeile (nicht Bestandteil des DB-Dump-Texts): `Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`, `Stand: 31.10.2026`. **Kein** Hinweis auf anonyme Reichweitenmessung, Download-Tracking, 90-Tage-Löschung, Desktop-Verknüpfung, Benachrichtigungen oder Werbung; Aufbewahrung nur allgemein |
 | `IMPRESSUM` | v1, `PUBLISHED`, `2026-10-31T19:10:15.633Z` | 176 Zeichen, 13 Zeilen | Enthält nur Ramon Oltmann, Anschrift, E-Mail; keine Angaben zu Vertretung/Register/USt-ID/Telefon/Verantwortlich für den Inhalt; rechtliche Prüfung offen |
 | `NUTZUNGSBEDINGUNGEN` | v1, `PUBLISHED`, `2026-10-31T18:42:00.926Z` | 12.079 Zeichen, 206 Zeilen | Keine rechtliche Prüfung/Freigabe nachgewiesen |
 
@@ -214,14 +215,15 @@ Quelle: `vercel env ls -e production --project webradio` und `--json` (nur Name,
 | --- | --- |
 | PR | #14, `state: open`, `draft: true`, Basis `master`, Head `feature/phase1b-rbac` – https://github.com/HobbyScripter/webradio-website/pull/14 |
 | Stand bei Prüfung | Head `4fc375a7d2d730ed5c65154a30f9775bba57c475`; `mergeable: true`, `mergeable_state: clean`, `behind_by: 0`, `ahead_by: 12`; Basis-Merge `0bd57bc…` = aktueller `origin/master` |
+| Stand nach CI-Lauf für `f566439` | Head `f566439495876a45d3d5a52c1c6da85f6cde9515`; 13 Commits, 333 Dateien; `draft: true`, `mergeable: true`, `mergeable_state: clean`; PR-Beschreibung aktualisiert; nachfolgende reine Doku-Korrekturen ändern keinen Code |
 | Umfang | 332 Dateien, +94.498 / −7.921 Zeilen (GitHub und lokaler Diff identisch): 238 geändert, 93 neu, 1 gelöscht (`src/lib/auth-middleware.ts`); 56 Dokumentationsdateien |
 | Kategorien | `src/app` 142, `src/lib` 68, `docs` 56, `src/components` 37, `src/i18n` 10, `migrations/app` 7, `migrations/snapshots` 4, `prisma` 3, je 1 `src/test-support`, `src/proxy.ts`, `scripts`, `ROADMAP.md`, `.gitignore` |
 | Binärdateien | Nur bestehende Screenshot-Bilder unter `docs/screenshots/`; keine ausführbaren Artefakte, keine `.env`-Dateien; einzig getrackte Env-Datei ist `.env.example`; `.env*` sind über `.gitignore:75` ignoriert |
 | Auffällige Pfade | Keine (`node_modules`, `.next`, Logs, temporäre Dateien, Schlüssel/Zertifikate, Testartefakte: 0 Treffer) |
 | Secret-Scan | 332 Dateien gegen 13 Secret-Werte aus `.env*`, Prisma-Auth und GitHub-Token-Umgebung sowie Token-/Private-Key-Muster: **0 Treffer** |
-| Commit-Historie | 12 Commits seit `0bd57bc`: 9 ältere Branch-Commits `10c7240`, `4986825`, `1d851d8`, `7f14c17`, `8b55432`, `93c95ba`, `afe2f39`, `cd6497e`, `2738fdb`; danach `2366da6` (Phase-2-Härtung, Migration 28, Docs), `0eaa939` (Phase-3C-Bericht), `4fc375a` (CI-/Inhaltsnachweis, Historienbanner). Der Phase-3D-Bericht kommt als 13. Commit (nur Markdown) hinzu. Arbeitsbaum sauber |
-| CI | Lauf `53208073810` für `4fc375a`: **success**, 5/5 Jobs (Lint, Type Check, Unit Tests, Integration (PostgreSQL), Build); vorheriger Lauf `53206894675` für `0eaa939`: ebenfalls 5/5 success. Der Doku-Commit löst einen erneuten CI-Lauf aus; Code ist unverändert |
-| Dokumentation | Phase-3D-Bericht ergänzt; PR-Beschreibung wird nach dem Push per API auf Phase-3D-Bericht und Dokumentationsindex (§11) aktualisiert; PR bleibt Draft, solange G-07 bis G-10 und Betreiberentscheidungen offen sind |
+| Commit-Historie | 12 Commits seit `0bd57bc`: 9 ältere Branch-Commits `10c7240`, `4986825`, `1d851d8`, `7f14c17`, `8b55432`, `93c95ba`, `afe2f39`, `cd6497e`, `2738fdb`; danach `2366da6` (Phase-2-Härtung, Migration 28, Docs), `0eaa939` (Phase-3C-Bericht), `4fc375a` (CI-/Inhaltsnachweis, Historienbanner), `f566439` (Phase-3D-Bericht, nur Markdown). Arbeitsbaum sauber; nachfolgende Doku-Korrekturen ändern keinen Code |
+| CI | Lauf `53214093550` für `f566439` (Phase-3D-Bericht): **success**, 5/5 Jobs (Lint, Type Check, Unit Tests, Integration (PostgreSQL), Build); Vercel Preview Comments success. Zuvor: `53208073810` für `4fc375a` und `53206894675` für `0eaa939`, jeweils 5/5 success. Nachfolgende reine Doku-Korrekturen ändern keinen Code |
+| Dokumentation | Phase-3D-Bericht ergänzt; PR-Beschreibung per API aktualisiert (Titel `feat: Phase-2-Härtung, Migration 27/28 und Phase-3D-Production-Readiness`, Phase-3D-Bericht, Doku-Links); PR bleibt Draft, solange G-07 bis G-10 und Betreiberentscheidungen offen sind |
 
 **Bewertung:** Keine Merge-Konflikte, keine Secrets, keine unvollständigen oder verdächtigen Dateien festgestellt. Die PR ist technisch bereit für die abschließende Freigabe, aber bewusst Draft; ein Merge oder Deployment ist ohne die offenen Freigaben nicht zulässig.
 
@@ -239,7 +241,7 @@ Quelle: `vercel env ls -e production --project webradio` und `--json` (nur Name,
 | Secret-Scan PR-Diff | **PASS** | 332 Dateien, 13 Secret-Werte + Token-/Private-Key-Muster, 0 Treffer |
 | `npm run test:integration` (lokal) | **NOT TESTED** | Kein lokaler PostgreSQL-Listener/Docker-Daemon; Runner blockiert Nicht-Loopback-Ziele. CI-Job „Integration (PostgreSQL)“ deckt die Suite ab |
 | `npm run build` (lokal) | **NOT TESTED** (bekannter Umgebungsfehler) | Lokal scheitert Turbopack am `node_modules`-Symlink außerhalb des Worktree-Roots (Phase 3C); kein Codefehler. CI-Job „Build“ deckt den Build ab |
-| GitHub-CI | **PASS** | Lauf `53208073810` (Commit `4fc375a`): 5/5 Jobs success (Lint, Type Check, Unit Tests, Integration (PostgreSQL), Build); Lauf `53206894675` (Commit `0eaa939`): 5/5 success. Phase-3D-Bericht ist ein reiner Doku-Commit; sein CI-Lauf wird nach dem Push geprüft |
+| GitHub-CI | **PASS** | Lauf `53214093550` (Commit `f566439`, Phase-3D-Bericht): 5/5 Jobs success (Lint, Type Check, Unit Tests, Integration (PostgreSQL), Build); Vercel Preview Comments success; zuvor `53208073810` (Commit `4fc375a`) und `53206894675` (Commit `0eaa939`): jeweils 5/5 success. Nachfolgende reine Doku-Korrekturen ändern keinen Code |
 
 ## 9. Gates, offene Entscheidungen und nächste Schritte
 
@@ -300,6 +302,8 @@ Alle Berichte liegen unter `docs/`; Links sind relativ zu diesem Bericht. Die PR
 - [PHASE3B_PRODUCTION_DATABASE_MERGE_REPORT.md](PHASE3B_PRODUCTION_DATABASE_MERGE_REPORT.md) – Phase 3B Produktions-DB-Zusammenführung und Read-only-Preflight
 - [PHASE3C_BLOCKER_RESOLUTION_AND_GITHUB_PR_REPORT.md](PHASE3C_BLOCKER_RESOLUTION_AND_GITHUB_PR_REPORT.md) – Phase 3C Blocker-Auflösung, Restore-Test, Abweichungsprüfung, PR #14
 - **PHASE3D_PRODUCTION_READINESS_REPORT.md** – dieser Bericht (Phase 3D Production Readiness & PR Finalization)
+
+**Weitere bestehende Phasenberichte (ältere Zyklen, zur Vollständigkeit):** [PHASE3_REPORT.md](PHASE3_REPORT.md), [PHASE3_5_REPORT.md](PHASE3_5_REPORT.md).
 
 **Zugehörige Betriebs-, Rechts- und Sicherheitsdokumente:**
 
