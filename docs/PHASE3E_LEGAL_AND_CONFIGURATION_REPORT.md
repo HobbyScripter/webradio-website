@@ -3,7 +3,7 @@
 **Datum:** 2027-01-02 (UTC)
 **Repository:** `HobbyScripter/webradio-website`
 **Branch:** `feature/phase1b-rbac` → `master` (PR #14)
-**Basis-Commit dieses Berichts:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943`
+**Basis-Commit dieses Berichts:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943`; Audit-Fix `4c36e30d7877ee93f431a81cd84365f8d25a7384`; Test-Isolation `e416bae989f1815c6df43940a0eee638ac0fa051`; finaler Dokumentations-Commit (Doku-only, PR-Head) in §9/§11 nachgewiesen.
 **Geltung:** Technische Bestandsaufnahme und Korrekturen. Keine Rechtsberatung, keine rechtliche Freigabe, keine Veröffentlichung von Rechtstexten, keine Änderung von Produktionsvariablen oder -daten.
 
 ## Statusübersicht
@@ -19,6 +19,7 @@
 | 3E.6 Restore-Testdatenbank | **PASS** (Prüfung) / **BLOCKED** (Löschung) | `phase3c-restore-test` enthält Kopie produktiver Daten; Optionen A/B dokumentiert; nichts gelöscht. |
 | Fokussierte lokale Prüfungen | **PASS** | 134 Suiten / 1.602 Tests, Lint 0 Fehler (13 bestehende Warnungen), Type-Check, i18n-Audit, Build (`--webpack`). |
 | Vollständiger CI-Lauf `f53cbdc` | **PASS** | Run `53227989340`: 5/5 Jobs success (Lint, Type Check, Unit Tests, Integration/PostgreSQL, Build). |
+| Finaler CI-Lauf Code-Stand `e416bae` | **PASS** | Run `53232247573`: 5/5 Jobs success; Unit Tests 135 Suiten/1.611 Tests; Integration 22 Suiten (21 passed, 1 skipped), 351 Tests passed/6 skipped; `db:migrate` + `db:verify` success. |
 
 ## 1. Ausgangszustand und Datenquellen
 
@@ -182,6 +183,9 @@ Erzeugt aus der geprüften Codevorlage mit `[LEGAL_*]`-Platzhaltern, `mailDelive
 | i18n-Audit | **PASS** | bestehende Migrationshinweise unverändert |
 | Build | **PASS** | `npx next build --webpack` (Turbopack lokal wegen `node_modules`-Symlink nicht nutzbar; CI-Build nutzt Standard-Build) |
 | CI-Lauf `f53cbdc` | **PASS** | Run `53227989340`, 5/5 Jobs success, 2027-01-02T01:17:23Z |
+| CI-Lauf `f512a0b` | **PASS** | Run `53229537051`, success (5 CI-Jobs + Vercel Preview Comments), 2027-01-02T01:28:13Z–01:33:27Z |
+| CI-Lauf `4c36e30` (Audit-Fix) | **FAIL** (Integration) | Run `53231769430`: Lint, Type Check, Unit Tests, Build success; Integration fehlgeschlagen, weil das neue Cleanup-Fixture einen aktiven `PASSWORD_RESET`-Token hinterließ (späterer Test erwartete 0) |
+| CI-Lauf `e416bae` (Test-Isolation) | **PASS** | Run `53232247573`: 5/5 Jobs success, 2027-01-02T01:53:51Z–01:58:33Z; Unit 135/1.611; Integration 22 Suiten (21 passed, 1 skipped), 351 Tests passed, 6 skipped; `db:migrate` + `db:verify` success; Build success |
 | Live-Prüfung altes Deployment | **PASS** (Erreichbarkeit/Status) / **FAIL** (Rechtsinhalt) | 21/21 HTTP 200 + noindex; DATENSCHUTZ mit Platzhaltern; kein Sprachhinweis alt |
 
 ## 10. Offene Betreiberentscheidungen und Risiken (Phase 3E)
@@ -195,3 +199,11 @@ Erzeugt aus der geprüften Codevorlage mit `[LEGAL_*]`-Platzhaltern, `mailDelive
 ## 11. Audit-Nachtrag (Phase 3F.6)
 
 Der einmalige unabhängige Read-only-Audit bewertete den Stand vor den Fixes mit Spec 7/10, Design 6/10, Correctness 6/10 und Quality 7/10. Einziger funktionaler Blocker war die unbedingte Pflicht von `LEGAL_MAIL_PROVIDER` (bei deaktiviertem E-Mail-Versand wären Admin-Vorlage und Indexierung dauerhaft blockiert). Behoben: bedingte Pflicht (15 Pflichtfelder bei E-Mail aus, 16 bei E-Mail an), Tests für beide Fälle; Datenschutzformulierung „Analyse-Tabellen“ statt „Analysedatenbank“ (Analyse-Tabellen liegen in derselben Produktionsdatenbank wie Sitzungen/Audit); Integrationstest für `cleanupExpiredAuthData`; Unit-Test für den Build-Zweig von `legalPageRobots`; Entwürfe neu erzeugt. Verbleibende Design-Hinweise (mehrfache E-Mail-/Übersetzungs-Konfigurationslogik, großer `legal.ts`-Block, zusätzlicher DB-Lesezugriff in `legalPageRobots`) sind als technische Schuld dokumentiert und nicht funktional blockierend. Details im Phase-3F-Bericht §6.
+
+**Nachweis nach Audit-Fix (2027-01-02):**
+
+- Commits: `4c36e30` (Audit-Fix) und `e416bae` (Test-Isolation: das Cleanup-Fixture entfernt nun aktive Sitzung/Token, damit der spätere Passwort-Reset-Test weiterhin 0 `PASSWORD_RESET`-Tokens vorfindet).
+- CI-Lauf `53231769430` auf `4c36e30`: 4/5 Jobs success, Integration fehlgeschlagen (Fixture-Rest); **kein** Codefehler in Cleanup/Rechtstexten.
+- CI-Lauf `53232247573` auf `e416bae`: **5/5 Jobs success** (Lint 01:55:21Z, Type Check 01:55:30Z, Unit Tests 01:55:48Z, Build 01:55:56Z, Integration 01:58:32Z); Unit 135 Suiten/1.611 Tests; Integration 22 Suiten (21 passed, 1 skipped), 351 Tests passed, 6 skipped.
+- PR #14 nach dem finalen Dokumentations-Commit: offen, **Ready for review** (nicht gemergt), keine Konflikte; finale Dateizahl 351 (344 bei `f53cbdc` + 5 Berichte + neue Testdatei `legal-metadata.test.ts` + im PR geänderte `.env.example`), 18 Commits bis `e416bae` plus finaler Doku-Commit.
+- Keine Produktionsmigration, kein Produktionsdeployment, keine Vercel-Variablenänderung, keine Löschung der Restore-DB, keine Veröffentlichung von Rechtstexten, kein Merge.

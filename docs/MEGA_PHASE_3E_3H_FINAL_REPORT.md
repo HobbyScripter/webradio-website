@@ -5,8 +5,8 @@
 **Branch:** `feature/phase1b-rbac` → `master` (PR #14)
 **PR:** https://github.com/HobbyScripter/webradio-website/pull/14
 **Basis:** `origin/master` `0bd57bc7cea737ff7e4f33296838d24d5c67329e`
-**Technischer Stand:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (Code/Entwürfe/3D-Korrektur) + `f512a0b60cac4ae52f45ac4755e989c35c562116` (Phase-3E–3H-Berichte) + Audit-Fix-Commit (Phase 3E/3F) + finaler Dokumentations-Commit; exakte Hashes/CI in §12
-**Hinweis:** Ergänzung nach unabhängigem Audit und finalem CI-Lauf folgt in §12.
+**Technischer Stand:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (Code/Entwürfe/3D-Korrektur) + `f512a0b60cac4ae52f45ac4755e989c35c562116` (Phase-3E–3H-Berichte) + `4c36e30d7877ee93f431a81cd84365f8d25a7384` (Audit-Fix) + `e416bae989f1815c6df43940a0eee638ac0fa051` (Test-Isolation, finaler Code-Commit) + finaler Dokumentations-Commit (Doku-only, PR-Head); Details in §12.
+**Hinweis:** Audit-Ergebnis, Fixes, Commits und CI-Läufe sind in §3, §5 und §12 eingearbeitet; es erfolgte kein zweiter Audit.
 
 ## 1. Ausgangszustand
 
@@ -41,7 +41,7 @@
 
 - Vollständigkeitsinventar des PR-Diffs (344 Dateien bei `f53cbdc`: 101 A, 242 M, 1 D), Kategorien und Feature-Abdeckung geprüft; keine fremden Dateien/Secrets im Diff.
 - Migration 27/28 erneut geprüft (Struktur, Hashes, Vertragssnapshots, Datenverlust, Alternativen, Retention, Deployment-Reihenfolge).
-- Alle lokal verfügbaren Prüfungen ausgeführt; CI-Lauf `53227989340` 5/5 Jobs success; Integrations-/PostgreSQL-/Race-/S3-Tests lokal **NOT TESTED** (keine lokale DB/Docker), in CI **PASS**.
+- Alle lokal verfügbaren Prüfungen ausgeführt; finaler Code-Stand `e416bae` mit CI-Lauf `53232247573` **5/5 Jobs success** (Unit 135/1.611; Integration 22 Suiten: 21 passed, 1 skipped, 351 Tests passed, 6 skipped; `db:migrate` + `db:verify`); frühere Läufe `53227989340` (`f53cbdc`) und `53229537051` (`f512a0b`) success, `53231769430` (`4c36e30`) mit Integrationsfehler wegen Test-Fixture (behoben in `e416bae`); Integrations-/PostgreSQL-/Race-/S3-Tests lokal **NOT TESTED** (keine lokale DB/Docker), in CI **PASS**.
 - Sicherheitsprüfung: Secret-Scan PR-Diff/PR-Historie 0 Treffer; Vollhistorie nur Test-Fixtures/Doku-Beispiele; Auth/RBAC/Origin/CSRF/Session-Revoke/Rate-Limits/Uploads/Downloads/Audit/DB-Zugriffe geprüft; keine `dangerouslySetInnerHTML`/`eval`-Nutzung in `src`.
 - Unabhängiges Read-only-Audit: einmalig durchgeführt (Read-only, keine Änderungen). Bewertung vor Fixes: Spec 7/10, Design 6/10, Correctness 6/10, Quality 7/10. Einziger funktionaler Blocker (`LEGAL_MAIL_PROVIDER` unbedingt pflichtig) sowie Cleanup-Testlücke, „Analysedatenbank“-Formulierung und fehlender Build-Phase-Test wurden behoben; Sicherheit, Migrationen 27/28 und Nachweise wurden ausdrücklich als sauber bestätigt. Details Phase-3F-Bericht §6.
 
@@ -49,7 +49,7 @@
 
 - PR #14 kontrolliert (offen, Draft, `mergeable: true`, keine Konflikte, CI grün); Merge-Strategie (Merge-Commit gemäß Projektkonvention) und Auswirkungen auf `master` dokumentiert; Merge-Befehl/API-Aktion vorbereitet, **nicht ausgeführt**.
 - **Kritische Erkenntnis:** Vercel deployt `master` automatisch (Commit `0bd57bc` 20:30:01Z → Deployment 20:30:05Z). Ein Merge löst daher voraussichtlich sofort ein Produktionsdeployment aus – vor Migration 27, falls nicht zuerst migriert oder Auto-Deploy pausiert wird.
-- PR-Beschreibung wird nach dem finalen Commit aktualisiert; Draft-Status erst nach Audit/finalem CI auf „Ready for review“.
+- PR-Beschreibung am 2027-01-02 mit Phase-3E–3H-Ergebnissen, Audit-/CI-Nachweisen und Berichtslinks aktualisiert; PR #14 ist **Ready for review** (nicht gemergt), CI auf finalem Code-Head `e416bae` 5/5 success.
 
 ### Phase 3H – Production Migration & Deployment Preparation
 
@@ -63,11 +63,12 @@
 | Commit | Inhalt | Status |
 | --- | --- | --- |
 | `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` | Phase-3E-Codekorrekturen, Entwürfe, Doku, 3D-Korrektur | gepusht; CI `53227989340` 5/5 success |
-| `f512a0b60cac4ae52f45ac4755e989c35c562116` | fünf Phase-3E–3H-Berichte unter `docs/` | gepusht; CI grün (Details §12) |
-| Audit-Fix-Commit (Phase 3E/3F) | `LEGAL_MAIL_PROVIDER` bedingt pflichtig, „Analyse-Tabellen“, Cleanup-Integrationstest, `legalPageRobots`-Tests, Entwürfe/Berichte aktualisiert | in diesem Commit; finaler CI-Lauf in §12 |
-| Finaler Dokumentations-Commit | Audit-/CI-Nachweis, finale Hashes/Zahlen | folgt nach CI; Details §12 |
+| `f512a0b60cac4ae52f45ac4755e989c35c562116` | fünf Phase-3E–3H-Berichte unter `docs/` | gepusht; CI `53229537051` success (5 CI-Jobs + Vercel Preview Comments) |
+| `4c36e30d7877ee93f431a81cd84365f8d25a7384` | Audit-Fix: `LEGAL_MAIL_PROVIDER` bedingt pflichtig, „Analyse-Tabellen“, Cleanup-Integrationstest, `legalPageRobots`-Tests, Entwürfe/Berichte aktualisiert | gepusht; CI `53231769430`: 4/5 success, Integration fehlgeschlagen wegen aktivem Test-Fixture-Token |
+| `e416bae989f1815c6df43940a0eee638ac0fa051` | Test-Isolation: Cleanup-Fixture entfernt aktive Zeilen vor späterem Passwort-Reset-Test | gepusht; **finaler Code-Commit**; CI [`53232247573`](https://github.com/HobbyScripter/webradio-website/actions/runs/53232247573) **5/5 success** |
+| Finaler Dokumentations-Commit | Audit-/CI-/Commit-Nachweise in den fünf Berichten, finale Hashes/Zahlen | Doku-only; PR-Head (19 Commits); CI-Lauf wird im PR angezeigt |
 
-Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBAC-/Security-Commits, Merge `origin/master`, Phase-2-Härtung/Migration 28, Phase-3A–3D-Doku) sowie `f53cbdc`. Kein Force-Push.
+Die 18 Commits bis `e416bae` umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBAC-/Security-Commits, Merge `origin/master`, Phase-2-Härtung/Migration 28, Phase-3A–3D-Doku), `f53cbdc`, `f512a0b`, `4c36e30` und `e416bae`; mit dem finalen Dokumentations-Commit sind es 19 Commits. Kein Force-Push.
 
 ## 4. Testresultate (lokal, 2027-01-02)
 
@@ -75,7 +76,7 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 | --- | --- | --- |
 | `npm run lint` | **PASS** | 0 Fehler, 13 bestehende Warnungen |
 | `npm run type-check` | **PASS** | exit 0 |
-| `npm test` | **PASS** | 135 Suiten, 1.611 Tests, 0 Fehler |
+| `npm test` | **PASS** | 135 Suiten, 1.611 Tests, 0 Fehler; Audit-Fix-Tests fokussiert 6 Suiten/102 Tests |
 | `npm run i18n:audit` | **PASS** | exit 0; 4 vorbestehende Dateien mit Migrationshinweis |
 | `npm run prisma:contract:emit` | **PASS** | exit 0, keine Diff-Änderung in `prisma/` |
 | Produktions-Build | **PASS** | `npx next build --webpack` (920 Seiten; Turbopack lokal wegen `node_modules`-Symlink nicht nutzbar) |
@@ -83,7 +84,7 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 | Legal Validator Produktion | **FAIL** (erwartet) | DATENSCHUTZ 6 Meldungen (Platzhalter + `FOREIGN_RESPONSIBLE`); IMPRESSUM/NUTZUNGSBEDINGUNGEN 0 |
 | Legal Validator Entwürfe | **PASS** | Platzhalter werden blockiert |
 | Release Preflight | **PASS** (altes Prod-Deployment, 26/26) / **NOT TESTED** (neuer Build) | gegen `https://webradio-weld.vercel.app` |
-| Integration/PostgreSQL/Race/S3 | **NOT TESTED** lokal / **PASS** CI | kein lokales PostgreSQL/Docker; CI-Integrationsjob (22 Suites) success |
+| Integration/PostgreSQL/Race/S3 | **NOT TESTED** lokal / **PASS** CI | kein lokales PostgreSQL/Docker; CI-Integrationsjob im finalen Lauf `53232247573`: 22 Suiten (21 passed, 1 skipped), 351 Tests passed, 6 skipped, inkl. Cleanup-Test `9b` |
 | `db:verify` Migration Verify | **NOT TESTED** lokal / **PASS** CI | CI `db:migrate` + `db:verify` success |
 | Live-Check altes Deployment | **PASS** (21/21 HTTP 200 + noindex; Health/Ready 200; Cron 401) / **FAIL** Rechtsinhalt | DATENSCHUTZ-Platzhalter; kein Sprachhinweis alt |
 
@@ -92,8 +93,12 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 - **Run `53227989340`** (Head `f53cbdc`, Event `pull_request`, 2027-01-02T01:13:53Z–01:17:23Z): **success**, 5/5 Jobs:
   - Lint (01:15:20Z), Type Check (01:15:16Z), Unit Tests (01:15:10Z), Integration (PostgreSQL) (01:17:22Z), Build (01:16:05Z).
   - URL: https://github.com/HobbyScripter/webradio-website/actions/runs/53227989340
-- Finaler CI-Lauf auf dem letzten Commit (nach Audit/Berichtsergänzung): wird in §12 nachgetragen.
-- CI auf `master`: nicht ausgelöst (kein Merge).
+- **Run `53229537051`** (Head `f512a0b`, Event `pull_request`, 2027-01-02T01:28:13Z–01:33:27Z): **success** (5 CI-Jobs plus Vercel Preview Comments).
+- **Run `53231769430`** (Head `4c36e30`, Audit-Fix): **failure** – 4/5 Jobs success; Integration fehlgeschlagen, weil das neue Cleanup-Test-Fixture aktive Zeilen hinterließ und ein späterer Passwort-Reset-Test 0 `PASSWORD_RESET`-Tokens erwartete.
+- **Run `53232247573`** (Head `e416bae`, Test-Isolation, **finaler Code-Commit**, Event `pull_request`, 2027-01-02T01:53:51Z–01:58:33Z): **success**, 5/5 Jobs:
+  - Lint (01:55:21Z), Type Check (01:55:30Z), Unit Tests (01:55:48Z; 135 Suiten/1.611 Tests), Build (01:55:56Z), Integration (PostgreSQL) (01:58:32Z; `db:migrate` + `db:verify` + 22 Suiten: 21 passed, 1 skipped; 351 Tests passed, 6 skipped).
+  - URL: https://github.com/HobbyScripter/webradio-website/actions/runs/53232247573
+- Finaler Dokumentations-Commit: Doku-only; CI-Lauf wird im PR angezeigt. CI auf `master`: nicht ausgelöst (kein Merge).
 
 ## 6. Rechtliche offene Punkte
 
@@ -130,12 +135,12 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 
 ## 10. PR-Status, Merge-SHA, Deployment-ID
 
-- **PR #14:** offen, Draft, `mergeable: true`, 15 Commits + Berichts-/Final-Commits; Branch `feature/phase1b-rbac` → `master`; keine Konflikte; CI auf `f53cbdc` grün. PR-Beschreibung wird nach finalem Commit aktualisiert; Draft wird nach Audit/finalem CI auf „Ready for review“ gesetzt.
+- **PR #14:** offen, **Ready for review** (nicht mehr Draft, nicht gemergt), `mergeable: true` / `mergeable_state: clean`, 18 Commits bis `e416bae` + finaler Dokumentations-Commit (19), 351 Dateien; Branch `feature/phase1b-rbac` → `master`; keine Konflikte; finaler CI-Lauf `53232247573` auf `e416bae` 5/5 success. PR-Beschreibung mit Phase-3E–3H-Ergebnissen, Audit-/CI-Nachweisen und Berichtslinks aktualisiert.
 - **Merge-Strategie:** Merge-Commit (Projektkonvention); vorbereiteter Befehl/API in Phase-3G-Bericht; nicht ausgeführt.
 - **Merge-Status:** nicht gemergt.
 - **Merge-SHA:** nicht vorhanden.
 - **Deployment-ID (neu):** nicht vorhanden (kein Produktionsdeployment); letztes bekanntes Deployment `dpl_66dLSbzLJgERsjpL4AJ9jDXRgj5V` (alt).
-- **Dateien im PR:** 344 bei `f53cbdc` + fünf Phase-3E–3H-Berichte = 349 bei `f512a0b` + neue Testdatei `src/lib/__tests__/legal-metadata.test.ts` = 350 im finalen Code-Stand (exakte Zahlen in §12).
+- **Dateien im PR:** 351 bei `e416bae` (344 bei `f53cbdc` + fünf Phase-3E–3H-Berichte = 349 bei `f512a0b` + neue Testdatei `src/lib/__tests__/legal-metadata.test.ts` + im PR geänderte `.env.example`), 18 Commits, `+96.417 / −7.958`; finaler Dokumentations-Commit nur `docs/` (19 Commits, 351 Dateien).
 
 ## 11. Offene Betreiberentscheidungen, Risiken und Rückfallplan
 
@@ -155,4 +160,9 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 
 ## 12. Abschluss nach Audit und finalem CI-Lauf
 
-Wird nach dem unabhängigen Read-only-Audit ausgefüllt: Audit-Ergebnis, behobene Befunde, finaler Commit, finaler CI-Lauf, PR-Beschreibung, Draft-Status, finale Dateizahl. **Bis dahin und danach gilt: kein Merge, keine Produktionsmigration 27/28, kein Produktionsdeployment, keine Vercel-Variablenänderung und keine Löschung der Restore-DB ohne ausdrückliche Freigabe.**
+- **Unabhängiger Audit (einmalig, read-only):** Bewertung vor Fixes Spec 7/10, Design 6/10, Correctness 6/10, Quality 7/10. Befunde: (1) `LEGAL_MAIL_PROVIDER` war unbedingt Pflicht → bedingt pflichtig bei aktivem E-Mail-Versand; (2) Cleanup ohne DB-Test → Integrationstest `9b`; (3) „Analysedatenbank“ → „Analyse-Tabellen“; (4) fehlender Build-Phase-Test für `legalPageRobots` → neue Unit-Tests; (5) fehlende `id`/veraltete Zahlen in Berichten → korrigiert; (6) Design-Hinweise (doppelte E-Mail-/Übersetzungslogik, großer `legal.ts`-Block, zusätzlicher DB-Lesezugriff) als technische Schuld dokumentiert, nicht blockierend. Kein zweiter Audit.
+- **Behebung/Commits:** `4c36e30` (Audit-Fix) und `e416bae` (Test-Isolation: Cleanup-Fixture entfernt aktive Sitzung/Token vor späterem Passwort-Reset-Test). Vorherige Commits: `f53cbdc` (Code/Entwürfe/Doku), `f512a0b` (Berichte). Finaler Dokumentations-Commit (Doku-only, PR-Head).
+- **CI:** `53231769430` auf `4c36e30`: 4/5 success, Integration fehlgeschlagen wegen Fixture-Rest (Testisolation, kein Cleanup-/App-Fehler). **Finaler Code-Commit `e416bae`:** Run [`53232247573`](https://github.com/HobbyScripter/webradio-website/actions/runs/53232247573), **5/5 Jobs success** (Lint, Type Check, Unit 135 Suiten/1.611 Tests, Build, Integration 22 Suiten: 21 passed/1 skipped, 351 Tests passed/6 skipped, `db:migrate` + `db:verify`). Lauf `53232247573` ist der finale CI-Nachweis; der Doku-Commit ändert nur Markdown (CI-Lauf im PR).
+- **PR #14:** offen, **Ready for review** (nicht mehr Draft), `mergeable: true` / `mergeable_state: clean`, 19 Commits, 351 Dateien; PR-Beschreibung mit Phase-3E–3H-Ergebnissen, Audit-/CI-Nachweisen und Berichtslinks aktualisiert. **Nicht gemergt:** kein Merge-SHA, kein neues Produktionsdeployment (`dpl_66dLSbzLJgERsjpL4AJ9jDXRgj5V` bleibt letztes Deployment).
+- **Produktion:** unverändert; Ledger 26; Migration 27/28 nicht ausgeführt; keine Vercel-Variablen geändert; Restore-DB `phase3c-restore-test` nicht gelöscht; keine Rechtstexte veröffentlicht.
+- **Offene Freigaben:** G-05, G-07, G-08, G-09/G-10 (Migration 28 separat nach 90-Tage-Beobachtung), Merge- und Deployment-Freigabe sowie Klärung der Vercel-Auto-Deploy-Kopplung (Migration 27 zuerst oder Auto-Deploy pausieren), Restore-DB-Löschung/-Aufbewahrung. **Es gilt weiter: kein Merge, keine Produktionsmigration 27/28, kein Produktionsdeployment, keine Vercel-Variablenänderung und keine Löschung der Restore-DB ohne ausdrückliche Freigabe.**

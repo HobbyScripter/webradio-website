@@ -2,7 +2,7 @@
 
 **Datum:** 2027-01-02 (UTC)
 **Geltung:** Read-only-Vorprüfung und Vorbereitung. **Keine** Produktionsmigration, **kein** Produktionsdeployment, **keine** Änderung von Vercel-Variablen, **keine** Löschung der Restore-Datenbank, **keine** Ausführung von Migration 28.
-**Geprüfter PR-Stand:** `feature/phase1b-rbac`, Commit `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (PR #14).
+**Geprüfter PR-Stand:** `feature/phase1b-rbac`, finaler Code-Commit `e416bae989f1815c6df43940a0eee638ac0fa051` (PR #14, 18 Commits; CI-Lauf `53232247573` 5/5 success) plus finaler Dokumentations-Commit; Code-Basis `f53cbdcefbb14c8ebb9dadacb261feb2239ba943`.
 **Status:** **BLOCKED** – wartet auf ausdrückliche Freigaben (insbesondere G-07, G-08; für 28 zusätzlich G-09, G-10).
 
 ## Statusübersicht
@@ -100,7 +100,7 @@ Der Wrapper `scripts/prisma-db.mts` prüft `DIRECT_URL`, verlangt für schemaän
 **Nicht ausgeführt.** Voraussetzungen für ein Produktionsdeployment (nach ausdrücklicher Freigabe):
 
 1. Merge-SHA auf `master` kontrollieren (derzeit kein Merge; siehe Phase 3G). **Achtung:** Vercel deployt `master` automatisch (Commit `0bd57bc` → Deployment 4 s später). Merge und Deployment sind daher gekoppelt; entweder zuerst Migration 27 und dann Merge (Auto-Deploy) oder Auto-Deploy pausieren und separat deployen.
-2. Build-Nachweis: CI-Build auf dem freigegebenen Commit grün (aktuell Run `53227989340`, 5/5); lokaler Build `--webpack` grün.
+2. Build-Nachweis: CI-Build auf dem freigegebenen Commit grün (finaler Code-Stand `e416bae`, Run `53232247573`, 5/5 success; zuvor Run `53227989340` auf `f53cbdc`, 5/5); lokaler Build `--webpack` grün.
 3. Vercel-Projekt `webradio`, Environment `Production`, Variablenzuordnung geprüft (17 vorhanden; fehlende `LEGAL_*`/E-Mail-Variablen vor einem neuen Rechtstext/Newsletter nicht durch Deployment „behoben“; keine Variablenänderung ohne Freigabe).
 4. Migration 27 erfolgreich bestätigt (Ledger 27, `DownloadEvent` vorhanden); Migration 28 nicht ausgeführt.
 5. Rollback-/Notfallplan geklärt: Vercel-Rollback auf `dpl_66dLSbzLJgERsjpL4AJ9jDXRgj5V` (alter Code `0bd57bc`, schema-kompatibel mit Ledger 27, da Migration 27 additiv); Datenbank-Rollback nur über PITR-Restore in eine neue DB nach Runbook, keine In-Place-Löschung. Formale Freigabe des Runbooks/Notfallkontakte (G-05) offen.
@@ -112,7 +112,7 @@ Der Wrapper `scripts/prisma-db.mts` prüft `DIRECT_URL`, verlangt für schemaän
 - News-Funktionen read-only (Listen/Detail), Download-Weiterleitung mit `DNT: 1` (kein Tracking) und anschließend kontrollierter Tracking-Smoke-Test im Fenster; Admin-Berechtigungen (unauthentifizierter Zugriff wird abgewiesen, Rollenprüfung), Logs/Fehler beobachten.
 - Keine Produktionsdaten durch Tests anlegen (z. B. keine Registrierungs-/Bestelltestdaten ohne Freigabe).
 
-**Status:** **BLOCKED** – keine Freigabe, kein Merge-SHA, Migration 27 nicht durchgeführt.
+**Status:** **BLOCKED** – keine Freigabe, kein Merge-SHA (PR #14 ist bereit für das Review, aber nicht gemergt), Migration 27 nicht durchgeführt, kein neues Produktionsdeployment.
 
 ## 5. 3H.5 – Migration 28 `20261229T1457_minimize_download_events`
 
