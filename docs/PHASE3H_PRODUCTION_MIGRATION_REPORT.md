@@ -138,7 +138,7 @@ Erwartung bei aktueller App: `non_default_rows = 0`; alle Zeilen älter als 90 T
 ## 6. Offene Betreiberentscheidungen und erforderliche Freigaben
 
 1. **G-05:** Restore-Runbook formell freigeben, Notfallkontakte/Alarmierung und Verantwortlichkeiten bestätigen.
-2. **G-07:** Betreiberangaben/`LEGAL_*` bestätigen, Rechtstexte rechtlich prüfen und Veröffentlichung ausdrücklich freigeben (Phase 3E).
+2. **G-07:** Betreiberangaben/`LEGAL_*` bestätigen (15 Pflichtfelder + 5 optionale; `LEGAL_MAIL_PROVIDER` zusätzlich bei aktivem E-Mail-Versand), Rechtstexte rechtlich prüfen und Veröffentlichung ausdrücklich freigeben (Phase 3E).
 3. **G-08 – Migration 27:** Ausdrückliche Freigabe der Migration `20261227T1611_download_events` auf `prisma-postgres-red-helmet` (`db_b9magldc7xq03rr09bpksy3y`) im benannten Wartungsfenster. Vorschlag: „Ich genehmige die Ausführung der Migration 27 (`20261227T1611_download_events`) auf der Produktionsdatenbank … im Wartungsfenster …; mir ist bewusst, dass Migration 28 nicht ausgeführt wird und bei Fehlern STOP/PITR-Restore gilt.“
 4. **Deployment-Freigabe:** Ausdrückliche Freigabe des Produktionsdeployments des freigegebenen Commits nach bestätigter Migration 27; dabei Vercel-Auto-Deploy-Kopplung beachten (Phase 3G).
 5. **G-09/G-10 – Migration 28:** Erst nach 90-Tage-Beobachtung/Nullprüfung und separater ausdrücklicher Freigabe; keine automatische Ausführung.

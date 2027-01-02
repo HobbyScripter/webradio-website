@@ -5,7 +5,7 @@
 **Titel:** `feat: Phase-2-Härtung, Migration 27/28 und Phase-3D-Production-Readiness`
 **Branch:** `feature/phase1b-rbac` → `master`
 **Basis (`origin/master`):** `0bd57bc7cea737ff7e4f33296838d24d5c67329e`
-**Geprüfter Head:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (15 Commits; Berichts-Commits folgen)
+**Geprüfter Head:** Berichtsstand `f512a0b60cac4ae52f45ac4755e989c35c562116` (16 Commits) plus Audit-Fix-Commit; finaler Head und CI-Lauf in §7
 **Status:** **NICHT GEMERGT – vorbereitet, wartet auf ausdrückliche Nutzerfreigabe**
 
 ## Statusübersicht
@@ -25,7 +25,7 @@
 ## 1. PR-Prüfung
 
 - Branchstand lokal = `origin/feature/phase1b-rbac`; keine Force-Pushes; PR offen gegen `master`.
-- Stand `f53cbdce` gegen `master`: 344 Dateien, `+95.434 / −7.956`, 15 Commits; mit den fünf Phase-3E–3H-Berichten kommen fünf Dokumentationsdateien hinzu (insgesamt 349 Dateien im finalen PR-Stand; genaue Werte nach dem finalen Dokumentations-Commit in §7).
+- Stand `f512a0b` gegen `master`: 349 Dateien (344 bei `f53cbdce` + fünf Phase-3E–3H-Berichte), 16 Commits; mit dem Audit-Fix kommt die neue Testdatei `src/lib/__tests__/legal-metadata.test.ts` hinzu (350 Dateien im finalen Code-Stand; exakte Werte in §7).
 - Enthalten: RBAC/Auth/Sessions/Reauth, Desktop Account Linking, Admin, News Assistant, Legal-Management, Download-System, Migrationen 27/28 (Ledger-konsistent, 27 vor 28), API-Sicherheit, 7-sprachige i18n, Dokumentation, Tests, Deployment-Konfiguration.
 - Keine unzugehörigen Dateien; einzige Löschung `src/lib/auth-middleware.ts` gehört zur RBAC-Ablösung. Keine `.env`/Schlüssel/Secrets im Diff; Secret-Scan PR-Diff/PR-Historie 0 Treffer.
 - Keine Merge-Konflikte: GitHub meldet `mergeable: true` (zum Prüfzeitpunkt `mergeable_state: unstable`, weil der CI-Lauf noch lief; nach Abschluss grün).
@@ -91,7 +91,7 @@ gh pr merge 14 --merge --match-head-commit <FREIGEGEBENER_HEAD_SHA>
 3. G-07: Betreiberangaben/Rechtsprüfung/Veröffentlichung der Rechtstexte.
 4. G-08: Freigabe Migration 27 + Wartungsfenster (und Klärung Auto-Deploy/Deployment-Freigabe).
 5. G-09/G-10: Migration 28 separat, nicht Teil des Merges/Deployments.
-6. Draft-Status erst nach abgeschlossenem Audit und finalem grünen CI-Lauf auf „Ready for review“ setzen.
+6. Draft-Status nach abgeschlossenem Audit und finalem grünen CI-Lauf auf „Ready for review“ setzen (Audit abgeschlossen, Befunde behoben; CI-Bestätigung in §7).
 7. PR-Beschreibung mit Phase-3E–3H-Ergebnissen und Links aktualisieren.
 
 ## 6. Merge-Status

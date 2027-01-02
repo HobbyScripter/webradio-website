@@ -5,7 +5,7 @@
 **Branch:** `feature/phase1b-rbac` → `master` (PR #14)
 **PR:** https://github.com/HobbyScripter/webradio-website/pull/14
 **Basis:** `origin/master` `0bd57bc7cea737ff7e4f33296838d24d5c67329e`
-**Technischer Stand:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (Code/Entwürfe/3D-Korrektur) + Phase-3E–3H-Berichte (dieser Stand)
+**Technischer Stand:** `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (Code/Entwürfe/3D-Korrektur) + `f512a0b60cac4ae52f45ac4755e989c35c562116` (Phase-3E–3H-Berichte) + Audit-Fix-Commit (Phase 3E/3F) + finaler Dokumentations-Commit; exakte Hashes/CI in §12
 **Hinweis:** Ergänzung nach unabhängigem Audit und finalem CI-Lauf folgt in §12.
 
 ## 1. Ausgangszustand
@@ -28,11 +28,12 @@
   - `src/lib/legal-metadata.ts`: `legalPageRobots` setzt `noindex,nofollow` bei unvollständigen Angaben, Build-Phase, ungültigem veröffentlichtem Inhalt (`findLegalContentProblems`) oder DB-Fehler.
   - `src/lib/rate-limit.ts`: Rate-Limit-Schlüssel als HMAC-SHA-256 mit `NEXTAUTH_SECRET` (Production wirft bei fehlendem Secret; Dev-Fallback nur außerhalb Production).
   - `src/lib/auth-data-cleanup.ts` neu: löscht abgelaufene `Session`-, `AuthToken`- und Rate-Limit-Zeilen; eingebunden in `/api/cron/notifications` und `/api/schedules/notifications` (nur Zähler in Antwort/Log).
+  - Audit-Fixes (nach unabhängigem Audit): `LEGAL_MAIL_PROVIDER` ist nur noch bei aktivem E-Mail-Versand Pflicht (sonst 15 Pflichtfelder, mit E-Mail 16); Datenschutztext „Analyse-Tabellen“ statt „Analysedatenbank“; Integrationstest für `cleanupExpiredAuthData`; neue Unit-Tests für `legalPageRobots` (inkl. Build-Phase); Entwürfe neu erzeugt.
   - Tests angepasst/ergänzt: `legal`, `legal-template`, `legal-pages` (7 Locales, DB-Fehler), `notification-routes`, neu `rate-limit-hash`.
   - Dokumentation aktualisiert: `docs/DEPLOYMENT.md`, `docs/SECURITY.md`, `docs/PLATFORM_INVENTORY.md`; Phase-3D-Bericht um Korrekturhinweis zur DB-Fußzeile ergänzt.
 - **Entwürfe (nicht veröffentlicht):** `docs/legal-drafts/DATENSCHUTZ_ENTWURF.md`, `IMPRESSUM_ENTWURF.md`, `NUTZUNGSBEDINGUNGEN_ENTWURF.md`, `README.md`; mit 21 `[LEGAL_*]`-Platzhaltern, `mailDeliveryConfigured=false`, `translationConfigured=true`; Platzhalter werden vom Validator blockiert.
 - **7 Sprachen:** technische Hinweislogik für DE/EN/NL/FR/ES/IT/PL getestet; veröffentlichte Rechtstexte nur deutsch; Live-Deployment zeigte alten Stand ohne Sprachhinweis; 21/21 Seiten HTTP 200 und `noindex`.
-- **`LEGAL_*`:** alle 21 Variablen (16 Pflicht, 5 optional) dokumentiert; Production 0/21; keine Werte erfunden; Verhalten bei Fehlen dokumentiert.
+- **`LEGAL_*`:** alle 21 Variablen dokumentiert (15 Pflicht, 5 optional; `LEGAL_MAIL_PROVIDER` nur bei aktivem E-Mail-Versand zusätzlich pflichtig, dann 16); Production 0/21; keine Werte erfunden; Verhalten bei Fehlen dokumentiert.
 - **Vercel:** read-only Präsenzprüfung (17 Variablen, Zuordnung); lokale `.env.vercel.production` `NEXTAUTH_URL` auf `https://webradio-weld.vercel.app` korrigiert (gitignoriert); keine Produktionsvariable geändert.
 - **Restore-DB:** erneut geprüft (`ready`, 1 Standardverbindung, keine Prüfungen); Option A (Löschung nach Freigabe, empfohlen) und B (befristete Aufbewahrung mit festem Datum) dokumentiert; nichts gelöscht.
 
@@ -42,7 +43,7 @@
 - Migration 27/28 erneut geprüft (Struktur, Hashes, Vertragssnapshots, Datenverlust, Alternativen, Retention, Deployment-Reihenfolge).
 - Alle lokal verfügbaren Prüfungen ausgeführt; CI-Lauf `53227989340` 5/5 Jobs success; Integrations-/PostgreSQL-/Race-/S3-Tests lokal **NOT TESTED** (keine lokale DB/Docker), in CI **PASS**.
 - Sicherheitsprüfung: Secret-Scan PR-Diff/PR-Historie 0 Treffer; Vollhistorie nur Test-Fixtures/Doku-Beispiele; Auth/RBAC/Origin/CSRF/Session-Revoke/Rate-Limits/Uploads/Downloads/Audit/DB-Zugriffe geprüft; keine `dangerouslySetInnerHTML`/`eval`-Nutzung in `src`.
-- Unabhängiges Read-only-Audit: nach diesem Bericht einmalig beauftragt; Ergebnis/Fixes in §12 und im Phase-3F-Bericht.
+- Unabhängiges Read-only-Audit: einmalig durchgeführt (Read-only, keine Änderungen). Bewertung vor Fixes: Spec 7/10, Design 6/10, Correctness 6/10, Quality 7/10. Einziger funktionaler Blocker (`LEGAL_MAIL_PROVIDER` unbedingt pflichtig) sowie Cleanup-Testlücke, „Analysedatenbank“-Formulierung und fehlender Build-Phase-Test wurden behoben; Sicherheit, Migrationen 27/28 und Nachweise wurden ausdrücklich als sauber bestätigt. Details Phase-3F-Bericht §6.
 
 ### Phase 3G – GitHub Merge Preparation
 
@@ -62,8 +63,9 @@
 | Commit | Inhalt | Status |
 | --- | --- | --- |
 | `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` | Phase-3E-Codekorrekturen, Entwürfe, Doku, 3D-Korrektur | gepusht; CI `53227989340` 5/5 success |
-| Berichts-Commit (Phase 3E–3H) | fünf Berichte unter `docs/` | wird nach Erstellung gepusht; CI-Lauf wird nachgetragen |
-| Finaler Dokumentations-Commit | Audit-Ergebnis, finaler CI-Nachweis, PR-Beschreibung | wird nach Audit ergänzt |
+| `f512a0b60cac4ae52f45ac4755e989c35c562116` | fünf Phase-3E–3H-Berichte unter `docs/` | gepusht; CI grün (Details §12) |
+| Audit-Fix-Commit (Phase 3E/3F) | `LEGAL_MAIL_PROVIDER` bedingt pflichtig, „Analyse-Tabellen“, Cleanup-Integrationstest, `legalPageRobots`-Tests, Entwürfe/Berichte aktualisiert | in diesem Commit; finaler CI-Lauf in §12 |
+| Finaler Dokumentations-Commit | Audit-/CI-Nachweis, finale Hashes/Zahlen | folgt nach CI; Details §12 |
 
 Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBAC-/Security-Commits, Merge `origin/master`, Phase-2-Härtung/Migration 28, Phase-3A–3D-Doku) sowie `f53cbdc`. Kein Force-Push.
 
@@ -73,7 +75,7 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 | --- | --- | --- |
 | `npm run lint` | **PASS** | 0 Fehler, 13 bestehende Warnungen |
 | `npm run type-check` | **PASS** | exit 0 |
-| `npm test` | **PASS** | 134 Suiten, 1.602 Tests, 0 Fehler |
+| `npm test` | **PASS** | 135 Suiten, 1.611 Tests, 0 Fehler |
 | `npm run i18n:audit` | **PASS** | exit 0; 4 vorbestehende Dateien mit Migrationshinweis |
 | `npm run prisma:contract:emit` | **PASS** | exit 0, keine Diff-Änderung in `prisma/` |
 | Produktions-Build | **PASS** | `npx next build --webpack` (920 Seiten; Turbopack lokal wegen `node_modules`-Symlink nicht nutzbar) |
@@ -96,7 +98,7 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 ## 6. Rechtliche offene Punkte
 
 1. **G-07 BLOCKED:** `DATENSCHUTZ` v1 veröffentlicht fehlerhaft (Platzhalter, `vercel.com`-Fußzeile, fehlende Verarbeitungen); Ersatz nur nach bestätigten Betreiberangaben, Rechtsprüfung und ausdrücklicher Freigabe.
-2. 16 Pflicht- und 5 optionale `LEGAL_*`-Werte fehlen in Production (0/21); keine Werte erfunden. Vorlage/Admin-Workflow blockieren unvollständige Angaben; alleiniges Setzen ändert den Live-Text nicht.
+2. 15 Pflicht- und 5 optionale `LEGAL_*`-Werte fehlen in Production (0/21); `LEGAL_MAIL_PROVIDER` wird zusätzlich Pflicht, sobald E-Mail-Versand aktiviert ist (dann 16 Pflichtfelder). Keine Werte erfunden. Vorlage/Admin-Workflow blockieren unvollständige Angaben; alleiniges Setzen ändert den Live-Text nicht.
 3. Aufbewahrungsfristen (Audit-Log, LegalConsent, Entwickleranträge, Senderverzeichnis, Werbe-Bewerbungen, Übersetzungsnachweise) sind nicht automatisch implementiert und rechtlich zu bestätigen.
 4. Rechtsgrundlage/Bewertung der Reichweiten- und Werbeplatzmessung ohne Cookies/IP („ohne direkte Kennungen“, nicht als „anonym“ bezeichnet), Auftragsverarbeitung/Drittlandfragen (Vercel, Prisma Postgres, DeepL), Hoster-Logs.
 5. Sieben Sprachen: keine freigegebenen Übersetzungen der Rechtstexte; neue Sprachhinweise erst nach Deployment live; keine automatische Veröffentlichung.
@@ -133,7 +135,7 @@ Die 15 Commits des PRs umfassen die Phase-1B/2-Historie (`10c7240` Snapshot, RBA
 - **Merge-Status:** nicht gemergt.
 - **Merge-SHA:** nicht vorhanden.
 - **Deployment-ID (neu):** nicht vorhanden (kein Produktionsdeployment); letztes bekanntes Deployment `dpl_66dLSbzLJgERsjpL4AJ9jDXRgj5V` (alt).
-- **Dateien im PR:** 344 bei `f53cbdc` + fünf Phase-3E–3H-Berichte = 349 (finaler Stand nach Dokumentations-Commit; exakte Zahlen in §12).
+- **Dateien im PR:** 344 bei `f53cbdc` + fünf Phase-3E–3H-Berichte = 349 bei `f512a0b` + neue Testdatei `src/lib/__tests__/legal-metadata.test.ts` = 350 im finalen Code-Stand (exakte Zahlen in §12).
 
 ## 11. Offene Betreiberentscheidungen, Risiken und Rückfallplan
 

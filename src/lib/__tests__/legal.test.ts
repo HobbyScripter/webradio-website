@@ -103,6 +103,35 @@ describe('getLegalDetails', () => {
     expect(details.operator.phone).toBeNull();
     expect(details.operator.vatId).toBeNull();
   });
+
+  it('accepts a missing mail provider while e-mail delivery is disabled', () => {
+    const env: Record<string, string> = { ...COMPLETE_ENV, LEGAL_MAIL_PROVIDER: '' };
+    delete env.EMAIL_DELIVERY_ENABLED;
+    delete env.EMAIL_FROM;
+    delete env.RESEND_API_KEY;
+    delete env.EMAIL_SERVER_HOST;
+
+    const details = getLegalDetails(env);
+
+    expect(details.complete).toBe(true);
+    expect(details.missing).toEqual([]);
+    expect(details.operator.mailProvider).toBe('');
+  });
+
+  it('requires the mail provider once transactional e-mail delivery is configured', () => {
+    const env = {
+      ...COMPLETE_ENV,
+      LEGAL_MAIL_PROVIDER: '',
+      EMAIL_DELIVERY_ENABLED: 'true',
+      EMAIL_FROM: 'noreply@example.test',
+      EMAIL_SERVER_HOST: 'smtp.example.test',
+    };
+
+    const details = getLegalDetails(env);
+
+    expect(details.complete).toBe(false);
+    expect(details.missing).toEqual(['E-Mail-Anbieter']);
+  });
 });
 
 describe('legal sections', () => {

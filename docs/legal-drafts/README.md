@@ -1,7 +1,9 @@
 # Rechtstext-Entwürfe (Phase 3E) – NICHT VERÖFFENTLICHT
 
 Diese Entwürfe wurden am 2027-01-02 aus der codebasierten Vorlage (`src/lib/legal.ts`,
-`renderLegalTemplate`) mit Platzhaltern für alle 21 `LEGAL_*`-Variablen erzeugt.
+`renderLegalTemplate`) mit Platzhaltern für die verwendeten Betreiberangaben erzeugt
+(20 von 21 `LEGAL_*`-Variablen; `LEGAL_MAIL_PROVIDER` wird nur bei aktiviertem
+E-Mail-Versand benötigt und erscheint dann im Datenschutzentwurf).
 Sie sind **weder veröffentlicht noch rechtlich geprüft** und ersetzen nicht die
 aktuelle Datenbankfassung. Eine Veröffentlichung erfolgt ausschließlich nach
 Bestätigung der Betreiberangaben, rechtlicher Prüfung und ausdrücklicher Freigabe
@@ -17,9 +19,11 @@ Bestätigung der Betreiberangaben, rechtlicher Prüfung und ausdrücklicher Frei
 
 ## Vor einer Veröffentlichung zu erledigen
 
-1. **Betreiberangaben bestätigen:** 16 Pflichtfelder und 5 optionale Felder der
-   `LEGAL_*`-Variablen (Liste in `docs/PHASE3E_LEGAL_AND_CONFIGURATION_REPORT.md`
-   und `.env.example`). Keine Werte schätzen oder erfinden.
+1. **Betreiberangaben bestätigen:** 15 Pflichtfelder und 5 optionale Felder der
+   `LEGAL_*`-Variablen; `LEGAL_MAIL_PROVIDER` wird zusätzlich Pflicht, sobald
+   E-Mail-Versand konfiguriert ist (dann 16 Pflichtfelder). Liste in
+   `docs/PHASE3E_LEGAL_AND_CONFIGURATION_REPORT.md` und `.env.example`.
+   Keine Werte schätzen oder erfinden.
 2. **Platzhalter ersetzen:** Alle `[LEGAL_*]`-Einträge müssen durch bestätigte
    Angaben ersetzt werden. Der Veröffentlichungs-Guard
    (`findLegalContentProblems`) blockiert Texte mit Platzhaltern weiterhin.

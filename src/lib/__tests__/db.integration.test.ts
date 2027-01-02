@@ -59,6 +59,7 @@ import {
   issueAuthToken,
 } from '../auth-tokens';
 import { getOutboxDirectory } from '../email';
+import { cleanupExpiredAuthData } from '../auth-data-cleanup';
 import {
   getPublishedNewsBySlug,
   getPublishedPluginBySlug,
@@ -1599,6 +1600,61 @@ describe('9. Durable rate limiting (real PostgreSQL)', () => {
 
     const removed = await cleanupExpiredRateLimits();
     expect(removed).toBeGreaterThan(0);
+  });
+});
+
+describe('9b. Retention cleanup for auth data (real PostgreSQL)', () => {
+  it('removes expired sessions, tokens and rate-limit buckets and keeps active rows', async () => {
+    const now = Temporal.Now.instant();
+    const expiredSession = await db.orm.public.Session.create({
+      userId: regularUserId,
+      token: hashSessionToken(`cleanup_expired_${RUN}`),
+      expiresAt: now.subtract({ hours: 1 }),
+      ipAddress: null,
+      userAgent: 'cleanup-test',
+    });
+    const activeSession = await db.orm.public.Session.create({
+      userId: regularUserId,
+      token: hashSessionToken(`cleanup_active_${RUN}`),
+      expiresAt: now.add({ hours: 1 }),
+      ipAddress: null,
+      userAgent: 'cleanup-test',
+    });
+    const expiredToken = await db.orm.public.AuthToken.create({
+      userId: regularUserId,
+      tokenHash: hashAuthToken(`cleanup_expired_token_${RUN}`),
+      type: 'PASSWORD_RESET',
+      expiresAt: now.subtract({ hours: 1 }),
+    });
+    const activeToken = await db.orm.public.AuthToken.create({
+      userId: regularUserId,
+      tokenHash: hashAuthToken(`cleanup_active_token_${RUN}`),
+      type: 'PASSWORD_RESET',
+      expiresAt: now.add({ hours: 1 }),
+    });
+    const policy = { limit: 10, windowSeconds: 60 };
+    await consumeRateLimit({
+      scope: 'loginIp',
+      identifier: `cleanup_expired_${RUN}`,
+      policy,
+      nowMs: Date.now() - 120_000,
+    });
+    await consumeRateLimit({
+      scope: 'loginIp',
+      identifier: `cleanup_active_${RUN}`,
+      policy,
+      nowMs: Date.now(),
+    });
+
+    const result = await cleanupExpiredAuthData();
+
+    expect(result.sessionsDeleted).toBeGreaterThanOrEqual(1);
+    expect(result.authTokensDeleted).toBeGreaterThanOrEqual(1);
+    expect(result.rateLimitsDeleted).toBeGreaterThanOrEqual(1);
+    expect(await db.orm.public.Session.first({ id: expiredSession.id })).toBeNull();
+    expect(await db.orm.public.Session.first({ id: activeSession.id })).not.toBeNull();
+    expect(await db.orm.public.AuthToken.first({ id: expiredToken.id })).toBeNull();
+    expect(await db.orm.public.AuthToken.first({ id: activeToken.id })).not.toBeNull();
   });
 });
 

@@ -2,7 +2,7 @@
 
 **Datum:** 2027-01-02 (UTC)
 **PR:** https://github.com/HobbyScripter/webradio-website/pull/14 (Basis `master` `0bd57bc7cea737ff7e4f33296838d24d5c67329e`)
-**Geprüfter Stand:** `feature/phase1b-rbac`, Commit `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (15 Commits)
+**Geprüfter Stand:** Code-Commit `f53cbdcefbb14c8ebb9dadacb261feb2239ba943` (15 Commits), Berichts-Commit `f512a0b60cac4ae52f45ac4755e989c35c562116` (16 Commits) und Audit-Fix-Commit dieses Berichtsstands; finaler Commit/CI-Lauf in §8.
 **Umfang:** vollständiger PR-Diff, Migrationen 27/28, Sicherheitsprüfung, alle lokal verfügbaren Tests, CI-Lauf `53227989340`.
 **Hinweis:** Dieser Bericht wird nach dem unabhängigen Read-only-Audit um dessen Ergebnis und etwaige Korrekturen ergänzt.
 
@@ -15,8 +15,8 @@
 | 3F.3 Migration 28 | **PASS** (Bewertung) / **BLOCKED** (Ausführung) | 6 Drops, Datenverlust dokumentiert, Alternativen bewertet, Codekompatibilität geprüft; Ausführung nur nach G-09/G-10 |
 | 3F.4 Tests | **PASS** lokal (Lint, Type-Check, Unit, i18n, Build, Contract emit) / **PASS** CI (inkl. Integration/PostgreSQL) / **NOT TESTED** lokal (Integration, `db:verify`, Release-Preflight neuer Build) | CI-Lauf `53227989340` 5/5 success; lokale Grenzen dokumentiert |
 | 3F.5 Sicherheit | **PASS** (keine kritischen Befunde im PR-Diff) / **WARNING** (höhere transitive npm-Abhängigkeiten, 0 critical) | Secret-Scan PR-Historie 0 Treffer; Vollhistorie nur Test-/Doku-Beispiele; Auth-/Rate-Limit-/Cleanup-Härtungen geprüft |
-| 3F.6 Unabhängiger Audit | **AUSSTEHEND** | Wird nach diesem Bericht einmalig durchgeführt; Ergebnis/Fixes werden hier ergänzt |
-| Technische Abnahme | **PASS mit Auflagen** (vorbehaltlich Audit-Ergebnis) | Merge/Deployment/Migration bleiben bis ausdrücklicher Freigabe gesperrt |
+| 3F.6 Unabhängiger Audit | **PASS** (durchgeführt; Befunde behoben) | Einmaliger Read-only-Audit; Bewertung vor Fixes: Spec 7/10, Design 6/10, Correctness 6/10, Quality 7/10; funktionaler Blocker `LEGAL_MAIL_PROVIDER` und weitere Befunde behoben (Abschnitt 6) |
+| Technische Abnahme | **PASS mit Auflagen** (Audit-Befunde behoben; finaler CI-Lauf in §8) | Merge/Deployment/Migration bleiben bis ausdrücklicher Freigabe gesperrt |
 
 ## 1. 3F.1 – Vollständigkeit und Zuordnung des PR-Diffs
 
@@ -40,7 +40,22 @@ Abgedeckte Funktionsbereiche: RBAC und Berechtigungsgrenzen, Authentifizierung/S
 - Keine nicht zugehörigen Dateien festgestellt; die einzige Löschung (`auth-middleware.ts`) gehört zur Phase-1B-Ablösung.
 - Keine `.env`-Datei, kein Schlüssel/Zertifikat im Diff; nur `.env.example` ist versioniert (Platzhalter).
 - Frühere Phasenberichte (2G, 3A–3D) decken die Feature-Implementierung und frühere Audits ab; Phase 3E/3F ergänzt Rechtsvorlage, Retention-Cleanup, Rate-Limit-HMAC, Robots-Guard und Entwürfe.
-- **Grenze:** Die Vollständigkeitsprüfung inventarisiert alle 344 Dateien und prüft die kritischen Pfade automatisiert; eine vollständige zeilenweise Zweitprüfung aller 344 Dateien erfolgt durch den unabhängigen Read-only-Audit (Abschnitt 8).
+**Schwerpunktprüfung je Funktionsbereich:**
+
+| Bereich | Geprüfte Pfade / Nachweise | Ergebnis |
+| --- | --- | --- |
+| RBAC und Berechtigungsgrenzen | Phase-1B-Commits (`4986825`, `1d851d8`, `7f14c17`, `8b55432`, `93c95ba`, `afe2f39`), `permissions.integration.test.ts`, `phase1b-denied-audit.integration.test.ts`, RBAC-Unit-Tests | **PASS**; Audit ohne kritischen Befund |
+| Authentifizierung, Sessions, Reauth | `auth-service`-/`auth-tokens`-/Session-Tests, `account-credential-db-failures.integration.test.ts`, `account-credential-race.integration.test.ts`, Reauth-Tests | **PASS**; Cleanup löscht nur abgelaufene Zeilen; neuer Integrationstest |
+| Desktop Account Linking | `desktop-account-linking.integration.test.ts`, `phase6.integration.test.ts`, Reauth-/PKCE-Code, `docs/LEGAL_DESKTOP_ACCOUNT_LINKING_REVIEW.md` | **PASS** |
+| Administration und System-Admin | Admin-Actions/Tests, System-Admin-Bootstrap/Recovery-Tests, Legal-Admin-Workflow (`createLegalTemplateDraftAction`) | **PASS**; Vorlagen-Gate nach Audit-Fix korrekt |
+| News Assistant | `news-workflow`, `news-scheduling`, `news-quota`, `news-media-s3` (Integration), News-Unit-Tests | **PASS** (CI-Integration) |
+| Legal Documents | `legal`, `legal-template`, `legal-pages`, neu `legal-metadata`; `legal-lifecycle.integration.test.ts`; 7-Locale-Tests; Entwürfe/Validator | **PASS** technisch; Veröffentlichung G-07 **BLOCKED** |
+| Download-System | Download-Route/-Display/-Analytics-Tests, Migrationen 27/28, DNT/GPC/Bot/Prefetch-Filter, Retention | **PASS** statisch; Ledger-27-Runtime-Smoke-Test offen (WARNING) |
+| API-Sicherheit | Origin-/CSRF-/Rate-Limit-/Cron-Tests, Phase-2G-Audit, Secret-Scan, kein `dangerouslySetInnerHTML`/`eval` | **PASS** (siehe §5) |
+| Internationalisierung | `i18n:audit`, 7-Locale-Rechtstests, 10 i18n-Dateien im Diff | **PASS**; 4 vorbestehende Migrationshinweise |
+| Dokumentation und Deployment | 62 Doku-Dateien, `.github/workflows/ci.yml`, Vercel-Präsenzprüfung (read-only) | **PASS**; Auflagen G-05/G-07/G-08 |
+
+Der unabhängige Read-only-Audit hat den vollständigen PR-Diff (349 Dateien bei `f512a0b`) und die kritischen Pfade geprüft; er bestätigte Migrationen 27/28, Sicherheit und Nachweise als sauber und meldete keine kritischen Sicherheits- oder Migrationsbefunde. Verbleibende Design-Hinweise sind in §6 dokumentiert.
 
 ## 2. 3F.2 – Migration 27 `20261227T1611_download_events`
 
@@ -50,7 +65,7 @@ Abgedeckte Funktionsbereiche: RBAC und Berechtigungsgrenzen, Authentifizierung/S
   - `ops.json`: `392db6f5d1858fd8b9bf0bf06fa955463be51570ec78687337cbd21d1078e580`
 - **Struktur `public."DownloadEvent"`:** 17 Spalten (`assetId`, `browser`, `browserVersion`, `countryCode`, `deviceClass`, `entryPoint`, `entrySource`, `fileName`, `format`, `githubAssetId`, `id`, `occurredAt`, `os`, `platform`, `referrerHost`, `releaseChannel`, `releaseTag`), Primärschlüssel `id`; 4 Indizes auf `entrySource`, `githubAssetId`, `occurredAt`, `releaseTag`. Alle Nicht-PK-Spalten sind `NOT NULL`; die sechs später zu entfernenden Spalten haben Defaults (`'unknown'`, `'XX'`, `''`), ebenso `entryPoint`, `entrySource`, `format`, `platform`, `releaseChannel`, `assetId` mit Defaults.
 - **Vertrag/Schema:** `prisma/contract.prisma` (HEAD) bildet Ledger 28 mit 11 Spalten ab; Snapshot 27 (`54dabe35…`) enthält die 17-Spalten-Fassung. `npm run prisma:contract:emit` erzeugt keine Änderung (`git status --short -- prisma` leer) → Contract-Artefakte konsistent.
-- **Anwendungscode:** `recordDownloadEvent` schreibt ausschließlich 11 Spalten (`occurredAt`, `releaseTag`, `releaseChannel`, `githubAssetId`, `assetId`, `fileName`, `platform`, `format`, `entrySource`, `entryPoint`); die sechs Zusatzspalten werden nicht befüllt und erhalten DB-Defaults. Der Aufruf in `/api/downloads/[assetId]` ist Best-Effort (Download-Weiterleitung wird nicht blockiert).
+- **Anwendungscode:** `recordDownloadEvent` schreibt ausschließlich 11 Spalten (`id` automatisch via `@onCreate(uuid(7))`, `occurredAt`, `releaseTag`, `releaseChannel`, `githubAssetId`, `assetId`, `fileName`, `platform`, `format`, `entrySource`, `entryPoint`); die sechs Zusatzspalten werden nicht befüllt und erhalten DB-Defaults. Der Aufruf in `/api/downloads/[assetId]` ist Best-Effort (Download-Weiterleitung wird nicht blockiert).
 - **Retention:** `cleanupAnalyticsRetention` löscht `DownloadEvent` mit `occurredAt < now − 90 Tage` (zusammen mit `WebsitePageViewDaily`, `WebsiteDownloadRequestDaily`, `WebsiteDownloadStat`), ausgeführt über den Analytics-Retention-Schedule. Auf Ledger 26 existiert die Tabelle noch nicht; der Code ist gegen Vertrag 28 typisiert.
 - **Abhängigkeiten:** Download-Route, Analytics-/Download-Auswertungen, Admin-Dashboards, Retention-Cleanup, Download-Tests. Keine Fremdschlüssel auf `DownloadEvent`.
 - **Rollback:** Migration 27 ist additiv; ein Rückbau der App auf `master` bleibt mit Ledger 27 schema-kompatibel (alte App kennt die Tabelle nicht). Ein manuelles `DROP TABLE` ist nicht vorgesehen; bei Fehlern gilt Stop + PITR-Restore gemäß Runbook. Kein automatischer Down-Pfad im Migrationsframework.
@@ -75,9 +90,10 @@ Abgedeckte Funktionsbereiche: RBAC und Berechtigungsgrenzen, Authentifizierung/S
 | --- | --- | --- |
 | `npm run lint` | **PASS** | 0 Fehler, 13 bestehende Warnungen (u. a. `@typescript-eslint/no-unused-vars`, `@next/next/no-img-element`); keine neuen Fehler |
 | `npm run type-check` | **PASS** | `tsc --noEmit` exit 0 |
-| `npm test` | **PASS** | 134 Suiten, 1.602 Tests, 0 Fehler (30,4 s lokal, 2027-01-02) |
+| `npm test` | **PASS** | 135 Suiten, 1.611 Tests, 0 Fehler (18,7 s lokal, 2027-01-02) |
+| Audit-Fix-Tests (fokussiert) | **PASS** | 6 Suiten / 102 Tests (inkl. neuem `legal-metadata.test.ts` und beiden `LEGAL_MAIL_PROVIDER`-Fällen) |
 | `npm run i18n:audit` | **PASS** | Exit 0; 4 bestehende Dateien noch nicht auf Message-Keys migriert (vorbestehend, dokumentiert) |
-| Integrationstests / PostgreSQL | **NOT TESTED** lokal / **PASS** CI | Kein lokales Docker/PostgreSQL; CI-Job „Integration (PostgreSQL)“ (Postgres 18.4) success in Run `53227989340`; `npm run db:migrate` + `npm run db:verify` + `npm run test:integration` (22 `*.integration.test.ts`-Dateien) |
+| Integrationstests / PostgreSQL | **NOT TESTED** lokal / **PASS** CI | Kein lokales Docker/PostgreSQL; CI-Job „Integration (PostgreSQL)“ (Postgres 18.4) success in Run `53227989340` (Code vor Audit-Fix); `npm run db:migrate` + `npm run db:verify` + `npm run test:integration` (22 `*.integration.test.ts`-Dateien, neu inkl. `cleanupExpiredAuthData`-Test); Nachweis auf dem Audit-Fix-Commit in §8 |
 | Race-Condition-Tests | **NOT TESTED** lokal / **PASS** CI | `account-credential-race.integration.test.ts` im CI-Integrationslauf |
 | S3-Tests | **NOT TESTED** lokal / **PASS** CI | `news-media-s3.integration.test.ts` im CI-Integrationslauf |
 | Legal Validator (Produktionsdaten) | **FAIL** (erwarteter Befund) | DATENSCHUTZ v1: 6 Meldungen (Platzhalter + `FOREIGN_RESPONSIBLE`); IMPRESSUM/NUTZUNGSBEDINGUNGEN 0; Phase-3E-Bericht |
@@ -85,7 +101,7 @@ Abgedeckte Funktionsbereiche: RBAC und Berechtigungsgrenzen, Authentifizierung/S
 | Prisma Contract emit/verify | **PASS** | `npm run prisma:contract:emit` exit 0, keine Diff-Änderung in `prisma/` |
 | Migration Verify (`db:verify`) | **NOT TESTED** lokal / **PASS** CI | Lokal keine DB; CI `db:verify` nach Migrationen bis Ledger 28 success |
 | Release Preflight | **PASS** (Produktion, altes Deployment) / **NOT TESTED** (neuer Build) | 26/26 Checks gegen `https://webradio-weld.vercel.app` (Deployment `0bd57bc`); lokaler Preflight gegen neuen Build ohne lokale DB nicht ausgeführt |
-| Produktions-Build | **PASS** | lokal `npx next build --webpack` (920 Seiten, Compiled 21,8 s); CI-Job „Build“ success (`npm run build`) |
+| Produktions-Build | **PASS** | lokal `npx next build --webpack` (920 Seiten, Compiled 21,2 s, Generierung 15,0 s); CI-Job „Build“ success (`npm run build`) |
 | `npm audit --audit-level=critical` | **PASS** mit **WARNING** | Exit 0 (keine kritischen Lücken); 44 bekannte Lücken (22 high, 22 moderate, 0 critical), überwiegend transitive Dev-Abhängigkeiten (Prisma-8-RC); CI-Policy prüft nur `critical` |
 
 **CI-Lauf `53227989340`** (Event `pull_request`, Head `f53cbdc`, 2027-01-02T01:13:53Z–01:17:23Z):
@@ -113,13 +129,23 @@ Abgedeckte Funktionsbereiche: RBAC und Berechtigungsgrenzen, Authentifizierung/S
 - **Datenbankzugriffe:** Keine neuen Roh-SQL-Injektionspfade; Legal-Metadaten lesen nur gecachte/veröffentlichte Inhalte; Cleanup nutzt ORM-Filter. Kein `dangerouslySetInnerHTML`/`eval`/`new Function` in `src` (nur Kommentare, die dessen Nichtverwendung erklären).
 - **Bekannte Risiken:** 44 npm-Lücken (22 high/22 moderate, 0 critical, transitive Prisma-8-RC-/Dev-Abhängigkeiten; CI bricht erst bei critical ab); Vercel-Auto-Deploy bei Merge auf `master` (siehe 3G/3H); fehlende formale Notfallkontakte (G-05) und fehlende Rechtsfreigabe (G-07).
 
-## 6. 3F.6 – Unabhängiger Read-only-Audit
+## 6. 3F.6 – Unabhängiger Read-only-Audit (einmalig)
 
-**Status:** ausstehend. Der Audit wird nach Abschluss dieses Berichts genau einmal beauftragt (Phase 2G, 3A–3D, aktuelle Implementierung, PR-Diff, Migrationen, CI, offene Risiken). Seine Befunde, Bewertung und die daraus folgenden Korrekturen/Prüfungen werden in diesem Abschnitt nachgetragen; es erfolgt kein zweiter Audit.
+- **Durchführung:** einmalig nach Abschluss der Dateiänderungen, read-only (keine Änderungen, keine Schreibzugriffe auf Produktion/Vercel/GitHub, keine Secrets). Geprüft: Phase 2G, 3A–3D, aktuelle Implementierung, PR-Diff (349 Dateien bei `f512a0b`), Migrationen 27/28, CI, Sicherheit und die fünf Phase-3E–3H-Berichte.
+- **Bewertung vor den Fixes:** Spec **7/10**, Design **6/10**, Correctness **6/10**, Quality **7/10**.
+- **Befunde und Behebung:**
+  1. **Hoch/Correctness:** `LEGAL_MAIL_PROVIDER` war unbedingt Pflicht und blockierte bei deaktiviertem E-Mail-Versand Admin-Vorlagenerzeugung, `complete=true` und Indexierung → behoben: bedingte Pflicht an `isMailDeliveryConfigured(env)` gekoppelt (15 Pflichtfelder bei E-Mail aus, 16 bei E-Mail an); Tests für beide Fälle.
+  2. **Mittel/Correctness:** Cleanup von `Session`/`AuthToken` ohne echten DB-Test → Integrationstest `9b` ergänzt (löscht abgelaufene Sitzungen/Tokens/Rate-Limit-Buckets, aktive bleiben); Nachweis im finalen CI-Lauf (§8).
+  3. **Mittel/Correctness:** Datenschutztext nannte „Analysedatenbank“, obwohl die Analyse-Tabellen in derselben Produktionsdatenbank wie Sitzungen/AuditLog/RateLimitBucket liegen → auf „Analyse-Tabellen“ korrigiert; Entwurf neu erzeugt.
+  4. **Niedrig/Test:** Build-Phase-Zweig von `legalPageRobots` ungetestet → neue Unit-Tests `src/lib/__tests__/legal-metadata.test.ts` (7 Fälle inkl. Build-Phase, DB-Fehler, Platzhalter, Fremdverantwortlicher).
+  5. **Niedrig/Berichte:** fehlende `id` in Spaltenaufzählungen und veraltete Commit-/Dateizahlen → korrigiert; finaler Abgleich in §8.
+  6. **Design-Hinweise (nicht blockierend, als technische Schuld dokumentiert):** E-Mail-Konfiguration an drei Stellen (`legal.ts`, `contact.ts`, `email.ts`) und Übersetzungs-Konfiguration in `legal.ts`/Registry doppelt implementiert; `legal.ts` ist ein großer Mischblock; `legalPageRobots` löst zusätzlich zu `generateMetadata` einen zweiten DB-Lesezugriff aus. Nach dem `LEGAL_MAIL_PROVIDER`-Fix ohne funktionale Auswirkung; Refactoring nicht in Phase 3E–3H durchgeführt.
+- **Ausdrücklich sauber laut Audit:** Migrationen 27/28 (Struktur, Hashes, 27-only-Befehl mit `--to`, Datenverlustbewertung, Blockade G-09/G-10), Sicherheit (keine `.env`/Schlüssel im PR-Diff, nur `.env.example` versioniert, HMAC-Rate-Limit mit Produktions-Throw, Cleanup nur abgelaufene Zeilen, Cron-Schutz, kein `dangerouslySetInnerHTML`/`eval`), Nachweise (Produktions-Preflight, PITR/Backup-Zahlen, Vercel-Auto-Deploy-Kopplung, Gate-Status; keine Produktionsänderung behauptet oder durchgeführt).
+- Es erfolgte **kein zweiter Audit**.
 
 ## 7. Offene Punkte und Auflagen
 
-1. Unabhängiges Audit durchführen, Befunde bewerten/beheben, Tests wiederholen und Ergebnis hier dokumentieren.
+1. Unabhängiges Audit abgeschlossen; Befunde behoben (Abschnitt 6); finaler CI-Lauf auf dem Audit-Fix-Commit wird in §8 nachgetragen.
 2. G-05: Formale Betreiberfreigabe des Restore-Runbooks und Notfallkontakte bestätigen.
 3. G-07: Betreiberangaben/Rechtsprüfung/Veröffentlichungsfreigabe der Rechtstexte.
 4. G-08: Freigabe Migration 27 + Wartungsfenster; vorher `db migrate --show --to 20261227T1611_download_events` erneut prüfen.
@@ -127,6 +153,8 @@ Abgedeckte Funktionsbereiche: RBAC und Berechtigungsgrenzen, Authentifizierung/S
 6. Merge-/Deployment-Kopplung durch Vercel-Auto-Deploy klären und ausdrücklich freigeben (3G/3H).
 7. Nach Deployment: Smoke-Test Download-Route auf Ledger-27-Schema sowie Live-Prüfung der neuen Sprachhinweise/`noindex`-Logik.
 
-## 8. Fazit
+## 8. Fazit und finaler CI-Lauf
 
-Der PR-Stand `f53cbdce` ist technisch vollständig, lokal und in CI grün (5/5 Jobs) und weist im PR-Diff keine Secrets oder kritischen Sicherheitslücken aus. Die technische Abnahme erfolgt **mit Auflagen** und unter dem Vorbehalt des noch ausstehenden unabhängigen Audits; Produktionsmigration 27/28, Merge und Deployment bleiben ohne ausdrückliche Freigabe gesperrt.
+**Finaler CI-Lauf:** wird nach dem Audit-Fix-Commit und dem finalen Dokumentations-Commit nachgetragen (Run-ID, 5/5 Jobs, Head-SHA). Lauf `53227989340` auf `f53cbdc` (5/5 success) bleibt der Nachweis für den Code vor dem Audit-Fix.
+
+Der geprüfte Stand (Code-Commit `f53cbdce` plus Audit-Fix) ist technisch vollständig, lokal grün (135 Suiten/1.611 Tests, Lint, Type-Check, i18n, Build) und weist im PR-Diff keine Secrets oder kritischen Sicherheitslücken aus. Die Audit-Befunde sind behoben; verbleibende Design-Hinweise sind dokumentiert. Die technische Abnahme erfolgt **mit Auflagen** (G-05/G-07/G-08, Auto-Deploy-Kopplung, finale CI-Bestätigung); Produktionsmigration 27/28, Merge und Deployment bleiben ohne ausdrückliche Freigabe gesperrt.

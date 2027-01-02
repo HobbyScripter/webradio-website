@@ -52,6 +52,8 @@ type FieldSpec = {
   variable: string;
   label: string;
   required: boolean;
+  /** Required only while transactional e-mail delivery is configured. */
+  requiredWhenMailConfigured?: boolean;
 };
 
 export const OPERATOR_FIELDS: readonly FieldSpec[] = [
@@ -76,7 +78,13 @@ export const OPERATOR_FIELDS: readonly FieldSpec[] = [
   { key: 'hostingRegion', variable: 'LEGAL_HOSTING_REGION', label: 'Hosting-Region', required: true },
   { key: 'databaseProvider', variable: 'LEGAL_DATABASE_PROVIDER', label: 'Datenbank-Anbieter', required: true },
   { key: 'databaseRegion', variable: 'LEGAL_DATABASE_REGION', label: 'Datenbank-Region', required: true },
-  { key: 'mailProvider', variable: 'LEGAL_MAIL_PROVIDER', label: 'E-Mail-Anbieter', required: true },
+  {
+    key: 'mailProvider',
+    variable: 'LEGAL_MAIL_PROVIDER',
+    label: 'E-Mail-Anbieter',
+    required: false,
+    requiredWhenMailConfigured: true,
+  },
   {
     key: 'retentionSessions',
     variable: 'LEGAL_RETENTION_SESSIONS',
@@ -125,10 +133,13 @@ export function getLegalDetails(
   const values = new Map<keyof OperatorDetails, string>();
   const missing: string[] = [];
 
+  const mailConfigured = isMailDeliveryConfigured(env);
   for (const field of OPERATOR_FIELDS) {
     const value = read(env, field.variable);
     values.set(field.key, value);
-    if (field.required && value === '') {
+    const required =
+      field.required || (field.requiredWhenMailConfigured === true && mailConfigured);
+    if (required && value === '') {
       missing.push(field.label);
     }
   }
@@ -480,7 +491,7 @@ export function privacySections(
     {
       heading: '9. Reichweitenmessung ohne direkte Kennungen',
       paragraphs: [
-        'Die Website zählt Seitenaufrufe und Download-Anfragen ohne direkte Kennungen und aggregiert sie. Gespeichert werden Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Hostname und Zählerstand. Zusätzlich wird je Download-Anfrage ein Ereignis gespeichert mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt. Die Tabelle enthält migrationsbedingt bis zur separaten Bereinigung zusätzlich die Spalten Land, Referrer-Hostname, Betriebssystem, Geräteklasse, Browser und Browser-Version; der aktuelle Anwendungscode befüllt diese nicht, sie bleiben auf Standardwerten (XX, unknown, leer). In der Analysedatenbank werden keine IP-Adressen, Cookies, vollständigen Browserkennungen (User-Agents), Query-Strings oder personenbezogenen Kennungen gespeichert.',
+        'Die Website zählt Seitenaufrufe und Download-Anfragen ohne direkte Kennungen und aggregiert sie. Gespeichert werden Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Hostname und Zählerstand. Zusätzlich wird je Download-Anfrage ein Ereignis gespeichert mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt. Die Tabelle enthält migrationsbedingt bis zur separaten Bereinigung zusätzlich die Spalten Land, Referrer-Hostname, Betriebssystem, Geräteklasse, Browser und Browser-Version; der aktuelle Anwendungscode befüllt diese nicht, sie bleiben auf Standardwerten (XX, unknown, leer). In den Analyse-Tabellen werden keine IP-Adressen, Cookies, vollständigen Browserkennungen (User-Agents), Query-Strings oder personenbezogenen Kennungen gespeichert.',
         'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden bei der Zählung respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Die Weiterleitung unter `/api/downloads` funktioniert auch bei Nichtzählung. Rate-Limits zum Schutz dieser Endpunkte gelten unabhängig davon und verwenden den HMAC-Prüfwert nach Abschnitt 6. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate und Download-Ereignisse werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
       ],

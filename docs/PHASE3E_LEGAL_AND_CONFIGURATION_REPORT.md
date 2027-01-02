@@ -14,7 +14,7 @@
 | 3E.1 Korrigierte Entwürfe | **PASS** (technisch) / **BLOCKED** (Veröffentlichung, G-07) | Drei Entwürfe unter `docs/legal-drafts/` erzeugt; Platzhalter blockieren eine Veröffentlichung. Keine automatische Veröffentlichung. |
 | 3E.2 Datenschutz/Analytics-Abgleich | **PASS** (Abgleich und Codekorrekturen) / **BLOCKED** (rechtliche Bewertung) | Tatsächliche Verarbeitung dokumentiert, Vorlage korrigiert, Löschung abgelaufener Auth-/Rate-Limit-Daten ergänzt. Offene Rechtsfragen dokumentiert. |
 | 3E.3 Sieben Sprachen | **PASS** (technisch, Tests) | 7 Locales getestet; keine maschinell übersetzten Rechtstexte veröffentlicht; Sprachhinweis-Logik korrigiert/getestet. Live-Deployment zeigte alten Stand ohne Hinweis. |
-| 3E.4 `LEGAL_*`-Konfiguration | **FAIL** (Production: 0/21 gesetzt) / **BLOCKED** (Werte) | Alle 21 Variablen dokumentiert; keine Werte erfunden; Vorlage und Admin-Workflow verlangen Pflichtangaben. |
+| 3E.4 `LEGAL_*`-Konfiguration | **FAIL** (Production: 0/21 gesetzt) / **BLOCKED** (Werte) | Alle 21 Variablen dokumentiert (15 Pflicht, 5 optional; `LEGAL_MAIL_PROVIDER` nur bei aktivem E-Mail-Versand pflichtig); keine Werte erfunden; Vorlage und Admin-Workflow verlangen Pflichtangaben. |
 | 3E.5 Vercel | **PASS** (read-only Präsenzprüfung) / **BLOCKED** (Änderungen) | 17 Variablen in Production vorhanden; `LEGAL_*` und E-Mail-Variablen fehlen; keine Produktionsvariable geändert. Lokale `.env.vercel.production` sicher korrigiert (ignoriert). |
 | 3E.6 Restore-Testdatenbank | **PASS** (Prüfung) / **BLOCKED** (Löschung) | `phase3c-restore-test` enthält Kopie produktiver Daten; Optionen A/B dokumentiert; nichts gelöscht. |
 | Fokussierte lokale Prüfungen | **PASS** | 134 Suiten / 1.602 Tests, Lint 0 Fehler (13 bestehende Warnungen), Type-Check, i18n-Audit, Build (`--webpack`). |
@@ -66,7 +66,7 @@ Der Abgleich erfolgte gegen Code, Vertrag (`prisma/contract.prisma`, Stand Vertr
 | `WebsitePageViewDaily` | Tag (UTC), normalisierter Pfad (ohne Query/Fragment; `/admin`, `/auth`, `/api`, `/account`, `/_next` ausgeschlossen), Referrer-Hostname, Ländercode aus Hoster-Header, Geräteklasse, OS-Klasse, Zählerstand, Zeitstempel | Reichweitenmessung ohne direkte Kennungen; Produktionsdatenbank (Prisma Postgres) | Cleanup `cleanupAnalyticsRetention`: 90 Tage (`PAGE_VIEW_RETENTION_DAYS=90`), gesteuert über Wartungsschedule | Datenbankanbieter; Admin-Auswertung; keine IP, keine Cookies, keine Nutzerkennung |
 | `WebsiteDownloadRequestDaily` | Tag, Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur (aus Dateiname), Land, Referrer-Hostname, Zählerstand | Download-**Anfragen** (kein Nachweis eines erfolgreichen Downloads); Produktionsdatenbank | 90 Tage (`DOWNLOAD_REQUEST_RETENTION_DAYS=90`) | Datenbankanbieter |
 | `WebsiteDownloadStat` (Altbestand) | Asset-Kennung, Land, Datum, Zählerstand | älterer täglicher Download-Aggregatbestand | 90 Tage (im selben Cleanup) | Datenbankanbieter |
-| `DownloadEvent` | Vertrag 27: 17 Spalten (Ereigniszeit, Release-Tag, Kanal, GitHub-Asset-ID, Asset-Kennung, Dateiname, Plattform, Format, `entrySource`, `entryPoint` sowie `browser`, `browserVersion`, `countryCode`, `deviceClass`, `os`, `referrerHost`). **Anwendungscode schreibt nur 11 Spalten**; die 6 Zusatzspalten bleiben bis Migration 28 auf DB-Standardwerten (`unknown`, `XX`, leer). | je Download-Anfrage, Best-Effort; Produktionsdatenbank; Tabelle fehlt auf Ledger 26 und entsteht mit Migration 27 | 90 Tage im selben Cleanup (sobald Tabelle existiert) | Datenbankanbieter |
+| `DownloadEvent` | Vertrag 27: 17 Spalten (`id`, Ereigniszeit, Release-Tag, Kanal, GitHub-Asset-ID, Asset-Kennung, Dateiname, Plattform, Format, `entrySource`, `entryPoint` sowie `browser`, `browserVersion`, `countryCode`, `deviceClass`, `os`, `referrerHost`). **Anwendungscode schreibt nur 11 Spalten**; die 6 Zusatzspalten bleiben bis Migration 28 auf DB-Standardwerten (`unknown`, `XX`, leer). | je Download-Anfrage, Best-Effort; Produktionsdatenbank; Tabelle fehlt auf Ledger 26 und entsteht mit Migration 27 | 90 Tage im selben Cleanup (sobald Tabelle existiert) | Datenbankanbieter |
 | `AdImpression` / `AdClick` | Tag, Kampagne, Platzierung, Zählerstand | aggregierte Werbeplatzmessung; keine IP, keine Cookies, keine Profile | keine automatische Löschfrist implementiert | Datenbankanbieter |
 | Sitzungen (`Session`) | Sitzungskennung/-daten, Konto, Zeitpunkt, IP-Adresse, Browserkennung (User-Agent) | Anmeldung/Sitzung; Produktionsdatenbank | Sitzungsdauer 30 Tage; neu: `cleanupExpiredAuthData` löscht abgelaufene Sitzungen im Notification-Wartungslauf | Datenbankanbieter |
 | `AuthToken` | gehashte Token, Konto, Ablauf, Zeitstempel | E-Mail-Verifizierung/Passwort-Reset | Ablauf; neu: Cleanup abgelaufener Tokens | Datenbankanbieter |
@@ -106,7 +106,7 @@ Der Abgleich erfolgte gegen Code, Vertrag (`prisma/contract.prisma`, Stand Vertr
 
 ## 5. 3E.4 – `LEGAL_*`-Konfiguration (21 Variablen)
 
-Quelle: `OPERATOR_FIELDS` in `src/lib/legal.ts`, `.env.example` Zeilen 154–174. Alle Variablen sind serverseitig, keine Secrets, keine `NEXT_PUBLIC_*`-Variablen. In Production ist **keine** gesetzt (0/21).
+Quelle: `OPERATOR_FIELDS` in `src/lib/legal.ts`, `.env.example` Zeilen 154–174. Alle Variablen sind serverseitig, keine Secrets, keine `NEXT_PUBLIC_*`-Variablen. In Production ist **keine** gesetzt (0/21). Davon sind 15 statische Pflichtfelder, 5 optionale Felder und `LEGAL_MAIL_PROVIDER` ein bedingtes Pflichtfeld: Es ist nur verlangt, wenn `isMailDeliveryConfigured(env)` wahr ist (also `EMAIL_DELIVERY_ENABLED=true`, `EMAIL_FROM` und ein Anbieter gesetzt sind).
 
 | Variable | Pflicht | Verwendung / Auswirkung bei Fehlen |
 | --- | --- | --- |
@@ -126,13 +126,14 @@ Quelle: `OPERATOR_FIELDS` in `src/lib/legal.ts`, `.env.example` Zeilen 154–174
 | `LEGAL_HOSTING_REGION` | ja | Hosting-Abschnitt |
 | `LEGAL_DATABASE_PROVIDER` | ja | Datenbank-Abschnitt, Empfänger, Analytics-Tabelle |
 | `LEGAL_DATABASE_REGION` | ja | Datenbank-Abschnitt |
-| `LEGAL_MAIL_PROVIDER` | ja | Pflichtfeld, obwohl E-Mail-Versand derzeit aus ist; Abschnitt 7/13 nur bei `mailDeliveryConfigured=true`; fehlt → Vorlage blockiert |
+| `LEGAL_MAIL_PROVIDER` | bedingt | Pflicht nur bei aktivem E-Mail-Versand (`EMAIL_DELIVERY_ENABLED=true` + Anbieter + `EMAIL_FROM`); Abschnitt 7/13 nur bei `mailDeliveryConfigured=true`; fehlt bei deaktiviertem Versand → unschädlich, bei aktivem Versand → `complete=false`, Vorlage blockiert |
 | `LEGAL_RETENTION_SESSIONS` | ja | Speicherdauer Sitzungen (Tabelle/Abschnitt 4) |
 | `LEGAL_RETENTION_AUDIT_LOGS` | ja | Speicherdauer Audit-Log/Meldungen (Tabelle/Abschnitt 5) |
 | `LEGAL_RETENTION_RATE_LIMITS` | ja | Speicherdauer Rate-Limits (Tabelle/Abschnitt 6) |
 | `LEGAL_SUPERVISORY_AUTHORITY` | ja | Beschwerdestelle (Abschnitt 14) |
 
 - **Default-Werte:** keine. Fehlende Pflichtwerte führen zu `getLegalDetails().complete=false` und `missing`-Liste (nur Labels, keine Werte). Die Seiten bleiben erreichbar; ohne veröffentlichten DB-Text erscheint ein Unvollständig-Hinweis, niemals erfundene Platzhalter. `createLegalTemplateDraftAction` lehnt die Vorlagenerzeugung mit `LEGAL_DETAILS_MISSING` und Anzahl/Labels der fehlenden Pflichtangaben ab.
+- **Audit-Korrektur:** Ursprünglich war `LEGAL_MAIL_PROVIDER` immer als Pflichtfeld markiert; bei deaktiviertem E-Mail-Versand blockierte das den Admin-Workflow und hielt die Seiten auf `noindex`. Seit dem Audit-Fix ist die Pflicht an `isMailDeliveryConfigured(env)` gekoppelt; Tests decken beide Fälle ab (E-Mail aus → 15 Pflichtfelder, E-Mail an → 16).
 - **Abhängigkeiten:** `EMAIL_DELIVERY_ENABLED` (+ `EMAIL_FROM` und `RESEND_API_KEY` oder SMTP) steuert den E-Mail-Abschnitt; `TRANSLATION_PROVIDER` (Default `deepl`) + `DEEPL_API_KEY` steuern den DeepL-Abschnitt (in Production ist DeepL konfiguriert). `mailDeliveryConfigured=false`, `translationConfigured=true` wurden für die Entwürfe verwendet.
 - **Auswirkung Production:** 0/21 gesetzt. Die veröffentlichte DB-Fassung hat Vorrang; alleiniges Setzen der Variablen ändert den Live-Text nicht. Für eine neue Fassung müssen Werte gesetzt, ein neuer Entwurf erzeugt/geprüft und über den Admin-Workflow veröffentlicht werden. Vercel-Env-Änderungen benötigen Freigabe und ein neues Deployment.
 
@@ -174,7 +175,8 @@ Erzeugt aus der geprüften Codevorlage mit `[LEGAL_*]`-Platzhaltern, `mailDelive
 | Veröffentlichter Rechtstext-Validator | **FAIL** (DATENSCHUTZ 6 Meldungen) / **PASS** für IMPRESSUM, NUTZUNGSBEDINGUNGEN | Read-only-Analyse der DB-Inhalte, 2027-01-02 |
 | Entwürfe-Validator | **PASS** (Platzhalter werden blockiert) | Generator-Lauf, 3 Entwürfe, 21 Platzhalterfelder |
 | Unit-Tests (fokussiert) | **PASS** | `legal`, `legal-template`, `rate-limit-hash`, `legal-pages`, `notification-routes`; Teil des Gesamtlaufs |
-| Unit-Tests gesamt | **PASS** | 134 Suiten / 1.602 Tests (2027-01-02) |
+| Unit-Tests gesamt | **PASS** | 135 Suiten / 1.611 Tests (2027-01-02) |
+| Audit-Fix-Tests (fokussiert) | **PASS** | 6 Suiten / 102 Tests (`legal`, `legal-template`, `legal-metadata`, `legal-pages`, `rate-limit-hash`, `notification-routes`) |
 | Lint | **PASS** | 0 Fehler, 13 bestehende Warnungen |
 | Type-Check | **PASS** | `tsc --noEmit` |
 | i18n-Audit | **PASS** | bestehende Migrationshinweise unverändert |
@@ -184,8 +186,12 @@ Erzeugt aus der geprüften Codevorlage mit `[LEGAL_*]`-Platzhaltern, `mailDelive
 
 ## 10. Offene Betreiberentscheidungen und Risiken (Phase 3E)
 
-1. **G-07 (BLOCKED):** Betreiberangaben für alle 16 Pflicht- und 5 optionalen `LEGAL_*`-Variablen bestätigen; Aufbewahrungsfristen festlegen; Datenschutz-/Impressum-/Nutzungsbedingungen-Entwürfe rechtlich prüfen; Veröffentlichung ausdrücklich freigeben. Keine Werte schätzen.
+1. **G-07 (BLOCKED):** Betreiberangaben für alle 15 Pflicht- und 5 optionalen `LEGAL_*`-Variablen bestätigen (plus `LEGAL_MAIL_PROVIDER`, falls E-Mail-Versand aktiviert wird); Aufbewahrungsfristen festlegen; Datenschutz-/Impressum-/Nutzungsbedingungen-Entwürfe rechtlich prüfen; Veröffentlichung ausdrücklich freigeben. Keine Werte schätzen.
 2. **Produktionsvariablen (BLOCKED):** Setzen der `LEGAL_*` (und ggf. E-Mail-/Kontakt-/Registrierungsvariablen) in Vercel Production erst nach Freigabe; danach neues Deployment und neue Rechtstextversion.
 3. **Restore-DB (BLOCKED):** Option A oder B nach ausdrücklicher Freigabe; aktuell unverändert.
 4. **DeepL/Analytics/Retention:** rechtliche Bewertung der Verarbeitung und der Drittland-/Auftragsverarbeiterfragen; ggf. Rechtsgrundlagen und Fristen anpassen.
 5. **Risiko:** Veröffentlichung der fehlerhaften `DATENSCHUTZ`-Fassung bleibt bis zur Ersetzung bestehen; Seiten sind bereits `noindex`, das mildert, beseitigt aber nicht die inhaltliche Pflichtverletzung. Merge/Deployment vor neuem Rechtstext würde die fehlerhafte Fassung nicht automatisch verbessern.
+
+## 11. Audit-Nachtrag (Phase 3F.6)
+
+Der einmalige unabhängige Read-only-Audit bewertete den Stand vor den Fixes mit Spec 7/10, Design 6/10, Correctness 6/10 und Quality 7/10. Einziger funktionaler Blocker war die unbedingte Pflicht von `LEGAL_MAIL_PROVIDER` (bei deaktiviertem E-Mail-Versand wären Admin-Vorlage und Indexierung dauerhaft blockiert). Behoben: bedingte Pflicht (15 Pflichtfelder bei E-Mail aus, 16 bei E-Mail an), Tests für beide Fälle; Datenschutzformulierung „Analyse-Tabellen“ statt „Analysedatenbank“ (Analyse-Tabellen liegen in derselben Produktionsdatenbank wie Sitzungen/Audit); Integrationstest für `cleanupExpiredAuthData`; Unit-Test für den Build-Zweig von `legalPageRobots`; Entwürfe neu erzeugt. Verbleibende Design-Hinweise (mehrfache E-Mail-/Übersetzungs-Konfigurationslogik, großer `legal.ts`-Block, zusätzlicher DB-Lesezugriff in `legalPageRobots`) sind als technische Schuld dokumentiert und nicht funktional blockierend. Details im Phase-3F-Bericht §6.
