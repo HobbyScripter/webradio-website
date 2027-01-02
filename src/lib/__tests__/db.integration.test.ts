@@ -1655,6 +1655,11 @@ describe('9b. Retention cleanup for auth data (real PostgreSQL)', () => {
     expect(await db.orm.public.Session.first({ id: activeSession.id })).not.toBeNull();
     expect(await db.orm.public.AuthToken.first({ id: expiredToken.id })).toBeNull();
     expect(await db.orm.public.AuthToken.first({ id: activeToken.id })).not.toBeNull();
+
+    // Keep later tests isolated: they expect no leftover PASSWORD_RESET tokens
+    // or spare sessions from this fixture.
+    await db.orm.public.Session.where({ id: activeSession.id }).delete();
+    await db.orm.public.AuthToken.where({ id: activeToken.id }).delete();
   });
 });
 
