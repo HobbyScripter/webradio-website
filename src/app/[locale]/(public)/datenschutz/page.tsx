@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import LegalDocument from '@/components/public/LegalDocument';
-import { getLegalDetails, isMailDeliveryConfigured, privacySections } from '@/lib/legal';
+import {
+  getLegalDetails,
+  isMailDeliveryConfigured,
+  isTranslationConfigured,
+  privacySections,
+} from '@/lib/legal';
 import { getCachedLegalDocument } from '@/lib/cached-content';
+import { legalPageRobots } from '@/lib/legal-metadata';
 import {
   legalDocumentLabels,
   legalLanguageNotice,
@@ -27,7 +33,7 @@ export async function generateMetadata({
     path: '/datenschutz',
     title: legalPageTitle('DATENSCHUTZ', t),
     description: legalPageDescription('DATENSCHUTZ', t),
-    robots: complete ? undefined : { index: false, follow: false },
+    robots: await legalPageRobots('DATENSCHUTZ', locale, complete),
   });
 }
 
@@ -65,7 +71,9 @@ export default async function DatenschutzPage({ params }: { params: Promise<{ lo
       description={legalPageDescription('DATENSCHUTZ', t)}
       details={details}
       sections={
-        details.complete ? privacySections(details.operator, isMailDeliveryConfigured()) : []
+        details.complete
+          ? privacySections(details.operator, isMailDeliveryConfigured(), isTranslationConfigured())
+          : []
       }
       content={published?.content ?? null}
       unavailable={unavailable}

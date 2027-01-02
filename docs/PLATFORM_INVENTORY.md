@@ -147,8 +147,10 @@ Lokalisierung nur `de-DE`/`en-US`; Tests als Node-Skripte.
 - **Kein CSP** auf der Website aktiv; Nonce-fähige Policy für Next.js fehlt.
 - **Next.js-16.4-Cache-Verhalten bei negativen 404-Antworten** (dokumentiert in
   `SECURITY.md`, am CDN oder nach Framework-Update zu lösen).
-- **Rate-Limit-Bereinigung** (`cleanupExpiredRateLimits`) existiert, ist aber
-  nicht als Job eingerichtet; neue Desktop-/MFA-Scopes brauchen Konfiguration.
+- **Rate-Limit-Bereinigung** (`cleanupExpiredRateLimits`) läuft seit Phase 3E
+  im Benachrichtigungs-Wartungslauf (alle 30 Minuten) zusammen mit der
+  Bereinigung abgelaufener Sitzungen und Auth-Tokens; neue Desktop-/MFA-Scopes
+  brauchen weiterhin Konfiguration.
 - **E-Mail-Versand blockiert** Kontoverifizierung und automatische
   Wiederherstellungslinks (Phase 5 DEFERRED; MFA-Recovery daher über
   Recovery-Codes/Support-Reset).

@@ -118,15 +118,17 @@ This document outlines the security measures implemented in the WebRadio Website
 - **Registration**: 5 / hour per trusted IP and 3 / hour per e-mail address.
 - **Password reset / verification**: 10 requests / 15 min per IP, 3 / 15 min
   per account; token attempts 20 / 15 min per IP.
-- **Privacy**: keys are SHA-256 digests; no plaintext e-mail or IP is stored in
-  the bucket row.
+- **Privacy**: keys are keyed HMAC-SHA-256 digests using `NEXTAUTH_SECRET`; no
+  plaintext e-mail or IP is stored in the bucket row, and a database dump alone
+  cannot brute-force IPv4 identifiers.
 - **Trusted IP**: `x-forwarded-for` is used only with `VERCEL=1` or
   `TRUST_PROXY=1`; otherwise IP limits are skipped rather than keyed on a
   spoofable header.
 - **Failure mode**: a limiter/database failure fails open and is logged without
   identifiers; authentication still requires a working database.
-- **Cleanup**: `cleanupExpiredRateLimits()` exists, but no scheduled job is
-  configured yet.
+- **Cleanup**: expired rate-limit buckets, sessions and auth tokens are removed
+  by the notification maintenance job (`/api/cron/notifications` and the Vercel
+  schedule, every 30 minutes).
 - **DDoS Mitigation**: Vercel's built-in protection (not a substitute for the
   application limits above).
 

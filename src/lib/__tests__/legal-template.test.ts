@@ -38,6 +38,21 @@ describe('legal template', () => {
     }
   });
 
+  it('includes DeepL only when translation is configured and respects the mail gate', () => {
+    const details = getLegalDetails(COMPLETE_ENV);
+
+    const without = renderLegalTemplate('DATENSCHUTZ', details);
+    expect(without).not.toContain('DeepL');
+
+    const withTranslation = renderLegalTemplate('DATENSCHUTZ', details, {
+      mailDeliveryConfigured: true,
+      translationConfigured: true,
+    });
+    expect(withTranslation).toContain('DeepL');
+    expect(withTranslation).toContain('Mail Test');
+    expect(findLegalContentProblems(withTranslation)).toEqual([]);
+  });
+
   it('refuses a template while operator details are missing', () => {
     const details = getLegalDetails({});
     expect(details.complete).toBe(false);

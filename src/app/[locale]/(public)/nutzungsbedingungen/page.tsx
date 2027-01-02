@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import LegalDocument from '@/components/public/LegalDocument';
 import { getLegalDetails, termsSections } from '@/lib/legal';
 import { getCachedLegalDocument } from '@/lib/cached-content';
+import { legalPageRobots } from '@/lib/legal-metadata';
 import {
   legalDocumentLabels,
   legalLanguageNotice,
@@ -27,7 +28,7 @@ export async function generateMetadata({
     path: '/nutzungsbedingungen',
     title: legalPageTitle('NUTZUNGSBEDINGUNGEN', t),
     description: legalPageDescription('NUTZUNGSBEDINGUNGEN', t),
-    robots: complete ? undefined : { index: false, follow: false },
+    robots: await legalPageRobots('NUTZUNGSBEDINGUNGEN', locale, complete),
   });
 }
 

@@ -5,6 +5,7 @@ import ContactForm from '@/components/public/ContactForm';
 import { getLegalDetails, impressumSections } from '@/lib/legal';
 import { isContactFormEnabled } from '@/lib/contact';
 import { getCachedLegalDocument } from '@/lib/cached-content';
+import { legalPageRobots } from '@/lib/legal-metadata';
 import {
   legalDocumentLabels,
   legalLanguageNotice,
@@ -29,7 +30,7 @@ export async function generateMetadata({
     path: '/impressum',
     title: legalPageTitle('IMPRESSUM', t),
     description: legalPageDescription('IMPRESSUM', t),
-    robots: complete ? undefined : { index: false, follow: false },
+    robots: await legalPageRobots('IMPRESSUM', locale, complete),
   });
 }
 

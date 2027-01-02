@@ -176,6 +176,24 @@ describe('legal pages with complete operator details', () => {
     expect((await datenschutzMetadata(DE_PARAMS)).robots).toBeUndefined();
     expect((await termsMetadata(DE_PARAMS)).robots).toBeUndefined();
   });
+
+  it('keeps a page out of search indexes when published content fails the guard', async () => {
+    setCompleteEnv();
+    mockGetCachedLegalDocument.mockResolvedValue({
+      title: 'Datenschutzerklärung',
+      content: 'Verantwortlicher: vercel.com',
+      translated: false,
+    });
+
+    expect((await datenschutzMetadata(DE_PARAMS)).robots).toEqual({ index: false, follow: false });
+  });
+
+  it('keeps a page out of search indexes during a database failure', async () => {
+    setCompleteEnv();
+    mockGetCachedLegalDocument.mockRejectedValue(new Error('database unavailable'));
+
+    expect((await impressumMetadata(DE_PARAMS)).robots).toEqual({ index: false, follow: false });
+  });
 });
 
 describe('missing published document versus database failure', () => {

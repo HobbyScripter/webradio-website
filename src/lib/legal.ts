@@ -14,8 +14,8 @@
  * Every statement about processing is derived from this application's code:
  * session and reauth cookies, database session rows, audit log, hashed
  * rate-limit counters, abuse reports, desktop account linking, in-app
- * notifications, advertising/sponsoring enquiries, anonymous aggregate
- * analytics and the gated transactional e-mail path. There is no personalized
+ * notifications, developer applications, station submissions, advertising/sponsoring enquiries, aggregate
+ * analytics, DeepL-powered content translation and the gated transactional e-mail path. There is no personalized
  * advertising, no tracking and no consent banner.
  *
  * Nothing here is legal advice. The texts describe the verified technical state
@@ -206,6 +206,17 @@ export function isMailDeliveryConfigured(
 }
 
 /**
+ * Machine translation sends text to DeepL only when the DeepL provider is
+ * selected and an API key is set — the same gate `src/lib/translation/registry.ts`
+ * applies. The privacy text names the processor only when translations can be sent.
+ */
+export function isTranslationConfigured(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return read(env, 'TRANSLATION_PROVIDER').toLowerCase() !== 'mock' && read(env, 'DEEPL_API_KEY') !== '';
+}
+
+/**
  * Identifiers for the built-in texts of this module. They are written to the
  * consent record when no operator-published version exists, so a registration
  * always stores which version was accepted and when.
@@ -275,7 +286,11 @@ export function impressumSections(operator: OperatorDetails): LegalSection[] {
  * Datenschutzerklärung. A short summary at the top, then one section per
  * processing activity that actually exists in this application.
  */
-export function privacySections(operator: OperatorDetails, mailConfigured = false): LegalSection[] {
+export function privacySections(
+  operator: OperatorDetails,
+  mailConfigured = false,
+  translationConfigured = false,
+): LegalSection[] {
   const sharedRecipients = `${operator.hostingProvider}, ${operator.databaseProvider}`;
 
   const categories: LegalTable = {
@@ -311,7 +326,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       ],
       [
         'Automatisierte Angriffe abwehren',
-        'Zählerstand, nicht umkehrbarer Prüfwert der Kennung, Zeitfenster',
+        'Zählerstand, HMAC-SHA-256-Prüfwert der Kennung mit geheimem Schlüssel, Zeitfenster',
         'Art. 6 Abs. 1 lit. f DSGVO',
         operator.retentionRateLimits,
         operator.databaseProvider,
@@ -331,6 +346,20 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         sharedRecipients,
       ],
       [
+        'Entwicklerzugang beantragen und prüfen',
+        'Konto, Begründung, optionale Portfolio-Adresse, Entscheidungsnotizen, Zeitstempel',
+        'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
+        'bis zur Kontolöschung; keine automatische Löschfrist',
+        sharedRecipients,
+      ],
+      [
+        'Radiosender einreichen und moderieren',
+        'bei angemeldeter Einreichung das Konto, bei anonymer Einreichung Kontaktname und Kontakt-E-Mail, Senderangaben, Moderationsnotizen, Zeitstempel',
+        'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
+        'bis zur Löschung; keine automatische Löschfrist',
+        sharedRecipients,
+      ],
+      [
         'Benachrichtigungen im Konto bereitstellen',
         'Benachrichtigungskategorie, Inhalt und Vorlage, Parameter, Link, Lese- und Archivstatus, Zeitstempel, Zustellstatus und Kanalpräferenzen',
         'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
@@ -338,8 +367,8 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         sharedRecipients,
       ],
       [
-        'Reichweite anonym messen',
-        'Tag, normalisierter Pfad, Referrer-Hostname, Land, Geräteklasse, Betriebssystem, Zählerstände; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Host und Zählerstand sowie je Aufruf ein Ereignis mit Dateiname, Format und Einstiegspunkt; keine IP-Adresse, keine Cookies, keine Kennungen',
+        'Reichweite datensparsam messen',
+        'Tagesaggregate: Tag, normalisierter Pfad, Referrer-Hostname, Land, Geräte- und Betriebssystemklasse, Zählerstand; je Download-Anfrage zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Dateiname und Zählerstand; Download-Ereignis: Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt. Die Tabelle enthält migrationsbedingt bis zur separaten Bereinigung zusätzlich die Spalten Land, Referrer-Hostname, Betriebssystem, Geräteklasse, Browser und Browser-Version; der aktuelle Anwendungscode befüllt diese nicht, sie bleiben auf Standardwerten (XX, unknown, leer); keine IP-Adresse, keine Cookies, keine vollständige Browserkennung',
         'Art. 6 Abs. 1 lit. f DSGVO',
         '90 Tage für granulare Tagesaggregate und Download-Ereignisse',
         operator.databaseProvider ?? 'Datenbankanbieter',
@@ -362,6 +391,17 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
             ],
           ]
         : []),
+      ...(translationConfigured
+        ? [
+            [
+              'Öffentliche Inhalte maschinell übersetzen',
+              'öffentliche Texte (Nachrichten, Katalogeinträge, veröffentlichte Rechtstexte), Zielsprache, Zeitstempel, Übersetzungs- und Nutzungsnachweise ohne Kontodaten',
+              'Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung)',
+              'Übersetzungsergebnisse bis zur Änderung oder Löschung des Ausgangstexts; Nachweise ohne automatische Löschfrist',
+              'DeepL',
+            ],
+          ]
+        : []),
     ],
   };
 
@@ -369,7 +409,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: 'Kurzfassung',
       paragraphs: [
-        'Diese Website verarbeitet Daten für Konto, Anmeldung, Katalog, sichere Desktop-Verknüpfung, Benachrichtigungen, Missbrauchsschutz, Werbe- und Sponsoringanfragen sowie eine anonyme Reichweiten- und Werbeplatzmessung. Es gibt keine personalisierte Werbung, keine Werbe- oder Nutzungsprofile, keine Weitergabe von Nutzungsdaten an Werbenetzwerke und keine Tracking-Cookies. Technisch notwendige Cookies werden für Anmeldung und erneute Bestätigung eingesetzt; Reichweiten- und Werbeplatzmessung arbeiten ohne Cookies, ohne IP-Speicherung und ohne geräteübergreifende Kennungen.',
+        `Diese Website verarbeitet Daten für Konto, Anmeldung, Katalog, sichere Desktop-Verknüpfung, Benachrichtigungen, Entwickleranträge, Senderverzeichnis, Missbrauchsschutz, Werbe- und Sponsoringanfragen sowie eine datensparsame Reichweiten- und Werbeplatzmessung ohne direkte Kennungen. Es gibt keine personalisierte Werbung, keine Werbe- oder Nutzungsprofile, keine Weitergabe von Nutzungsdaten an Werbenetzwerke und keine Tracking-Cookies. Technisch notwendige Cookies werden für Anmeldung und erneute Bestätigung eingesetzt; Reichweiten- und Werbeplatzmessung arbeiten ohne Cookies, ohne IP-Speicherung und ohne geräteübergreifende Kennungen.${translationConfigured ? ' Öffentliche Inhalte werden bei Bedarf über DeepL maschinell übersetzt.' : ''}`,
       ],
       table: categories,
     },
@@ -415,7 +455,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: '6. Missbrauchsschutz',
       paragraphs: [
-        'Zur Abwehr automatisierter Anmelde- und Registrierversuche speichert die Website Zähler. Der Schlüssel ist ein nicht umkehrbarer Prüfwert aus Zweck, normalisierter Kennung und Zeitfenster; E-Mail-Adressen und IP-Adressen werden dafür nicht im Klartext abgelegt.',
+        'Zur Abwehr automatisierter Angriffe speichert die Website Zähler. Der Schlüssel ist ein mit einem geheimen Schlüssel berechneter HMAC-Prüfwert (HMAC-SHA-256) aus Zweck, normalisierter Kennung und Zeitfenster; ohne den geheimen Schlüssel lässt er sich nicht auf die Kennung zurückführen, und E-Mail-Adressen und IP-Adressen werden nicht im Klartext abgelegt.',
         `Speicherdauer: ${operator.retentionRateLimits}`,
       ],
     },
@@ -430,16 +470,18 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
           ],
     },
     {
-      heading: '8. Meldungen zu Kataloginhalten',
+      heading: '8. Meldungen, Entwickleranträge und Senderverzeichnis',
       paragraphs: [
         'Angemeldete Konten können Kataloginhalte melden. Gespeichert werden das meldende Konto, das gemeldete Ziel, der gewählte Grund und eine optionale Beschreibung. Meldungen prüft ausschließlich die Administration; eine Meldung allein löst keine Maßnahme aus.',
+        'Für einen Entwicklerantrag werden das Konto, die Begründung, eine optionale Portfolio-Adresse, Entscheidungsnotizen und Zeitstempel gespeichert. Ein Antrag kann zurückgezogen werden; die Angaben bleiben bis zur Löschung des Kontos gespeichert, eine automatische Löschfrist ist derzeit nicht implementiert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung).',
+        'Für das Senderverzeichnis können angemeldete Konten oder anonyme Einsendungen Senderdaten einreichen. Bei anonymen Einsendungen werden ein Kontaktname und eine Kontakt-E-Mail-Adresse zur Bearbeitung gespeichert; bei angemeldeten Konten ist das Konto zugeordnet. Moderationsnotizen und Zeitstempel werden zur Prüfung gespeichert. Die Angaben bleiben bis zur Löschung gespeichert, eine automatische Löschfrist ist derzeit nicht implementiert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung).',
       ],
     },
     {
-      heading: '9. Anonyme Reichweitenmessung',
+      heading: '9. Reichweitenmessung ohne direkte Kennungen',
       paragraphs: [
-        'Die Website zählt Seitenaufrufe und Download-Anfragen anonym und aggregiert. Gespeichert werden Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Host und Zählerstand. Zusätzlich wird je Download-Anfrage ein Ereignis mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Zielplattform, Format und Einstiegspunkt gespeichert. IP-Adressen, Cookies, vollständige User-Agents, Browser-Versionen, Query-Strings und personenbezogene Kennungen werden nicht gespeichert.',
-        'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Die Weiterleitung unter `/api/downloads` funktioniert auch bei Nichtzählung. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
+        'Die Website zählt Seitenaufrufe und Download-Anfragen ohne direkte Kennungen und aggregiert sie. Gespeichert werden Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Hostname und Zählerstand. Zusätzlich wird je Download-Anfrage ein Ereignis gespeichert mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt. Die Tabelle enthält migrationsbedingt bis zur separaten Bereinigung zusätzlich die Spalten Land, Referrer-Hostname, Betriebssystem, Geräteklasse, Browser und Browser-Version; der aktuelle Anwendungscode befüllt diese nicht, sie bleiben auf Standardwerten (XX, unknown, leer). In der Analysedatenbank werden keine IP-Adressen, Cookies, vollständigen Browserkennungen (User-Agents), Query-Strings oder personenbezogenen Kennungen gespeichert.',
+        'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden bei der Zählung respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Die Weiterleitung unter `/api/downloads` funktioniert auch bei Nichtzählung. Rate-Limits zum Schutz dieser Endpunkte gelten unabhängig davon und verwenden den HMAC-Prüfwert nach Abschnitt 6. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate und Download-Ereignisse werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
       ],
     },
@@ -472,7 +514,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: '13. Empfänger',
       paragraphs: [
-        `Empfänger der Daten sind ausschließlich die genannten Dienstleister (${operator.hostingProvider}, ${operator.databaseProvider}${mailConfigured ? `, ${operator.mailProvider}` : ''}) sowie Stellen, an die eine gesetzliche Pflicht zur Weitergabe besteht. Andere Empfänger gibt es nicht.`,
+        `Empfänger der Daten sind ausschließlich die genannten Dienstleister (${operator.hostingProvider}, ${operator.databaseProvider}${mailConfigured ? `, ${operator.mailProvider}` : ''}${translationConfigured ? ', DeepL (Übersetzungsdienst)' : ''}) sowie Stellen, an die eine gesetzliche Pflicht zur Weitergabe besteht. Andere Empfänger gibt es nicht.`,
       ],
     },
     {
@@ -484,7 +526,16 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       ],
     },
     {
-      heading: '15. Stand',
+      heading: '15. Übersetzungen öffentlicher Inhalte',
+      paragraphs: translationConfigured
+        ? [
+            'Öffentliche Inhalte wie Nachrichten, Katalogeinträge und veröffentlichte Rechtstexte werden maschinell über den Dienst DeepL übersetzt. Dabei werden ausschließlich die öffentlichen Texte, die Zielsprache und technische Metadaten an DeepL übermittelt; Kontodaten, E-Mail-Adressen oder Passwörter werden nicht übermittelt. Übersetzte Rechtstexte werden nur nach ausdrücklicher Prüfung und Freigabe veröffentlicht; maßgeblich bleibt der deutsche Originaltext.',
+            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung mehrsprachiger öffentlicher Inhalte); die endgültige rechtliche Bewertung erfolgt durch den Verantwortlichen.',
+          ]
+        : ['Derzeit werden keine öffentlichen Inhalte maschinell an einen externen Übersetzungsdienst übermittelt.'],
+    },
+    {
+      heading: '16. Stand',
       paragraphs: [
         'Diese Erklärung beschreibt die Datenverarbeitung der derzeit betriebenen Website. Änderungen an der Anwendung werden in dieser Erklärung nachgeführt.',
       ],

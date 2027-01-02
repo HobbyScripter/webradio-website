@@ -7,9 +7,11 @@
  *   - The database is already a required dependency and is shared by every
  *     instance, so the limit is global without adding another paid service.
  *
- * Each bucket is one fixed window. The primary key is a SHA-256 digest of
- * `scope + normalized identifier + window start`, so neither an e-mail address
- * nor an IP address is stored in clear text. The increment is a single
+ * Each bucket is one fixed window. The primary key is a keyed HMAC-SHA-256
+ * digest of `scope + normalized identifier + window start` using
+ * `NEXTAUTH_SECRET`, so neither an e-mail address nor an IP address is stored
+ * in clear text and a database dump alone cannot brute-force IPv4 identifiers.
+ * The increment is a single
  * `INSERT ... ON CONFLICT DO UPDATE` statement and therefore atomic.
  *
  * On a rate-limiter failure the caller may choose to fail open: authentication
@@ -122,13 +124,22 @@ export function normalizeRateLimitIdentifier(identifier: string): string {
   return identifier.trim().toLowerCase().slice(0, 320);
 }
 
+function rateLimitKeySecret(): string {
+  const secret = (process.env['NEXTAUTH_SECRET'] ?? '').trim();
+  if (secret !== '') return secret;
+  if (process.env['NODE_ENV'] === 'production') {
+    throw new Error('NEXTAUTH_SECRET ist für Rate-Limit-Schlüssel erforderlich.');
+  }
+  return 'webradio-development-rate-limit-key';
+}
+
 export function hashRateLimitKey(
   scope: string,
   identifier: string,
   windowStartMs: number,
 ): string {
   return crypto
-    .createHash('sha256')
+    .createHmac('sha256', rateLimitKeySecret())
     .update(`${scope}\n${normalizeRateLimitIdentifier(identifier)}\n${windowStartMs}`)
     .digest('hex');
 }

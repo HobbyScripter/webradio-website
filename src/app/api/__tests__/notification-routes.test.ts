@@ -31,6 +31,10 @@ jest.mock('@/lib/notifications/worker', () => ({
   processDueNotificationDeliveries: jest.fn(),
 }));
 
+jest.mock('@/lib/auth-data-cleanup', () => ({
+  cleanupExpiredAuthData: jest.fn(),
+}));
+
 jest.mock('@/lib/admin-api', () => ({
   authorizePermissionMutation: jest.fn(),
 }));
@@ -64,6 +68,7 @@ import {
 import { processDueNotificationDeliveries } from '@/lib/notifications/worker';
 import { authorizePermissionMutation } from '@/lib/admin-api';
 import { verifyCronRequest } from '@/lib/cron-auth';
+import { cleanupExpiredAuthData } from '@/lib/auth-data-cleanup';
 import { GET as listRoute } from '@/app/api/account/notifications/route';
 import { GET as unreadRoute } from '@/app/api/account/notifications/unread-count/route';
 import { POST as readAllRoute } from '@/app/api/account/notifications/read-all/route';
@@ -88,6 +93,7 @@ const mockGetPrefs = jest.mocked(getNotificationPreferences);
 const mockUpdatePrefs = jest.mocked(updateNotificationPreferences);
 const mockBroadcast = jest.mocked(sendSystemAnnouncement);
 const mockPurge = jest.mocked(purgeExpiredNotifications);
+const mockCleanup = jest.mocked(cleanupExpiredAuthData);
 const mockProcess = jest.mocked(processDueNotificationDeliveries);
 const mockAuthorizePermission = jest.mocked(authorizePermissionMutation);
 const mockVerifyCron = jest.mocked(verifyCronRequest);
@@ -143,6 +149,7 @@ beforeEach(() => {
   mockRequireUser.mockResolvedValue(USER);
   mockEnforce.mockResolvedValue(null);
   mockPurge.mockResolvedValue({ deleted: 0 });
+  mockCleanup.mockResolvedValue({ sessionsDeleted: 0, authTokensDeleted: 0, rateLimitsDeleted: 0 });
   mockProcess.mockResolvedValue({ scanned: 0, sent: 0, retry: 0, failed: 0, skipped: 0, processed: 0 } as never);
   mockVerifyCron.mockReturnValue({ status: 'authorized' });
 });
@@ -460,8 +467,9 @@ describe('cron and schedule maintenance endpoints', () => {
       ok: true,
       deliveries: { scanned: 2, sent: 1, retry: 1, failed: 0, skipped: 0, processed: 2 },
       retention: { deleted: 4 },
+      maintenance: { sessionsDeleted: 0, authTokensDeleted: 0, rateLimitsDeleted: 0 },
     });
-    expect(JSON.stringify(body)).not.toMatch(/@|email|token/i);
+    expect(JSON.stringify(body)).not.toMatch(/@|email|bearer|secret/i);
   });
 
   it('returns a generic 500 without internal details when processing fails', async () => {
@@ -476,7 +484,20 @@ describe('cron and schedule maintenance endpoints', () => {
     expect(body).toEqual({ error: 'PROCESSING_FAILED' });
     expect(JSON.stringify(body)).not.toMatch(/secret|provider|stack|postgres/i);
     expect(mockPurge).not.toHaveBeenCalled();
+    expect(mockCleanup).not.toHaveBeenCalled();
     expect(errorLog).toHaveBeenCalled();
+    errorLog.mockRestore();
+  });
+
+  it('returns a generic 500 when maintenance cleanup fails', async () => {
+    mockCleanup.mockRejectedValueOnce(new Error('cleanup failed'));
+    const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const response = await cronPostRoute(
+      new Request('http://localhost:3000/api/cron/notifications', { method: 'POST' }),
+    );
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'PROCESSING_FAILED' });
+    expect(mockPurge).toHaveBeenCalled();
     errorLog.mockRestore();
   });
 
@@ -486,6 +507,7 @@ describe('cron and schedule maintenance endpoints', () => {
     expect(response.status).toBe(200);
     expect(mockProcess).toHaveBeenCalled();
     expect(mockPurge).toHaveBeenCalled();
+    expect(mockCleanup).toHaveBeenCalled();
     expect(log).toHaveBeenCalled();
     log.mockRestore();
   });

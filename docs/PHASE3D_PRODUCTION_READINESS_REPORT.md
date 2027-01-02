@@ -10,6 +10,8 @@
 
 **Grenzen dieser Phase:** keine Produktionsmigration, kein Produktionsdeployment, keine Löschung der Restore-Testdatenbank, keine Änderung von Produktions-Secrets oder Vercel-Variablen, kein Merge, kein Force-Push, keine Änderungen am Desktop-Repository oder an anderen Worktrees. Alle Prüfungen waren read-only; temporäre Prüfverbindungen und Temp-Dateien wurden entfernt bzw. werden nach Abschluss gelöscht.
 
+> **Korrekturhinweis (Phase 3E, 2027-01-02):** Dieser Bericht bezeichnete die Fußzeile `Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`, `Stand: 31.10.2026` teilweise als „live gerendert“ und „nicht Bestandteil des DB-Dump-Texts“. Das war falsch: Die Fußzeile steht im gespeicherten `LegalDocument.content` der veröffentlichten DATENSCHUTZ-Fassung. Die betroffenen Stellen unten sind korrigiert; die Bewertung (fehlerhafter veröffentlichter Text) bleibt unverändert.
+
 ## Statusübersicht
 
 | Bereich | Prüfung / Ergebnis | Status |
@@ -158,13 +160,13 @@ Quelle: `vercel env ls -e production --project webradio` und `--json` (nur Name,
 
 | Dokument | Version / Status / veröffentlicht | Umfang | Befund |
 | --- | --- | --- | --- |
-| `DATENSCHUTZ` | v1, `PUBLISHED`, `2026-10-31T19:06:08.618Z` | 19.854 Zeichen, 401 Zeilen | **18 Platzhalter-Vorkommen (16 Muster)**, u. a. `[Vollständiger Anbietername]`, `[Straße und Hausnummer]`, `[Postleitzahl und Ort]`, `[Land]`, `[Kontakt-E-Mail]`, Hosting-/Datenbank-/E-Mail-Anbieter und Regionen, Speicherdauern (Sitzungen, Audit, Rate-Limit), Analysedienste, `[Name und Anschrift der zuständigen Datenschutzaufsichtsbehörde]`. Live gerenderte Fußzeile (nicht Bestandteil des DB-Dump-Texts): `Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`, `Stand: 31.10.2026`. **Kein** Hinweis auf anonyme Reichweitenmessung, Download-Tracking, 90-Tage-Löschung, Desktop-Verknüpfung, Benachrichtigungen oder Werbung; Aufbewahrung nur allgemein |
+| `DATENSCHUTZ` | v1, `PUBLISHED`, `2026-10-31T19:06:08.618Z` | 19.854 Zeichen, 401 Zeilen | **18 Platzhalter-Vorkommen (16 Muster)**, u. a. `[Vollständiger Anbietername]`, `[Straße und Hausnummer]`, `[Postleitzahl und Ort]`, `[Land]`, `[Kontakt-E-Mail]`, Hosting-/Datenbank-/E-Mail-Anbieter und Regionen, Speicherdauern (Sitzungen, Audit, Rate-Limit), Analysedienste, `[Name und Anschrift der zuständigen Datenschutzaufsichtsbehörde]`. Die Fußzeile `Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`, `Stand: 31.10.2026` ist Bestandteil des gespeicherten DB-Texts (nicht separat live gerendert). **Kein** Hinweis auf anonyme Reichweitenmessung, Download-Tracking, 90-Tage-Löschung, Desktop-Verknüpfung, Benachrichtigungen oder Werbung; Aufbewahrung nur allgemein |
 | `IMPRESSUM` | v1, `PUBLISHED`, `2026-10-31T19:10:15.633Z` | 176 Zeichen, 13 Zeilen | Enthält nur Ramon Oltmann, Anschrift, E-Mail; keine Angaben zu Vertretung/Register/USt-ID/Telefon/Verantwortlich für den Inhalt; rechtliche Prüfung offen |
 | `NUTZUNGSBEDINGUNGEN` | v1, `PUBLISHED`, `2026-10-31T18:42:00.926Z` | 12.079 Zeichen, 206 Zeilen | Keine rechtliche Prüfung/Freigabe nachgewiesen |
 
 - Alle drei Dokumente: `requiresConsent = false`; es gibt keine Entwürfe oder archivierten Versionen; `LegalConsent` enthält **0** Zeilen; `PrivacyImpactNote` enthält **0** Zeilen.
 - `ContentTranslation`: 66 Zeilen, davon 42 `News`, 12 `Theme`, 12 `Plugin` – **keine** Übersetzungen für Rechtsdokumente.
-- **Live-Seiten:** `/de/datenschutz`, `/de/impressum`, `/de/nutzungsbedingungen` liefern HTTP 200 und `noindex, nofollow`; die Datenschutzseite zeigt die Platzhalter und die falsche Fußzeile (`Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`) tatsächlich an. Alle 7 Locales (`de, en, nl, fr, es, it, pl`) liefern die Datenschutzseite mit HTTP 200; angezeigt wird jeweils der deutsche Text mit übersetztem Seitentitel, im aktuellen Produktionsdeployment `0bd57bc…` ohne Sprachhinweis. PR #14 enthält einen Sprachhinweis für nicht-deutsche Locales (`legalLanguageNotice`), der aber nicht deployt ist.
+- **Live-Seiten:** `/de/datenschutz`, `/de/impressum`, `/de/nutzungsbedingungen` liefern HTTP 200 und `noindex, nofollow`; die Datenschutzseite zeigt die Platzhalter und die im DB-Text enthaltene falsche Fußzeile (`Verantwortlicher: vercel.com`, `Kontakt: Nicht vorhanden`) tatsächlich an. Alle 7 Locales (`de, en, nl, fr, es, it, pl`) liefern die Datenschutzseite mit HTTP 200; angezeigt wird jeweils der deutsche Text mit übersetztem Seitentitel, im aktuellen Produktionsdeployment `0bd57bc…` ohne Sprachhinweis. PR #14 enthält einen Sprachhinweis für nicht-deutsche Locales (`legalLanguageNotice`), der aber nicht deployt ist.
 
 ### 5.2 Datenschutztext, Download-Tracking und Aufbewahrungsfristen
 
@@ -178,7 +180,7 @@ Quelle: `vercel env ls -e production --project webradio` und `--json` (nur Name,
 | Punkt | Datenbank (live) | Code (PR #14) |
 | --- | --- | --- |
 | Datenschutzfassung | v1 vom 31.10.2026, Platzhalter, falscher Verantwortlicher | Aktualisierte Vorlage mit Analytics/Download/Desktop/Benachrichtigungen, 90-Tage-Fristen, Validator |
-| Verantwortlichenangaben | Platzhalter, Fußzeile `vercel.com`/`Nicht vorhanden` | Erwartet `LEGAL_*`-Variablen (16 Pflichtfelder); in Production **0 von 21** gesetzt |
+| Verantwortlichenangaben | Platzhalter, DB-Fußzeile `vercel.com`/`Nicht vorhanden` | Erwartet `LEGAL_*`-Variablen (16 Pflichtfelder); in Production **0 von 21** gesetzt |
 | Aufbewahrungsfristen | Platzhalter/allgemein | 90 Tage Analytics/Downloads, 30 Tage Desktop; Sitzungen/Audit/Rate-Limit über `LEGAL_*` |
 | Sprachen | Nur Deutsch; alle 7 Locales zeigen Deutsch | Sprachhinweis für nicht-deutsche Locales vorgesehen, nicht deployt |
 | Veröffentlichung | DB-Fassung hat Vorrang und wird angezeigt | Kein Automatismus; neue Version muss geprüft und über Admin veröffentlicht werden |

@@ -46,7 +46,7 @@ import {
   restoreLegalDocumentVersion,
   markPrivacyRelevantChange,
 } from '@/lib/legal-document-service';
-import { getLegalDetails } from '@/lib/legal';
+import { getLegalDetails, isMailDeliveryConfigured, isTranslationConfigured } from '@/lib/legal';
 import { renderLegalTemplate } from '@/lib/legal-template';
 import { LEGAL_PAGE_LABELS } from '@/lib/legal-labels';
 import { sendSystemAnnouncement, type SystemAnnouncementAudience } from '@/lib/notifications/service';
@@ -720,7 +720,10 @@ export async function createLegalTemplateDraftAction(formData: FormData): Promis
     const created = await createLegalDocumentDraft({
       actorId: admin.id,
       type,
-      content: renderLegalTemplate(type, details),
+      content: renderLegalTemplate(type, details, {
+        mailDeliveryConfigured: isMailDeliveryConfigured(),
+        translationConfigured: isTranslationConfigured(),
+      }),
       title: LEGAL_PAGE_LABELS[type],
       changeDescription: 'Aus der eingebauten Vorlage erzeugt',
       meta: await meta(),

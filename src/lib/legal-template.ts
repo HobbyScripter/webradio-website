@@ -29,13 +29,17 @@ export type LegalDiffLine = {
 export function legalSectionsFor(
   type: LegalTemplateType,
   details: LegalDetails,
-  options: { mailDeliveryConfigured?: boolean } = {},
+  options: { mailDeliveryConfigured?: boolean; translationConfigured?: boolean } = {},
 ): LegalSection[] {
   if (type === 'IMPRESSUM') {
     return impressumSections(details.operator);
   }
   if (type === 'DATENSCHUTZ') {
-    return privacySections(details.operator, options.mailDeliveryConfigured ?? false);
+    return privacySections(
+      details.operator,
+      options.mailDeliveryConfigured ?? false,
+      options.translationConfigured ?? false,
+    );
   }
   return termsSections(details.operator);
 }
@@ -56,7 +60,7 @@ function renderTable(table: LegalTable): string {
 export function renderLegalTemplate(
   type: LegalTemplateType,
   details: LegalDetails,
-  options: { mailDeliveryConfigured?: boolean } = {},
+  options: { mailDeliveryConfigured?: boolean; translationConfigured?: boolean } = {},
 ): string {
   const sections = legalSectionsFor(type, details, options);
 

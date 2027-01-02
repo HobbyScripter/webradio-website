@@ -1,10 +1,12 @@
 /**
  * Portable maintenance trigger for notifications:
- * external delivery retries/backoff and expired-entry cleanup.
+ * external delivery retries/backoff and expired session, token, rate-limit and
+ * notification cleanup.
  * Requires CRON_SECRET; responses contain counts only.
  */
 import { NextResponse } from 'next/server';
 import { verifyCronRequest } from '@/lib/cron-auth';
+import { cleanupExpiredAuthData } from '@/lib/auth-data-cleanup';
 import { purgeExpiredNotifications } from '@/lib/notifications/service';
 import { processDueNotificationDeliveries } from '@/lib/notifications/worker';
 
@@ -34,7 +36,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       limit: Number.isFinite(limitRaw) ? limitRaw : undefined,
     });
     const retention = await purgeExpiredNotifications();
-    return json({ ok: true, deliveries, retention }, 200);
+    const maintenance = await cleanupExpiredAuthData();
+    return json({ ok: true, deliveries, retention, maintenance }, 200);
   } catch (error) {
     console.error(
       JSON.stringify({
