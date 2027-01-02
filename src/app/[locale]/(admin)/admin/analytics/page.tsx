@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function AnalyticsOverviewPage() {
-  await requireAdminSession();
+  await requireAdminSession('analytics.view');
   await connection();
   let data;
   try {

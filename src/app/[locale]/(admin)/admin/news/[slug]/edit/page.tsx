@@ -57,7 +57,7 @@ export default async function EditNewsPage({
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const user = await requireAdminSession();
+  const user = await requireAdminSession('news.view');
 
   const article = await getAdminNewsBySlug(slug);
   if (!article) {

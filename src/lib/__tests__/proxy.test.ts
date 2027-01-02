@@ -295,3 +295,45 @@ describe('proxy: dashboard access pre-check', () => {
     expect(mockGetToken).not.toHaveBeenCalled();
   });
 });
+
+describe('proxy: start page locale redirect', () => {
+  it('redirects / by Accept-Language and stores the detected locale in the cookie', async () => {
+    const response = await proxy(
+      request('/', 'GET', { headers: { 'accept-language': 'fr-FR,fr;q=0.9' } }),
+    );
+
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get('location') ?? '').pathname).toBe('/fr');
+    expect(response.headers.get('set-cookie')).toContain('webradio-locale=fr');
+  });
+
+  it('falls back to English when Accept-Language has no supported language', async () => {
+    const response = await proxy(
+      request('/', 'GET', { headers: { 'accept-language': 'pt-BR,pt;q=0.9' } }),
+    );
+
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get('location') ?? '').pathname).toBe('/en');
+    expect(response.headers.get('set-cookie')).toContain('webradio-locale=en');
+  });
+
+  it('redirects / without Accept-Language to /en', async () => {
+    const response = await proxy(request('/'));
+
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get('location') ?? '').pathname).toBe('/en');
+  });
+
+  it('keeps a stored locale cookie over the browser language', async () => {
+    const response = await proxy(
+      request('/', 'GET', {
+        cookies: { 'webradio-locale': 'nl' },
+        headers: { 'accept-language': 'de-DE' },
+      }),
+    );
+
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get('location') ?? '').pathname).toBe('/nl');
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+});

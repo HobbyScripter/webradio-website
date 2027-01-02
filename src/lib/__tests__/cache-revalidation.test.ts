@@ -25,6 +25,7 @@ jest.mock('@/lib/legal-document-service', () => ({
 
 import { cacheTag } from 'next/cache';
 import { revalidatePath, revalidateTag } from 'next/cache';
+import { getPublishedLegalDocument } from '../legal-document-service';
 import { CACHE_TAGS } from '../cache-tags';
 import { LEGAL_PAGE_LABELS, LEGAL_PAGE_NAVIGATION, LEGAL_PAGE_PATHS, TERMS_LABEL } from '../legal-labels';
 import { revalidateCatalogue, revalidateLegalDocument } from '../revalidate';
@@ -114,9 +115,16 @@ describe('cached reads carry tags', () => {
     );
   });
 
-  it('tags a legal read with the document type', async () => {
+  it('reads legal documents without Next cache tags so errors are never cached', async () => {
     await getCachedLegalDocument('DATENSCHUTZ');
-    expect(mockCacheTag).toHaveBeenCalledWith('legal', 'legal:datenschutz');
+
+    expect(mockCacheTag).not.toHaveBeenCalled();
+  });
+
+  it('rethrows a database failure from the legal read instead of returning null', async () => {
+    jest.mocked(getPublishedLegalDocument).mockRejectedValueOnce(new Error('db down'));
+
+    await expect(getCachedLegalDocument('DATENSCHUTZ')).rejects.toThrow('db down');
   });
 });
 

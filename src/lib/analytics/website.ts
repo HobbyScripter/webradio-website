@@ -30,6 +30,37 @@ export function isBotUserAgent(userAgent: string | null | undefined): boolean {
 }
 
 /**
+ * Browser prefetch, prerender and preview requests carry a purpose header.
+ * They load a URL ahead of a real visit and must not be counted as usage
+ * (neither as a page view nor as a download).
+ */
+export function isPrefetchRequest(headers: Headers): boolean {
+  const purpose = [
+    headers.get('sec-purpose'),
+    headers.get('purpose'),
+    headers.get('x-purpose'),
+    headers.get('x-moz'),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(' ')
+    .toLowerCase();
+  return /\b(prefetch|prerender|preview)\b/.test(purpose);
+}
+
+/**
+ * One shared filter for every anonymous counter. DNT/GPC, known bots and
+ * prefetches are never counted. The download endpoint still redirects when
+ * this returns true; it only skips writing tracking records.
+ */
+export function shouldSkipTracking(headers: Headers): boolean {
+  return (
+    isTrackingOptOut(headers) ||
+    isBotUserAgent(headers.get('user-agent')) ||
+    isPrefetchRequest(headers)
+  );
+}
+
+/**
  * Reduces a client-supplied path to a route-like value: no origin, query,
  * fragment or duplicate slashes. Admin, auth and account routes are excluded.
  */
@@ -206,6 +237,8 @@ export async function recordDownloadRequest(input: DownloadRequestInput): Promis
 export type RetentionResult = {
   pageViewsDeleted: number;
   downloadRequestsDeleted: number;
+  websiteDownloadStatsDeleted: number;
+  downloadEventsDeleted: number;
 };
 
 /**
@@ -230,9 +263,20 @@ export async function cleanupAnalyticsRetention(
   const downloads = await db.orm.public.WebsiteDownloadRequestDaily.where((row) =>
     row.day.lt(downloadCutoff),
   ).deleteAll();
+  // Legacy daily website-download aggregate (asset/country/date) shares the
+  // same 90-day retention window so the documented deletion is complete.
+  const websiteDownloadStats = await db.orm.public.WebsiteDownloadStat.where((row) =>
+    row.date.lt(downloadCutoff),
+  ).deleteAll();
+  // Per-request download events share the 90-day retention window.
+  const downloadEvents = await db.orm.public.DownloadEvent.where((row) =>
+    row.occurredAt.lt(downloadCutoff),
+  ).deleteAll();
 
   return {
     pageViewsDeleted: pageViews.length,
     downloadRequestsDeleted: downloads.length,
+    websiteDownloadStatsDeleted: websiteDownloadStats.length,
+    downloadEventsDeleted: downloadEvents.length,
   };
 }

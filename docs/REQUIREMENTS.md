@@ -1,5 +1,17 @@
 # WebRadio Website - Requirements Document
 
+> **Hinweis zum Stand (Dezember 2026):** Die Abschnitte 1–13 beschreiben den
+> ursprünglichen Grünwiesen-Entwurf. Der tatsächliche Ist-Zustand (Rollen,
+> Konten, News mit Medien/Zeitsteuerung, Übersetzungen, self-hosted Betrieb)
+> steht in [`PLATFORM_INVENTORY.md`](PLATFORM_INVENTORY.md). Der geplante
+> Ausbau (Berechtigungen, News-Ausbau, Benachrichtigungen, Server/Mail,
+> Desktop-Verknüpfung, Discord, Store, Heartbeat) steht in
+> [`../ROADMAP.md`](../ROADMAP.md), in
+> [`roadmap/webradio-cloud-platform-roadmap.md`](roadmap/webradio-cloud-platform-roadmap.md)
+> und in den Konzepten unter `docs/architecture/`. Bei Widersprüchen gilt der
+> Ist-Zustand plus die aktuelle Roadmap; Abschnitt 14 fasst die zusätzlichen
+> Anforderungen zusammen.
+
 ## 1. Project Overview
 
 ### 1.1 Purpose
@@ -683,3 +695,80 @@ See `prisma/contract.prisma` for complete data model.
 - Plugin/theme installation from website
 - Automated testing of submitted plugins
 - Dependency management for plugins
+
+## 14. Plattform-Ausbau (Dezember 2026)
+
+Zusätzliche verbindliche Anforderungen, im Detail in den Konzepten unter
+`docs/architecture/`. Reihenfolge laut Roadmap: Phase 1–4 abgeschlossen,
+Phase 5 DEFERRED, Phase 6 Desktop-Verknüpfung, Phase 7 MFA, Phase 8 Discord
+OAuth2, Phase 9 Discord-Bot, Phase 10 Store, Phase 11 Heartbeat, Phase 12
+weitere Cloud-Funktionen und abschließende Sicherheitsprüfung.
+
+- **Berechtigungen:** Granulare, serverseitig geprüfte Permissions ergänzen die
+  bestehende Rollenhierarchie `USER < DEVELOPER < ADMIN < SYSTEM_ADMIN`.
+  Bestehende Nutzerrechte bleiben per Migration erhalten; Benutzer vergeben
+  sich keine Rechte selbst; `ADMIN` ändert keine geschützten
+  `SYSTEM_ADMIN`-Rechte; letzter Systemadmin bleibt geschützt; kritische
+  Rechteänderungen werden revisionssicher protokolliert
+  (`PERMISSIONS.md`).
+- **News:** Ausschließlich offizielle WebRadio-Nachrichten. Kategorien sind
+  dynamisch verwaltbar, Redaktionsworkflow mit Prüfung, Hervorheben, Autor,
+  öffentliche Suche/Filter/Pagination, Mehrsprachigkeit mit Kennzeichnung
+  fehlender Übersetzungen, optional RSS, Rechte über `news.*` (`NEWS.md`).
+- **Benachrichtigungen:** Ein zentraler Service für alle Module; In-App-Zentrum
+  (Glocke, Zähler, Übersicht, gelesen/archiviert, Filter, Prioritäten),
+  gestaffelte Kanäle, Einstellungen, Deduplizierung/Idempotenz, Rate-Limits,
+  Aufbewahrung, Zustellstatus/Retry, keine sensiblen Daten in Texten
+  (`NOTIFICATIONS.md`).
+- **Server und Mail:** Debian, PostgreSQL, Node.js, Reverse Proxy, TLS,
+  Firewall, sichere Secrets, Monitoring, Backups, dokumentierte
+  Wiederherstellung; eigene `.de`-Mailinfrastruktur mit SMTP-Versand und
+  -Empfang, SPF, DKIM, DMARC, TLS, Spam-/Missbrauchsschutz,
+  Zustellungsüberwachung (`INFRASTRUCTURE_AND_MAIL.md`).
+- **Desktop-Verknüpfung (Phase 6):** Sichere Kontoverknüpfung über den
+  Systembrowser mit Authorization Code + PKCE (S256) und Loopback-Callback
+  (`127.0.0.1`); kein Client-Secret, keine dauerhaften Zugangsdaten in der App,
+  kurzer einmaliger Autorisierungscode, rotierende Refresh-Tokens mit
+  Reuse-Erkennung, Ablauf/Widerruf, Geräteverwaltung in `/account/security`,
+  Abmelden einzelner/aller Geräte, Reauth für die Freigabe, Offline-/
+  Fehlerverhalten; keine Rechte aus Clientdaten, keine automatische
+  Telemetrie-Einwilligung; MFA-fähige Hooks für Phase 7
+  (`DESKTOP_ACCOUNT_LINKING.md`).
+- **MFA (Phase 7):** Unabhängig von Discord; TOTP für Authenticator-Apps mit
+  QR-Einrichtung (lokal gerendert), Verifizierung vor Aktivierung, einmalige
+  Wiederherstellungscodes, verschlüsselte MFA-Geheimnisse (Schlüssel außerhalb
+  der DB), Aktivieren/Deaktivieren/Neuregistrierung, Reauth/Step-up für
+  sensible Aktionen, Audit, optionale rollenbasierte Pflicht, Schutz vor
+  Brute-Force/Replay; WebAuthn/Passkeys nur als spätere Erweiterung; kein
+  Passwort-Login am MFA-Schritt vorbei (`MFA.md`).
+- **Discord OAuth2 (Phase 8):** Freiwillige Verknüpfung des persönlichen
+  Discord-Kontos mit State-/PKCE-Schutz, nur notwendige Scopes (`identify`),
+  verschlüsselte Tokens, Widerruf/Trennung, eindeutige Discord-ID, Reauth/
+  MFA-Step-up, keine Rollenübernahme, kein automatischer Serverbeitritt;
+  **nur Verknüpfung**, kein Login über Discord, Discord ist kein MFA-Faktor
+  (`DISCORD_OAUTH2.md`).
+- **Discord-Bot:** Eigenständiger Dauerprozess getrennt von Next.js,
+  abgesicherte API, minimale Rechte, keine pauschalen DB-Rechte, Health Checks,
+  Graceful Shutdown, Wiederverbindung, Monitoring, dokumentierter
+  Updateprozess (`DISCORD_BOT.md`).
+- **Store:** Versionierte API für Plugins/Themes (Suche, Filter, Details,
+  Versionen, Kompatibilität, Changelog, Download, Updateprüfung, Integrität,
+  Rollback-Info), sichere Artefakt-Speicherung, Upload-Prüfung,
+  Malware-Prüfung als geplanter Bestandteil, Moderationsworkflow, Rechte
+  (`STORE_API.md`).
+- **Heartbeat:** Optional, standardmäßig deaktiviert, drei getrennte Modi
+  (anonym, pseudonymisiert, kontoverknüpft nur mit separater Einwilligung),
+  erst nach gesonderter technischer und datenschutzrechtlicher Spezifikation
+  (`HEARTBEAT.md`).
+- **Querschnitt:** Serverseitige Zugriffskontrolle, CSRF-/XSS-Schutz,
+  Rate-Limits, sichere Sessions/Tokens, Audit-Logs, Eingabevalidierung,
+  sichere Uploads, datenschutzkonforme Speicherung, Tests je Phase,
+  Produktivstart nur nach Freigabe. Keine Produktionsmigration,
+  kein Produktionsdeployment und keine Serveränderung ohne ausdrückliche
+  Freigabe.
+- **Abhängigkeiten:** Phase 5 bleibt DEFERRED und wird nicht begonnen.
+  Phase 6 benötigt Phase 2 und das geprüfte Desktop-Repo; Phase 7 nutzt den
+  Reauth-Helfer aus Phase 6 und ist unabhängig von Discord; Phase 8 nutzt
+  Reauth/MFA aus Phase 6/7; Phase 9 (Bot) hängt optional an Phase 8/4 und beim
+  Hosting an Phase 5; Phase 10 (Store) ist unabhängig von MFA/Discord; Phase 11
+  (Heartbeat) Modus 3 hängt an Phase 6 und einer separaten Einwilligung.

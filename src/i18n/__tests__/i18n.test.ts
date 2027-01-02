@@ -135,10 +135,10 @@ describe('detection priority', () => {
     });
   });
 
-  it('falls back to German', () => {
-    expect(detectLocale({})).toEqual({ locale: 'de', source: 'default' });
+  it('falls back to English', () => {
+    expect(detectLocale({})).toEqual({ locale: 'en', source: 'default' });
     expect(detectLocale({ acceptLanguage: 'pt-BR', country: 'CH' })).toEqual({
-      locale: 'de',
+      locale: 'en',
       source: 'default',
     });
   });
@@ -155,6 +155,7 @@ describe('detection priority', () => {
     expect(shouldPersistDetection({ locale: 'de', source: 'account' })).toBe(true);
     expect(shouldPersistDetection({ locale: 'de', source: 'explicit' })).toBe(false);
     expect(shouldPersistDetection({ locale: 'de', source: 'cookie' })).toBe(false);
+    expect(shouldPersistDetection({ locale: 'en', source: 'default' })).toBe(true);
   });
 });
 

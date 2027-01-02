@@ -2,6 +2,7 @@ import { requireAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { errorResponse, noStoreJson } from '@/lib/api-response';
 import { NotFoundError } from '@/lib/auth-service';
+import { countActiveWebSessions } from '@/lib/account-sessions';
 
 /** GET /api/admin/users/[id] — account summary without hashes or tokens. */
 export async function GET(
@@ -17,9 +18,9 @@ export async function GET(
       throw new NotFoundError('Benutzerkonto nicht gefunden.');
     }
 
-    const [profile, sessions, auditLogs] = await Promise.all([
+    const [profile, activeSessionCount, auditLogs] = await Promise.all([
       db.orm.public.DeveloperProfile.where({ userId: user.id }).first(),
-      db.orm.public.Session.where({ userId: user.id }).all(),
+      countActiveWebSessions(user.id),
       db.orm.public.AuditLog.where({ userId: user.id })
         .orderBy((log) => log.createdAt.desc())
         .limit(20)
@@ -52,7 +53,7 @@ export async function GET(
           }
         : null,
       extensions: { plugins: plugins.length, themes: themes.length },
-      sessions: { active: sessions.length },
+      sessions: { active: activeSessionCount },
       audit: auditLogs.map((log) => ({
         action: log.action,
         createdAt: log.createdAt.toString(),

@@ -1,4 +1,4 @@
-import { absoluteUrl, getSiteUrl, safeHttpUrl } from '../site';
+import { absoluteUrl, docsLanguageHintEnabled, getSiteUrl, productDocsUrl, safeHttpUrl } from '../site';
 
 describe('safeHttpUrl', () => {
   it('accepts absolute HTTP(S) URLs', () => {
@@ -14,6 +14,23 @@ describe('safeHttpUrl', () => {
     expect(safeHttpUrl('not a url')).toBeNull();
     expect(safeHttpUrl(null)).toBeNull();
     expect(safeHttpUrl('')).toBeNull();
+  });
+});
+
+describe('productDocsUrl', () => {
+  it('uses the published German docs for every locale while English docs do not exist', () => {
+    const docs = 'https://webradio.readthedocs.io/de/latest/';
+    expect(productDocsUrl('de')).toBe(docs);
+    expect(productDocsUrl('de-DE')).toBe(docs);
+    expect(productDocsUrl('en')).toBe(docs);
+    expect(productDocsUrl('fr')).toBe(docs);
+    expect(productDocsUrl(null)).toBe(docs);
+  });
+});
+
+describe('docsLanguageHintEnabled', () => {
+  it('shows the language hint while German is the only published docs language', () => {
+    expect(docsLanguageHintEnabled()).toBe(true);
   });
 });
 

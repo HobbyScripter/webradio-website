@@ -28,7 +28,7 @@ function request(
     method: 'POST',
     headers: {
       host: 'localhost',
-      origin: 'http://localhost',
+      origin: 'http://localhost:3000',
       'content-type': 'application/json',
       ...(options.headers ?? {}),
     },
@@ -65,10 +65,24 @@ describe('POST /api/analytics/pageview', () => {
 
   it('does not count bots', async () => {
     const response = await POST(
-      request({ path: '/' }, { headers: { 'user-agent': 'Googlebot/2.1' } }),
+      request({ path: '/' }, { headers: { origin: 'http://localhost:3000',  'user-agent': 'Googlebot/2.1'  } }),
     );
 
     expect(response.status).toBe(204);
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
+  it('does not count prefetch, prerender or preview requests', async () => {
+    const prefetchHeaders: Record<string, string>[] = [
+      { 'sec-purpose': 'prefetch' },
+      { 'sec-purpose': 'prefetch;prerender' },
+      { purpose: 'prefetch' },
+      { 'x-moz': 'prefetch' },
+      { 'x-purpose': 'preview' },
+    ];
+    for (const headers of prefetchHeaders) {
+      expect((await POST(request({ path: '/' }, { headers }))).status).toBe(204);
+    }
     expect(trackMock).not.toHaveBeenCalled();
   });
 

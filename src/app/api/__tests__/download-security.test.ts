@@ -1,4 +1,4 @@
-import { isValidGitHubReleaseDownloadUrl } from '../downloads/[assetId]/route';
+import { isValidGitHubReleaseDownloadUrl } from '@/lib/download-security';
 
 describe('Download Endpoint URL & Redirect Security', () => {
   const releaseTag = 'v1.4.0';

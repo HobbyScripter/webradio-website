@@ -8,6 +8,7 @@ import Header from '@/components/public/Header';
 import Footer from '@/components/public/Footer';
 import DashboardNav, { type DashboardNavItem } from '@/components/dashboard/DashboardNav';
 import DashboardBreadcrumbs from '@/components/dashboard/DashboardBreadcrumbs';
+import AdminReauthPanel from '@/components/admin/AdminReauthPanel';
 import AccessDenied from '@/components/dashboard/AccessDenied';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
 import Link from '@/i18n/navigation';
@@ -163,6 +164,7 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
           rootHref="/admin"
           segmentLabels={{ assistant: t('newsAssistant.breadcrumb') }}
         />
+        <AdminReauthPanel />
         <div className="flex flex-col gap-8 lg:flex-row">
           <DashboardNav
             items={adminNavItems}

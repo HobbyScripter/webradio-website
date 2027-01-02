@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isSameOriginRequest } from '@/lib/api-response';
 import { enforceIpRateLimit } from '@/lib/rate-limit-http';
-import { isBotUserAgent, isTrackingOptOut, trackPageView } from '@/lib/analytics/website';
+import { shouldSkipTracking, trackPageView } from '@/lib/analytics/website';
 
 /**
  * Anonymous page-view beacon.
@@ -35,10 +35,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return rateLimitResponse;
   }
 
-  if (isTrackingOptOut(request.headers)) {
-    return noContent();
-  }
-  if (isBotUserAgent(request.headers.get('user-agent'))) {
+  if (shouldSkipTracking(request.headers)) {
     return noContent();
   }
 

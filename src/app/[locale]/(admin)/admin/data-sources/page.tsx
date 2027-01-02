@@ -3,6 +3,8 @@ import { connection } from 'next/server';
 import AdminDataSources from '@/components/radio-stations/AdminDataSources';
 import { DataSourceService } from '@/lib/radio-stations/datasource-service';
 import { requireAdminSession } from '@/lib/server-auth';
+import { getEffectivePermissions } from '@/lib/permission-service';
+import { hasPermissionKey } from '@/lib/permissions';
 import { createServerI18n, getLocaleFromParams } from '@/i18n/server';
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -17,7 +19,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function AdminDataSourcesPage({ params }: PageProps) {
   await connection();
-  await requireAdminSession();
+  const admin = await requireAdminSession('analytics.view');
+  const effective = await getEffectivePermissions(admin);
+  // The API requires system.settings.manage for POST/PATCH. Only show the form
+  // when the actor holds it; the server check stays authoritative.
+  const canManage = hasPermissionKey(effective, 'system.settings.manage');
   const locale = await getLocaleFromParams(params);
   const { t } = createServerI18n(locale);
 
@@ -29,7 +35,7 @@ export default async function AdminDataSourcesPage({ params }: PageProps) {
         <h1 className="text-2xl font-bold text-white">{t('radioStation.admin.sourcesTitle')}</h1>
         <p className="mt-1 text-sm text-zinc-400">{t('radioStation.admin.sourcesIntro')}</p>
       </header>
-      <AdminDataSources initialSources={sources} />
+      <AdminDataSources initialSources={sources} canManage={canManage} />
     </div>
   );
 }

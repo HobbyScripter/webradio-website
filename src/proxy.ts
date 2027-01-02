@@ -5,8 +5,8 @@
  *
  * 1. **Locale resolution.** Every page lives under `/[locale]`. A request
  *    without a supported locale prefix is redirected once (307) to the locale
- *    chosen by `detectLocale()`: account → cookie → `Accept-Language` → country
- *    hint → German. The redirect is temporary on purpose — the answer depends
+ *    chosen by `detectLocale()`: cookie → `Accept-Language` → country hint →
+ *    English fallback. The redirect is temporary on purpose — the answer depends
  *    on the visitor, so it must never be cached as a permanent alias.
  *    `/api/*`, `/_next/*` and static files are excluded by the matcher and are
  *    never redirected.

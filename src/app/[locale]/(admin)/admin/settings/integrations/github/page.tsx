@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { getServerAuthSession } from '@/lib/server-auth';
-import { hasRole } from '@/lib/roles';
+import { getServerAuthSession, sessionHasPermission } from '@/lib/server-auth';
 import { redirect } from 'next/navigation';
 import Link from '@/i18n/navigation';
 import { Container, PageHeader } from '@/components/ui/layout';
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
 
 export default async function GitHubIntegrationPage() {
   const session = await getServerAuthSession();
-  if (!session?.user || !hasRole(session.user.role, 'ADMIN')) {
+  if (!session?.user || !(await sessionHasPermission('system.settings.manage'))) {
     redirect('/auth/login?callbackUrl=/admin/settings/integrations/github');
   }
 

@@ -123,14 +123,19 @@ async function PluginResults({
         </div>
       ) : (
         <>
-          <p className="mt-6 text-xs text-zinc-500" role="status">
+          <p className="mt-6 text-sm text-zinc-400" role="status">
             {result.items.length} {result.items.length === 1 ? 'Eintrag' : 'Einträge'} auf dieser
             Seite
             {query.q ? ` für „${query.q}“` : ''}.
           </p>
           <div className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {result.items.map((item) => (
-              <CatalogCard key={item.id} item={item} kind="plugin" basePath="/plugins" />
+              <CatalogCard
+                key={item.id}
+                item={item}
+                kind="plugin"
+                basePath="/plugins"
+              />
             ))}
             <CatalogSubmitCard kind="plugin" sdkHref={PRODUCT_PLUGIN_SDK_URL} />
           </div>

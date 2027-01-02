@@ -21,7 +21,7 @@ async function ModerationContent({
 }: {
   searchParams: Promise<{ type?: string; search?: string; decided?: string; error?: string }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('moderation.view');
   const query = await searchParams;
   const type = query.type === 'PLUGIN' || query.type === 'THEME' ? query.type : 'all';
   const search = (query.search ?? '').toLowerCase();

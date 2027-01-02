@@ -22,7 +22,7 @@ function toneFor(status: string): BadgeTone {
 }
 
 export default async function SyncPage() {
-  await requireAdminSession();
+  await requireAdminSession('analytics.view');
   await connection();
   let data;
   try {

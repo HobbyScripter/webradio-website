@@ -39,6 +39,7 @@ jest.mock('@/lib/auth-service', () => {
 jest.mock('@/lib/server-auth', () => ({
   requireAdminSession: jest.fn(),
   getServerAuthSession: jest.fn(),
+  sessionHasPermission: jest.fn(),
 }));
 
 jest.mock('@/lib/admin-api', () => ({
@@ -67,7 +68,7 @@ jest.mock('@/lib/db', () => ({
   db: { orm: { public: { NewsMedia: { first: jest.fn() } } } },
 }));
 
-import { getServerAuthSession, requireAdminSession } from '@/lib/server-auth';
+import { getServerAuthSession, requireAdminSession, sessionHasPermission } from '@/lib/server-auth';
 import { authorizeAdminMutation } from '@/lib/admin-api';
 import {
   createNewsMedia,
@@ -80,6 +81,7 @@ import { GET as getPublicMedia } from '@/app/api/news/media/[id]/route';
 import { POST as uploadMedia } from '@/app/api/admin/news/media/route';
 
 const mockSession = getServerAuthSession as jest.Mock;
+const mockHasPermission = sessionHasPermission as jest.Mock;
 const mockRequireAdmin = requireAdminSession as jest.Mock;
 const mockAuthorize = authorizeAdminMutation as jest.Mock;
 const mockIsPublic = isNewsMediaPublic as jest.Mock;
@@ -99,6 +101,7 @@ function params(id: string) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockSession.mockResolvedValue(null);
+  mockHasPermission.mockResolvedValue(false);
   mockRequireAdmin.mockResolvedValue({ id: 'admin-1', role: 'ADMIN' });
   mockStorage.mockReturnValue({ driver: 'local' });
   mockMediaFirst.mockResolvedValue({
@@ -139,6 +142,7 @@ describe('GET /api/news/media/[id]', () => {
   it('serves a draft image to an administrator, uncached', async () => {
     mockIsPublic.mockResolvedValue(false);
     mockSession.mockResolvedValue({ user: { id: 'admin-1', role: 'ADMIN' } });
+    mockHasPermission.mockResolvedValue(true);
     mockReadObject.mockResolvedValue({
       body: new Uint8Array([1]),
       mimeType: 'image/webp',

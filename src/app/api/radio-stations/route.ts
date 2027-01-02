@@ -15,6 +15,7 @@ import { getRequestLocale } from '@/i18n/server';
 import { isLocale } from '@/i18n/config';
 import { getClientIp } from '@/lib/rate-limit';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
 export async function GET(request: NextRequest) {
   try {
@@ -40,6 +41,9 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerAuthSession();
     const userId = session?.user?.id ?? null;
+    if (userId && !isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
 
     // A trustworthy client IP only exists behind a configured proxy; without
     // one, anonymous submissions are not put into a shared global bucket (that

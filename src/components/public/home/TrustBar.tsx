@@ -30,8 +30,8 @@ export default function TrustBar({ items }: { items: TrustItem[] }) {
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-zinc-100">{item.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">{item.detail}</p>
+                  <p className="text-[15px] font-semibold text-zinc-100">{item.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-zinc-300">{item.detail}</p>
                 </div>
               </li>
             );

@@ -50,9 +50,18 @@ describe('Analytics sync endpoint – authorization', () => {
     mockGetServerAuthSession.mockResolvedValue(null);
     const req = new NextRequest('http://localhost/api/admin/downloads/sync', {
       method: 'POST',
+      headers: { origin: 'http://localhost:3000' },
     });
     const res = await syncPOST(req);
     expect(res.status).toBe(401);
+  });
+
+  it('returns 403 for a cookie request without an Origin header', async () => {
+    mockGetServerAuthSession.mockResolvedValue({ user: { id: 'u2', role: 'ADMIN' } });
+    const req = new NextRequest('http://localhost/api/admin/downloads/sync', { method: 'POST' });
+    const res = await syncPOST(req);
+    expect(res.status).toBe(403);
+    expect(mockGetServerAuthSession).not.toHaveBeenCalled();
   });
 
   it('returns 401 when user lacks ADMIN role', async () => {
@@ -62,20 +71,35 @@ describe('Analytics sync endpoint – authorization', () => {
     });
     const req = new NextRequest('http://localhost/api/admin/downloads/sync', {
       method: 'POST',
+      headers: { origin: 'http://localhost:3000' },
     });
     const res = await syncPOST(req);
     expect(res.status).toBe(401);
   });
 
-  it('succeeds for an ADMIN user', async () => {
+  it('succeeds for an ADMIN user from the same origin', async () => {
     mockGetServerAuthSession.mockResolvedValue({
       user: { id: 'u2', role: 'ADMIN' },
     });
     const req = new NextRequest('http://localhost/api/admin/downloads/sync', {
       method: 'POST',
+      headers: { origin: 'http://localhost:3000' },
     });
     const res = await syncPOST(req);
     expect(res.status).toBe(200);
+  });
+
+  it('allows CRON_SECRET bearer access without an Origin header', async () => {
+    process.env['CRON_SECRET'] = 'test-secret-abc123';
+    mockGetServerAuthSession.mockResolvedValue(null);
+    const req = new NextRequest('http://localhost/api/admin/downloads/sync', {
+      method: 'POST',
+      headers: { authorization: 'Bearer test-secret-abc123' },
+    });
+    const res = await syncPOST(req);
+    expect(res.status).toBe(200);
+    expect(mockGetServerAuthSession).not.toHaveBeenCalled();
+    delete process.env['CRON_SECRET'];
   });
 
   it('allows access via CRON_SECRET bearer token without session', async () => {
@@ -83,7 +107,7 @@ describe('Analytics sync endpoint – authorization', () => {
     mockGetServerAuthSession.mockResolvedValue(null);
     const req = new NextRequest('http://localhost/api/admin/downloads/sync', {
       method: 'POST',
-      headers: { authorization: 'Bearer test-secret-abc123' },
+      headers: { origin: 'http://localhost:3000',  authorization: 'Bearer test-secret-abc123'  },
     });
     const res = await syncPOST(req);
     expect(res.status).toBe(200);

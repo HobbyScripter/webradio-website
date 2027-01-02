@@ -1,16 +1,23 @@
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import {
-  AuthError,
+  loadAccountSecuritySnapshot,
+  lockAndRevalidateAccountState,
+} from '@/lib/account-security';
+import {
   logServerError,
   verifyPassword,
 } from '@/lib/auth-service';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
-import { errorResponse, isSameOriginRequest, noStoreJson, readBoundedJsonObject } from '@/lib/api-response';
-import { isAccountAccessible } from '@/lib/roles';
-import { getReauthVerification, issueReauthCookie } from '@/lib/reauth';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson, readBoundedJsonObject } from '@/lib/api-response';
+import {
+  computeReauthSessionBinding,
+  createReauthToken,
+  getReauthVerification,
+  writeReauthCookieToken,
+} from '@/lib/reauth';
 import type { RateLimitCheckInput } from '@/lib/rate-limit-http';
 
 const reauthBodySchema = z.object({
@@ -51,7 +58,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
 
@@ -78,13 +85,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const account = await db.orm.public.User.first({ id: user.id });
-    if (!account) {
-      throw new AuthError('Das Konto wurde nicht gefunden.', 404, 'NOT_FOUND');
+    const context = await loadAccountSecuritySnapshot(user.id, user.sessionId);
+    if (!context) {
+      return noStoreJson(
+        {
+          error: 'SESSION_INVALIDATED',
+          message: 'Deine Sitzung ist nicht mehr gültig. Bitte melde dich erneut an.',
+        },
+        401,
+      );
     }
-    if (!isAccountAccessible(account.status, account.suspendedUntil)) {
-      throw new AuthError('Dieses Konto ist gesperrt.', 403, 'account_suspended');
-    }
+    const account = context.user;
 
     const valid = await verifyPassword(parsed.data.password, account.passwordHash);
     if (!valid) {
@@ -95,22 +106,35 @@ export async function POST(request: Request) {
       );
     }
 
-    const { expiresAt } = await issueReauthCookie({
-      sessionId: user.sessionId,
-      userId: user.id,
-      authLevel: 'password',
+    // Issue the proof only after re-validating the captured credential and
+    // session state under the user-row lock. A parallel password/e-mail change
+    // or session revocation therefore cannot be followed by a fresh proof
+    // based on the old password check.
+    const issued = await db.transaction(async (tx) => {
+      const { session: lockedSession } = await lockAndRevalidateAccountState(tx, context.snapshot);
+      const sessionBinding = computeReauthSessionBinding(lockedSession.token);
+      const { token, payload } = createReauthToken({
+        sessionId: user.sessionId,
+        userId: user.id,
+        sessionBinding,
+        authLevel: 'password',
+      });
+      return { token, expiresAt: new Date(payload.exp * 1000).toISOString() };
     });
+
+    await writeReauthCookieToken(issued.token);
     await audit(user.id, 'ACCOUNT_REAUTH_SUCCEEDED', {
       sessionId: user.sessionId,
       authLevel: 'password',
       result: 'verified',
     });
 
-    return noStoreJson({ verified: true, expiresAt, authLevel: 'password' });
+    return noStoreJson({
+      verified: true,
+      expiresAt: issued.expiresAt,
+      authLevel: 'password',
+    });
   } catch (error) {
-    if (error instanceof AuthError) {
-      return errorResponse('api:account:reauth:post', error);
-    }
     return errorResponse('api:account:reauth:post', error);
   }
 }

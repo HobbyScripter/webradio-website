@@ -1166,6 +1166,30 @@ model WebsiteDownloadRequestDaily {
 }
 
 // ---------------------------------------------------------------------------
+// Per-request download events (one row per tracked download invocation).
+// No IP address, no cookie, no user identifier, no full user agent string.
+// ---------------------------------------------------------------------------
+
+model DownloadEvent {
+  id             String   @id @onCreate(uuid(7))
+  occurredAt     DateTime @onCreate(now())
+  releaseTag     String
+  releaseChannel String   @default("unknown")
+  githubAssetId  BigInt
+  assetId        String   @default("")
+  fileName       String
+  platform       String   @default("unknown")
+  format         String   @default("unknown")
+  entrySource    String   @default("website")
+  entryPoint     String   @default("unknown")
+
+  @@index([occurredAt])
+  @@index([releaseTag])
+  @@index([githubAssetId])
+  @@index([entrySource])
+}
+
+// ---------------------------------------------------------------------------
 // Analytics Sync Status
 // ---------------------------------------------------------------------------
 

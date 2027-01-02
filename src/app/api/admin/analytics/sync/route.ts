@@ -2,35 +2,41 @@ import { NextResponse } from 'next/server';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { assertPermission } from '@/lib/permission-service';
 import { runAnalyticsSync } from '@/lib/analytics/sync';
+import { isStrictSameOriginRequest } from '@/lib/api-response';
 
 /**
- * Manual runs are admin-only. Scheduled runs no longer call this endpoint: they
- * use the private `analytics-*` Schedules in `vercel.json`, so the former
- * `CRON_SECRET` bearer path has no caller left. It was removed instead of kept
- * as an unused second way in.
+ * Manual analytics sync. Scheduled runs no longer call this endpoint: they use
+ * the private `analytics-*` Schedules in `vercel.json`, so there is no
+ * CRON_SECRET bearer path.
+ *
+ * Phase 1B: this endpoint writes data, so it is POST-only. The former GET
+ * handler was removed. Cookie-authenticated calls must pass the strict
+ * same-origin check (Origin present and trusted; no missing-Origin fallback)
+ * before the session and `analytics.view` permission are checked.
  */
-async function isAuthorized(): Promise<boolean> {
+export async function POST(request: Request): Promise<NextResponse> {
+  const noStore = { 'Cache-Control': 'no-store' };
+
+  if (!isStrictSameOriginRequest(request)) {
+    return NextResponse.json(
+      { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
+      { status: 403, headers: noStore },
+    );
+  }
+
   const session = await getServerAuthSession();
   if (!session?.user) {
-    return false;
+    return NextResponse.json(
+      { error: 'UNAUTHORIZED', message: 'Zugriff verweigert.' },
+      { status: 401, headers: noStore },
+    );
   }
   try {
     await assertPermission(session.user, 'analytics.view');
-    return true;
   } catch {
-    return false;
-  }
-}
-
-/**
- * Runs all analytics sources plus retention for a logged-in admin. `GET` and
- * `POST` behave identically; both require an admin session.
- */
-async function handle(): Promise<NextResponse> {
-  if (!(await isAuthorized())) {
     return NextResponse.json(
       { error: 'UNAUTHORIZED', message: 'Zugriff verweigert.' },
-      { status: 401, headers: { 'Cache-Control': 'no-store' } },
+      { status: 401, headers: noStore },
     );
   }
 
@@ -38,14 +44,6 @@ async function handle(): Promise<NextResponse> {
 
   return NextResponse.json(summary, {
     status: 200,
-    headers: { 'Cache-Control': 'no-store' },
+    headers: noStore,
   });
-}
-
-export async function GET(): Promise<NextResponse> {
-  return handle();
-}
-
-export async function POST(): Promise<NextResponse> {
-  return handle();
 }

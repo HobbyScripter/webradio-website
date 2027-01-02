@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { SectionHeading } from '@/components/ui/layout';
 import AccountWarnings from '@/components/dashboard/AccountWarnings';
 import { listAccountWarnings } from '@/lib/report-service';
+import { listActiveWebSessions } from '@/lib/account-sessions';
 import { UserIcon, SettingsIcon, ShieldIcon, CalendarIcon, CheckIcon, AlertIcon } from '@/components/ui/icons';
 
 // Authenticated dashboard: session and profile lookups are request data.
@@ -33,10 +34,8 @@ async function AccountDashboardContent() {
     redirect('/auth/login?callbackUrl=/account');
   }
 
-  // Count sessions
-  const activeSessions = await db.orm.public.Session.where({
-    userId: session.user.id,
-  }).all();
+  // Count only sessions that are still valid (expired rows are not active).
+  const activeSessions = await listActiveWebSessions(session.user.id);
 
   // Warnings for the signed-in account only: the id comes from the session, not
   // from the request, so this can not be pointed at another user.

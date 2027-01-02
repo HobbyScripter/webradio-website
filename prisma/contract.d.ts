@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cc5b2ad5e684fd04da445a39fa94079e55458e5739caf1ec25ad570dc29bb523'>;
+  StorageHashBase<'06df28366f9beda389b0c2f0a413f78e888e4d52fea5a0433ac60bdc14b7b79f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'fb73b84ca37db05273a989973a824e5346f21c0a9cd269429806647608c1f60a'>;
+  ExecutionHashBase<'e79f39b356c933f31de7caf0bfd9ad2d84575a37b7d4c6cc41ef322fe3fda61c'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -1495,6 +1495,20 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'plugins' | 'themes' | 'user';
   };
+  export type public_DownloadEvent = {
+    assetId: FieldOutputTypes['public']['DownloadEvent']['assetId'];
+    entryPoint: FieldOutputTypes['public']['DownloadEvent']['entryPoint'];
+    entrySource: FieldOutputTypes['public']['DownloadEvent']['entrySource'];
+    fileName: FieldOutputTypes['public']['DownloadEvent']['fileName'];
+    format: FieldOutputTypes['public']['DownloadEvent']['format'];
+    githubAssetId: FieldOutputTypes['public']['DownloadEvent']['githubAssetId'];
+    id: FieldOutputTypes['public']['DownloadEvent']['id'];
+    occurredAt: FieldOutputTypes['public']['DownloadEvent']['occurredAt'];
+    platform: FieldOutputTypes['public']['DownloadEvent']['platform'];
+    releaseChannel: FieldOutputTypes['public']['DownloadEvent']['releaseChannel'];
+    releaseTag: FieldOutputTypes['public']['DownloadEvent']['releaseTag'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_DownloadSyncLog = {
     completedAt: FieldOutputTypes['public']['DownloadSyncLog']['completedAt'];
     errorMessage: FieldOutputTypes['public']['DownloadSyncLog']['errorMessage'];
@@ -2341,6 +2355,7 @@ export declare const models: {
     DesktopSession: Models.public_DesktopSession;
     DeveloperApplication: Models.public_DeveloperApplication;
     DeveloperProfile: Models.public_DeveloperProfile;
+    DownloadEvent: Models.public_DownloadEvent;
     DownloadSyncLog: Models.public_DownloadSyncLog;
     GitHubAppInstallation: Models.public_GitHubAppInstallation;
     GitHubCodeFrequencyWeek: Models.public_GitHubCodeFrequencyWeek;
@@ -4736,6 +4751,129 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly DownloadEvent: {
+              columns: {
+                readonly assetId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly entryPoint: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
+                  };
+                  readonly many: false;
+                };
+                readonly entrySource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'website'>;
+                  };
+                  readonly many: false;
+                };
+                readonly fileName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly format: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
+                  };
+                  readonly many: false;
+                };
+                readonly githubAssetId: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly occurredAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
+                  };
+                  readonly many: false;
+                };
+                readonly releaseChannel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
+                  };
+                  readonly many: false;
+                };
+                readonly releaseTag: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DownloadEvent_entrySource_idx_f49e24a1';
+                  readonly prefix: 'DownloadEvent_entrySource_idx';
+                  readonly columns: readonly ['entrySource'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DownloadEvent_githubAssetId_idx_dfc5542c';
+                  readonly prefix: 'DownloadEvent_githubAssetId_idx';
+                  readonly columns: readonly ['githubAssetId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DownloadEvent_occurredAt_idx_c6b89167';
+                  readonly prefix: 'DownloadEvent_occurredAt_idx';
+                  readonly columns: readonly ['occurredAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DownloadEvent_releaseTag_idx_eb9e1f83';
+                  readonly prefix: 'DownloadEvent_releaseTag_idx';
+                  readonly columns: readonly ['releaseTag'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly DownloadSyncLog: {
               columns: {
@@ -10484,6 +10622,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DeveloperProfile';
     };
+    readonly DownloadEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DownloadEvent';
+    };
     readonly DownloadSyncLog: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DownloadSyncLog';
@@ -12608,6 +12750,75 @@ type ContractBase = Omit<
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
                 readonly websiteUrl: { readonly column: 'websiteUrl' };
+              };
+            };
+          };
+          readonly DownloadEvent: {
+            readonly fields: {
+              readonly assetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly entryPoint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly entrySource: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly format: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly githubAssetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly occurredAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly platform: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly releaseChannel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly releaseTag: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'DownloadEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assetId: { readonly column: 'assetId' };
+                readonly entryPoint: { readonly column: 'entryPoint' };
+                readonly entrySource: { readonly column: 'entrySource' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly format: { readonly column: 'format' };
+                readonly githubAssetId: { readonly column: 'githubAssetId' };
+                readonly id: { readonly column: 'id' };
+                readonly occurredAt: { readonly column: 'occurredAt' };
+                readonly platform: { readonly column: 'platform' };
+                readonly releaseChannel: { readonly column: 'releaseChannel' };
+                readonly releaseTag: { readonly column: 'releaseTag' };
               };
             };
           };
@@ -18399,6 +18610,22 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'DeveloperProfile';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DownloadEvent';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DownloadEvent';
+            readonly field: 'occurredAt';
             readonly namespace: 'public';
           };
         },

@@ -15,7 +15,8 @@
  *   was produced from. If the source changes, the hash no longer matches, so the
  *   row is treated as outdated even before the nightly job marks it.
  * - **Fallback is explicit.** A missing or unapproved translation returns the
- *   source value, which the caller supplies — never an empty string.
+ *   caller-selected fallback language when provided (catalogue uses English),
+ *   otherwise the source value — never an empty string.
  *
  * All reads use bound parameters through the Prisma 8 client; no locale or field
  * name from a request is ever concatenated into SQL.
@@ -162,70 +163,116 @@ function groupApprovedRows(rows: unknown[]): Map<string, ApprovedRow[]> {
  * contact columns can never be introduced by a stray row), the row must not be
  * outdated, and — when it carries a source hash — the hash must still match the
  * German value the caller passed in. Everything else keeps the source value.
+ *
+ * Primary rows (the requested locale) take precedence over fallback rows per
+ * field, even when the primary value equals the source text. The fallback may
+ * only fill fields the primary locale does not cover.
  */
 function applyApprovedRows<T extends object>(
   source: T,
   entityType: string,
-  rows: readonly ApprovedRow[],
+  primaryRows: readonly ApprovedRow[],
+  fallbackRows: readonly ApprovedRow[] = [],
 ): T {
-  if (rows.length === 0) return source;
+  if (primaryRows.length === 0 && fallbackRows.length === 0) return source;
 
-  const localized = { ...(source as Record<string, unknown>) };
+  const original = source as Record<string, unknown>;
+  const localized = { ...original };
   let changed = false;
+  const chosen = new Map<string, ApprovedRow>();
 
-  for (const row of rows) {
+  // The first row per field wins: primary rows are processed before fallback
+  // rows, and neither can be overridden by a later duplicate.
+  for (const row of [...primaryRows, ...fallbackRows]) {
+    if (!chosen.has(row.field)) chosen.set(row.field, row);
+  }
+
+  for (const row of chosen.values()) {
     if (!isTranslatableField(entityType, row.field)) continue;
     if (!(row.field in localized)) continue;
 
-    const currentSource = localized[row.field];
+    const currentSource = original[row.field];
     if (row.sourceHash !== null && typeof currentSource === 'string') {
       if (hashSourceText(currentSource) !== row.sourceHash) continue;
     }
 
-    localized[row.field] = row.value;
-    changed = true;
+    if (localized[row.field] !== row.value) {
+      localized[row.field] = row.value;
+      changed = true;
+    }
   }
 
   return changed ? (localized as T) : source;
 }
 
+export type LocalizeOptions = {
+  /**
+   * Preferred fallback language when the requested locale has no approved row
+   * for a field. Catalogue entries pass `en` so a visitor never sees German
+   * fallback text; other content types keep the German source by default.
+   */
+  fallbackLocale?: Locale;
+};
+
+async function loadApprovedRowsByEntity(
+  entityType: string,
+  locale: Locale,
+): Promise<Map<string, ApprovedRow[]>> {
+  const rows = await db.orm.public.ContentTranslation.where({
+    entityType,
+    locale,
+    status: 'APPROVED',
+  })
+    .select('entityId', 'field', 'value', 'sourceHash', 'outdated')
+    .all();
+  return groupApprovedRows(rows);
+}
+
 /**
- * Localize a list of public DTOs with exactly one database query.
- *
- * This is the entry point the public data layer uses: one read for every
- * approved row of an entity type and locale, then in-memory application. A page
- * with fifty cards therefore costs one extra query, not fifty.
+ * Localize a list of public DTOs. Without a fallback locale this is one read;
+ * with a fallback locale it is one read per locale, still independent of the
+ * number of records. A page with fifty cards therefore never costs fifty
+ * queries.
  */
 export async function localizeRecords<T extends object>(
   entityType: string,
   locale: Locale,
   records: readonly T[],
+  options: LocalizeOptions = {},
 ): Promise<T[]> {
   if (locale === DEFAULT_LOCALE || records.length === 0) {
     return [...records];
   }
 
-  let rows: unknown[] = [];
+  let primary: Map<string, ApprovedRow[]>;
   try {
-    rows = await db.orm.public.ContentTranslation.where({
-      entityType,
-      locale,
-      status: 'APPROVED',
-    })
-      .select('entityId', 'field', 'value', 'sourceHash', 'outdated')
-      .all();
+    primary = await loadApprovedRowsByEntity(entityType, locale);
   } catch {
     // Translation table missing (migration not applied) — serve the source.
     return [...records];
   }
 
-  if (rows.length === 0) return [...records];
+  let fallback = new Map<string, ApprovedRow[]>();
+  const fallbackLocale = options.fallbackLocale;
+  if (fallbackLocale && fallbackLocale !== locale && fallbackLocale !== DEFAULT_LOCALE) {
+    try {
+      fallback = await loadApprovedRowsByEntity(entityType, fallbackLocale);
+    } catch {
+      // Keep the requested locale's translations even if the fallback read fails.
+    }
+  }
 
-  const grouped = groupApprovedRows(rows);
+  if (primary.size === 0 && fallback.size === 0) return [...records];
+
   return records.map((record) => {
     const id = (record as { id?: unknown }).id;
     if (typeof id !== 'string') return record;
-    return applyApprovedRows(record, entityType, grouped.get(id) ?? []);
+    return applyApprovedRows(
+      record,
+      entityType,
+      primary.get(id) ?? [],
+      fallback.get(id) ?? [],
+    );
   });
 }
 
@@ -240,14 +287,18 @@ export async function localizeRecord<T extends Record<string, unknown>>(
   entityId: string,
   locale: Locale,
   source: T,
+  options: LocalizeOptions = {},
 ): Promise<T> {
   if (locale === DEFAULT_LOCALE) {
     return source;
   }
 
-  const [localized] = await localizeRecords(entityType, locale, [
-    { ...source, id: entityId } as T & { id: string },
-  ]);
+  const [localized] = await localizeRecords(
+    entityType,
+    locale,
+    [{ ...source, id: entityId } as T & { id: string }],
+    options,
+  );
   return localized;
 }
 

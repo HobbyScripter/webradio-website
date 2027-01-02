@@ -3,6 +3,14 @@ import { requireDeveloperSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { developerProfileSchema } from '@/lib/validations';
 import { AuthError, logServerError } from '@/lib/auth-service';
+import { isStrictSameOriginRequest } from '@/lib/api-response';
+
+function crossOriginResponse() {
+  return NextResponse.json(
+    { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
+    { status: 403 },
+  );
+}
 
 // GET developer profile
 export async function GET() {
@@ -53,6 +61,9 @@ export async function GET() {
 
 // POST create developer profile
 export async function POST(request: Request) {
+  if (!isStrictSameOriginRequest(request)) {
+    return crossOriginResponse();
+  }
   try {
     const user = await requireDeveloperSession('developer.manage');
 
@@ -132,6 +143,9 @@ export async function POST(request: Request) {
 
 // PUT update developer profile
 export async function PUT(request: Request) {
+  if (!isStrictSameOriginRequest(request)) {
+    return crossOriginResponse();
+  }
   try {
     const user = await requireDeveloperSession('developer.manage');
 
@@ -216,7 +230,10 @@ export async function PUT(request: Request) {
 }
 
 // DELETE developer profile
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  if (!isStrictSameOriginRequest(request)) {
+    return crossOriginResponse();
+  }
   try {
     const user = await requireDeveloperSession('developer.manage');
 

@@ -17,7 +17,7 @@ import {
 export const instant = false;
 
 export default async function DeveloperProfilePage() {
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.view');
 
   // Get developer profile
   const profile = await db.orm.public.DeveloperProfile.where({
@@ -40,7 +40,7 @@ export default async function DeveloperProfilePage() {
   async function deleteProfile() {
     'use server';
 
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.view');
 
     const profile = await db.orm.public.DeveloperProfile.where({
       userId: user.id,

@@ -14,12 +14,20 @@
  *   SYSTEM_ADMIN_TARGET_EMAIL="operator@example.com" \
  *   npm run system-admin:bootstrap
  *
- * Locked-out recovery (adds a second account; never removes the current one):
+ * Locked-out recovery (safe transfer to a new SYSTEM_ADMIN account; demotes
+ * the old one to USER by default, or ADMIN with SYSTEM_ADMIN_DEMOTE_TO=ADMIN):
  *   SYSTEM_ADMIN_RECOVERY=1 \
  *   SYSTEM_ADMIN_RECOVERY_CONFIRM=RECOVER_SYSTEM_ADMIN_CONTROL \
- *   SYSTEM_ADMIN_TARGET_ID="<user uuid>" \
+ *   SYSTEM_ADMIN_FROM_ID="<old system-admin user uuid>" \
+ *   SYSTEM_ADMIN_FROM_EMAIL="old-admin@example.com" \
+ *   SYSTEM_ADMIN_TARGET_ID="<new user uuid>" \
  *   SYSTEM_ADMIN_TARGET_EMAIL="operator@example.com" \
+ *   SYSTEM_ADMIN_DEMOTE_TO=USER \
  *   npm run system-admin:recover
+ *
+ * The old and new account are changed atomically; all sessions and desktop
+ * sessions of both accounts are revoked. Confirmation phrases are never printed
+ * in errors or stored in audit logs.
  *
  * No password, hash, token or connection string is printed. The scripts are
  * deliberately not reachable over HTTP and must be run by someone with shell
@@ -58,13 +66,13 @@ async function main(): Promise<void> {
   if (recovery) {
     const confirmation = process.env['SYSTEM_ADMIN_RECOVERY_CONFIRM'];
     if (confirmation !== SYSTEM_ADMIN_RECOVERY_CONFIRM) {
-      fail(
-        `Recovery requires SYSTEM_ADMIN_RECOVERY_CONFIRM=${SYSTEM_ADMIN_RECOVERY_CONFIRM}.`,
-      );
+      fail('Recovery requires a valid SYSTEM_ADMIN_RECOVERY_CONFIRM.');
     }
-    if (!targetId || !targetEmail) {
+    const fromId = process.env['SYSTEM_ADMIN_FROM_ID']?.trim();
+    const fromEmail = process.env['SYSTEM_ADMIN_FROM_EMAIL']?.trim();
+    if (!fromId || !fromEmail || !targetId || !targetEmail) {
       fail(
-        'Recovery requires SYSTEM_ADMIN_TARGET_ID and SYSTEM_ADMIN_TARGET_EMAIL.',
+        'Recovery requires SYSTEM_ADMIN_FROM_ID, SYSTEM_ADMIN_FROM_EMAIL, SYSTEM_ADMIN_TARGET_ID and SYSTEM_ADMIN_TARGET_EMAIL.',
       );
     }
     if (newEmail || newPassword) {
@@ -72,27 +80,37 @@ async function main(): Promise<void> {
         'Recovery does not create accounts. Remove SYSTEM_ADMIN_EMAIL and SYSTEM_ADMIN_PASSWORD.',
       );
     }
+    const demoteToRaw = process.env['SYSTEM_ADMIN_DEMOTE_TO']?.trim().toUpperCase() || 'USER';
+    if (demoteToRaw !== 'USER' && demoteToRaw !== 'ADMIN') {
+      fail('SYSTEM_ADMIN_DEMOTE_TO must be USER or ADMIN.');
+    }
 
     const result = await recoverSystemAdmin({
+      fromUserId: fromId,
+      fromEmail,
       targetUserId: targetId,
       targetEmail,
+      demoteTo: demoteToRaw,
       confirmation,
     });
 
+    console.log('✔ Recovery-Transfer abgeschlossen.');
+    console.log(`  bisheriger SYSTEM_ADMIN: ${result.from.id} (jetzt ${result.from.newRole})`);
+    console.log(`  neuer SYSTEM_ADMIN: ${result.to.id}`);
     console.log(
-      result.alreadySystemAdmin
-        ? '✔ Das Zielkonto ist bereits Systemadministrator; es wurde nichts geändert.'
-        : '✔ Recovery abgeschlossen: Das bestehende Konto wurde als weiterer Systemadministrator freigeschaltet.',
+      `  widerrufene Datenbanksitzungen: ${result.revoked.fromSessionsRevoked + result.revoked.targetSessionsRevoked}`,
     );
-    console.log(`  user id: ${result.id}`);
-    console.log('  audit action: SYSTEM_ADMIN_RECOVERED');
+    console.log(
+      `  widerrufene Desktop-Sitzungen: ${result.revoked.fromDesktopSessionsRevoked + result.revoked.targetDesktopSessionsRevoked}`,
+    );
+    console.log('  audit actions: SYSTEM_ADMIN_RECOVERY_DEMOTED, SYSTEM_ADMIN_RECOVERED');
     return;
   }
 
   const confirmation = process.env['SYSTEM_ADMIN_BOOTSTRAP_CONFIRM'];
   if (confirmation !== SYSTEM_ADMIN_BOOTSTRAP_CONFIRM) {
     fail(
-      `Refusing to run. Set SYSTEM_ADMIN_BOOTSTRAP_CONFIRM=${SYSTEM_ADMIN_BOOTSTRAP_CONFIRM} for this single invocation.`,
+      'Refusing to run: SYSTEM_ADMIN_BOOTSTRAP_CONFIRM is missing or invalid for this invocation.',
     );
   }
 

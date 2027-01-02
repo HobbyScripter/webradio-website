@@ -23,10 +23,13 @@ import {
   UnauthorizedError,
   lockPrivilegedUsers,
 } from './auth-service';
+import { lockUserTarget } from './privileged-locks';
 import { isAccountAccessible } from './roles';
 import { notifySafely } from './notifications/service';
-import { recordPrivilegedActionDenied } from './audit-log';
 import { revokeAllDesktopInTransaction } from './desktop/revocation';
+import { recordPrivilegedActionDenied } from './audit-log';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey, type PermissionKey } from './permissions';
 export * from './account-service';
 
 export const SUSPENSION_REASON_MIN_LENGTH = 10;
@@ -48,16 +51,18 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * Admin resolution shared by suspend and lift: the actor is re-read from the
  * locked privileged set, so a forged or stale client payload can not act.
  */
-async function resolveActingAdmin(tx: Transaction, actorId: string) {
+async function resolveActingAdmin(
+  tx: Transaction,
+  actorId: string,
+  requiredPermission: PermissionKey,
+) {
   const privileged = await lockPrivilegedUsers(tx);
-  const actor = privileged.find((user) => user.id === actorId);
+  const actor =
+    privileged.find((user) => user.id === actorId) ??
+    (await tx.orm.public.User.first({ id: actorId }));
 
   if (!actor) {
-    const exists = await tx.orm.public.User.first({ id: actorId });
-    if (!exists) {
-      throw new UnauthorizedError();
-    }
-    throw new ForbiddenError('Administrator privileges are required.');
+    throw new UnauthorizedError();
   }
 
   if (actor.emailVerified === null) {
@@ -70,7 +75,34 @@ async function resolveActingAdmin(tx: Transaction, actorId: string) {
     throw new ForbiddenError('Ein gesperrtes Konto kann keine Konten verwalten.');
   }
 
+  const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
+    id: actor.id,
+    role: actor.role as 'USER' | 'DEVELOPER' | 'ADMIN' | 'SYSTEM_ADMIN',
+  });
+  if (!hasPermissionKey(actorPermissions, requiredPermission)) {
+    throw new ForbiddenError(
+      `Für diese Aktion ist die Berechtigung „${requiredPermission}“ erforderlich.`,
+      'MISSING_PERMISSION',
+    );
+  }
+
   return { actor, privileged };
+}
+
+/**
+ * ADMIN may only suspend, lift or otherwise manage USER and DEVELOPER accounts.
+ * Every privileged target (ADMIN, SYSTEM_ADMIN) is reserved for SYSTEM_ADMIN.
+ */
+function assertCanManageTargetRole(actorRole: string, targetRole: string, action: string) {
+  if (actorRole === 'SYSTEM_ADMIN') {
+    return;
+  }
+  if (targetRole === 'ADMIN' || targetRole === 'SYSTEM_ADMIN') {
+    throw new ForbiddenError(
+      `Nur ein Systemadministrator darf ein ${targetRole === 'ADMIN' ? 'Administrator' : 'Systemadministrator'}-Konto ${action}.`,
+      'PRIVILEGED_TARGET',
+    );
+  }
 }
 
 function normalizeReason(reason: string): string {
@@ -103,7 +135,7 @@ async function suspendAccountInternal(input: SuspensionInput): Promise<{
   const reason = normalizeReason(input.reason);
 
   const result = await db.transaction(async (tx) => {
-    const { actor, privileged } = await resolveActingAdmin(tx, input.actorId);
+    const { actor, privileged } = await resolveActingAdmin(tx, input.actorId, 'users.suspend');
 
     if (input.actorId === input.targetUserId) {
       throw new AuthError(
@@ -113,19 +145,13 @@ async function suspendAccountInternal(input: SuspensionInput): Promise<{
       );
     }
 
-    const target =
-      privileged.find((user) => user.id === input.targetUserId) ??
-      (await tx.orm.public.User.first({ id: input.targetUserId }));
+    const target = await lockUserTarget(tx, input.targetUserId, privileged);
 
     if (!target) {
       throw new NotFoundError('User not found.');
     }
 
-    if (target.role === 'SYSTEM_ADMIN' && actor.role !== 'SYSTEM_ADMIN') {
-      throw new ForbiddenError(
-        'Nur ein Systemadministrator darf ein Systemadministrator-Konto sperren.',
-      );
-    }
+    assertCanManageTargetRole(actor.role, target.role, 'sperren');
 
     if (target.role === 'SYSTEM_ADMIN') {
       const remainingActiveSystemAdmins = privileged.filter(
@@ -248,18 +274,14 @@ async function liftSuspensionInternal(input: {
   const reason = normalizeReason(input.reason);
 
   const result = await db.transaction(async (tx) => {
-    const { actor } = await resolveActingAdmin(tx, input.actorId);
+    const { actor, privileged } = await resolveActingAdmin(tx, input.actorId, 'users.suspend');
 
-    const target = await tx.orm.public.User.first({ id: input.targetUserId });
+    const target = await lockUserTarget(tx, input.targetUserId, privileged);
     if (!target) {
       throw new NotFoundError('User not found.');
     }
 
-    if (target.role === 'SYSTEM_ADMIN' && actor.role !== 'SYSTEM_ADMIN') {
-      throw new ForbiddenError(
-        'Nur ein Systemadministrator darf ein Systemadministrator-Konto entsperren.',
-      );
-    }
+    assertCanManageTargetRole(actor.role, target.role, 'entsperren');
 
     if (target.status !== 'SUSPENDED') {
       throw new AuthError(

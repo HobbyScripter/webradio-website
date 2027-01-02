@@ -1,6 +1,6 @@
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
-import { errorResponse, isSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson } from '@/lib/api-response';
 import {
   listDesktopDevices,
   revokeAllDesktopDevices,
@@ -25,7 +25,7 @@ export async function GET() {
 
 export async function DELETE(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
     const user = await requireUserSession();
@@ -38,6 +38,7 @@ export async function DELETE(request: Request) {
     const meta = desktopRequestMeta(request);
     const result = await revokeAllDesktopDevices({
       userId: user.id,
+      webSession: { userId: user.id, sessionId: user.sessionId },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });

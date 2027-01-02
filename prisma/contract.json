@@ -92,6 +92,10 @@
       "model": "DeveloperProfile",
       "namespace": "public"
     },
+    "DownloadEvent": {
+      "model": "DownloadEvent",
+      "namespace": "public"
+    },
     "DownloadSyncLog": {
       "model": "DownloadSyncLog",
       "namespace": "public"
@@ -4400,6 +4404,127 @@
               },
               "namespaceId": "public",
               "table": "DeveloperProfile"
+            }
+          },
+          "DownloadEvent": {
+            "fields": {
+              "assetId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "entryPoint": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "entrySource": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fileName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "format": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "githubAssetId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "occurredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "platform": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "releaseChannel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "releaseTag": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "assetId": {
+                  "column": "assetId"
+                },
+                "entryPoint": {
+                  "column": "entryPoint"
+                },
+                "entrySource": {
+                  "column": "entrySource"
+                },
+                "fileName": {
+                  "column": "fileName"
+                },
+                "format": {
+                  "column": "format"
+                },
+                "githubAssetId": {
+                  "column": "githubAssetId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "occurredAt": {
+                  "column": "occurredAt"
+                },
+                "platform": {
+                  "column": "platform"
+                },
+                "releaseChannel": {
+                  "column": "releaseChannel"
+                },
+                "releaseTag": {
+                  "column": "releaseTag"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DownloadEvent"
             }
           },
           "DownloadSyncLog": {
@@ -14748,6 +14873,130 @@
                 }
               ]
             },
+            "DownloadEvent": {
+              "columns": {
+                "assetId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "entryPoint": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "unknown"
+                  },
+                  "nullable": false
+                },
+                "entrySource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "website"
+                  },
+                  "nullable": false
+                },
+                "fileName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "format": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "unknown"
+                  },
+                  "nullable": false
+                },
+                "githubAssetId": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "occurredAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "platform": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "unknown"
+                  },
+                  "nullable": false
+                },
+                "releaseChannel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "unknown"
+                  },
+                  "nullable": false
+                },
+                "releaseTag": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "entrySource"
+                  ],
+                  "name": "DownloadEvent_entrySource_idx_f49e24a1",
+                  "prefix": "DownloadEvent_entrySource_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "githubAssetId"
+                  ],
+                  "name": "DownloadEvent_githubAssetId_idx_dfc5542c",
+                  "prefix": "DownloadEvent_githubAssetId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "occurredAt"
+                  ],
+                  "name": "DownloadEvent_occurredAt_idx_c6b89167",
+                  "prefix": "DownloadEvent_occurredAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "releaseTag"
+                  ],
+                  "name": "DownloadEvent_releaseTag_idx_eb9e1f83",
+                  "prefix": "DownloadEvent_releaseTag_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "DownloadSyncLog": {
               "checks": [
                 {
@@ -21451,10 +21700,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cc5b2ad5e684fd04da445a39fa94079e55458e5739caf1ec25ad570dc29bb523"
+    "storageHash": "06df28366f9beda389b0c2f0a413f78e888e4d52fea5a0433ac60bdc14b7b79f"
   },
   "execution": {
-    "executionHash": "fb73b84ca37db05273a989973a824e5346f21c0a9cd269429806647608c1f60a",
+    "executionHash": "e79f39b356c933f31de7caf0bfd9ad2d84575a37b7d4c6cc41ef322fe3fda61c",
     "mutations": {
       "defaults": [
         {
@@ -22137,6 +22386,28 @@
           "ref": {
             "entry": "DeveloperProfile",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "DownloadEvent",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "DownloadEvent",
+            "field": "occurredAt",
             "namespace": "public"
           }
         },

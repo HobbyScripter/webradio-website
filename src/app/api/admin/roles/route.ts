@@ -8,10 +8,11 @@
  */
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requirePermissionSession } from '@/lib/server-auth';
+import { requireAnyPermissionSession, requirePermissionSession } from '@/lib/server-auth';
 import { getPermissionMatrix, setRolePermission } from '@/lib/permission-service';
 import { PERMISSION_DEFINITIONS } from '@/lib/permissions';
-import { errorResponse, isSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { readReauthTokenFromRequest } from '@/lib/reauth';
 import { getClientIp } from '@/lib/rate-limit';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 
@@ -34,14 +35,14 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         { status: 403 },
       );
     }
 
-    const admin = await requirePermissionSession('roles.manage');
+    const admin = await requireAnyPermissionSession(['roles.manage', 'roles.assign', 'roles.revoke']);
 
     const limited = await enforceRateLimits([
       { scope: 'adminUserWrite', identifier: admin.id },
@@ -69,6 +70,7 @@ export async function PATCH(request: Request) {
       permissionKey: parsed.data.permissionKey,
       granted: parsed.data.granted,
       reason: parsed.data.reason,
+      reauth: { sessionId: admin.sessionId, token: readReauthTokenFromRequest(request) },
       ipAddress: getClientIp(request.headers) ?? null,
       userAgent: request.headers.get('user-agent') ?? null,
     });

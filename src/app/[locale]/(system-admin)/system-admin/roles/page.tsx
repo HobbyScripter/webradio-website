@@ -1,4 +1,4 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { ShieldIcon, UserIcon } from '@/components/ui/icons';
 import Link from '@/i18n/navigation';
@@ -6,7 +6,7 @@ import Link from '@/i18n/navigation';
 export const instant = false;
 
 export default async function SystemAdminRolesPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('roles.view');
 
   const [users, rolePermissions] = await Promise.all([
     db.orm.public.User.all(),

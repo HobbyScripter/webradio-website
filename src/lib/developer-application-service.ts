@@ -21,7 +21,12 @@ import {
   lockPrivilegedUsers,
 } from './auth-service';
 import { notifySafely } from './notifications/service';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
+import type { ReauthProof } from './reauth';
 import { hasRole, isAccountAccessible } from './roles';
+import type { Role } from './validations';
 
 export const DEVELOPER_APPLICATION_MIN_MOTIVATION = 50;
 export const DEVELOPER_APPLICATION_MAX_MOTIVATION = 2000;
@@ -210,6 +215,8 @@ export async function decideDeveloperApplication(input: {
   applicationId: string;
   decision: 'APPROVED' | 'REJECTED';
   notes?: string;
+  /** Required for APPROVED decisions (role grant), verified against the DB session. */
+  reauth?: ReauthProof;
   ipAddress?: string;
   userAgent?: string;
 }): Promise<{
@@ -219,8 +226,9 @@ export async function decideDeveloperApplication(input: {
 }> {
   const notes = normalizeDecisionNotes(input.notes);
 
-  const result: { applicationId: string; status: 'APPROVED' | 'REJECTED'; grantedRole: boolean } =
-    await db.transaction(async (tx) => {
+  let result: { applicationId: string; status: 'APPROVED' | 'REJECTED'; grantedRole: boolean };
+  try {
+    result = await db.transaction(async (tx) => {
     await lockKey(tx, `developer-application:${input.applicationId}`);
 
     // Same lock and role checks as every other privileged admin action.
@@ -236,6 +244,19 @@ export async function decideDeveloperApplication(input: {
     if (actor.emailVerified === null) {
       throw new ForbiddenError(
         'Administrator actions require a verified e-mail address.',
+      );
+    }
+    if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+      throw new ForbiddenError('Ein gesperrtes Konto kann keine Entwickleranträge entscheiden.');
+    }
+    const actorPermissions = await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actor.role as Role,
+    });
+    if (!hasPermissionKey(actorPermissions, 'developer.manage')) {
+      throw new ForbiddenError(
+        'Für Entscheidungen über Entwickleranträge ist die Berechtigung „developer.manage“ erforderlich.',
+        'MISSING_PERMISSION',
       );
     }
 
@@ -284,14 +305,16 @@ export async function decideDeveloperApplication(input: {
     }
 
     // Approval: the role change runs in this transaction, so an application can
-    // never be marked approved without the role actually being granted.
+    // never be marked approved without the role actually being granted. It
+    // enforces the fresh reauthentication and revokes sessions atomically.
     await applyRoleChangeInTransaction(tx, {
       actorId: actor.id,
       targetUserId: application.userId,
       newRole: 'DEVELOPER',
+      reauth: input.reauth,
       ipAddress: input.ipAddress,
       userAgent: input.userAgent,
-    });
+    }, { privilegedUsers: privileged, actorPermissions });
 
     await tx.orm.public.DeveloperApplication.where({ id: application.id }).update({
       status: 'APPROVED',
@@ -312,7 +335,29 @@ export async function decideDeveloperApplication(input: {
     });
 
     return { applicationId: application.id, status: 'APPROVED', grantedRole: true };
-  });
+    });
+  } catch (error) {
+    if (
+      error instanceof ForbiddenError ||
+      (error instanceof AuthError &&
+        error.code !== 'VALIDATION_ERROR' &&
+        error.code !== 'NOT_FOUND' &&
+        error.code !== 'APPLICATION_ALREADY_DECIDED')
+    ) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'DEVELOPER_APPLICATION_DECISION_DENIED',
+        resourceType: 'developer_application',
+        requestedAction: 'decide_developer_application',
+        reason: error.code,
+        targetId: input.applicationId,
+        extra: { decision: input.decision },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 
   try {
     const application = await db.orm.public.DeveloperApplication.first({

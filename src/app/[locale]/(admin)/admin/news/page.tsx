@@ -59,7 +59,7 @@ async function NewsContent({
   searchParams: Promise<{ search?: string; status?: string; page?: string; [key: string]: string | undefined }>;
   locale: Locale;
 }) {
-  const user = await requireAdminSession();
+  const user = await requireAdminSession('news.view');
   const effective = await getEffectivePermissions(user);
   const canUseNewsAssistant = hasPermissionKey(effective, 'news.create');
   const { t } = createServerI18n(locale);

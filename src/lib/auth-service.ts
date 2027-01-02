@@ -17,17 +17,24 @@
  */
 import crypto from 'crypto';
 import bcryptjs from 'bcryptjs';
-import { or } from '@prisma/orm-postgres/orm-client';
 import { describeErrorChain } from './db-error-diagnostics';
 import { db } from './db';
-import { hasRole, isAccountAccessible } from './roles';
+import { ROLE_RANK, hasRole, isAccountAccessible } from './roles';
 import type { AssignableRole, Role, RegisterInput } from './validations';
 import { getPublishedLegalDocument, recordLegalConsent } from './legal-document-service';
 import { BUILTIN_LEGAL_DOCUMENT_IDS } from './legal';
 import { recordPrivilegedActionDenied } from './audit-log';
+import { lockPrivilegedUsers, lockUserTarget } from './privileged-locks';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { revokeAllDesktopInTransaction } from './desktop/revocation';
+import { verifyReauthProofAgainstSession, type ReauthProof } from './reauth';
+import { hasPermissionKey, type PermissionKey } from './permissions';
+import { credentialFingerprintFor } from './credential-fingerprint';
+export { credentialFingerprintFor } from './credential-fingerprint';
 
 // Re-exported so every existing server-side import keeps one hierarchy.
 export { hasRole } from './roles';
+export { lockPrivilegedUsers } from './privileged-locks';
 
 const BCRYPT_ROUNDS = 12;
 const SESSION_MAX_AGE_DAYS = 30;
@@ -76,8 +83,8 @@ export class UnauthorizedError extends AuthError {
 }
 
 export class ForbiddenError extends AuthError {
-  constructor(message = 'Insufficient permissions.') {
-    super(message, 403, 'FORBIDDEN');
+  constructor(message = 'Insufficient permissions.', code = 'FORBIDDEN') {
+    super(message, 403, code);
     this.name = 'ForbiddenError';
   }
 }
@@ -324,7 +331,6 @@ export async function registerUser(
 export async function authenticateUser(
   emailInput: string,
   passwordInput: string,
-  meta?: { ipAddress?: string; userAgent?: string },
 ) {
   const email = emailInput.toLowerCase().trim();
 
@@ -350,18 +356,9 @@ export async function authenticateUser(
     throw new AccountSuspendedError();
   }
 
-  // 3. Audit successful login (never the password or hash)
-  try {
-    await db.orm.public.AuditLog.create({
-      userId: user.id,
-      action: 'USER_LOGIN',
-      details: null,
-      ipAddress: meta?.ipAddress ?? null,
-      userAgent: meta?.userAgent ?? null,
-    });
-  } catch {
-    // Non-critical
-  }
+  // Authentication alone writes no audit row: a USER_LOGIN event must only
+  // exist together with the database session it describes. The audit write is
+  // part of the session-creation transaction in createDatabaseSession().
 
   return {
     id: user.id,
@@ -369,6 +366,7 @@ export async function authenticateUser(
     name: user.name,
     role: user.role as Role,
     emailVerified: user.emailVerified,
+    credentialFingerprint: credentialFingerprintFor(user.email, user.passwordHash),
   };
 }
 
@@ -376,21 +374,61 @@ export async function authenticateUser(
  * Create a new server-side session in the database.
  *
  * Returns the raw token exactly once; only its SHA-256 hash is stored.
+ *
+ * With `options.auditLogin`, the USER_LOGIN audit row is inserted in the same
+ * transaction as the session. A failed session insert/commit therefore never
+ * leaves a success audit behind, and an audit write failure rolls the session
+ * back (fail closed) instead of creating an unaudited login.
  */
 export async function createDatabaseSession(
   userId: string,
   ipAddress?: string,
   userAgent?: string,
+  expectedCredential?: { fingerprint: string },
+  options?: { auditLogin?: boolean },
 ) {
   const token = generateSessionToken();
   const expiresAt = Temporal.Now.instant().add({ hours: 24 * SESSION_MAX_AGE_DAYS });
 
-  const session = await db.orm.public.Session.create({
-    userId,
-    token: hashSessionToken(token),
-    expiresAt,
-    ipAddress: ipAddress ?? null,
-    userAgent: userAgent ?? null,
+  // Lock the user row and re-check access in the same transaction that inserts
+  // the session. A concurrent suspension or role change therefore serialises
+  // against login: a session can never be inserted after the revocation passed
+  // its check, and a suspended account cannot obtain a fresh session.
+  const session = await db.transaction(async (tx) => {
+    const locked = await tx.orm.public.User.where({ id: userId }).forNoKeyUpdate().all();
+    const user = locked[0] ?? (await tx.orm.public.User.first({ id: userId }));
+    if (!user) {
+      throw new UnauthorizedError();
+    }
+    if (!isAccountAccessible(user.status, user.suspendedUntil)) {
+      throw new AccountSuspendedError();
+    }
+    if (
+      expectedCredential &&
+      credentialFingerprintFor(user.email, user.passwordHash) !== expectedCredential.fingerprint
+    ) {
+      // The password was verified against an earlier credential state, for
+      // example before an e-mail change or password change committed. Never
+      // create a session from a stale authentication decision.
+      throw new InvalidCredentialsError();
+    }
+    const created = await tx.orm.public.Session.create({
+      userId,
+      token: hashSessionToken(token),
+      expiresAt,
+      ipAddress: ipAddress ?? null,
+      userAgent: userAgent ?? null,
+    });
+    if (options?.auditLogin) {
+      await tx.orm.public.AuditLog.create({
+        userId,
+        action: 'USER_LOGIN',
+        details: null,
+        ipAddress: ipAddress ?? null,
+        userAgent: userAgent ?? null,
+      });
+    }
+    return created;
   });
 
   return {
@@ -399,6 +437,29 @@ export async function createDatabaseSession(
     userId: session.userId,
     expiresAt: session.expiresAt,
   };
+}
+
+
+/**
+ * Complete login: verify the password and create the database session. The
+ * session insert re-validates the credential state inside the user-row lock,
+ * so a concurrent e-mail change or password change either revokes the new
+ * session or prevents its creation.
+ */
+export async function loginWithCredentials(
+  email: string,
+  password: string,
+  meta?: { ipAddress?: string; userAgent?: string },
+) {
+  const user = await authenticateUser(email, password);
+  const session = await createDatabaseSession(
+    user.id,
+    meta?.ipAddress,
+    meta?.userAgent,
+    { fingerprint: user.credentialFingerprint },
+    { auditLogin: true },
+  );
+  return { user, session };
 }
 
 type SessionRow = {
@@ -521,28 +582,13 @@ export type RoleChangeInput = {
   actorId: string;
   targetUserId: string;
   newRole: AssignableRole;
+  /** Fresh-reauthentication proof bound to the actor's current DB session. */
+  reauth?: ReauthProof;
   ipAddress?: string;
   userAgent?: string;
 };
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-/**
- * Locks every ADMIN and SYSTEM_ADMIN row for the rest of the transaction.
- *
- * Shared by role changes and account suspensions so the two paths serialise
- * against each other and the last-admin / last-system-admin decisions stay
- * race-free even when two administrators act at the same time.
- */
-export async function lockPrivilegedUsers(
-  tx: Transaction,
-): Promise<Awaited<ReturnType<typeof db.orm.public.User.all>>> {
-  return tx.orm.public.User.where((user) =>
-    or(user.role.eq('ADMIN'), user.role.eq('SYSTEM_ADMIN')),
-  )
-    .forNoKeyUpdate()
-    .all();
-}
 
 export async function changeUserRole(
   input: RoleChangeInput,
@@ -574,173 +620,223 @@ export async function changeUserRole(
  * change the role in one commit. All authorization rules stay in this single
  * place — there is no second role-assignment path.
  */
+export type RoleChangeTransactionOptions = {
+  /** Already locked privileged rows; the caller must have locked them in this transaction. */
+  privilegedUsers?: Awaited<ReturnType<typeof lockPrivilegedUsers>>;
+  /** Already resolved actor permissions for the same transaction. */
+  actorPermissions?: Awaited<ReturnType<typeof getEffectivePermissionsWithOrm>>;
+};
+
 export async function applyRoleChangeInTransaction(
   tx: Transaction,
   input: RoleChangeInput,
+  options: RoleChangeTransactionOptions = {},
 ): Promise<{ id: string; email: string; role: Role; previousRole: Role }> {
-  {
-    // Every role change first locks all privileged accounts. This serialises
-    // concurrent changes (including two administrators demoting each other)
-    // and makes the last-SYSTEM_ADMIN count decision race-free. The actor is
-    // always part of this set because no other role may change roles.
-    const privileged = await lockPrivilegedUsers(tx);
+  // Every role change first locks all privileged accounts in stable id order.
+  // This serialises concurrent changes (including two administrators acting at
+  // the same time) and makes the last-admin decision race-free. The actor is
+  // always part of this set because no other role may change roles.
+  const privileged = options.privilegedUsers ?? (await lockPrivilegedUsers(tx));
 
-    const actor = privileged.find((user) => user.id === input.actorId);
-    if (!actor) {
-      const exists = await tx.orm.public.User.first({ id: input.actorId });
-      if (!exists) {
-        throw new UnauthorizedError();
-      }
-      throw new ForbiddenError('Administrator privileges are required.');
+  const actor = privileged.find((user) => user.id === input.actorId);
+  if (!actor) {
+    const exists = await tx.orm.public.User.first({ id: input.actorId });
+    if (!exists) {
+      throw new UnauthorizedError();
     }
+    throw new ForbiddenError('Administrator privileges are required.');
+  }
 
-    if (actor.emailVerified === null) {
+  if (actor.emailVerified === null) {
+    throw new ForbiddenError(
+      'Administrator actions require a verified e-mail address.',
+    );
+  }
+
+  // A suspension revokes the actor's sessions. An already running request
+  // must not keep acting after the suspension committed.
+  if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+    throw new ForbiddenError('Ein gesperrtes Konto kann keine Rollen ändern.');
+  }
+
+  const actorRole = actor.role as Role;
+  const actorPermissions =
+    options.actorPermissions ??
+    (await getEffectivePermissionsWithOrm(tx.orm, {
+      id: actor.id,
+      role: actorRole,
+    }));
+
+  // The target is re-read and locked inside the same transaction. Privileged
+  // targets are already locked above; non-privileged targets are locked after
+  // the privileged set (lock order: privileged users -> target), so a parallel
+  // e-mail change cannot leave this decision based on a stale emailVerified.
+  const target = await lockUserTarget(tx, input.targetUserId, privileged);
+  if (!target) {
+    throw new NotFoundError('User not found.');
+  }
+
+  const previousRole = target.role as Role;
+
+  if (input.actorId === input.targetUserId && input.newRole !== previousRole) {
+    throw new AuthError(
+      'Rollenänderungen am eigenen Konto sind nicht erlaubt. Ein anderes berechtigtes Konto muss die Änderung vornehmen.',
+      409,
+      SELF_DEMOTION_CODE,
+    );
+  }
+
+  // Normal role management never grants or removes SYSTEM_ADMIN. The only path
+  // that can transfer SYSTEM_ADMIN is the explicit recovery transfer.
+  const requestedRole = input.newRole as Role;
+  if (previousRole === 'SYSTEM_ADMIN' || requestedRole === 'SYSTEM_ADMIN') {
+    throw new ForbiddenError(
+      'Systemadministratoren können nur über den Recovery-Weg geändert werden.',
+      'SYSTEM_ADMIN_IMMUTABLE',
+    );
+  }
+
+  // ADMIN may manage only USER and DEVELOPER accounts. Promoting to ADMIN or
+  // touching an existing ADMIN is reserved for SYSTEM_ADMIN.
+  if (actorRole !== 'SYSTEM_ADMIN') {
+    if (previousRole === 'ADMIN') {
       throw new ForbiddenError(
-        'Administrator actions require a verified e-mail address.',
+        'Nur ein Systemadministrator darf ein Administrator-Konto ändern.',
+        'PRIVILEGED_TARGET',
       );
     }
-
-    // A suspension revokes the actor's sessions. An already running request
-    // must not keep acting after the suspension committed, otherwise it could
-    // demote the last remaining SYSTEM_ADMIN and leave no usable account.
-    if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
-      throw new ForbiddenError('Ein gesperrtes Konto kann keine Rollen ändern.');
-    }
-
-    const target =
-      privileged.find((user) => user.id === input.targetUserId) ??
-      (await tx.orm.public.User.first({ id: input.targetUserId }));
-    if (!target) {
-      throw new NotFoundError('User not found.');
-    }
-
-    if (input.actorId === input.targetUserId && input.newRole !== actor.role) {
-      throw new AuthError(
-        actor.role === 'SYSTEM_ADMIN'
-          ? 'Systemadministratoren können sich nicht selbst herabstufen. Ein anderer Systemadministrator muss die Änderung vornehmen.'
-          : 'Administratoren können sich nicht selbst herabstufen. Ein anderer Administrator muss die Änderung vornehmen.',
-        409,
-        SELF_DEMOTION_CODE,
-      );
-    }
-
-    // A normal ADMIN must never be able to touch a SYSTEM_ADMIN account.
-    // There is no delete endpoint; this also blocks every role-based removal
-    // of the highest privilege level.
-    if (target.role === 'SYSTEM_ADMIN' && actor.role !== 'SYSTEM_ADMIN') {
+    if (input.newRole === 'ADMIN') {
       throw new ForbiddenError(
-        'Nur ein Systemadministrator darf ein Systemadministrator-Konto ändern.',
+        'Nur ein Systemadministrator darf die Administratorrolle vergeben.',
+        'PRIVILEGED_ROLE',
       );
     }
+  }
 
-    // A suspended account must not be able to gain capabilities while it is
-    // locked out; that would make the suspension ineffective.
-    if (!isAccountAccessible(target.status, target.suspendedUntil)) {
+  // A suspended account must not be able to gain capabilities while it is
+  // locked out; that would make the suspension ineffective.
+  if (!isAccountAccessible(target.status, target.suspendedUntil)) {
+    throw new AuthError(
+      'Gesperrte Konten können keine Rolle erhalten. Bitte zuerst die Sperre aufheben.',
+      409,
+      'ACCOUNT_SUSPENDED',
+    );
+  }
+
+  // Privileged roles are only granted to accounts that proved control of
+  // their address. The single narrowly scoped exception remains DEVELOPER.
+  const isDeveloperGrant = input.newRole === 'DEVELOPER';
+  if (input.newRole !== 'USER' && !isDeveloperGrant && target.emailVerified === null) {
+    throw new AuthError(
+      'The target account must verify its e-mail address before receiving a privileged role.',
+      409,
+      'EMAIL_NOT_VERIFIED',
+    );
+  }
+
+  // Concrete permission check in the service, based on the direction of the
+  // change and the actor's current effective permissions from the database.
+  const requiredPermission: PermissionKey =
+    ROLE_RANK[input.newRole] > ROLE_RANK[previousRole] ? 'roles.assign' : 'roles.revoke';
+  if (!hasPermissionKey(actorPermissions, requiredPermission)) {
+    throw new ForbiddenError(
+      `Für diese Rollenänderung ist die Berechtigung „${requiredPermission}“ erforderlich.`,
+      'MISSING_PERMISSION',
+    );
+  }
+
+  if (previousRole === 'ADMIN' && input.newRole !== 'ADMIN') {
+    const remainingActiveAdmins = privileged.filter(
+      (user) =>
+        user.id !== target.id &&
+        user.role === 'ADMIN' &&
+        isAccountAccessible(user.status, user.suspendedUntil),
+    );
+    if (remainingActiveAdmins.length === 0) {
       throw new AuthError(
-        'Gesperrte Konten können keine Rolle erhalten. Bitte zuerst die Sperre aufheben.',
+        'The last administrator cannot be demoted.',
         409,
-        'ACCOUNT_SUSPENDED',
+        LAST_ADMIN_CODE,
       );
     }
+  }
 
-    // Privileged roles are only granted to accounts that proved control of
-    // their address. Without this, a mistyped address could receive admin
-    // access, and a throw-away registration would be enough for DEVELOPER.
-    //
-    // The single, narrowly scoped exception is DEVELOPER: while transactional
-    // e-mail is paused, nobody can verify an address, and a developer account
-    // cannot administer users or content. It is granted only through this
-    // central server-side path (an approved application), never through a
-    // client-supplied flag, and is audited separately below.
-    const isDeveloperGrant = input.newRole === 'DEVELOPER';
-    if (input.newRole !== 'USER' && !isDeveloperGrant && target.emailVerified === null) {
-      throw new AuthError(
-        'The target account must verify its e-mail address before receiving a privileged role.',
-        409,
-        'EMAIL_NOT_VERIFIED',
-      );
-    }
+  // Fresh reauthentication bound to the actor's current database session.
+  // The session row is read inside the transaction; if it was revoked (or the
+  // reauth cookie belongs to another session) the change is rejected.
+  const reauthSession = input.reauth?.sessionId
+    ? await tx.orm.public.Session.first({ id: input.reauth.sessionId })
+    : null;
+  const reauth = verifyReauthProofAgainstSession(input.reauth, reauthSession, {
+    userId: actor.id,
+  });
+  if (!reauth.valid) {
+    throw new ForbiddenError(
+      'Für Rollenänderungen ist eine erneute Bestätigung deines Passworts erforderlich.',
+      'REAUTH_REQUIRED',
+    );
+  }
 
-    const previousRole = target.role as Role;
-    if (previousRole === input.newRole) {
-      return {
-        id: target.id,
-        email: target.email,
-        role: previousRole,
-        previousRole,
-      };
-    }
+  // A repeated request for the current role is a no-op, but only after the
+  // caller proved the permission and a fresh reauthentication above.
+  if (previousRole === input.newRole) {
+    return {
+      id: target.id,
+      email: target.email,
+      role: previousRole,
+      previousRole,
+    };
+  }
 
-    if (previousRole === 'SYSTEM_ADMIN') {
-      const remainingActiveSystemAdmins = privileged.filter(
-        (user) =>
-          user.id !== target.id &&
-          user.role === 'SYSTEM_ADMIN' &&
-          isAccountAccessible(user.status, user.suspendedUntil),
-      );
-      if (remainingActiveSystemAdmins.length === 0) {
-        throw new AuthError(
-          'Der letzte Systemadministrator kann nicht herabgestuft werden.',
-          409,
-          LAST_SYSTEM_ADMIN_CODE,
-        );
-      }
-    }
+  await tx.orm.public.User.where({ id: target.id }).update({ role: input.newRole });
 
-    if (previousRole === 'ADMIN' && input.newRole !== 'ADMIN') {
-      const remainingActiveAdmins = privileged.filter(
-        (user) =>
-          user.id !== target.id &&
-          user.role === 'ADMIN' &&
-          isAccountAccessible(user.status, user.suspendedUntil),
-      );
-      if (remainingActiveAdmins.length === 0) {
-        throw new AuthError(
-          'The last administrator cannot be demoted.',
-          409,
-          LAST_ADMIN_CODE,
-        );
-      }
-    }
+  // Revoke every database session and every desktop session in the same
+  // transaction. Any failure rolls the role change back as well.
+  const activeSessions = await tx.orm.public.Session.where({ userId: target.id }).all();
+  if (activeSessions.length > 0) {
+    await tx.orm.public.Session.where({ userId: target.id }).deleteAll();
+  }
+  const desktop = await revokeAllDesktopInTransaction(tx, target.id, 'role_changed');
 
-    await tx.orm.public.User.where({ id: target.id }).update({ role: input.newRole });
+  await tx.orm.public.AuditLog.create({
+    userId: input.actorId,
+    action: 'ADMIN_ROLE_CHANGED',
+    details: JSON.stringify({
+      targetUserId: target.id,
+      actorRole,
+      previousRole,
+      newRole: input.newRole,
+      sessionsRevoked: activeSessions.length,
+      desktopSessionsRevoked: desktop.sessionsRevoked,
+      desktopDevicesRevoked: desktop.devicesRevoked,
+      reauthVerified: true,
+    }),
+    ipAddress: input.ipAddress ?? null,
+    userAgent: input.userAgent ?? null,
+  });
 
+  // Separate record whenever the documented verification exception applied,
+  // so the decision is reviewable without parsing the role-change details.
+  if (isDeveloperGrant && target.emailVerified === null) {
     await tx.orm.public.AuditLog.create({
       userId: input.actorId,
-      action: 'ADMIN_ROLE_CHANGED',
+      action: 'DEVELOPER_GRANTED_UNVERIFIED_EMAIL',
       details: JSON.stringify({
         targetUserId: target.id,
-        actorRole: actor.role,
-        previousRole,
-        newRole: input.newRole,
+        actorRole,
+        reason: 'developer-role-granted-while-email-delivery-is-paused',
       }),
       ipAddress: input.ipAddress ?? null,
       userAgent: input.userAgent ?? null,
     });
-
-    // Separate record whenever the documented verification exception applied,
-    // so the decision is reviewable without parsing the role-change details.
-    if (isDeveloperGrant && target.emailVerified === null) {
-      await tx.orm.public.AuditLog.create({
-        userId: input.actorId,
-        action: 'DEVELOPER_GRANTED_UNVERIFIED_EMAIL',
-        details: JSON.stringify({
-          targetUserId: target.id,
-          actorRole: actor.role,
-          reason: 'developer-role-granted-while-email-delivery-is-paused',
-        }),
-        ipAddress: input.ipAddress ?? null,
-        userAgent: input.userAgent ?? null,
-      });
-    }
-
-    return {
-      id: target.id,
-      email: target.email,
-      role: input.newRole,
-      previousRole,
-    };
   }
+
+  return {
+    id: target.id,
+    email: target.email,
+    role: input.newRole,
+    previousRole,
+  };
 }
 
 /**

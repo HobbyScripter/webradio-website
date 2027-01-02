@@ -12,7 +12,7 @@ export default async function CreatePluginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
 
   const profile = await db.orm.public.DeveloperProfile.where({ userId: user.id }).first();
   if (!profile) {

@@ -31,7 +31,7 @@ export default async function NewsPreviewPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  await requireAdminSession();
+  await requireAdminSession('news.view');
 
   const article = await getAdminNewsBySlug(slug);
   if (!article) {

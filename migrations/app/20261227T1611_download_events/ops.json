@@ -1,0 +1,243 @@
+[
+  {
+    "id": "table.DownloadEvent",
+    "label": "Create table \"DownloadEvent\"",
+    "summary": "Creates table \"DownloadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DownloadEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DownloadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DownloadEvent\"",
+        "sql": "CREATE TABLE \"public\".\"DownloadEvent\" (\n  \"assetId\" text DEFAULT '' NOT NULL,\n  \"browser\" text DEFAULT 'unknown' NOT NULL,\n  \"browserVersion\" text DEFAULT 'unknown' NOT NULL,\n  \"countryCode\" text DEFAULT 'XX' NOT NULL,\n  \"deviceClass\" text DEFAULT 'unknown' NOT NULL,\n  \"entryPoint\" text DEFAULT 'unknown' NOT NULL,\n  \"entrySource\" text DEFAULT 'website' NOT NULL,\n  \"fileName\" text NOT NULL,\n  \"format\" text DEFAULT 'unknown' NOT NULL,\n  \"githubAssetId\" int8 NOT NULL,\n  \"id\" text NOT NULL,\n  \"occurredAt\" timestamptz NOT NULL,\n  \"os\" text DEFAULT 'unknown' NOT NULL,\n  \"platform\" text DEFAULT 'unknown' NOT NULL,\n  \"referrerHost\" text DEFAULT '' NOT NULL,\n  \"releaseChannel\" text DEFAULT 'unknown' NOT NULL,\n  \"releaseTag\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DownloadEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DownloadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.DownloadEvent.DownloadEvent_entrySource_idx_f49e24a1",
+    "label": "Create index \"DownloadEvent_entrySource_idx_f49e24a1\" on \"DownloadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DownloadEvent_entrySource_idx_f49e24a1",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DownloadEvent_entrySource_idx_f49e24a1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_entrySource_idx_f49e24a1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DownloadEvent_entrySource_idx_f49e24a1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DownloadEvent_entrySource_idx_f49e24a1\"",
+        "sql": "CREATE INDEX \"DownloadEvent_entrySource_idx_f49e24a1\" ON \"public\".\"DownloadEvent\" (\"entrySource\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DownloadEvent_entrySource_idx_f49e24a1\" exists on \"DownloadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_entrySource_idx_f49e24a1\"",
+          "i",
+          "I",
+          "\"public\".\"DownloadEvent\"",
+          "btree",
+          "[\"entrySource\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DownloadEvent.DownloadEvent_githubAssetId_idx_dfc5542c",
+    "label": "Create index \"DownloadEvent_githubAssetId_idx_dfc5542c\" on \"DownloadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DownloadEvent_githubAssetId_idx_dfc5542c",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DownloadEvent_githubAssetId_idx_dfc5542c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_githubAssetId_idx_dfc5542c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DownloadEvent_githubAssetId_idx_dfc5542c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DownloadEvent_githubAssetId_idx_dfc5542c\"",
+        "sql": "CREATE INDEX \"DownloadEvent_githubAssetId_idx_dfc5542c\" ON \"public\".\"DownloadEvent\" (\"githubAssetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DownloadEvent_githubAssetId_idx_dfc5542c\" exists on \"DownloadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_githubAssetId_idx_dfc5542c\"",
+          "i",
+          "I",
+          "\"public\".\"DownloadEvent\"",
+          "btree",
+          "[\"githubAssetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DownloadEvent.DownloadEvent_occurredAt_idx_c6b89167",
+    "label": "Create index \"DownloadEvent_occurredAt_idx_c6b89167\" on \"DownloadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DownloadEvent_occurredAt_idx_c6b89167",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DownloadEvent_occurredAt_idx_c6b89167\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_occurredAt_idx_c6b89167\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DownloadEvent_occurredAt_idx_c6b89167\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DownloadEvent_occurredAt_idx_c6b89167\"",
+        "sql": "CREATE INDEX \"DownloadEvent_occurredAt_idx_c6b89167\" ON \"public\".\"DownloadEvent\" (\"occurredAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DownloadEvent_occurredAt_idx_c6b89167\" exists on \"DownloadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_occurredAt_idx_c6b89167\"",
+          "i",
+          "I",
+          "\"public\".\"DownloadEvent\"",
+          "btree",
+          "[\"occurredAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DownloadEvent.DownloadEvent_releaseTag_idx_eb9e1f83",
+    "label": "Create index \"DownloadEvent_releaseTag_idx_eb9e1f83\" on \"DownloadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DownloadEvent_releaseTag_idx_eb9e1f83",
+        "table": "DownloadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DownloadEvent_releaseTag_idx_eb9e1f83\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_releaseTag_idx_eb9e1f83\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DownloadEvent_releaseTag_idx_eb9e1f83\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DownloadEvent_releaseTag_idx_eb9e1f83\"",
+        "sql": "CREATE INDEX \"DownloadEvent_releaseTag_idx_eb9e1f83\" ON \"public\".\"DownloadEvent\" (\"releaseTag\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DownloadEvent_releaseTag_idx_eb9e1f83\" exists on \"DownloadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DownloadEvent_releaseTag_idx_eb9e1f83\"",
+          "i",
+          "I",
+          "\"public\".\"DownloadEvent\"",
+          "btree",
+          "[\"releaseTag\"]"
+        ]
+      }
+    ]
+  }
+]

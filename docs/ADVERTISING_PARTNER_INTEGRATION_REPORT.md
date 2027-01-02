@@ -319,8 +319,9 @@ Unverändert: `prisma/contract.prisma` (Modelle wurden nur gelesen),
    Browser durchgeklickt; die dabei gefundenen Darstellungs- und Funktionsfehler
    stehen in §11 und sind **nicht** behoben (der Abnahme-Auftrag schloss
    Fehlerbehebung und neue Funktionen aus).
-5. **`src/lib/auth-middleware.ts` ist jetzt unbenutzt.** Alle Verwaltungsrouten
-   nutzen `requireAdminSession()`; das alte JWT-only-Modul wurde nicht gelöscht.
+5. **`src/lib/auth-middleware.ts` ist entfernt.** Alle Verwaltungsrouten
+   nutzen `requireAdminSession()`; das alte JWT-only-Modul wurde in Phase 1B
+   gelöscht.
 6. **9 ESLint-Warnungen bestehen weiter** (Bildoptimierung, unbenutzter Import);
    sie sind projektweit vorhanden und keine Fehler.
 7. **Kein Vercel-/Deployment-Test** in diesem Schritt; der Build ist lokal

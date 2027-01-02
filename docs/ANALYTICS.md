@@ -10,7 +10,7 @@ Stand: 14.11.2026 · Ergänzt [`ANALYTICS_SYSTEM_PLAN.md`](./ANALYTICS_SYSTEM_PL
 | GitHub Traffic | 4 Endpunkte, 14-Tage-Fenster, tägliches Archiv | `GitHubTrafficDaily`, `GitHubTrafficReferrerSnapshot`, `GitHubTrafficPathSnapshot` |
 | GitHub Releases | Assets und kumulative Download-Zähler | `GitHubReleaseAsset`, `GitHubDownloadSnapshot` |
 | Repository-Statistiken | Metadaten + 5 Stats-Endpunkte | `GitHubRepoStatsSnapshot`, `GitHubCommitActivityWeek`, `GitHubContributorSnapshot`, `GitHubCodeFrequencyWeek`, `GitHubParticipationWeek`, `GitHubPunchCardSlot` |
-| Website | anonymer Pageview-Beacon und Download-Anfragen | `WebsitePageViewDaily`, `WebsiteDownloadRequestDaily` |
+| Website | anonymer Pageview-Beacon und Download-Anfragen (aggregiert + datenminimiertes Ereignis je Aufruf) | `WebsitePageViewDaily`, `WebsiteDownloadRequestDaily`, `WebsiteDownloadStat`, `DownloadEvent` |
 | Betrieb | Läufe und Quellenstatus | `AnalyticsSyncRun`, `AnalyticsSourceStatus` |
 
 GitHub- und Website-Zahlen bleiben getrennt; es gibt keine gemeinsame
@@ -141,12 +141,19 @@ meldet er `WATCHDOG_FAILED`.
 | Daten | Frist |
 |---|---|
 | Pageviews und Download-Anfragen (granular) | 90 Tage |
+| Download-Ereignisse (`DownloadEvent`, ein Datensatz je Aufruf) | 90 Tage |
 | Traffic-Tageswerte, Release-Snapshots, Repo-Statistiken | dauerhaft (aggregiert) |
 | Referrer-/Pfad-Snapshots | derzeit nicht automatisch gelöscht (dauerhaft) |
 | Sync-Läufe | derzeit nicht automatisch gelöscht |
 
-Der Cleanup löscht ausschließlich anonyme Tagesaggregate; es gibt in diesem
-Schema keine personenbezogenen Datensätze.
+Der Cleanup löscht ausschließlich anonyme Tagesaggregate (`WebsitePageViewDaily`,
+`WebsiteDownloadRequestDaily`, `WebsiteDownloadStat`) und datenminimierte
+Download-Ereignisse; es gibt in diesem Schema keine personenbezogenen
+Datensätze. `DownloadEvent` enthält seit Migration 28 nur noch Produkt- und
+Einstiegspunkt-Dimensionen (Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen,
+Dateiname, Plattform, Format, `entrySource`, `entryPoint`); Browser,
+Browser-Version, Betriebssystem, Geräteklasse, Referrer-Host und Land werden
+in der Ereignistabelle nicht mehr gespeichert.
 
 ## 5. Admin-Oberfläche
 
@@ -171,8 +178,13 @@ Kurzfassung; Details in [`PRIVACY.md`](./PRIVACY.md).
 - Keine IP-Speicherung, keine Cookies, kein Fingerprinting, keine
   geräteübergreifenden IDs.
 - Nur normalisierte Pfade, Referrer-Hostnamen, Land aus Hoster-Headern, grobe
-  Geräte-/OS-Klassen und Zähler.
-- `DNT`/`GPC` und Bots werden nicht gezählt; private Routen sind ausgeschlossen.
+  Geräte-/OS-Klassen und Zähler in den Tagesaggregaten; im Download-Ereignis
+  ausschließlich Produkt- und Einstiegspunkt-Dimensionen (kein User-Agent, kein
+  Browser, kein Betriebssystem, keine Geräteklasse, kein Referrer, kein Land).
+- `DNT`/`GPC`, bekannte Bots und Prefetch-/Prerender-/Preview-Anfragen
+  (`Sec-Purpose`, `Purpose`, `X-Purpose`, `X-Moz`) werden nicht gezählt; die
+  Download-Weiterleitung funktioniert auch bei Nichtzählung. Private Routen
+  sind ausgeschlossen.
 - Download-Anfragen werden nicht als erfolgreiche Downloads bezeichnet.
 
 ## 7. Rollout-Plan (nicht ausgeführt)

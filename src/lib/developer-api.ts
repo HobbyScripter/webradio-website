@@ -7,7 +7,7 @@
  */
 import { NextResponse } from 'next/server';
 import { requireDeveloperSession, type ServerAuthUser } from './server-auth';
-import { errorResponse, isSameOriginRequest } from './api-response';
+import { errorResponse, isStrictSameOriginRequest } from './api-response';
 import { enforceRateLimits } from './rate-limit-http';
 import type { PermissionKey } from './permissions';
 
@@ -29,7 +29,7 @@ export async function authorizeDeveloperMutation(
   request: Request,
   permission: PermissionKey = 'developer.manage',
 ): Promise<{ user: ServerAuthUser } | { response: NextResponse }> {
-  if (!isSameOriginRequest(request)) {
+  if (!isStrictSameOriginRequest(request)) {
     return { response: forbiddenCrossOrigin() };
   }
 

@@ -8,7 +8,7 @@ import { AuthError, ForbiddenError } from '@/lib/auth-service';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { consumeRateLimitSafely } from '@/lib/rate-limit';
 import { requireUserSession } from '@/lib/server-auth';
-import { getReauthVerification } from '@/lib/reauth';
+import { getReauthTokenFromCookies, getReauthVerification } from '@/lib/reauth';
 import {
   decideDesktopAuthRequest,
   getDesktopMe,
@@ -42,6 +42,7 @@ jest.mock('@/lib/rate-limit', () => ({
 
 jest.mock('@/lib/reauth', () => ({
   getReauthVerification: jest.fn(),
+  getReauthTokenFromCookies: jest.fn(),
   issueReauthCookie: jest.fn(),
 }));
 
@@ -84,6 +85,7 @@ import { POST as revokePost } from '@/app/api/v1/desktop/revoke/route';
 const mockRequireUser = jest.mocked(requireUserSession);
 const mockLimits = jest.mocked(enforceRateLimits);
 const mockReauth = jest.mocked(getReauthVerification);
+const mockReauthToken = jest.mocked(getReauthTokenFromCookies);
 const mockDecide = jest.mocked(decideDesktopAuthRequest);
 const mockList = jest.mocked(listDesktopDevices);
 const mockRevokeAll = jest.mocked(revokeAllDesktopDevices);
@@ -119,6 +121,7 @@ beforeEach(() => {
   mockRequireUser.mockResolvedValue(USER);
   mockLimits.mockResolvedValue(null);
   mockReauth.mockResolvedValue({ valid: false, reason: 'missing' });
+  mockReauthToken.mockResolvedValue('reauth-token');
   process.env.NEXTAUTH_URL = 'http://localhost';
 });
 
@@ -133,6 +136,19 @@ describe('POST /api/account/desktop/authorize', () => {
     );
     expect(response.status).toBe(403);
     expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(mockDecide).not.toHaveBeenCalled();
+  });
+
+  it('rejects a request without an Origin header before touching session or service', async () => {
+    const response = await authorizePost(
+      new Request('http://localhost/api/account/desktop/authorize', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', host: 'localhost' },
+        body: JSON.stringify({ requestId: 'r1', state: 's', decision: 'approve' }),
+      }) as never,
+    );
+    expect(response.status).toBe(403);
+    expect(mockRequireUser).not.toHaveBeenCalled();
     expect(mockDecide).not.toHaveBeenCalled();
   });
 
@@ -180,8 +196,7 @@ describe('POST /api/account/desktop/authorize', () => {
         decision: 'approve',
         userId: USER.id,
         webSessionId: USER.sessionId,
-        hasFreshReauth: true,
-        authLevel: 'password',
+        reauth: { sessionId: USER.sessionId, token: 'reauth-token' },
       }),
     );
   });
@@ -200,7 +215,7 @@ describe('POST /api/account/desktop/authorize', () => {
     expect(response.status).toBe(200);
     expect(mockReauth).not.toHaveBeenCalled();
     expect(mockDecide).toHaveBeenCalledWith(
-      expect.objectContaining({ decision: 'deny', hasFreshReauth: false }),
+      expect.objectContaining({ decision: 'deny', reauth: null }),
     );
   });
 
@@ -286,6 +301,18 @@ describe('desktop device management routes', () => {
     const listed = await devicesGet();
     expect(listed.status).toBe(200);
     expect(mockList).toHaveBeenCalledWith(USER.id);
+  });
+
+  it('rejects device deletion without an Origin header', async () => {
+    const response = await deviceDelete(
+      new Request('http://localhost/api/account/desktop/devices/foreign', {
+        method: 'DELETE',
+        headers: { host: 'localhost' },
+      }),
+      { params: Promise.resolve({ deviceId: 'foreign' }) },
+    );
+    expect(response.status).toBe(403);
+    expect(mockRevoke).not.toHaveBeenCalled();
   });
 
   it('returns 404 for a foreign device without leaking details', async () => {

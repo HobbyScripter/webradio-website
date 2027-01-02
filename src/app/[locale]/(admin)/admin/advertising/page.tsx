@@ -1,4 +1,5 @@
 import Link from '@/i18n/navigation';
+import { requireAdminSession } from '@/lib/server-auth';
 import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader';
 import {
   CalendarIcon,
@@ -41,7 +42,8 @@ const SECTIONS = [
   },
 ];
 
-export default function AdvertisingPage() {
+export default async function AdvertisingPage() {
+  await requireAdminSession('advertising.view');
   return (
     <div className="space-y-6">
       <DashboardPageHeader

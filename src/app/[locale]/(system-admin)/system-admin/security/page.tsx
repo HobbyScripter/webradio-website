@@ -1,17 +1,18 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
+import { countAllActiveWebSessions } from '@/lib/account-sessions';
 import { AlertIcon, ShieldIcon } from '@/components/ui/icons';
 import { formatDateTime } from '@/lib/format';
 
 export const instant = false;
 
 export default async function SystemAdminSecurityPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.audit.view');
 
-  const [auditLogs, users, sessions] = await Promise.all([
+  const [auditLogs, users, activeSessions] = await Promise.all([
     db.orm.public.AuditLog.orderBy((log) => log.createdAt.desc()).limit(20).all(),
     db.orm.public.User.all(),
-    db.orm.public.Session.all(),
+    countAllActiveWebSessions(),
   ]);
 
   const PRIVILEGED_AUDIT_ACTIONS = new Set([
@@ -52,7 +53,7 @@ export default async function SystemAdminSecurityPage() {
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
           <AlertIcon className="h-5 w-5 text-amber-400" />
           <div className="mt-3 text-sm text-zinc-400">Aktive Sitzungen</div>
-          <div className="text-2xl font-bold text-white">{sessions.length}</div>
+          <div className="text-2xl font-bold text-white">{activeSessions}</div>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
           <ShieldIcon className="h-5 w-5 text-zinc-400" />

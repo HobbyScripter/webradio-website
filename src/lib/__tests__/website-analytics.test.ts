@@ -10,8 +10,10 @@ import {
   cleanupAnalyticsRetention,
   detectArch,
   isBotUserAgent,
+  isPrefetchRequest,
   isTrackingOptOut,
   normalizePagePath,
+  shouldSkipTracking,
   recordDownloadRequest,
   referrerHost,
   trackPageView,
@@ -21,7 +23,17 @@ import * as dbModule from '@/lib/db';
 jest.mock('@/lib/db', () => {
   type Row = Record<string, unknown>;
 
-  const state: { pageViews: Row[]; downloads: Row[] } = { pageViews: [], downloads: [] };
+  const state: {
+    pageViews: Row[];
+    downloads: Row[];
+    websiteDownloadStats: Row[];
+    downloadEvents: Row[];
+  } = {
+    pageViews: [],
+    downloads: [],
+    websiteDownloadStats: [],
+    downloadEvents: [],
+  };
 
   const normalize = (value: unknown) =>
     value !== null && typeof value === 'object' ? String(value) : value;
@@ -74,6 +86,8 @@ jest.mock('@/lib/db', () => {
     public: {
       WebsitePageViewDaily: makeModel(state.pageViews, 'pv'),
       WebsiteDownloadRequestDaily: makeModel(state.downloads, 'dl'),
+      WebsiteDownloadStat: makeModel(state.websiteDownloadStats, 'wd'),
+      DownloadEvent: makeModel(state.downloadEvents, 'ev'),
     },
   };
 
@@ -88,7 +102,12 @@ jest.mock('@/lib/db', () => {
 
 const state = (
   dbModule as unknown as {
-    __websiteState: { pageViews: Record<string, unknown>[]; downloads: Record<string, unknown>[] };
+    __websiteState: {
+      pageViews: Record<string, unknown>[];
+      downloads: Record<string, unknown>[];
+      websiteDownloadStats: Record<string, unknown>[];
+      downloadEvents: Record<string, unknown>[];
+    };
   }
 ).__websiteState;
 
@@ -99,6 +118,8 @@ function headers(values: Record<string, string> = {}): Headers {
 beforeEach(() => {
   state.pageViews.length = 0;
   state.downloads.length = 0;
+  state.websiteDownloadStats.length = 0;
+  state.downloadEvents.length = 0;
 });
 
 describe('normalizePagePath', () => {
@@ -134,6 +155,30 @@ describe('privacy helpers', () => {
     expect(isBotUserAgent('Googlebot/2.1')).toBe(true);
     expect(isBotUserAgent('Mozilla/5.0 HeadlessChrome')).toBe(true);
     expect(isBotUserAgent('Mozilla/5.0 (Windows NT 10.0) Chrome/120')).toBe(false);
+  });
+
+  it('detects prefetch, prerender and preview purpose headers', () => {
+    expect(isPrefetchRequest(headers({ 'sec-purpose': 'prefetch' }))).toBe(true);
+    expect(isPrefetchRequest(headers({ purpose: 'prefetch' }))).toBe(true);
+    expect(isPrefetchRequest(headers({ 'x-moz': 'prefetch' }))).toBe(true);
+    expect(isPrefetchRequest(headers({ 'sec-purpose': 'prerender' }))).toBe(true);
+    expect(isPrefetchRequest(headers({ 'x-purpose': 'preview' }))).toBe(true);
+    expect(isPrefetchRequest(headers({ 'sec-purpose': 'prefetch;prerender' }))).toBe(true);
+    expect(isPrefetchRequest(headers({ 'sec-purpose': 'Prefetch' }))).toBe(true);
+    expect(isPrefetchRequest(headers())).toBe(false);
+    expect(isPrefetchRequest(headers({ purpose: 'navigation' }))).toBe(false);
+  });
+
+  it('skips tracking for DNT, GPC, bots and prefetches through the shared filter', () => {
+    expect(shouldSkipTracking(headers({ dnt: '1' }))).toBe(true);
+    expect(shouldSkipTracking(headers({ 'sec-gpc': '1' }))).toBe(true);
+    expect(shouldSkipTracking(headers({ 'user-agent': 'Googlebot/2.1' }))).toBe(true);
+    expect(shouldSkipTracking(headers({ 'sec-purpose': 'prefetch' }))).toBe(true);
+    expect(
+      shouldSkipTracking(
+        headers({ 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/120' }),
+      ),
+    ).toBe(false);
   });
 
   it('stores only the referrer hostname', () => {
@@ -236,11 +281,26 @@ describe('cleanupAnalyticsRetention', () => {
       { id: 'old-dl', day: old, assetId: 'a', count: 1 },
       { id: 'new-dl', day: recent, assetId: 'a', count: 1 },
     );
+    state.websiteDownloadStats.push(
+      { id: 'old-wd', date: old },
+      { id: 'new-wd', date: recent },
+    );
+    state.downloadEvents.push(
+      { id: 'old-ev', occurredAt: old },
+      { id: 'new-ev', occurredAt: recent },
+    );
 
     const result = await cleanupAnalyticsRetention({ now });
 
-    expect(result).toEqual({ pageViewsDeleted: 1, downloadRequestsDeleted: 1 });
+    expect(result).toEqual({
+      pageViewsDeleted: 1,
+      downloadRequestsDeleted: 1,
+      websiteDownloadStatsDeleted: 1,
+      downloadEventsDeleted: 1,
+    });
     expect(state.pageViews.map((row) => row.id)).toEqual(['new-pv']);
     expect(state.downloads.map((row) => row.id)).toEqual(['new-dl']);
+    expect(state.websiteDownloadStats.map((row) => row.id)).toEqual(['new-wd']);
+    expect(state.downloadEvents.map((row) => row.id)).toEqual(['new-ev']);
   });
 });

@@ -14,8 +14,8 @@
  * Every statement about processing is derived from this application's code:
  * session and reauth cookies, database session rows, audit log, hashed
  * rate-limit counters, abuse reports, desktop account linking, in-app
- * notifications, advertising/sponsoring enquiries, anonymous aggregate
- * analytics and the gated transactional e-mail path. There is no personalized
+ * notifications, developer applications, station submissions, advertising/sponsoring enquiries, aggregate
+ * analytics, DeepL-powered content translation and the gated transactional e-mail path. There is no personalized
  * advertising, no tracking and no consent banner.
  *
  * Nothing here is legal advice. The texts describe the verified technical state
@@ -52,6 +52,8 @@ type FieldSpec = {
   variable: string;
   label: string;
   required: boolean;
+  /** Required only while transactional e-mail delivery is configured. */
+  requiredWhenMailConfigured?: boolean;
 };
 
 export const OPERATOR_FIELDS: readonly FieldSpec[] = [
@@ -76,7 +78,13 @@ export const OPERATOR_FIELDS: readonly FieldSpec[] = [
   { key: 'hostingRegion', variable: 'LEGAL_HOSTING_REGION', label: 'Hosting-Region', required: true },
   { key: 'databaseProvider', variable: 'LEGAL_DATABASE_PROVIDER', label: 'Datenbank-Anbieter', required: true },
   { key: 'databaseRegion', variable: 'LEGAL_DATABASE_REGION', label: 'Datenbank-Region', required: true },
-  { key: 'mailProvider', variable: 'LEGAL_MAIL_PROVIDER', label: 'E-Mail-Anbieter', required: true },
+  {
+    key: 'mailProvider',
+    variable: 'LEGAL_MAIL_PROVIDER',
+    label: 'E-Mail-Anbieter',
+    required: false,
+    requiredWhenMailConfigured: true,
+  },
   {
     key: 'retentionSessions',
     variable: 'LEGAL_RETENTION_SESSIONS',
@@ -125,10 +133,13 @@ export function getLegalDetails(
   const values = new Map<keyof OperatorDetails, string>();
   const missing: string[] = [];
 
+  const mailConfigured = isMailDeliveryConfigured(env);
   for (const field of OPERATOR_FIELDS) {
     const value = read(env, field.variable);
     values.set(field.key, value);
-    if (field.required && value === '') {
+    const required =
+      field.required || (field.requiredWhenMailConfigured === true && mailConfigured);
+    if (required && value === '') {
       missing.push(field.label);
     }
   }
@@ -206,6 +217,17 @@ export function isMailDeliveryConfigured(
 }
 
 /**
+ * Machine translation sends text to DeepL only when the DeepL provider is
+ * selected and an API key is set — the same gate `src/lib/translation/registry.ts`
+ * applies. The privacy text names the processor only when translations can be sent.
+ */
+export function isTranslationConfigured(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return read(env, 'TRANSLATION_PROVIDER').toLowerCase() !== 'mock' && read(env, 'DEEPL_API_KEY') !== '';
+}
+
+/**
  * Identifiers for the built-in texts of this module. They are written to the
  * consent record when no operator-published version exists, so a registration
  * always stores which version was accepted and when.
@@ -275,7 +297,11 @@ export function impressumSections(operator: OperatorDetails): LegalSection[] {
  * Datenschutzerklärung. A short summary at the top, then one section per
  * processing activity that actually exists in this application.
  */
-export function privacySections(operator: OperatorDetails, mailConfigured = false): LegalSection[] {
+export function privacySections(
+  operator: OperatorDetails,
+  mailConfigured = false,
+  translationConfigured = false,
+): LegalSection[] {
   const sharedRecipients = `${operator.hostingProvider}, ${operator.databaseProvider}`;
 
   const categories: LegalTable = {
@@ -311,7 +337,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       ],
       [
         'Automatisierte Angriffe abwehren',
-        'Zählerstand, nicht umkehrbarer Prüfwert der Kennung, Zeitfenster',
+        'Zählerstand, HMAC-SHA-256-Prüfwert der Kennung mit geheimem Schlüssel, Zeitfenster',
         'Art. 6 Abs. 1 lit. f DSGVO',
         operator.retentionRateLimits,
         operator.databaseProvider,
@@ -331,6 +357,20 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         sharedRecipients,
       ],
       [
+        'Entwicklerzugang beantragen und prüfen',
+        'Konto, Begründung, optionale Portfolio-Adresse, Entscheidungsnotizen, Zeitstempel',
+        'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
+        'bis zur Kontolöschung; keine automatische Löschfrist',
+        sharedRecipients,
+      ],
+      [
+        'Radiosender einreichen und moderieren',
+        'bei angemeldeter Einreichung das Konto, bei anonymer Einreichung Kontaktname und Kontakt-E-Mail, Senderangaben, Moderationsnotizen, Zeitstempel',
+        'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
+        'bis zur Löschung; keine automatische Löschfrist',
+        sharedRecipients,
+      ],
+      [
         'Benachrichtigungen im Konto bereitstellen',
         'Benachrichtigungskategorie, Inhalt und Vorlage, Parameter, Link, Lese- und Archivstatus, Zeitstempel, Zustellstatus und Kanalpräferenzen',
         'Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung)',
@@ -338,10 +378,10 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         sharedRecipients,
       ],
       [
-        'Reichweite anonym messen',
-        'Tag, normalisierter Pfad, Referrer-Hostname, Land, Geräteklasse, Betriebssystem, Zählerstände; keine IP-Adresse, keine Cookies, keine Kennungen',
+        'Reichweite datensparsam messen',
+        'Tagesaggregate: Tag, normalisierter Pfad, Referrer-Hostname, Land, Geräte- und Betriebssystemklasse, Zählerstand; je Download-Anfrage zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Dateiname und Zählerstand; Download-Ereignis: Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt. Die Tabelle enthält migrationsbedingt bis zur separaten Bereinigung zusätzlich die Spalten Land, Referrer-Hostname, Betriebssystem, Geräteklasse, Browser und Browser-Version; der aktuelle Anwendungscode befüllt diese nicht, sie bleiben auf Standardwerten (XX, unknown, leer); keine IP-Adresse, keine Cookies, keine vollständige Browserkennung',
         'Art. 6 Abs. 1 lit. f DSGVO',
-        '90 Tage für granulare Tagesaggregate',
+        '90 Tage für granulare Tagesaggregate und Download-Ereignisse',
         operator.databaseProvider ?? 'Datenbankanbieter',
       ],
       [
@@ -362,6 +402,17 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
             ],
           ]
         : []),
+      ...(translationConfigured
+        ? [
+            [
+              'Öffentliche Inhalte maschinell übersetzen',
+              'öffentliche Texte (Nachrichten, Katalogeinträge, veröffentlichte Rechtstexte), Zielsprache, Zeitstempel, Übersetzungs- und Nutzungsnachweise ohne Kontodaten',
+              'Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung)',
+              'Übersetzungsergebnisse bis zur Änderung oder Löschung des Ausgangstexts; Nachweise ohne automatische Löschfrist',
+              'DeepL',
+            ],
+          ]
+        : []),
     ],
   };
 
@@ -369,7 +420,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: 'Kurzfassung',
       paragraphs: [
-        'Diese Website verarbeitet Daten für Konto, Anmeldung, Katalog, sichere Desktop-Verknüpfung, Benachrichtigungen, Missbrauchsschutz, Werbe- und Sponsoringanfragen sowie eine anonyme Reichweiten- und Werbeplatzmessung. Es gibt keine personalisierte Werbung, keine Werbe- oder Nutzungsprofile, keine Weitergabe von Nutzungsdaten an Werbenetzwerke und keine Tracking-Cookies. Technisch notwendige Cookies werden für Anmeldung und erneute Bestätigung eingesetzt; Reichweiten- und Werbeplatzmessung arbeiten ohne Cookies, ohne IP-Speicherung und ohne geräteübergreifende Kennungen.',
+        `Diese Website verarbeitet Daten für Konto, Anmeldung, Katalog, sichere Desktop-Verknüpfung, Benachrichtigungen, Entwickleranträge, Senderverzeichnis, Missbrauchsschutz, Werbe- und Sponsoringanfragen sowie eine datensparsame Reichweiten- und Werbeplatzmessung ohne direkte Kennungen. Es gibt keine personalisierte Werbung, keine Werbe- oder Nutzungsprofile, keine Weitergabe von Nutzungsdaten an Werbenetzwerke und keine Tracking-Cookies. Technisch notwendige Cookies werden für Anmeldung und erneute Bestätigung eingesetzt; Reichweiten- und Werbeplatzmessung arbeiten ohne Cookies, ohne IP-Speicherung und ohne geräteübergreifende Kennungen.${translationConfigured ? ' Öffentliche Inhalte werden bei Bedarf über DeepL maschinell übersetzt.' : ''}`,
       ],
       table: categories,
     },
@@ -400,9 +451,9 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       paragraphs: [
         `Für die Anmeldung setzt die Website ein technisch notwendiges Sitzungscookie mit dem Namen \`${SESSION_COOKIE_NAME}\`, unter HTTPS \`${SESSION_COOKIE_NAME_SECURE}\`. Es ist für Skripte unlesbar (HttpOnly), wird nur bei same-site Anfragen gesendet (SameSite=Lax) und ist unter HTTPS verschlüsselt übertragen (Secure).`,
         'Der Inhalt ist eine verschlüsselte Sitzungskennung, die auf einen Datensatz in der Datenbank verweist. NextAuth setzt außerdem technisch notwendige Schutz-Cookies für CSRF-Schutz und Rücksprungadresse.',
-        `Für sensible Aktionen wie die Freigabe einer Desktop-Verknüpfung setzt die Website nach erneuter Passwortbestätigung das technisch notwendige Cookie \`${REAUTH_COOKIE_NAME}\` (10 Minuten; HttpOnly, SameSite=Lax, Secure unter HTTPS). Es enthält einen HMAC-signierten Nachweis, der an die aktuelle Web-Sitzung und das Benutzerkonto gebunden ist und serverseitig zusätzlich an den aktuellen Sitzungsnachweis gebunden wird. Bei Passwortänderung, Widerruf der Web-Sitzung und Abmeldung wird das Cookie gelöscht; ein zuvor ausgestellter Nachweis wird serverseitig ungültig, auch wenn er kopiert wurde, und spätestens nach Ablauf der 10 Minuten ungültig.`,
+        `Für sensible Aktionen wie die Freigabe einer Desktop-Verknüpfung setzt die Website nach erneuter Passwortbestätigung das technisch notwendige Cookie \`${REAUTH_COOKIE_NAME}\` (10 Minuten; HttpOnly, SameSite=Lax, Secure unter HTTPS). Es enthält einen HMAC-signierten Nachweis, der an die aktuelle Web-Sitzung und das Benutzerkonto gebunden ist und serverseitig zusätzlich an den aktuellen Sitzungsnachweis gebunden wird. Bei Passwortänderung, Änderung der E-Mail-Adresse, Widerruf der Web-Sitzung und Abmeldung wird das Cookie gelöscht; ein zuvor ausgestellter Nachweis wird serverseitig ungültig, auch wenn er kopiert wurde, und spätestens nach Ablauf der 10 Minuten ungültig.`,
         'Weitere Cookies, insbesondere Analyse-, Marketing- oder Tracking-Cookies, werden nicht gesetzt. Eine Einwilligung ist für die genannten technisch notwendigen Cookies nicht vorgesehen, weil sie für Anmeldung, Sitzungsschutz und sichere Bestätigung unentbehrlich sind.',
-        `Die Sitzung endet nach 30 Tagen, beim Abmelden oder wenn sie beendet wird. ${operator.retentionSessions}`,
+        `Die Sitzung endet nach 30 Tagen, beim Abmelden oder wenn sie beendet wird. Bei einer Änderung der E-Mail-Adresse werden alle anderen Web-Sitzungen und alle Desktop-Sitzungen widerrufen; die aktuelle Web-Sitzung bleibt angemeldet. ${operator.retentionSessions}`,
       ],
     },
     {
@@ -415,7 +466,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: '6. Missbrauchsschutz',
       paragraphs: [
-        'Zur Abwehr automatisierter Anmelde- und Registrierversuche speichert die Website Zähler. Der Schlüssel ist ein nicht umkehrbarer Prüfwert aus Zweck, normalisierter Kennung und Zeitfenster; E-Mail-Adressen und IP-Adressen werden dafür nicht im Klartext abgelegt.',
+        'Zur Abwehr automatisierter Angriffe speichert die Website Zähler. Der Schlüssel ist ein mit einem geheimen Schlüssel berechneter HMAC-Prüfwert (HMAC-SHA-256) aus Zweck, normalisierter Kennung und Zeitfenster; ohne den geheimen Schlüssel lässt er sich nicht auf die Kennung zurückführen, und E-Mail-Adressen und IP-Adressen werden nicht im Klartext abgelegt.',
         `Speicherdauer: ${operator.retentionRateLimits}`,
       ],
     },
@@ -430,17 +481,19 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
           ],
     },
     {
-      heading: '8. Meldungen zu Kataloginhalten',
+      heading: '8. Meldungen, Entwickleranträge und Senderverzeichnis',
       paragraphs: [
         'Angemeldete Konten können Kataloginhalte melden. Gespeichert werden das meldende Konto, das gemeldete Ziel, der gewählte Grund und eine optionale Beschreibung. Meldungen prüft ausschließlich die Administration; eine Meldung allein löst keine Maßnahme aus.',
+        'Für einen Entwicklerantrag werden das Konto, die Begründung, eine optionale Portfolio-Adresse, Entscheidungsnotizen und Zeitstempel gespeichert. Ein Antrag kann zurückgezogen werden; die Angaben bleiben bis zur Löschung des Kontos gespeichert, eine automatische Löschfrist ist derzeit nicht implementiert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung).',
+        'Für das Senderverzeichnis können angemeldete Konten oder anonyme Einsendungen Senderdaten einreichen. Bei anonymen Einsendungen werden ein Kontaktname und eine Kontakt-E-Mail-Adresse zur Bearbeitung gespeichert; bei angemeldeten Konten ist das Konto zugeordnet. Moderationsnotizen und Zeitstempel werden zur Prüfung gespeichert. Die Angaben bleiben bis zur Löschung gespeichert, eine automatische Löschfrist ist derzeit nicht implementiert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO (technische Einordnung).',
       ],
     },
     {
-      heading: '9. Anonyme Reichweitenmessung',
+      heading: '9. Reichweitenmessung ohne direkte Kennungen',
       paragraphs: [
-        'Die Website zählt Seitenaufrufe und Download-Anfragen anonym und aggregiert. Gespeichert werden ausschließlich Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand. IP-Adressen, Cookies, vollständige User-Agents, Query-Strings und personenbezogene Kennungen werden nicht gespeichert.',
-        'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
-        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
+        'Die Website zählt Seitenaufrufe und Download-Anfragen ohne direkte Kennungen und aggregiert sie. Gespeichert werden Tag (UTC), ein normalisierter Pfad ohne Query oder Fragment, der Hostname eines externen Referrers, das Land aus einem Hoster-Header, eine grobe Geräte- und Betriebssystemklasse sowie ein Zählerstand; bei Download-Anfragen zusätzlich Asset-Kennung, Release-Tag, Kanal, Plattform, Architektur, Land, Referrer-Hostname und Zählerstand. Zusätzlich wird je Download-Anfrage ein Ereignis gespeichert mit Zeitpunkt, Release-Tag, Kanal, Asset-Kennungen, Dateiname, Plattform, Format und Einstiegspunkt. Die Tabelle enthält migrationsbedingt bis zur separaten Bereinigung zusätzlich die Spalten Land, Referrer-Hostname, Betriebssystem, Geräteklasse, Browser und Browser-Version; der aktuelle Anwendungscode befüllt diese nicht, sie bleiben auf Standardwerten (XX, unknown, leer). In den Analyse-Tabellen werden keine IP-Adressen, Cookies, vollständigen Browserkennungen (User-Agents), Query-Strings oder personenbezogenen Kennungen gespeichert.',
+        'Die Anfragen an `/api/analytics/pageview` und die Weiterleitung unter `/api/downloads` verwenden keine Cookies und keine geräteübergreifenden Kennungen. `DNT: 1` und `Sec-GPC: 1` werden bei der Zählung respektiert; bekannte Bots und Prefetch-Anfragen werden nicht gezählt. Die Weiterleitung unter `/api/downloads` funktioniert auch bei Nichtzählung. Rate-Limits zum Schutz dieser Endpunkte gelten unabhängig davon und verwenden den HMAC-Prüfwert nach Abschnitt 6. Administrations-, Anmelde-, Konto- und API-Pfade sind ausgeschlossen. Eine Download-Anfrage belegt keinen erfolgreichen Download.',
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung). Granulare Tagesaggregate und Download-Ereignisse werden nach 90 Tagen gelöscht; es werden keine personenbezogenen Profile gebildet. Für Werbeplätze gelten dieselben Grundsätze ohne Cookies und ohne personenbezogene Kennungen.',
       ],
     },
     {
@@ -450,7 +503,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
         'Verarbeitet werden Gerätename, Plattform, App-Version, Geräte- und Sitzungskennung, Zeitstempel, Sitzungsstatus und Berechtigungsumfang. Autorisierungscodes, State-Werte, Access-Tokens und Refresh-Tokens werden in der Datenbank ausschließlich als SHA-256-Hash gespeichert; Klartext-Tokens, Codes, Verifier, States und Passwörter werden weder in Audit-Details noch in Protokollen abgelegt. Der State-Wert wird gehasht, die PKCE-Challenge dient der Prüfung des einmaligen Codes.',
         'Die Desktop-App speichert Access- und Refresh-Token ausschließlich verschlüsselt über den Schlüsseldienst des Betriebssystems (Electron safeStorage). Ist kein sicherer Schlüsseldienst verfügbar oder nutzt Linux nur basic_text, legt die App keine Klartextdatei an; Tokens bleiben dann nur im Speicher der laufenden Sitzung. Die Tokens verlassen den Hauptprozess der App nicht und werden nicht an den Renderer weitergegeben.',
         'Speicherdauern: Autorisierungsanfragen laufen nach 10 Minuten ab, Autorisierungscodes nach 60 Sekunden, Access-Tokens nach 15 Minuten; Refresh-Tokens gelten 30 Tage bei Inaktivität und höchstens 90 Tage absolut. Abgelaufene Autorisierungsanfragen werden nach Ablauf bereinigt; widerrufene oder abgelaufene Geräte werden nach 30 Tagen entfernt. Bei Löschung des Kontos entfernt die Datenbank Anfragen, Geräte und Sitzungen über Kaskaden. Audit-Einträge unterliegen der oben genannten Aufbewahrungsdauer für das Sicherheitsprotokoll.',
-        'Die Verknüpfung kann jederzeit unter /account/security oder in der App getrennt werden; der Widerruf beendet die zugehörigen Sitzungen sofort. Passwortänderung, Passwort-Reset, Sitzungswiderruf und Kontosperrung widerrufen Desktop-Sitzungen ebenfalls. Rechtsgrundlage ist die Bereitstellung der Verknüpfung nach Art. 6 Abs. 1 lit. b DSGVO sowie das berechtigte Interesse an Sicherheit und Missbrauchsschutz nach Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung).',
+        'Die Verknüpfung kann jederzeit unter /account/security oder in der App getrennt werden; der Widerruf beendet die zugehörigen Sitzungen sofort. Passwortänderung, Passwort-Reset, Änderung der E-Mail-Adresse, Sitzungswiderruf und Kontosperrung widerrufen Desktop-Sitzungen ebenfalls. Rechtsgrundlage ist die Bereitstellung der Verknüpfung nach Art. 6 Abs. 1 lit. b DSGVO sowie das berechtigte Interesse an Sicherheit und Missbrauchsschutz nach Art. 6 Abs. 1 lit. f DSGVO (technische Einordnung).',
       ],
     },
     {
@@ -472,7 +525,7 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
     {
       heading: '13. Empfänger',
       paragraphs: [
-        `Empfänger der Daten sind ausschließlich die genannten Dienstleister (${operator.hostingProvider}, ${operator.databaseProvider}${mailConfigured ? `, ${operator.mailProvider}` : ''}) sowie Stellen, an die eine gesetzliche Pflicht zur Weitergabe besteht. Andere Empfänger gibt es nicht.`,
+        `Empfänger der Daten sind ausschließlich die genannten Dienstleister (${operator.hostingProvider}, ${operator.databaseProvider}${mailConfigured ? `, ${operator.mailProvider}` : ''}${translationConfigured ? ', DeepL (Übersetzungsdienst)' : ''}) sowie Stellen, an die eine gesetzliche Pflicht zur Weitergabe besteht. Andere Empfänger gibt es nicht.`,
       ],
     },
     {
@@ -484,7 +537,16 @@ export function privacySections(operator: OperatorDetails, mailConfigured = fals
       ],
     },
     {
-      heading: '15. Stand',
+      heading: '15. Übersetzungen öffentlicher Inhalte',
+      paragraphs: translationConfigured
+        ? [
+            'Öffentliche Inhalte wie Nachrichten, Katalogeinträge und veröffentlichte Rechtstexte werden maschinell über den Dienst DeepL übersetzt. Dabei werden ausschließlich die öffentlichen Texte, die Zielsprache und technische Metadaten an DeepL übermittelt; Kontodaten, E-Mail-Adressen oder Passwörter werden nicht übermittelt. Übersetzte Rechtstexte werden nur nach ausdrücklicher Prüfung und Freigabe veröffentlicht; maßgeblich bleibt der deutsche Originaltext.',
+            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung mehrsprachiger öffentlicher Inhalte); die endgültige rechtliche Bewertung erfolgt durch den Verantwortlichen.',
+          ]
+        : ['Derzeit werden keine öffentlichen Inhalte maschinell an einen externen Übersetzungsdienst übermittelt.'],
+    },
+    {
+      heading: '16. Stand',
       paragraphs: [
         'Diese Erklärung beschreibt die Datenverarbeitung der derzeit betriebenen Website. Änderungen an der Anwendung werden in dieser Erklärung nachgeführt.',
       ],

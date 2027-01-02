@@ -5,7 +5,7 @@
  * from the live session, the target is validated server-side, and the decision
  * is never part of this request: reports do not change any content.
  */
-import { errorResponse, isSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson } from '@/lib/api-response';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
@@ -35,7 +35,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         403,

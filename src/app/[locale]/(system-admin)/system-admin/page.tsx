@@ -1,7 +1,7 @@
 import Link from '@/i18n/navigation';
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
-import { formatDateTime } from '@/lib/format';
+import { countAllActiveWebSessions } from '@/lib/account-sessions';
 import {
   ShieldIcon,
   UserIcon,
@@ -22,16 +22,16 @@ import {
 export const instant = false;
 
 export default async function SystemAdminDashboardPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.audit.view');
 
-  const [users, plugins, themes, news, auditLogs, sessions, rateLimitBuckets] =
+  const [users, plugins, themes, news, auditLogs, activeSessions, rateLimitBuckets] =
     await Promise.all([
       db.orm.public.User.all(),
       db.orm.public.Plugin.all(),
       db.orm.public.Theme.all(),
       db.orm.public.News.all(),
       db.orm.public.AuditLog.orderBy((log) => log.createdAt.desc()).limit(10).all(),
-      db.orm.public.Session.all(),
+      countAllActiveWebSessions(),
       db.orm.public.RateLimitBucket.all(),
     ]);
 
@@ -91,7 +91,7 @@ export default async function SystemAdminDashboardPage() {
         <div className="rounded-2xl border border-red-900/50 bg-red-950/20 p-5">
           <ShieldIcon className="h-5 w-5 text-red-400" />
           <div className="mt-3 text-sm text-zinc-400">Aktive Sitzungen</div>
-          <div className="text-2xl font-bold text-white">{sessions.length}</div>
+          <div className="text-2xl font-bold text-white">{activeSessions}</div>
           <div className="mt-1 text-xs text-red-300">
             {rateLimitBuckets.length} Rate-Limit-Buckets
           </div>

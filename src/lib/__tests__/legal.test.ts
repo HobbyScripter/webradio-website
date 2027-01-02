@@ -6,6 +6,7 @@ import {
   getLegalDetails,
   impressumSections,
   isMailDeliveryConfigured,
+  isTranslationConfigured,
   privacySections,
   termsSections,
 } from '@/lib/legal';
@@ -101,6 +102,35 @@ describe('getLegalDetails', () => {
     expect(details.complete).toBe(true);
     expect(details.operator.phone).toBeNull();
     expect(details.operator.vatId).toBeNull();
+  });
+
+  it('accepts a missing mail provider while e-mail delivery is disabled', () => {
+    const env: Record<string, string> = { ...COMPLETE_ENV, LEGAL_MAIL_PROVIDER: '' };
+    delete env.EMAIL_DELIVERY_ENABLED;
+    delete env.EMAIL_FROM;
+    delete env.RESEND_API_KEY;
+    delete env.EMAIL_SERVER_HOST;
+
+    const details = getLegalDetails(env);
+
+    expect(details.complete).toBe(true);
+    expect(details.missing).toEqual([]);
+    expect(details.operator.mailProvider).toBe('');
+  });
+
+  it('requires the mail provider once transactional e-mail delivery is configured', () => {
+    const env = {
+      ...COMPLETE_ENV,
+      LEGAL_MAIL_PROVIDER: '',
+      EMAIL_DELIVERY_ENABLED: 'true',
+      EMAIL_FROM: 'noreply@example.test',
+      EMAIL_SERVER_HOST: 'smtp.example.test',
+    };
+
+    const details = getLegalDetails(env);
+
+    expect(details.complete).toBe(false);
+    expect(details.missing).toEqual(['E-Mail-Anbieter']);
   });
 });
 
@@ -232,6 +262,30 @@ describe('legal sections', () => {
     expect(active).toContain('Testwert mailProvider');
   });
 
+  it('documents developer applications, station submissions, analytics fields and DeepL translation', () => {
+    const { operator } = getLegalDetails(COMPLETE_ENV);
+    const collect = (sections: ReturnType<typeof privacySections>) =>
+      sections
+        .flatMap((section) => [
+          section.heading,
+          ...section.paragraphs,
+          ...(section.table?.rows.flat() ?? []),
+        ])
+        .join(' ');
+
+    const withoutTranslation = collect(privacySections(operator));
+    expect(withoutTranslation).toContain('Entwicklerzugang beantragen und prüfen');
+    expect(withoutTranslation).toContain('Radiosender einreichen und moderieren');
+    expect(withoutTranslation).toContain('Browser-Version');
+    expect(withoutTranslation).toContain('Derzeit werden keine öffentlichen Inhalte maschinell');
+    expect(withoutTranslation).not.toContain('DeepL');
+
+    const withTranslation = collect(privacySections(operator, false, true));
+    expect(withTranslation).toContain('15. Übersetzungen öffentlicher Inhalte');
+    expect(withTranslation).toContain('DeepL');
+    expect(withTranslation).toContain('16. Stand');
+  });
+
   it('contains no bracketed placeholders in rendered text', () => {
     for (const paragraph of allParagraphs()) {
       expect(paragraph).not.toMatch(/\[[A-ZÄÖÜ_ ]+\]/);
@@ -320,6 +374,14 @@ describe('legal configuration helpers', () => {
         EMAIL_DELIVERY_ENABLED: 'true',
         EMAIL_FROM: 'noreply@example.test',
       }),
+    ).toBe(false);
+  });
+
+  it('treats translation as configured only for the DeepL provider with an API key', () => {
+    expect(isTranslationConfigured({})).toBe(false);
+    expect(isTranslationConfigured({ DEEPL_API_KEY: 'test-key' })).toBe(true);
+    expect(
+      isTranslationConfigured({ DEEPL_API_KEY: 'test-key', TRANSLATION_PROVIDER: 'mock' }),
     ).toBe(false);
   });
 

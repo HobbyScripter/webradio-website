@@ -325,6 +325,7 @@ export async function listPublishedPlugins(input: {
     'Plugin',
     input.locale ?? DEFAULT_LOCALE,
     rows.slice(0, input.pageSize).map(toPluginSummary),
+    { fallbackLocale: 'en' },
   );
 
   return {
@@ -352,6 +353,7 @@ export async function listPublishedThemes(input: {
     'Theme',
     input.locale ?? DEFAULT_LOCALE,
     rows.slice(0, input.pageSize).map(toThemeSummary),
+    { fallbackLocale: 'en' },
   );
 
   return {
@@ -430,6 +432,7 @@ async function queryPublishedPluginBySlug(
     detail.id,
     locale,
     detail as unknown as Record<string, unknown>,
+    { fallbackLocale: 'en' },
   )) as unknown as PluginDetail;
 }
 
@@ -501,6 +504,7 @@ async function queryPublishedThemeBySlug(
     detail.id,
     locale,
     detail as unknown as Record<string, unknown>,
+    { fallbackLocale: 'en' },
   )) as unknown as ThemeDetail;
 }
 

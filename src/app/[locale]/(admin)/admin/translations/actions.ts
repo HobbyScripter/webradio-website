@@ -4,7 +4,7 @@
  * Admin actions for content translations.
  *
  * Authorization is re-checked here, in the database, and never trusted from the
- * form: `requireAdminSession()` resolves the linked session and reads the
+ * form: `requireAdminSession('system.translations.manage')` resolves the linked session and reads the
  * current role. The role model itself is unchanged — the existing ADMIN
  * permission is sufficient, so no new permission was introduced.
  *
@@ -63,7 +63,7 @@ function selectedEntityTypes(formData: FormData): string[] {
 
 export async function saveTranslationAction(formData: FormData): Promise<void> {
   const locale = String(formData.get('returnLocale') ?? 'de');
-  const session = await requireAdminSession().catch(() => null);
+  const session = await requireAdminSession('system.translations.manage').catch(() => null);
   if (!session) {
     backTo(locale, '?error=forbidden');
   }
@@ -105,7 +105,7 @@ export async function saveTranslationAction(formData: FormData): Promise<void> {
 
 export async function setTranslationStatusAction(formData: FormData): Promise<void> {
   const locale = String(formData.get('returnLocale') ?? 'de');
-  const session = await requireAdminSession().catch(() => null);
+  const session = await requireAdminSession('system.translations.manage').catch(() => null);
   if (!session) {
     backTo(locale, '?error=forbidden');
   }
@@ -133,7 +133,7 @@ export async function setTranslationStatusAction(formData: FormData): Promise<vo
  */
 export async function startTranslationAction(formData: FormData): Promise<void> {
   const locale = String(formData.get('returnLocale') ?? 'de');
-  const session = await requireAdminSession().catch(() => null);
+  const session = await requireAdminSession('system.translations.manage').catch(() => null);
   if (!session) {
     backTo(locale, '?error=forbidden');
   }
@@ -175,7 +175,7 @@ export async function startTranslationAction(formData: FormData): Promise<void> 
 /** Re-translate one field. An approved translation is refused, never replaced. */
 export async function retranslateAction(formData: FormData): Promise<void> {
   const locale = String(formData.get('returnLocale') ?? 'de');
-  const session = await requireAdminSession().catch(() => null);
+  const session = await requireAdminSession('system.translations.manage').catch(() => null);
   if (!session) {
     backTo(locale, '?error=forbidden');
   }
@@ -211,7 +211,7 @@ export async function retranslateAction(formData: FormData): Promise<void> {
 /** Mark translations whose German source changed as outdated. */
 export async function refreshOutdatedAction(formData: FormData): Promise<void> {
   const locale = String(formData.get('returnLocale') ?? 'de');
-  const session = await requireAdminSession().catch(() => null);
+  const session = await requireAdminSession('system.translations.manage').catch(() => null);
   if (!session) {
     backTo(locale, '?error=forbidden');
   }

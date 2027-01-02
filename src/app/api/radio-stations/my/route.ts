@@ -6,6 +6,7 @@ import { stationErrorResponse, NO_STORE } from '@/lib/radio-stations/api';
 import { getServerAuthSession } from '@/lib/server-auth';
 import { getRequestLocale } from '@/i18n/server';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
+import { isStrictSameOriginRequest, strictOriginErrorResponse } from '@/lib/api-response';
 
 export async function GET() {
   try {
@@ -31,6 +32,10 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const session = await getServerAuthSession();
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -64,6 +69,10 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    if (!isStrictSameOriginRequest(request)) {
+      return strictOriginErrorResponse();
+    }
+
     const session = await getServerAuthSession();
     if (!session?.user?.id) {
       return NextResponse.json(

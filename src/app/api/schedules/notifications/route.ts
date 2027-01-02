@@ -1,4 +1,5 @@
 import { handleSchedule } from '@vercel/schedules';
+import { cleanupExpiredAuthData } from '@/lib/auth-data-cleanup';
 import { purgeExpiredNotifications } from '@/lib/notifications/service';
 import { processDueNotificationDeliveries } from '@/lib/notifications/worker';
 
@@ -14,6 +15,7 @@ export const POST = handleSchedule(async (metadata) => {
   try {
     const deliveries = await processDueNotificationDeliveries();
     const retention = await purgeExpiredNotifications();
+    const maintenance = await cleanupExpiredAuthData();
     console.info(
       JSON.stringify({
         event: 'notifications.schedule',
@@ -23,6 +25,7 @@ export const POST = handleSchedule(async (metadata) => {
         ok: true,
         deliveries,
         retention,
+        maintenance,
       }),
     );
   } catch (error) {

@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
-import { errorResponse, isSameOriginRequest, noStoreJson, readBoundedJsonObject } from '@/lib/api-response';
-import { getReauthVerification } from '@/lib/reauth';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson, readBoundedJsonObject } from '@/lib/api-response';
+import { getReauthTokenFromCookies, getReauthVerification } from '@/lib/reauth';
 import { decideDesktopAuthRequest } from '@/lib/desktop/service';
 import { desktopRequestMeta } from '@/lib/desktop/http';
 
@@ -15,7 +15,7 @@ const authorizeDecisionSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
 
@@ -43,19 +43,17 @@ export async function POST(request: Request) {
       );
     }
 
-    let hasFreshReauth = false;
-    let authLevel: 'password' | 'mfa' | undefined;
+    let reauthProof: { sessionId: string; token: string | null } | null = null;
     if (parsed.data.decision === 'approve') {
       const reauth = await getReauthVerification({
         sessionId: user.sessionId,
         userId: user.id,
       });
-      hasFreshReauth = reauth.valid;
-      authLevel = reauth.valid ? reauth.payload.lvl : undefined;
 
       // Failed reauth attempts are rejected without consuming the 3/hour link
-      // budget; only a fresh confirmation proceeds to the link action.
-      if (hasFreshReauth) {
+      // budget; only a fresh confirmation proceeds to the link action. The
+      // service re-verifies the raw proof inside its transaction.
+      if (reauth.valid) {
         const linkLimit = await enforceRateLimits([
           { scope: 'desktopLink', identifier: user.id },
         ]);
@@ -63,6 +61,10 @@ export async function POST(request: Request) {
           return linkLimit;
         }
       }
+      reauthProof = {
+        sessionId: user.sessionId,
+        token: await getReauthTokenFromCookies(),
+      };
     }
 
     const result = await decideDesktopAuthRequest({
@@ -71,8 +73,7 @@ export async function POST(request: Request) {
       decision: parsed.data.decision,
       userId: user.id,
       webSessionId: user.sessionId,
-      hasFreshReauth,
-      authLevel,
+      reauth: reauthProof,
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });

@@ -11,7 +11,7 @@ import {
   requirePermissionSession,
   type ServerAuthUser,
 } from './server-auth';
-import { errorResponse, isSameOriginRequest } from './api-response';
+import { errorResponse, isStrictSameOriginRequest } from './api-response';
 import { enforceRateLimits } from './rate-limit-http';
 import type { RateLimitScope } from './rate-limit';
 import type { PermissionKey } from './permissions';
@@ -28,7 +28,7 @@ export async function authorizeAdminMutation(
   scope: RateLimitScope = 'contentWrite',
   permission?: PermissionKey,
 ): Promise<{ user: ServerAuthUser } | { response: NextResponse }> {
-  if (!isSameOriginRequest(request)) {
+  if (!isStrictSameOriginRequest(request)) {
     return { response: forbiddenCrossOrigin() };
   }
 
@@ -63,7 +63,7 @@ export async function authorizeAnyPermissionMutation(
   scope: RateLimitScope,
   permissions: readonly PermissionKey[],
 ): Promise<{ user: ServerAuthUser } | { response: NextResponse }> {
-  if (!isSameOriginRequest(request)) {
+  if (!isStrictSameOriginRequest(request)) {
     return { response: forbiddenCrossOrigin() };
   }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { getServerAuthSession } from '@/lib/server-auth';
+import { getServerAuthSession, sessionHasPermission } from '@/lib/server-auth';
 import { hasRole } from '@/lib/roles';
 import { AnalyticsTabs } from './analytics-tabs';
 
@@ -17,7 +17,11 @@ export default async function AnalyticsLayout({
   children: React.ReactNode;
 }) {
   const session = await getServerAuthSession();
-  if (!session?.user || !hasRole(session.user.role, 'ADMIN')) {
+  if (
+    !session?.user ||
+    !hasRole(session.user.role, 'ADMIN') ||
+    !(await sessionHasPermission('analytics.view'))
+  ) {
     redirect('/auth/login?callbackUrl=/admin/analytics');
   }
 

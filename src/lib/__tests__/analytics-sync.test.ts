@@ -131,7 +131,12 @@ beforeEach(() => {
     totalGitHubDownloads: 100,
     durationMs: 5,
   });
-  retentionMock.mockResolvedValue({ pageViewsDeleted: 2, downloadRequestsDeleted: 1 });
+  retentionMock.mockResolvedValue({
+    pageViewsDeleted: 2,
+    downloadRequestsDeleted: 1,
+    websiteDownloadStatsDeleted: 0,
+    downloadEventsDeleted: 0,
+  });
 });
 
 describe('runAnalyticsSync', () => {
@@ -141,7 +146,12 @@ describe('runAnalyticsSync', () => {
     expect(summary.ok).toBe(true);
     expect(summary.jobs).toHaveLength(3);
     expect(summary.jobs.every((job) => !job.skipped && job.attempts === 1)).toBe(true);
-    expect(summary.retention).toEqual({ pageViewsDeleted: 2, downloadRequestsDeleted: 1 });
+    expect(summary.retention).toEqual({
+      pageViewsDeleted: 2,
+      downloadRequestsDeleted: 1,
+      websiteDownloadStatsDeleted: 0,
+      downloadEventsDeleted: 0,
+    });
 
     expect(state.runs).toHaveLength(11);
     expect(state.runs.every((run) => run.status === 'SUCCESS')).toBe(true);
@@ -277,6 +287,11 @@ describe('runAnalyticsSync', () => {
 
     expect(summary.ok).toBe(true);
     expect(summary.errorCode).toBeNull();
-    expect(summary.retention).toEqual({ pageViewsDeleted: 2, downloadRequestsDeleted: 1 });
+    expect(summary.retention).toEqual({
+      pageViewsDeleted: 2,
+      downloadRequestsDeleted: 1,
+      websiteDownloadStatsDeleted: 0,
+      downloadEventsDeleted: 0,
+    });
   });
 });

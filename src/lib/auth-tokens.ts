@@ -36,6 +36,41 @@ type IssuedToken = {
   expiresAt: Temporal.Instant;
 };
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Issue a token inside a caller-provided transaction that already holds the
+ * user-row lock. Keeps the lock order user -> auth token consistent across
+ * token issuance, e-mail changes and password changes.
+ */
+export async function issueAuthTokenInTransaction(
+  tx: Transaction,
+  userId: string,
+  type: AuthTokenKind,
+  now: Temporal.Instant = Temporal.Now.instant(),
+): Promise<IssuedToken> {
+  const raw = generateAuthToken();
+  const expiresAt =
+    type === 'PASSWORD_RESET'
+      ? now.add({ minutes: PASSWORD_RESET_TTL_MINUTES })
+      : now.add({ hours: EMAIL_VERIFICATION_TTL_HOURS });
+
+  await tx.orm.public.AuthToken.where({
+    userId,
+    type,
+    usedAt: null,
+  }).updateAll({ usedAt: now });
+
+  await tx.orm.public.AuthToken.create({
+    userId,
+    tokenHash: hashAuthToken(raw),
+    type,
+    expiresAt,
+  });
+
+  return { raw, expiresAt };
+}
+
 /**
  * Issue a token and invalidate previous unused tokens of the same kind.
  * Returns the raw value once; only its digest is stored.
@@ -44,29 +79,13 @@ export async function issueAuthToken(
   userId: string,
   type: AuthTokenKind,
 ): Promise<IssuedToken> {
-  const raw = generateAuthToken();
-  const now = Temporal.Now.instant();
-  const expiresAt =
-    type === 'PASSWORD_RESET'
-      ? now.add({ minutes: PASSWORD_RESET_TTL_MINUTES })
-      : now.add({ hours: EMAIL_VERIFICATION_TTL_HOURS });
-
-  await db.transaction(async (tx) => {
-    await tx.orm.public.AuthToken.where({
-      userId,
-      type,
-      usedAt: null,
-    }).updateAll({ usedAt: now });
-
-    await tx.orm.public.AuthToken.create({
-      userId,
-      tokenHash: hashAuthToken(raw),
-      type,
-      expiresAt,
-    });
+  return db.transaction(async (tx) => {
+    const users = await tx.orm.public.User.where({ id: userId }).forNoKeyUpdate().all();
+    if (!users[0]) {
+      throw new Error('Cannot issue an auth token for a missing user.');
+    }
+    return issueAuthTokenInTransaction(tx, userId, type);
   });
-
-  return { raw, expiresAt };
 }
 
 type TokenRow = {
@@ -108,7 +127,9 @@ export async function findValidAuthToken(
 
 /**
  * Consume an e-mail verification token and mark the user's address verified.
- * The token and the user update commit atomically.
+ * The token and the user update commit atomically. The user row is locked
+ * first (same lock order as e-mail changes), then the token row is re-read
+ * under lock so a concurrent e-mail change or token use cannot be overwritten.
  */
 export async function consumeEmailVerificationToken(
   rawToken: string,
@@ -119,42 +140,54 @@ export async function consumeEmailVerificationToken(
   }
 
   return db.transaction(async (tx) => {
+    const users = await tx.orm.public.User.where({ id: candidate.userId })
+      .forNoKeyUpdate()
+      .all();
+    if (!users[0]) {
+      return null;
+    }
     const locked = await tx.orm.public.AuthToken.where({
       id: candidate.id,
     }).forUpdate().first();
+    const tokenRow = locked as TokenRow | null;
 
-    if (!isConsumable(locked as TokenRow | null, 'EMAIL_VERIFICATION')) {
+    if (!isConsumable(tokenRow, 'EMAIL_VERIFICATION')) {
+      return null;
+    }
+    if (tokenRow.userId !== candidate.userId) {
       return null;
     }
 
     const now = Temporal.Now.instant();
-    await tx.orm.public.AuthToken.where({ id: candidate.id }).update({ usedAt: now });
-    await tx.orm.public.User.where({ id: candidate.userId }).update({
+    await tx.orm.public.AuthToken.where({ id: tokenRow.id }).update({ usedAt: now });
+    await tx.orm.public.User.where({ id: tokenRow.userId }).update({
       emailVerified: now,
     });
 
     await tx.orm.public.AuthToken.where({
-      userId: candidate.userId,
+      userId: tokenRow.userId,
       type: 'EMAIL_VERIFICATION',
       usedAt: null,
     }).updateAll({ usedAt: now });
 
     await tx.orm.public.AuditLog.create({
-      userId: candidate.userId,
+      userId: tokenRow.userId,
       action: 'EMAIL_VERIFIED',
       details: null,
       ipAddress: null,
       userAgent: null,
     });
 
-    return { userId: candidate.userId };
+    return { userId: tokenRow.userId };
   });
 }
 
 /**
  * Consume a password-reset token, replace the password hash and revoke every
- * existing database session for the account. All four writes are one
- * transaction: a reset can never leave old sessions alive.
+ * existing database session for the account. All writes are one transaction:
+ * a reset can never leave old sessions alive. The user row is locked first,
+ * then the token row is re-read and re-checked; a password change running in
+ * parallel either completes before the reset or invalidates its reset tokens.
  */
 export async function consumePasswordResetToken(
   rawToken: string,
@@ -166,34 +199,44 @@ export async function consumePasswordResetToken(
   }
 
   return db.transaction(async (tx) => {
+    const users = await tx.orm.public.User.where({ id: candidate.userId })
+      .forNoKeyUpdate()
+      .all();
+    if (!users[0]) {
+      return null;
+    }
     const locked = await tx.orm.public.AuthToken.where({
       id: candidate.id,
     }).forUpdate().first();
+    const tokenRow = locked as TokenRow | null;
 
-    if (!isConsumable(locked as TokenRow | null, 'PASSWORD_RESET')) {
+    if (!isConsumable(tokenRow, 'PASSWORD_RESET')) {
+      return null;
+    }
+    if (tokenRow.userId !== candidate.userId) {
       return null;
     }
 
     const now = Temporal.Now.instant();
-    await tx.orm.public.AuthToken.where({ id: candidate.id }).update({ usedAt: now });
-    await tx.orm.public.User.where({ id: candidate.userId }).update({
+    await tx.orm.public.AuthToken.where({ id: tokenRow.id }).update({ usedAt: now });
+    await tx.orm.public.User.where({ id: tokenRow.userId }).update({
       passwordHash,
     });
-    await tx.orm.public.Session.where({ userId: candidate.userId }).deleteAll();
+    await tx.orm.public.Session.where({ userId: tokenRow.userId }).deleteAll();
     const desktop = await revokeAllDesktopInTransaction(
       tx,
-      candidate.userId,
+      tokenRow.userId,
       'password_reset',
     );
 
     await tx.orm.public.AuthToken.where({
-      userId: candidate.userId,
+      userId: tokenRow.userId,
       type: 'PASSWORD_RESET',
       usedAt: null,
     }).updateAll({ usedAt: now });
 
     await tx.orm.public.AuditLog.create({
-      userId: candidate.userId,
+      userId: tokenRow.userId,
       action: 'PASSWORD_RESET_COMPLETED',
       details: JSON.stringify({
         desktopSessionsRevoked: desktop.sessionsRevoked,
@@ -203,6 +246,6 @@ export async function consumePasswordResetToken(
       userAgent: null,
     });
 
-    return { userId: candidate.userId };
+    return { userId: tokenRow.userId };
   });
 }

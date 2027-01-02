@@ -21,6 +21,7 @@ jest.mock('@/lib/account-service', () => ({
 
 jest.mock('@/lib/server-auth', () => ({
   requireAdminSession: jest.fn(),
+  requireAnyPermissionSession: jest.fn(),
 }));
 
 jest.mock('@/lib/auth-service', () => ({
@@ -41,7 +42,7 @@ import { POST as verifyEmailPost } from '@/app/api/auth/verify-email/route';
 import { POST as adminRolePost } from '@/app/api/admin/users/role/route';
 import { requestPasswordReset, resetPasswordWithToken, requestEmailVerification, verifyEmailWithToken } from '@/lib/account-service';
 import { changeUserRole, registerUser } from '@/lib/auth-service';
-import { requireAdminSession } from '@/lib/server-auth';
+import { requireAdminSession, requireAnyPermissionSession } from '@/lib/server-auth';
 import { enforceIpRateLimit, enforceRateLimits } from '@/lib/rate-limit-http';
 
 const mockIpLimit = jest.mocked(enforceIpRateLimit);
@@ -49,6 +50,7 @@ const mockLimits = jest.mocked(enforceRateLimits);
 const mockRegister = jest.mocked(registerUser);
 const mockChangeUserRole = jest.mocked(changeUserRole);
 const mockRequireAdminSession = jest.mocked(requireAdminSession);
+const mockRequireAnyPermissionSession = jest.mocked(requireAnyPermissionSession);
 const mockResetRequest = jest.mocked(requestPasswordReset);
 const mockResetConfirm = jest.mocked(resetPasswordWithToken);
 const mockVerificationRequest = jest.mocked(requestEmailVerification);
@@ -57,7 +59,7 @@ const mockVerification = jest.mocked(verifyEmailWithToken);
 function jsonRequest(path: string, body: unknown): Request {
   return new Request(`http://localhost${path}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { origin: 'http://localhost:3000',  'content-type': 'application/json'  },
     body: JSON.stringify(body),
   });
 }
@@ -66,14 +68,16 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockIpLimit.mockResolvedValue(null);
   mockLimits.mockResolvedValue(null);
-  mockRequireAdminSession.mockResolvedValue({
+  const adminSession = {
     id: 'admin-id',
     email: 'admin@example.com',
     name: 'Admin',
-    role: 'ADMIN',
+    role: 'ADMIN' as const,
     sessionId: 'session-id',
     emailVerified: null,
-  });
+  };
+  mockRequireAdminSession.mockResolvedValue(adminSession);
+  mockRequireAnyPermissionSession.mockResolvedValue(adminSession);
 });
 
 describe('POST /api/auth/register', () => {
@@ -214,8 +218,13 @@ describe('POST /api/admin/users/role', () => {
     );
 
     expect(response.status).toBe(200);
+    expect(mockRequireAnyPermissionSession).toHaveBeenCalledWith(['roles.assign', 'roles.revoke']);
     expect(mockChangeUserRole).toHaveBeenCalledWith(
-      expect.objectContaining({ actorId: 'admin-id', targetUserId: 'target-id' }),
+      expect.objectContaining({
+        actorId: 'admin-id',
+        targetUserId: 'target-id',
+        reauth: { sessionId: 'session-id', token: null },
+      }),
     );
   });
 
@@ -232,7 +241,7 @@ describe('POST /api/admin/users/role', () => {
     );
 
     expect(response.status).toBe(403);
-    expect(mockRequireAdminSession).not.toHaveBeenCalled();
+    expect(mockRequireAnyPermissionSession).not.toHaveBeenCalled();
     expect(mockChangeUserRole).not.toHaveBeenCalled();
   });
 });

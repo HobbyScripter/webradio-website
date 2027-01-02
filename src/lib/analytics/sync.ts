@@ -35,7 +35,12 @@ export type AnalyticsSyncSummary = {
   jobs: AnalyticsJobResult[];
   /** Set when the optional retention cleanup failed; it is never silent. */
   errorCode: 'RETENTION_FAILED' | null;
-  retention: { pageViewsDeleted: number; downloadRequestsDeleted: number } | null;
+  retention: {
+    pageViewsDeleted: number;
+    downloadRequestsDeleted: number;
+    websiteDownloadStatsDeleted: number;
+    downloadEventsDeleted: number;
+  } | null;
 };
 
 const JOB_SOURCES: Record<AnalyticsJobId, string[]> = {

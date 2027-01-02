@@ -259,9 +259,12 @@ Versionen prüfen, Migration auf leerer DB testen, `db:verify` ausführen.
 
 Rate-Limits liegen in PostgreSQL (`RateLimitBucket`), damit sie über alle
 Instanzen gelten. Die Tabelle wächst pro Zeitfenster und Identifier um eine
-Zeile. `cleanupExpiredRateLimits()` ist implementiert, aber **nicht** als Cron
-eingebunden. Für Produktion ist ein periodischer Job (z. B. täglich) oder eine
-Aufbewahrungsrichtlinie nötig; die Korrektheit hängt nicht davon ab.
+Zeile; der Schlüssel ist ein HMAC-SHA-256 über `NEXTAUTH_SECRET`, sodass ein
+Datenbank-Dump allein keine IP-Adressen zurückrechnen lässt. Der
+Wartungslauf (`/api/cron/notifications` und `/api/schedules/notifications`,
+alle 30 Minuten) entfernt abgelaufene Rate-Limit-Buckets, abgelaufene
+Sitzungen und abgelaufene Auth-Tokens. Die Korrektheit der Limits hängt nicht
+vom Cleanup ab.
 
 ## 8. E-Mail
 

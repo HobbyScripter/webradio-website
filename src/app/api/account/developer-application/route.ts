@@ -4,7 +4,7 @@
  * The applicant is always the caller of the live database session; no user id
  * is accepted from the request. Rate limiting is per account.
  */
-import { errorResponse, isSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson } from '@/lib/api-response';
 import { requireUserSession } from '@/lib/server-auth';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 import { getClientIp } from '@/lib/rate-limit';
@@ -38,7 +38,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         403,
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson(
         { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
         403,

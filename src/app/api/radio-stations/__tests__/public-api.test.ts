@@ -56,10 +56,10 @@ const stationDto = {
   publishedAt: '2026-11-01T10:00:00Z',
 };
 
-function submitRequest(body: unknown) {
+function submitRequest(body: unknown, headers: Record<string, string> = {}) {
   return new NextRequest('http://localhost/api/radio-stations', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost:3000', ...headers },
     body: JSON.stringify(body),
   });
 }
@@ -168,6 +168,15 @@ describe('POST /api/radio-stations (anonymous)', () => {
 });
 
 describe('POST /api/radio-stations (signed in)', () => {
+  it('rejects a signed-in submission without a trusted Origin', async () => {
+    session.mockResolvedValue({ user: { id: 'user-1', role: 'USER' } });
+    const missing = await POST(submitRequest({ name: 'Radio X', country: 'DE' }, { origin: '' }));
+    const foreign = await POST(submitRequest({ name: 'Radio X', country: 'DE' }, { origin: 'https://evil.example' }));
+    expect(missing.status).toBe(403);
+    expect(foreign.status).toBe(403);
+    expect(service.createStation).not.toHaveBeenCalled();
+  });
+
   it('uses the session user id, never a body field', async () => {
     session.mockResolvedValue({ user: { id: 'user-1', role: 'USER' } });
     service.createStation.mockResolvedValue({

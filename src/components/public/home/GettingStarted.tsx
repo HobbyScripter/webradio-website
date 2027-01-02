@@ -49,19 +49,19 @@ export default function GettingStarted({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="font-mono text-xs font-semibold text-zinc-500"
+                    className="font-mono text-sm font-semibold text-zinc-300"
                   >
                     0{index + 1}
                   </span>
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-white">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{step.body}</p>
+                <h3 className="mt-4 text-lg font-semibold text-white">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-zinc-300">{step.body}</p>
               </li>
             );
           })}
         </ol>
         {note ? (
-          <p className="mt-6 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-xs leading-relaxed text-zinc-400">
+          <p className="mt-6 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-sm leading-relaxed text-zinc-300">
             {note}
           </p>
         ) : null}

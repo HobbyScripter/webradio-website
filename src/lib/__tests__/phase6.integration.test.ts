@@ -36,6 +36,7 @@ import {
 } from '../report-service';
 import { submitCatalogEntry } from '../developer-catalog-service';
 import { getPublishedPluginBySlug } from '../catalog';
+import { createTestReauthProof } from '../../test-support/reauth';
 
 const RUN = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 const PASSWORD = 'IntegrationPassword2026!';
@@ -229,11 +230,13 @@ describe('developer access applications', () => {
       status: 'PENDING',
     });
 
+    const { proof } = await createTestReauthProof(adminId);
     const result = await decideDeveloperApplication({
       actorId: adminId,
       applicationId: pending!.id,
       decision: 'APPROVED',
       notes: 'Plugin-Idee passt zum Katalog.',
+      reauth: proof,
     });
 
     expect(result.grantedRole).toBe(true);
@@ -289,14 +292,27 @@ describe('developer access applications', () => {
     ).resolves.toMatchObject({ status: 'REJECTED', grantedRole: false });
   });
 
-  it('keeps ADMIN bound to the e-mail verification requirement', async () => {
+  it('keeps ADMIN bound to the e-mail verification requirement and reserves ADMIN grants for SYSTEM_ADMIN', async () => {
+    // ADMIN may not grant ADMIN at all anymore (Phase 1B privilege boundary).
     await expect(
       changeUserRole({
         actorId: adminId,
         targetUserId: secondApplicantId,
         newRole: 'ADMIN',
       }),
+    ).rejects.toMatchObject({ code: 'PRIVILEGED_ROLE' });
+
+    // Only a SYSTEM_ADMIN could grant ADMIN, and even then the target must be verified.
+    const { proof } = await createTestReauthProof(systemAdminId);
+    await expect(
+      changeUserRole({
+        actorId: systemAdminId,
+        targetUserId: secondApplicantId,
+        newRole: 'ADMIN',
+        reauth: proof,
+      }),
     ).rejects.toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+    expect((await db.orm.public.User.first({ id: secondApplicantId }))?.role).toBe('USER');
   });
 });
 

@@ -2,6 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { CustomLinkError, CustomLinkService } from '@/lib/custom-links/service';
 import { requireAdminSession } from '@/lib/server-auth';
 import { ForbiddenError } from '@/lib/auth-service';
+import { isStrictSameOriginRequest } from '@/lib/api-response';
+
+function rejectCrossOrigin(request: NextRequest): NextResponse | null {
+  if (isStrictSameOriginRequest(request)) {
+    return null;
+  }
+  return NextResponse.json(
+    { error: 'FORBIDDEN', message: 'Cross-origin request rejected.' },
+    { status: 403 },
+  );
+}
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '';
@@ -42,6 +53,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const crossOrigin = rejectCrossOrigin(request);
+  if (crossOrigin) return crossOrigin;
   try {
     const session = await requireAdminSession('system.custom_links.manage');
     const body = await request.json();
@@ -53,6 +66,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const crossOrigin = rejectCrossOrigin(request);
+  if (crossOrigin) return crossOrigin;
   try {
     const session = await requireAdminSession('system.custom_links.manage');
     const body = await request.json();
@@ -67,6 +82,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const crossOrigin = rejectCrossOrigin(request);
+  if (crossOrigin) return crossOrigin;
   try {
     await requireAdminSession('system.custom_links.manage');
     const { searchParams } = new URL(request.url);

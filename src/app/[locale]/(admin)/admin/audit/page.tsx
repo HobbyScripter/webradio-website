@@ -61,7 +61,7 @@ async function AuditContent({
 }: {
   searchParams: Promise<{ search?: string; action?: string; userId?: string; page?: string }>;
 }) {
-  await requireAdminSession();
+  await requireAdminSession('system.audit.view');
   const query = await searchParams;
   const search = (query.search ?? '').toLowerCase();
   const actionFilter = query.action ?? '';

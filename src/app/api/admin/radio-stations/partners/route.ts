@@ -49,7 +49,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  const actor = await requireAdminActor('radio_stations.moderate');
+  const actor = await requireAdminActor('radio_stations.moderate', request);
   if (!isAdminActor(actor)) {
     return actor;
   }

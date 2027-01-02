@@ -88,7 +88,28 @@ function splitAtFirstTechnicalSection(lines: string[]): { intro: string[]; detai
  * node, links and images are reduced to their labels, and only headings and list
  * markers receive styling. Code blocks are collapsed separately.
  */
-function parseNoteLines(lines: string[], keyPrefix: string): ReactNode[] {
+export type ReleaseNotesLabels = {
+  empty: string;
+  noText: string;
+  whatsNew: string;
+  techDetails: string;
+  codeSnippet: string;
+  truncated: string;
+  ariaLabel: string;
+};
+
+const DEFAULT_LABELS: ReleaseNotesLabels = {
+  empty: 'Für dieses Release sind keine Release Notes hinterlegt.',
+  noText:
+    'Die Release Notes enthalten keinen darstellbaren Text. Die vollständigen Hinweise stehen auf der GitHub-Release-Seite.',
+  whatsNew: 'Was ist neu?',
+  techDetails: 'Technische Details',
+  codeSnippet: 'Codeausschnitt',
+  truncated: 'Die Anzeige ist gekürzt. Der vollständige Text steht auf der GitHub-Release-Seite.',
+  ariaLabel: 'Release Notes',
+};
+
+function parseNoteLines(lines: string[], keyPrefix: string, labels: ReleaseNotesLabels): ReactNode[] {
   const nodes: ReactNode[] = [];
   let codeBuffer: string[] = [];
   let inCodeBlock = false;
@@ -105,7 +126,7 @@ function parseNoteLines(lines: string[], keyPrefix: string): ReactNode[] {
             className="rounded-lg border border-white/[0.06] bg-black/20 px-3 py-2"
           >
             <summary className="cursor-pointer text-[11px] font-semibold text-zinc-400 hover:text-zinc-200">
-              Codeausschnitt
+              {labels.codeSnippet}
             </summary>
             <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-5 text-zinc-300">
               {codeBuffer.join('\n')}
@@ -214,36 +235,32 @@ function parseNoteLines(lines: string[], keyPrefix: string): ReactNode[] {
 export default function ReleaseNotes({
   notes,
   maxChars = 12_000,
+  labels,
 }: {
   notes: string;
   maxChars?: number;
+  labels?: Partial<ReleaseNotesLabels>;
 }) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   if (!notes.trim()) {
-    return (
-      <p className="text-sm text-zinc-500">Für dieses Release sind keine Release Notes hinterlegt.</p>
-    );
+    return <p className="text-sm text-zinc-500">{text.empty}</p>;
   }
 
   const truncated = truncateAtParagraph(notes, maxChars);
   const lines = truncated.replace(/\r/g, '').split('\n');
   const { intro, details } = splitAtFirstTechnicalSection(lines);
-  const introNodes = parseNoteLines(intro, 'intro');
-  const detailNodes = parseNoteLines(details, 'details');
+  const introNodes = parseNoteLines(intro, 'intro', text);
+  const detailNodes = parseNoteLines(details, 'details', text);
 
   if (introNodes.length === 0 && detailNodes.length === 0) {
-    return (
-      <p className="text-sm text-zinc-500">
-        Die Release Notes enthalten keinen darstellbaren Text. Die vollständigen Hinweise stehen auf
-        der GitHub-Release-Seite.
-      </p>
-    );
+    return <p className="text-sm text-zinc-500">{text.noText}</p>;
   }
 
   return (
-    <div className="space-y-2" aria-label="Release Notes">
+    <div className="space-y-2" aria-label={text.ariaLabel}>
       {introNodes.length > 0 ? (
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-300">
-          Was ist neu?
+          {text.whatsNew}
         </p>
       ) : null}
       {introNodes}
@@ -251,16 +268,14 @@ export default function ReleaseNotes({
       {detailNodes.length > 0 ? (
         <details className="mt-2 rounded-lg border border-white/[0.06] bg-white/[0.015] px-3 py-2">
           <summary className="cursor-pointer text-xs font-semibold text-zinc-300 hover:text-white">
-            Technische Details
+            {text.techDetails}
           </summary>
           <div className="mt-2 space-y-2">{detailNodes}</div>
         </details>
       ) : null}
 
       {notes.length > maxChars ? (
-        <p className="text-xs text-zinc-500">
-          Die Anzeige ist gekürzt. Der vollständige Text steht auf der GitHub-Release-Seite.
-        </p>
+        <p className="text-xs text-zinc-500">{text.truncated}</p>
       ) : null}
     </div>
   );

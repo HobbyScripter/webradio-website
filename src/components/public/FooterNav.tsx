@@ -27,14 +27,14 @@ export default function FooterNav({ groups, customLinks }: { groups: readonly Fo
     <>
       {groups.map((group) => (
         <nav key={group.title} aria-label={group.title}>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-300">
             {group.title}
           </h2>
           <ul className="mt-4 space-y-2.5">
             {group.links.map((link) => {
               const active = !link.external && isActive(pathname, link.href);
               const className = `${linkClass} ${
-                active ? 'font-medium text-white' : 'text-zinc-400'
+                active ? 'font-medium text-white' : 'text-zinc-300'
               }`;
 
               return (
@@ -65,14 +65,14 @@ export default function FooterNav({ groups, customLinks }: { groups: readonly Fo
       ))}
       {customLinks && customLinks.length > 0 && (
         <nav aria-label="Custom Links">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-300">
             Custom Links
           </h2>
           <ul className="mt-4 space-y-2.5">
             {customLinks.map((link) => {
               const active = !link.external && isActive(pathname, link.href);
               const className = `${linkClass} ${
-                active ? 'font-medium text-white' : 'text-zinc-400'
+                active ? 'font-medium text-white' : 'text-zinc-300'
               }`;
 
               return (

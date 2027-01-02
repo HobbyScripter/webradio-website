@@ -24,9 +24,12 @@ import {
   NotFoundError,
 } from './auth-service';
 import { ConflictError } from './developer-catalog-service';
-import { hasRole } from './roles';
+import { isAccountAccessible } from './roles';
 import type { Role } from './validations';
 import type { CatalogKind } from './catalog-workflow';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
 
 export const TAKEDOWN_NOTES_MIN_LENGTH = 10;
 
@@ -126,19 +129,46 @@ export async function removeCatalogEntry(input: {
   ipAddress?: string;
   userAgent?: string;
 }): Promise<{ id: string; statusBefore: string }> {
-  const result = await db.transaction(async (tx) => {
-    const actor = await tx.orm.public.User.first({ id: input.actorId });
-    if (!actor) {
-      throw new NotFoundError('Benutzerkonto nicht gefunden.');
-    }
-    if (!hasRole(actor.role as Role, 'ADMIN')) {
-      throw new ForbiddenError(
-        'Für das Entfernen von Inhalten ist die Administratorrolle erforderlich.',
-      );
-    }
+  let result: { id: string; statusBefore: string };
+  try {
+    result = await db.transaction(async (tx) => {
+      const actor = await tx.orm.public.User.first({ id: input.actorId });
+      if (!actor) {
+        throw new NotFoundError('Benutzerkonto nicht gefunden.');
+      }
+      if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+        throw new ForbiddenError('Ein gesperrtes Konto kann keine Inhalte entfernen.');
+      }
+      const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+        id: actor.id,
+        role: actor.role as Role,
+      });
+      if (!hasPermissionKey(effective, 'moderation.decide')) {
+        throw new ForbiddenError(
+          'Für das Entfernen von Inhalten ist die Berechtigung „moderation.decide“ erforderlich.',
+          'MISSING_PERMISSION',
+        );
+      }
 
-    return applyTakedownInTransaction(tx, input);
-  });
+      return applyTakedownInTransaction(tx, input);
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'CATALOG_TAKEDOWN_DENIED',
+        resourceType: 'catalog_entry',
+        requestedAction: 'remove_catalog_entry',
+        reason: error.code,
+        targetId: input.entryId,
+        permissionKey: 'moderation.decide',
+        extra: { kind: input.kind },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 
   try {
     const entry =

@@ -9,6 +9,7 @@ jest.mock('next/navigation', () => ({ redirect: jest.fn() }));
 
 jest.mock('@/lib/server-auth', () => ({
   getServerAuthSession: jest.fn(),
+  sessionHasPermission: jest.fn().mockResolvedValue(true),
 }));
 
 jest.mock('@/lib/download-analytics-service', () => ({

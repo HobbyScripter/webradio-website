@@ -19,7 +19,36 @@ export const PRODUCT_RELEASES_URL = `${PRODUCT_REPOSITORY_URL}/releases`;
 export const PRODUCT_LATEST_RELEASE_URL = `${PRODUCT_RELEASES_URL}/latest`;
 export const PRODUCT_ISSUES_URL = `${PRODUCT_REPOSITORY_URL}/issues`;
 export const PRODUCT_DISCUSSIONS_URL = `${PRODUCT_REPOSITORY_URL}/discussions`;
-export const PRODUCT_DOCS_URL = 'https://webradio.readthedocs.io/de/latest/';
+/**
+ * Official documentation languages that are actually published on Read the Docs.
+ * Verified on 2026-12-23: `/de/latest/` resolves, while `/en/latest/` returns
+ * 404 and the Read the Docs translations API lists no translations. Add `en`
+ * here only after the English documentation exists at that URL.
+ */
+const DOCS_LANGUAGES: ReadonlySet<string> = new Set(['de']);
+const DOCS_BASE_URL = 'https://webradio.readthedocs.io';
+export const PRODUCT_DOCS_URL = `${DOCS_BASE_URL}/de/latest/`;
+
+/**
+ * Locale-aware documentation URL. English is used for `en` visitors as soon as
+ * an English docs language is configured; otherwise the existing German docs
+ * are the safe fallback for every locale (never a dead link).
+ */
+export function productDocsUrl(locale?: string | null): string {
+  const language = locale?.trim().toLowerCase().split(/[-_]/)[0] ?? '';
+  if (language && DOCS_LANGUAGES.has(language)) {
+    return `${DOCS_BASE_URL}/${language}/latest/`;
+  }
+  return PRODUCT_DOCS_URL;
+}
+
+/**
+ * True while German is the only published documentation language. Link labels
+ * then add a localized language hint such as "(Deutsch)" / "(German)".
+ */
+export function docsLanguageHintEnabled(): boolean {
+  return DOCS_LANGUAGES.size === 1 && DOCS_LANGUAGES.has('de');
+}
 export const PRODUCT_PLUGIN_SDK_URL = `${PRODUCT_REPOSITORY_URL}/blob/main/docs/plugin-sdk/README.md`;
 export const PRODUCT_THEME_SDK_URL = `${PRODUCT_REPOSITORY_URL}/blob/main/docs/theme-sdk/README.md`;
 export const PRODUCT_API_REFERENCE_URL = `${PRODUCT_REPOSITORY_URL}/blob/main/docs/api-reference/README.md`;

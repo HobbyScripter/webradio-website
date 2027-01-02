@@ -81,6 +81,7 @@ function jsonRequest(
 ): Request {
   const headers = new Headers({
     'content-type': 'application/json',
+    origin: 'http://localhost',
     host: 'localhost',
   });
   if (options.origin) {
@@ -95,6 +96,7 @@ function jsonRequest(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  process.env.NEXTAUTH_URL = 'http://localhost';
   mockLimits.mockResolvedValue(null);
   mockAnyPermissionSession.mockResolvedValue(EDITOR);
 });

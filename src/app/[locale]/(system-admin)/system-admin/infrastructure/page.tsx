@@ -1,5 +1,6 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
+import { countAllActiveWebSessions } from '@/lib/account-sessions';
 import { ServerIcon, DatabaseIcon, CheckIcon, AlertIcon } from '@/components/ui/icons';
 
 export const instant = false;
@@ -32,10 +33,10 @@ async function probeInfrastructure(): Promise<{
     await db.query(ping);
     const dbLatencyMs = Math.round(performance.now() - start);
 
-    const [users, sessions, auditLogs, rateLimitBuckets, plugins, themes, news] =
+    const [users, activeSessions, auditLogs, rateLimitBuckets, plugins, themes, news] =
       await Promise.all([
         db.orm.public.User.all(),
-        db.orm.public.Session.all(),
+        countAllActiveWebSessions(),
         db.orm.public.AuditLog.all(),
         db.orm.public.RateLimitBucket.all(),
         db.orm.public.Plugin.all(),
@@ -48,7 +49,7 @@ async function probeInfrastructure(): Promise<{
       dbLatencyMs,
       counts: {
         users: users.length,
-        sessions: sessions.length,
+        sessions: activeSessions,
         auditLogs: auditLogs.length,
         rateLimitBuckets: rateLimitBuckets.length,
         plugins: plugins.length,
@@ -62,7 +63,7 @@ async function probeInfrastructure(): Promise<{
 }
 
 export default async function SystemAdminInfrastructurePage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.settings.manage');
 
   const { dbReachable, dbLatencyMs, counts } = await probeInfrastructure();
 

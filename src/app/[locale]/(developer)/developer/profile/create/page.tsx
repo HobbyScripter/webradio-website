@@ -21,7 +21,7 @@ export default async function CreateDeveloperProfilePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const user = await requireDeveloperSession();
+  const user = await requireDeveloperSession('developer.manage');
 
   // Check if user already has a developer profile
   const existingProfile = await db.orm.public.DeveloperProfile.where({
@@ -36,7 +36,7 @@ export default async function CreateDeveloperProfilePage({
   async function createProfile(formData: FormData) {
     'use server';
 
-    const user = await requireDeveloperSession();
+    const user = await requireDeveloperSession('developer.manage');
 
     // Check if user already has a profile (race condition protection)
     const existing = await db.orm.public.DeveloperProfile.where({

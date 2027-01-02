@@ -8,7 +8,8 @@ import { formatDateTime } from '@/lib/format';
 import RoleChangeForm from '@/components/dashboard/RoleChangeForm';
 import UserPermissionOverrides from '@/components/admin/UserPermissionOverrides';
 import { getEffectivePermissions, listUserPermissionOverrides } from '@/lib/permission-service';
-import { hasPermissionKey } from '@/lib/permissions';
+import { hasPermissionKey, listManageableUserOverridePermissions } from '@/lib/permissions';
+import { listActiveWebSessions } from '@/lib/account-sessions';
 import ManualEmailVerificationForm from '@/components/dashboard/ManualEmailVerificationForm';
 import {
   changeRoleAction,
@@ -51,7 +52,7 @@ export default async function AdminUserDetailPage({
   }>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const admin = await requireAdminSession();
+  const admin = await requireAdminSession('users.view');
   const { t } = await getI18n();
 
   const target = await db.orm.public.User.first({ id });
@@ -61,7 +62,7 @@ export default async function AdminUserDetailPage({
 
   const [profile, sessions, auditLogs, overrides, adminEffective, targetEffective] = await Promise.all([
     db.orm.public.DeveloperProfile.where({ userId: target.id }).first(),
-    db.orm.public.Session.where({ userId: target.id }).all(),
+    listActiveWebSessions(target.id),
     db.orm.public.AuditLog.where({ userId: target.id })
       .orderBy((log) => log.createdAt.desc())
       .limit(20)
@@ -83,6 +84,11 @@ export default async function AdminUserDetailPage({
   const canEditRole = !(isTargetSystemAdmin && admin.role !== 'SYSTEM_ADMIN');
   const canAssignPermissions = hasPermissionKey(adminEffective, 'roles.assign');
   const canRevokePermissions = hasPermissionKey(adminEffective, 'roles.revoke');
+  const availableOverridePermissions = listManageableUserOverridePermissions({
+    actorRole: admin.role,
+    actorPermissions: adminEffective,
+    targetRole: target.role,
+  });
 
   // Derived, never written back: an expired temporary suspension is shown as
   // "abgelaufen" while the persisted status stays SUSPENDED.
@@ -354,12 +360,14 @@ export default async function AdminUserDetailPage({
 
           <UserPermissionOverrides
             userId={target.id}
+            targetRole={target.role}
             overrides={overrides}
             effectiveCount={targetEffective.size}
             isTargetSystemAdmin={isTargetSystemAdmin}
             isSelf={isSelf}
             canAssign={canAssignPermissions}
             canRevoke={canRevokePermissions}
+            availablePermissions={availableOverridePermissions}
           />
 
           <p className="mt-5 border-t border-zinc-800 pt-4 text-xs text-zinc-500">

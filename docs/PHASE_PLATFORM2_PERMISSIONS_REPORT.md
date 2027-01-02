@@ -61,6 +61,8 @@ bereits eigene Rechte im Katalog; neue Rechte kommen additiv über
 ### Dokumentation
 - `docs/architecture/PERMISSIONS.md` (auf umgesetzten Stand aktualisiert)
 - `docs/PHASE_PLATFORM2_PERMISSIONS_REPORT.md` (neu, dieser Bericht)
+- `ROADMAP.md`, `docs/roadmap/WORK_PACKAGES.md`, `docs/roadmap/webradio-cloud-platform-roadmap.md`, `docs/SECURITY.md` (Status ergänzt).
+- Aus Phase 1 unverändert im Arbeitsbaum: `docs/PLATFORM_INVENTORY.md`, weitere Konzepte unter `docs/architecture/`.
 
 ## Migration und Kompatibilitätsprüfung
 

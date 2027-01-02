@@ -16,7 +16,7 @@ const DOCS: { type: 'IMPRESSUM' | 'DATENSCHUTZ' | 'NUTZUNGSBEDINGUNGEN'; label: 
 
 export default async function AdminLegalPage() {
   await connection();
-  await requireAdminSession();
+  await requireAdminSession('system.legal.manage');
   const published = await Promise.all(DOCS.map((doc) => getPublishedLegalDocument(doc.type)));
   const notes = await listPrivacyImpactNotes();
 

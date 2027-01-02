@@ -28,7 +28,7 @@ const mockVerify = jest.mocked(verifyUserEmailManually);
 function jsonRequest(path: string, body: unknown): Request {
   return new Request(`http://localhost${path}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin: 'http://localhost', host: 'localhost' },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost:3000', host: 'localhost' },
     body: JSON.stringify(body),
   });
 }

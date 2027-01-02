@@ -1,6 +1,6 @@
 import { requireAdminSession } from '@/lib/server-auth';
 import { verifyUserEmailManually } from '@/lib/account-suspension';
-import { errorResponse, isSameOriginRequest, noStoreJson } from '@/lib/api-response';
+import { errorResponse, isStrictSameOriginRequest, noStoreJson } from '@/lib/api-response';
 import { getClientIp } from '@/lib/rate-limit';
 import { enforceRateLimits } from '@/lib/rate-limit-http';
 
@@ -9,7 +9,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    if (!isSameOriginRequest(request)) {
+    if (!isStrictSameOriginRequest(request)) {
       return noStoreJson({ error: 'FORBIDDEN', message: 'Cross-origin request rejected.' }, 403);
     }
 

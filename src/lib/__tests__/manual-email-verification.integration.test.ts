@@ -87,6 +87,22 @@ describe('manual e-mail verification', () => {
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
+  it('prevents a normal admin from verifying ADMIN accounts, SYSTEM_ADMIN may verify them', async () => {
+    const targetAdminId = await createUser('ADMIN', false, 'adminverifytarget');
+    await expect(
+      verifyUserEmailManually({ actorId: adminId, targetUserId: targetAdminId }),
+    ).rejects.toMatchObject({ code: 'PRIVILEGED_TARGET' });
+
+    const result = await verifyUserEmailManually({
+      actorId: systemAdminId,
+      targetUserId: targetAdminId,
+    });
+    expect(result.alreadyVerified).toBe(false);
+    expect(
+      (await db.orm.public.User.first({ id: targetAdminId }))?.emailVerified,
+    ).not.toBeNull();
+  });
+
   it('verifies an unverified user and writes exactly one audit entry', async () => {
     const beforeAudits = (await db.orm.public.AuditLog.where({ userId: adminId }).all()).length;
     const result = await verifyUserEmailManually({ actorId: adminId, targetUserId: userId });

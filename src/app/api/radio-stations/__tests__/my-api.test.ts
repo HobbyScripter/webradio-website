@@ -45,16 +45,35 @@ const stationRow = {
   suspendedUntil: null,
 };
 
-function request(method: string, body?: unknown) {
+function request(method: string, body?: unknown, headers: Record<string, string> = {}) {
   return new NextRequest('http://localhost/api/radio-stations/my', {
     method,
-    ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    headers: {
+      origin: 'http://localhost:3000',
+      ...(body ? { 'content-type': 'application/json' } : {}),
+      ...headers,
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
   });
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
   session.mockResolvedValue(null);
+});
+
+describe('strict origin', () => {
+  it('rejects POST and PATCH without a trusted Origin before touching the session', async () => {
+    session.mockResolvedValue({ user: { id: 'user-1', role: 'USER' } });
+    const missingPost = await POST(request('POST', { name: 'X', country: 'DE' }, { origin: '' }));
+    const foreignPost = await POST(request('POST', { name: 'X', country: 'DE' }, { origin: 'https://evil.example' }));
+    const missingPatch = await PATCH(request('PATCH', { stationId: 's', action: 'WITHDRAW' }, { origin: '' }));
+    expect(missingPost.status).toBe(403);
+    expect(foreignPost.status).toBe(403);
+    expect(missingPatch.status).toBe(403);
+    expect(service.createStation).not.toHaveBeenCalled();
+    expect(service.withdrawStation).not.toHaveBeenCalled();
+  });
 });
 
 describe('authentication', () => {

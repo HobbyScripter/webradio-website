@@ -10,15 +10,17 @@
  * audit entry inside the same transaction as the data change.
  */
 import { db } from './db';
-import { isDeveloperOrSystemAdmin } from './roles';
+import { isAccountAccessible, isDeveloperOrSystemAdmin } from './roles';
 import { notifySafely } from './notifications/service';
 import {
   AuthError,
   ForbiddenError,
   NotFoundError,
-  hasRole,
   logServerError,
 } from './auth-service';
+import { getEffectivePermissionsWithOrm } from './permission-resolver';
+import { hasPermissionKey, type PermissionKey } from './permissions';
+import { recordPrivilegedActionDenied } from './audit-log';
 import {
   pluginCreateSchema,
   pluginVersionSchema,
@@ -72,6 +74,7 @@ type OwnedEntry = {
 async function requireDeveloperProfile(
   actorId: string,
   tx: Transaction | typeof db = db,
+  permission: PermissionKey = 'developer.manage',
 ) {
   const actor = await tx.orm.public.User.first({ id: actorId });
   if (!actor) {
@@ -79,6 +82,19 @@ async function requireDeveloperProfile(
   }
   if (!isDeveloperOrSystemAdmin(actor.role as Role)) {
     throw new ForbiddenError('Für diese Aktion ist die Entwicklerrolle erforderlich.');
+  }
+  if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+    throw new ForbiddenError('Ein gesperrtes Konto kann den Developer-Bereich nicht nutzen.');
+  }
+  const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+    id: actor.id,
+    role: actor.role as Role,
+  });
+  if (!hasPermissionKey(effective, permission)) {
+    throw new ForbiddenError(
+      `Für diese Aktion ist die Berechtigung „${permission}“ erforderlich.`,
+      'MISSING_PERMISSION',
+    );
   }
 
   const profile = await tx.orm.public.DeveloperProfile.where({ userId: actorId }).first();
@@ -404,7 +420,7 @@ export async function submitCatalogEntry(input: {
   meta?: RequestMeta;
 }): Promise<CatalogEntryResult> {
   return db.transaction(async (tx) => {
-    const profile = await requireDeveloperProfile(input.actorId, tx);
+    const profile = await requireDeveloperProfile(input.actorId, tx, 'developer.publish');
     const entry = await loadOwnedEntry(input.kind, input.entryId, profile.id, tx);
 
     if (!canSubmitForReview(entry.status)) {
@@ -458,7 +474,7 @@ export async function withdrawCatalogEntry(input: {
   meta?: RequestMeta;
 }): Promise<CatalogEntryResult> {
   return db.transaction(async (tx) => {
-    const profile = await requireDeveloperProfile(input.actorId, tx);
+    const profile = await requireDeveloperProfile(input.actorId, tx, 'developer.publish');
     const entry = await loadOwnedEntry(input.kind, input.entryId, profile.id, tx);
 
     if (entry.status !== 'PENDING_REVIEW') {
@@ -680,7 +696,7 @@ export async function listOwnedEntries(
   actorId: string,
   kind: CatalogKind,
 ): Promise<OwnedEntryDetail[]> {
-  const profile = await requireDeveloperProfile(actorId);
+  const profile = await requireDeveloperProfile(actorId, db, 'developer.view');
 
   const entries =
     kind === 'PLUGIN'
@@ -706,7 +722,7 @@ async function buildOwnedEntryDetail(
   kind: CatalogKind,
   entryId: string,
 ): Promise<OwnedEntryDetail> {
-  const profile = await requireDeveloperProfile(actorId);
+  const profile = await requireDeveloperProfile(actorId, db, 'developer.view');
   const entry = await loadOwnedEntry(kind, entryId, profile.id);
 
   const [versions, screenshots, tags, reviews] =
@@ -790,7 +806,7 @@ export async function listOwnedReviews(input: {
   kind: CatalogKind;
   entryId: string;
 }): Promise<ModerationFeedback[]> {
-  const profile = await requireDeveloperProfile(input.actorId);
+  const profile = await requireDeveloperProfile(input.actorId, db, 'developer.view');
   const entry = await loadOwnedEntry(input.kind, input.entryId, profile.id);
 
   const reviews = await db.orm.public.PublicationReview.where({
@@ -839,16 +855,28 @@ export async function decideCatalogEntry(input: {
     );
   }
 
-  const result = await db.transaction(async (tx) => {
-    const actor = await tx.orm.public.User.first({ id: input.actorId });
-    if (!actor) {
-      throw new NotFoundError('Benutzerkonto nicht gefunden.');
-    }
-    if (!hasRole(actor.role as Role, 'ADMIN')) {
-      throw new ForbiddenError('Für Moderationsentscheidungen ist die Administratorrolle erforderlich.');
-    }
+  let result: AdminDecisionResult;
+  try {
+    result = await db.transaction(async (tx) => {
+      const actor = await tx.orm.public.User.first({ id: input.actorId });
+      if (!actor) {
+        throw new NotFoundError('Benutzerkonto nicht gefunden.');
+      }
+      if (!isAccountAccessible(actor.status, actor.suspendedUntil)) {
+        throw new ForbiddenError('Ein gesperrtes Konto kann keine Moderationsentscheidungen treffen.');
+      }
+      const effective = await getEffectivePermissionsWithOrm(tx.orm, {
+        id: actor.id,
+        role: actor.role as Role,
+      });
+      if (!hasPermissionKey(effective, 'moderation.decide')) {
+        throw new ForbiddenError(
+          'Für Moderationsentscheidungen ist die Berechtigung „moderation.decide“ erforderlich.',
+          'MISSING_PERMISSION',
+        );
+      }
 
-    // Lock the row so two moderators cannot decide the same submission twice.
+      // Lock the row so two moderators cannot decide the same submission twice.
     const lockedRows =
       input.kind === 'PLUGIN'
         ? await tx.orm.public.Plugin.where({ id: input.entryId }).forNoKeyUpdate().all()
@@ -912,8 +940,25 @@ export async function decideCatalogEntry(input: {
       meta: { ipAddress: input.ipAddress, userAgent: input.userAgent },
     });
 
-    return { id: entry.id, status: outcome.status, isPublished: outcome.isPublished };
-  });
+      return { id: entry.id, status: outcome.status, isPublished: outcome.isPublished };
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      await recordPrivilegedActionDenied({
+        actorId: input.actorId,
+        action: 'CATALOG_DECISION_DENIED',
+        resourceType: 'catalog_entry',
+        requestedAction: 'decide_catalog_entry',
+        reason: error.code,
+        targetId: input.entryId,
+        permissionKey: 'moderation.decide',
+        extra: { kind: input.kind, decision: input.decision },
+        ipAddress: input.ipAddress ?? null,
+        userAgent: input.userAgent ?? null,
+      });
+    }
+    throw error;
+  }
 
   try {
     const entry =

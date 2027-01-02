@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getServerAuthSession } from '@/lib/server-auth';
+import { getServerAuthSession, sessionHasPermission } from '@/lib/server-auth';
 import { hasRole } from '@/lib/roles';
 import { redirect } from 'next/navigation';
 import Link from '@/i18n/navigation';
@@ -24,7 +24,11 @@ export default async function DownloadAnalyticsPage({
   searchParams: Promise<{ days?: string }>;
 }) {
   const session = await getServerAuthSession();
-  if (!session?.user || !hasRole(session.user.role, 'ADMIN')) {
+  if (
+    !session?.user ||
+    !hasRole(session.user.role, 'ADMIN') ||
+    !(await sessionHasPermission('analytics.view'))
+  ) {
     redirect('/auth/login?callbackUrl=/admin/downloads');
   }
 

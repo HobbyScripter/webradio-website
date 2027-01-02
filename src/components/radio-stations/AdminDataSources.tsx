@@ -30,8 +30,10 @@ const INPUT =
 
 export default function AdminDataSources({
   initialSources,
+  canManage,
 }: {
   initialSources: DataSourceDto[];
+  canManage: boolean;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -90,6 +92,13 @@ export default function AdminDataSources({
         </p>
       )}
 
+      {!canManage && (
+        <p className="rounded-lg border border-zinc-700 bg-zinc-900/60 px-4 py-3 text-sm text-zinc-300">
+          {t('radioStation.admin.sourcesReadOnly')}
+        </p>
+      )}
+
+      {canManage && (
       <form onSubmit={submit} className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
         <h2 className="text-sm font-semibold text-white">
           {editingId ? t('radioStation.admin.sourceEdit') : t('radioStation.admin.sourceCreate')}
@@ -208,6 +217,7 @@ export default function AdminDataSources({
           )}
         </div>
       </form>
+      )}
 
       {initialSources.length === 0 ? (
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-10 text-center text-sm text-zinc-400">
@@ -237,13 +247,15 @@ export default function AdminDataSources({
                   {source.websiteUrl}
                 </a>
               </div>
-              <button
-                type="button"
-                onClick={() => edit(source)}
-                className="rounded-md border border-zinc-700 px-2.5 py-1 text-xs font-semibold text-zinc-200 transition hover:border-zinc-500"
-              >
-                {t('radioStation.admin.sourceEdit')}
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => edit(source)}
+                  className="rounded-md border border-zinc-700 px-2.5 py-1 text-xs font-semibold text-zinc-200 transition hover:border-zinc-500"
+                >
+                  {t('radioStation.admin.sourceEdit')}
+                </button>
+              )}
             </li>
           ))}
         </ul>

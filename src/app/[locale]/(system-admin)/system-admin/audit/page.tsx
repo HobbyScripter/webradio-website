@@ -1,4 +1,4 @@
-import { requireRoleSession } from '@/lib/server-auth';
+import { requireSystemAdminSession } from '@/lib/server-auth';
 import { db } from '@/lib/db';
 import { BookIcon } from '@/components/ui/icons';
 import { formatDateTime } from '@/lib/format';
@@ -6,7 +6,7 @@ import { formatDateTime } from '@/lib/format';
 export const instant = false;
 
 export default async function SystemAdminAuditPage() {
-  await requireRoleSession('SYSTEM_ADMIN');
+  await requireSystemAdminSession('system.audit.view');
 
   const auditLogs = await db.orm.public.AuditLog.orderBy((log) => log.createdAt.desc()).limit(50).all();
 

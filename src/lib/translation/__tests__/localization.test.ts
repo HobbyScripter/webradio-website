@@ -252,3 +252,136 @@ describe('query cost', () => {
     expect(where).not.toHaveBeenCalled();
   });
 });
+
+describe('English fallback for catalogue entries', () => {
+  const plugin = { id: 'plugin-1', name: 'MediaHub', description: 'Deutsche Beschreibung.' };
+
+  function seedCatalogueTranslation(
+    locale: string,
+    value: string,
+    overrides: Record<string, unknown> = {},
+  ): void {
+    fakeDb.seed('ContentTranslation', [
+      {
+        entityType: 'Plugin',
+        entityId: 'plugin-1',
+        locale,
+        field: 'description',
+        value,
+        status: 'APPROVED',
+        outdated: false,
+        sourceHash: hashSourceText(plugin.description),
+        ...overrides,
+      },
+    ]);
+  }
+
+  it('uses the approved English row when the requested locale is missing', async () => {
+    seedCatalogueTranslation('en', 'English description.');
+
+    const [localized] = await localizeRecords('Plugin', 'fr', [plugin], {
+      fallbackLocale: 'en',
+    });
+
+    expect(localized.description).toBe('English description.');
+  });
+
+  it('prefers the requested locale over the English fallback', async () => {
+    seedCatalogueTranslation('en', 'English description.');
+    seedCatalogueTranslation('fr', 'Description française.');
+
+    const [localized] = await localizeRecords('Plugin', 'fr', [plugin], {
+      fallbackLocale: 'en',
+    });
+
+    expect(localized.description).toBe('Description française.');
+  });
+
+  it('keeps the German source when the English fallback is outdated or stale', async () => {
+    seedCatalogueTranslation('en', 'English description.', { outdated: true });
+    seedCatalogueTranslation('en', 'Stale translation.', {
+      sourceHash: hashSourceText('Alter deutscher Text.'),
+    });
+
+    const [localized] = await localizeRecords('Plugin', 'fr', [plugin], {
+      fallbackLocale: 'en',
+    });
+
+    expect(localized.description).toBe('Deutsche Beschreibung.');
+  });
+
+  it('does not use the English fallback without the explicit option', async () => {
+    seedCatalogueTranslation('en', 'English description.');
+
+    const [localized] = await localizeRecords('Plugin', 'fr', [plugin]);
+
+    expect(localized.description).toBe('Deutsche Beschreibung.');
+  });
+
+  it('applies the English fallback through localizeRecord for detail pages', async () => {
+    seedCatalogueTranslation('en', 'English description.');
+
+    const localized = await localizeRecord(
+      'Plugin',
+      'plugin-1',
+      'pl',
+      { description: plugin.description },
+      { fallbackLocale: 'en' },
+    );
+
+    expect(localized.description).toBe('English description.');
+  });
+
+  it('keeps a primary translation that equals the source instead of letting the fallback win', async () => {
+    seedCatalogueTranslation('en', 'English description.');
+    seedCatalogueTranslation('fr', plugin.description);
+
+    const [localized] = await localizeRecords('Plugin', 'fr', [plugin], {
+      fallbackLocale: 'en',
+    });
+
+    expect(localized.description).toBe(plugin.description);
+  });
+
+  it('uses the fallback only for fields without a primary translation', async () => {
+    fakeDb.seed('ContentTranslation', [
+      {
+        entityType: 'Plugin',
+        entityId: 'plugin-1',
+        locale: 'fr',
+        field: 'description',
+        value: 'Description française.',
+        status: 'APPROVED',
+        outdated: false,
+        sourceHash: hashSourceText(plugin.description),
+      },
+      {
+        entityType: 'Plugin',
+        entityId: 'plugin-1',
+        locale: 'en',
+        field: 'name',
+        value: 'MediaHub EN',
+        status: 'APPROVED',
+        outdated: false,
+        sourceHash: hashSourceText(plugin.name),
+      },
+      {
+        entityType: 'Plugin',
+        entityId: 'plugin-1',
+        locale: 'en',
+        field: 'description',
+        value: 'English description.',
+        status: 'APPROVED',
+        outdated: false,
+        sourceHash: hashSourceText(plugin.description),
+      },
+    ]);
+
+    const [localized] = await localizeRecords('Plugin', 'fr', [plugin], {
+      fallbackLocale: 'en',
+    });
+
+    expect(localized.name).toBe('MediaHub EN');
+    expect(localized.description).toBe('Description française.');
+  });
+});
